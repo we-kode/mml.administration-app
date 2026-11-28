@@ -50,6 +50,11 @@ class AdminApp extends StatelessWidget {
         AppLocalizations.delegate,
         ...GlobalMaterialLocalizations.delegates,
       ],
+
+      // Provides the theme and localizations to packages, which still use
+      // the material library of the Flutter SDK.
+      // ignore: deprecated_member_use
+      builder: (context, child) => MaterialUiCompatibilityBridge(child: child!),
       supportedLocales: const [
         Locale('en', ''),
         Locale('de', ''),
