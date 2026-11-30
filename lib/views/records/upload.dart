@@ -1,9 +1,9 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/chip_choices.dart';
 import 'package:mml_admin/components/uploading_animation.dart';
 import 'package:mml_admin/components/vertical_spacer.dart';
 import 'package:mml_admin/models/group.dart';
+import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/view_models/records/upload.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
@@ -13,8 +13,8 @@ class RecordUploadDialog extends StatelessWidget {
   /// The path of the folder from where files should be uploaded or null if single files will be uploaded.
   final String? folderPath;
 
-  /// List of files which should be uploaded or null if files from a whole folder will be uploaded.
-  final List<PlatformFile>? files;
+  /// Paths of the files which should be uploaded or null if files from a whole folder will be uploaded.
+  final List<String>? files;
 
   /// Initializes the view for the records upload dialog.
   const RecordUploadDialog({
@@ -22,6 +22,21 @@ class RecordUploadDialog extends StatelessWidget {
     required this.folderPath,
     required this.files,
   });
+
+  /// Shows the upload dialog for the [folderPath] or the [files] on the main
+  /// navigator, so the upload starts even if the calling screen was closed.
+  static Future<void> show({
+    required String? folderPath,
+    required List<String>? files,
+  }) {
+    return showDialog(
+      barrierDismissible: false,
+      context: RouterService.getInstance().navigatorKey.currentContext!,
+      builder: (BuildContext context) {
+        return RecordUploadDialog(folderPath: folderPath, files: files);
+      },
+    );
+  }
 
   /// Builds the records upload dialog.
   @override

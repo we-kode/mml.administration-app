@@ -1,8 +1,38 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mml_admin/models/share_link.dart';
+import 'package:mml_admin/models/share_options.dart';
 import 'package:mml_admin/models/share_rule.dart';
 import 'package:mml_admin/models/share_settings.dart';
 
 void main() {
+  group('ShareOptions', () {
+    test('allow listening by default', () {
+      expect(ShareOptions().allowListening, isTrue);
+    });
+  });
+
+  group('ShareLink', () {
+    Map<String, dynamic> json() => {
+      'id': 'l1',
+      'createdAt': '2026-01-01T10:00:00Z',
+      'expiresAt': '2026-01-02T10:00:00Z',
+      'singleUse': true,
+      'recordCount': 3,
+    };
+
+    test('parses allow listening', () {
+      var link = ShareLink.fromJson({...json(), 'allowListening': true});
+
+      expect(link.allowListening, isTrue);
+      expect(link.singleUse, isTrue);
+      expect(link.recordCount, 3);
+    });
+
+    test('links of older servers do not allow listening', () {
+      expect(ShareLink.fromJson(json()).allowListening, isFalse);
+    });
+  });
+
   group('ShareRule', () {
     test('parses the criteria and builds the request from their ids', () {
       var rule = ShareRule.fromJson({
@@ -65,6 +95,7 @@ void main() {
 
       expect(settings.userSettingsAllowed, isFalse);
       expect(settings.userOptions.singleUse, isTrue);
+      expect(settings.userOptions.allowListening, isTrue);
       expect(settings.userOptions.validForHours, 2160);
       expect(settings.searchLinkRetentionDays, 30);
     });
@@ -74,6 +105,7 @@ void main() {
         'userSettingsAllowed': true,
         'userValidForHours': 24,
         'userSingleUse': false,
+        'userAllowListening': false,
         'searchLinkRetentionDays': 7,
       });
 
@@ -81,6 +113,7 @@ void main() {
         'userSettingsAllowed': true,
         'userValidForHours': 24,
         'userSingleUse': false,
+        'userAllowListening': false,
         'searchLinkRetentionDays': 7,
       });
     });

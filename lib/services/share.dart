@@ -50,14 +50,18 @@ class ShareService {
     return true;
   }
 
-  /// Loads the options used as defaults for new share links.
+  /// Loads the options used as defaults for new share links. Listening is
+  /// allowed by default only if no defaults were saved before.
   Future<ShareOptions> loadDefaults() async {
-    var hours = int.tryParse(
-      await _storage.get(SecureStorageService.shareValidForHoursStorageKey) ??
-          '',
+    var storedHours = await _storage.get(
+      SecureStorageService.shareValidForHoursStorageKey,
     );
+    var hours = int.tryParse(storedHours ?? '');
     var singleUse = await _storage.get(
       SecureStorageService.shareSingleUseStorageKey,
+    );
+    var allowListening = await _storage.get(
+      SecureStorageService.shareAllowListeningStorageKey,
     );
 
     return ShareOptions(
@@ -65,6 +69,9 @@ class ShareService {
           ? hours!
           : ShareOptions.validForHoursChoices.last,
       singleUse: singleUse?.toLowerCase() != 'false',
+      allowListening: allowListening == null
+          ? storedHours == null && singleUse == null
+          : allowListening.toLowerCase() != 'false',
     );
   }
 
@@ -87,6 +94,10 @@ class ShareService {
       options.singleUse.toString(),
     );
     await _storage.set(
+      SecureStorageService.shareAllowListeningStorageKey,
+      options.allowListening.toString(),
+    );
+    await _storage.set(
       SecureStorageService.shareUseDefaultsStorageKey,
       useDefaults.toString(),
     );
@@ -106,6 +117,7 @@ class ShareService {
         'folders': folders.map((e) => e.toJson()).toList(),
         'validForHours': options.validForHours,
         'singleUse': options.singleUse,
+        'allowListening': options.allowListening,
       },
       options: Options(method: 'POST', contentType: Headers.jsonContentType),
     );

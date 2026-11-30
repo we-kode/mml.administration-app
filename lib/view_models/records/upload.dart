@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mime/mime.dart';
@@ -64,8 +63,8 @@ class RecordsUploadDialogViewModel extends ChangeNotifier {
   /// Folder to be uploaded or null if only files will be uploaded.
   late String? folder;
 
-  /// Files to be uploaded or null if folder will be uploaded.
-  late List<PlatformFile>? files;
+  /// Paths of the files to be uploaded or null if folder will be uploaded.
+  late List<String>? files;
 
   /// validation settings
   late RecordValidation _recordValidation;
@@ -77,7 +76,7 @@ class RecordsUploadDialogViewModel extends ChangeNotifier {
   Future<bool> init(
     BuildContext context,
     String? folderPath,
-    List<PlatformFile>? fileList,
+    List<String>? fileList,
   ) async {
     locales = AppLocalizations.of(context)!;
     notUploadedFiles = {};
@@ -126,13 +125,13 @@ class RecordsUploadDialogViewModel extends ChangeNotifier {
   }
 
   /// Uploads all files in the [fileList].
-  Future _uploadFiles(List<PlatformFile> fileList) async {
+  Future _uploadFiles(List<String> fileList) async {
     fileCount = fileList.length;
     for (var element in fileList) {
       if (_disposed) {
         return;
       }
-      var file = File(element.path!);
+      var file = File(element);
       await _upload(file);
     }
   }

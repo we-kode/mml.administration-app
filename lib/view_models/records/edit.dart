@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/progress_indicator.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
@@ -18,6 +18,7 @@ import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/record.dart';
 import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/services/sync.dart';
+import 'package:mml_admin/view_models/records/overview.dart';
 import 'package:mml_admin/view_models/sync/overview.dart';
 
 /// View model for the edit record screen.
@@ -154,10 +155,18 @@ class RecordEditViewModel extends ChangeNotifier {
 
   /// Lets the user choose a JPEG or PNG image as new cover.
   Future<void> pickCover() async {
-    var file = await FilePicker.pickFile(
-      type: FileType.custom,
-      allowedExtensions: ['jpg', 'jpeg', 'png'],
-      dialogTitle: locales.changeCover,
+    var file = await RecordsViewModel.pick(
+      () => openFile(
+        acceptedTypeGroups: const [
+          XTypeGroup(
+            label: 'JPEG/PNG',
+            extensions: ['jpg', 'jpeg', 'png'],
+            uniformTypeIdentifiers: ['public.jpeg', 'public.png'],
+            mimeTypes: ['image/jpeg', 'image/png'],
+          ),
+        ],
+        confirmButtonText: locales.changeCover,
+      ),
     );
     if (file == null) {
       return;

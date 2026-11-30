@@ -90,4 +90,43 @@ void main() {
       expect(vm.notUploadedFiles, isEmpty);
     });
   });
+
+  testWidgets('uploads the files of the given paths', (tester) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+
+    await tester.runAsync(() async {
+      final folder = await Directory.systemTemp.createTemp('mml_upload_');
+      addTearDown(() => folder.delete(recursive: true));
+      final file = await File(
+        '${folder.path}${Platform.pathSeparator}a.mp3',
+      ).writeAsBytes([1]);
+
+      final service = _FakeRecordService();
+      final vm = RecordsUploadDialogViewModel(
+        service: service,
+        groupService: _FakeGroupService(),
+      );
+      await vm.init(context, null, [file.path]);
+
+      final upload = vm.initUpload();
+      await service.started.future;
+      vm.dispose();
+      await upload;
+
+      expect(vm.fileCount, 1);
+      expect(service.uploads, ['a.mp3']);
+    });
+  });
 }

@@ -38,6 +38,10 @@ class SecureStorageService {
   /// Key under which the default single use flag of share links is stored.
   static const String shareSingleUseStorageKey = 'shareSingleUse';
 
+  /// Key under which the default allow listening flag of share links is
+  /// stored.
+  static const String shareAllowListeningStorageKey = 'shareAllowListening';
+
   /// Key under which the flag is stored, that share links are created with
   /// the defaults without asking.
   static const String shareUseDefaultsStorageKey = 'shareUseDefaults';

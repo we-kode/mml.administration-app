@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_admin/view_models/records/overview.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('ignores a second picker while one is open', () async {
     final picker = Completer<String?>();
     var opened = 0;
@@ -30,5 +32,21 @@ void main() {
     );
 
     expect(await RecordsViewModel.pick(() async => 'folder'), 'folder');
+  });
+
+  test('marks the app as picking until the picker is closed', () async {
+    final picker = Completer<String?>();
+    bool? pickingWhenOpened;
+
+    final result = RecordsViewModel.pick(() {
+      pickingWhenOpened = RecordsViewModel.isPicking.value;
+      return picker.future;
+    });
+    expect(RecordsViewModel.isPicking.value, isTrue);
+
+    picker.complete('folder');
+    await result;
+    expect(pickingWhenOpened, isTrue);
+    expect(RecordsViewModel.isPicking.value, isFalse);
   });
 }
