@@ -1240,4 +1240,37 @@ class AppLocalizationsRu extends AppLocalizations {
   String shareTooMany(int limit) {
     return 'Ссылка может содержать не более $limit записей. Выберите меньше записей или меньшую папку и при необходимости создайте несколько ссылок.';
   }
+
+  @override
+  String get sessions => 'Устройства со входом';
+
+  @override
+  String get sessionThisDevice => 'Это устройство';
+
+  @override
+  String get sessionUnknownDevice => 'Неизвестное устройство';
+
+  @override
+  String sessionSignedInAt(String date) {
+    return 'Вход выполнен $date';
+  }
+
+  @override
+  String sessionLastActivity(String date) {
+    return 'Последняя активность $date';
+  }
+
+  @override
+  String get sessionEnd => 'Завершить сеанс';
+
+  @override
+  String get sessionEndInfo =>
+      'Сеанс будет завершён. Устройство выйдет из системы не позднее следующего обновления входа.';
+
+  @override
+  String get logoutAllDevices => 'Выйти на всех устройствах';
+
+  @override
+  String get logoutAllDevicesInfo =>
+      'Все сеансы, включая этот, будут завершены. После этого на каждом устройстве потребуется новый вход.';
 }

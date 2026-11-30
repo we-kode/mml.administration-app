@@ -54,7 +54,7 @@ class ImageCacheManager extends CacheManager {
     required Duration stalePeriod,
   }) : super(
          Config(
-           _key,
+           SecureStorageService.namespaced(_key),
            fileService: CoverFileService.getInstance(),
            stalePeriod: stalePeriod,
            maxNrOfCacheObjects: maxNrOfCacheObjects,

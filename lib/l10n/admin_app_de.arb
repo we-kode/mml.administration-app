@@ -662,5 +662,28 @@
         "type": "int"
       }
     }
-  }
+  },
+  "sessions": "Angemeldete Geräte",
+  "sessionThisDevice": "Dieses Gerät",
+  "sessionUnknownDevice": "Unbekanntes Gerät",
+  "sessionSignedInAt": "Angemeldet seit {date}",
+  "@sessionSignedInAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionLastActivity": "Zuletzt aktiv am {date}",
+  "@sessionLastActivity": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionEnd": "Sitzung beenden",
+  "sessionEndInfo": "Die Sitzung wird beendet. Das Gerät wird spätestens abgemeldet, wenn seine Anmeldung das nächste Mal erneuert wird.",
+  "logoutAllDevices": "Auf allen Geräten abmelden",
+  "logoutAllDevicesInfo": "Alle Sitzungen einschließlich dieser werden beendet. Danach ist auf jedem Gerät eine neue Anmeldung nötig."
 }

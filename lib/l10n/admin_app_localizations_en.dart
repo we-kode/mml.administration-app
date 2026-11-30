@@ -1239,4 +1239,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String shareTooMany(int limit) {
     return 'A link can contain $limit records at most. Select fewer records or a smaller folder and create several links if needed.';
   }
+
+  @override
+  String get sessions => 'Signed-in devices';
+
+  @override
+  String get sessionThisDevice => 'This device';
+
+  @override
+  String get sessionUnknownDevice => 'Unknown device';
+
+  @override
+  String sessionSignedInAt(String date) {
+    return 'Signed in since $date';
+  }
+
+  @override
+  String sessionLastActivity(String date) {
+    return 'Last active on $date';
+  }
+
+  @override
+  String get sessionEnd => 'End session';
+
+  @override
+  String get sessionEndInfo =>
+      'The session is ended. The device is signed out at the latest when its login is renewed next.';
+
+  @override
+  String get logoutAllDevices => 'Sign out on all devices';
+
+  @override
+  String get logoutAllDevicesInfo =>
+      'All sessions including this one are ended. Afterwards every device has to sign in again.';
 }

@@ -1246,4 +1246,37 @@ class AppLocalizationsDe extends AppLocalizations {
   String shareTooMany(int limit) {
     return 'Ein Link kann höchstens $limit Aufnahmen enthalten. Wählen Sie weniger Aufnahmen oder einen kleineren Ordner aus und erstellen Sie bei Bedarf mehrere Links.';
   }
+
+  @override
+  String get sessions => 'Angemeldete Geräte';
+
+  @override
+  String get sessionThisDevice => 'Dieses Gerät';
+
+  @override
+  String get sessionUnknownDevice => 'Unbekanntes Gerät';
+
+  @override
+  String sessionSignedInAt(String date) {
+    return 'Angemeldet seit $date';
+  }
+
+  @override
+  String sessionLastActivity(String date) {
+    return 'Zuletzt aktiv am $date';
+  }
+
+  @override
+  String get sessionEnd => 'Sitzung beenden';
+
+  @override
+  String get sessionEndInfo =>
+      'Die Sitzung wird beendet. Das Gerät wird spätestens abgemeldet, wenn seine Anmeldung das nächste Mal erneuert wird.';
+
+  @override
+  String get logoutAllDevices => 'Auf allen Geräten abmelden';
+
+  @override
+  String get logoutAllDevicesInfo =>
+      'Alle Sitzungen einschließlich dieser werden beendet. Danach ist auf jedem Gerät eine neue Anmeldung nötig.';
 }
