@@ -36,8 +36,8 @@ class AppUpdateViewModel extends ChangeNotifier {
     super.dispose();
   }
 
-  /// Loads the latest release and its changelog and sets the [status]
-  /// whether an update is available.
+  /// Deletes installers of previous updates, loads the latest release and its
+  /// changelog and sets the [status] whether an update is available.
   Future<void> check() async {
     if (MainViewModel.repository.isEmpty) {
       return _setStatus(AppUpdateStatus.upToDate);
@@ -45,6 +45,7 @@ class AppUpdateViewModel extends ChangeNotifier {
 
     _setStatus(AppUpdateStatus.checking);
     try {
+      await _service.deleteLeftovers();
       final latest = await _service.getRelease(
         Uri.parse(MainViewModel.latestVersionUri),
       );

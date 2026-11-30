@@ -16,6 +16,10 @@ class _FakeUpdateService implements AppUpdateService {
   File? opened;
   Completer<void>? release;
   int failingDownloads = 0;
+  bool cleaned = false;
+
+  @override
+  Future<void> deleteLeftovers() async => cleaned = true;
 
   @override
   Future<Map<String, dynamic>> getRelease(Uri uri) async {
@@ -57,6 +61,7 @@ void main() {
 
     await vm.check();
 
+    expect(service.cleaned, isTrue);
     expect(vm.status, AppUpdateStatus.available);
     expect(vm.latestVersion, '1.2.0');
     expect(vm.changelog, 'changes');

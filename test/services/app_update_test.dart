@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -89,4 +90,202 @@ void main() {
     expect(updateFolders(), before);
     expect(await partial.exists(), isFalse);
   });
+
+  group('windows msix update', () {
+    test('reads the package name of an msix-installed executable', () {
+      expect(
+        AppUpdateService.packageName(
+          r'C:\Program Files\WindowsApps\de.wekode.mml_1.2.0.0_x64__abc123xyz\mml_admin.exe',
+        ),
+        'de.wekode.mml',
+      );
+    });
+
+    test('returns no package name for an unpackaged executable', () {
+      expect(
+        AppUpdateService.packageName(r'C:\Tools\mml_admin\mml_admin.exe'),
+        isNull,
+      );
+      expect(
+        AppUpdateService.packageName(r'C:\Program Files\WindowsApps\x.exe'),
+        isNull,
+      );
+      expect(
+        AppUpdateService.packageName(
+          r'C:\Program Files\WindowsApps\mml_admin\mml_admin.exe',
+        ),
+        isNull,
+      );
+    });
+
+    test('quotes straight and typographic single quotes', () {
+      expect(
+        AppUpdateService.quote(r"C:\Users\O'Brien\Down’load‘s\a‚b‛.msix"),
+        r"'C:\Users\O''Brien\Down’’load‘‘s\a‚‚b‛‛.msix'",
+      );
+    });
+
+    test('installs the msix in a normal PowerShell call', () {
+      expect(
+        AppUpdateService.installArguments(r"C:\Users\O'Brien\mml’s.msix"),
+        [
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          r"Add-AppxPackage -Path 'C:\Users\O''Brien\mml’’s.msix' "
+              '-ForceApplicationShutdown',
+        ],
+      );
+    });
+
+    test('restarts the app only after an update', () {
+      expect(AppUpdateService.restartFlags, 11);
+    });
+
+    test('uses full executable paths within the system root', () {
+      final paths = AppUpdateService.executables({'SystemRoot': r'D:\Win'});
+      expect(
+        paths.powershell,
+        r'D:\Win\System32\WindowsPowerShell\v1.0\powershell.exe',
+      );
+      expect(paths.explorer, r'D:\Win\explorer.exe');
+      expect(
+        AppUpdateService.executables({}).explorer,
+        r'C:\Windows\explorer.exe',
+      );
+    });
+
+    group('run', () {
+      test('succeeds when the process exits with zero', () async {
+        final process = _FakeProcess()..exit.complete(0);
+        expect(
+          await AppUpdateService.run('ps', [], start: (_, _) async => process),
+          isTrue,
+        );
+      });
+
+      test('fails when the process exits with an error', () async {
+        final process = _FakeProcess()..exit.complete(1);
+        expect(
+          await AppUpdateService.run('ps', [], start: (_, _) async => process),
+          isFalse,
+        );
+      });
+
+      test('kills the process and fails after the timeout', () async {
+        final process = _FakeProcess();
+        expect(
+          await AppUpdateService.run(
+            'ps',
+            [],
+            timeout: const Duration(milliseconds: 10),
+            start: (_, _) async => process,
+          ),
+          isFalse,
+        );
+        expect(process.killed, isTrue);
+      });
+
+      test('fails when the process cannot be started', () async {
+        expect(
+          await AppUpdateService.run(
+            'ps',
+            [],
+            start: (_, _) => throw const ProcessException('ps', []),
+          ),
+          isFalse,
+        );
+      });
+    });
+
+    group('download location', () {
+      late Directory profile;
+      const packaged =
+          r'C:\Program Files\WindowsApps\de.wekode.mml_1.2.0.0_x64__abc123xyz\mml_admin.exe';
+
+      setUp(() async => profile = await Directory.systemTemp.createTemp());
+      tearDown(() => profile.delete(recursive: true));
+
+      test('uses the downloads of the user for a packaged app', () async {
+        final downloads = await Directory(
+          '${profile.path}${Platform.pathSeparator}Downloads',
+        ).create();
+
+        expect(
+          AppUpdateService.downloadLocation(packaged, {
+            'USERPROFILE': profile.path,
+          }).path,
+          downloads.path,
+        );
+      });
+
+      test('uses the temporary directory without downloads folder', () {
+        expect(
+          AppUpdateService.downloadLocation(packaged, {
+            'USERPROFILE': profile.path,
+          }).path,
+          Directory.systemTemp.path,
+        );
+        expect(
+          AppUpdateService.downloadLocation(packaged, {}).path,
+          Directory.systemTemp.path,
+        );
+      });
+
+      test('uses the temporary directory for an unpackaged app', () async {
+        await Directory(
+          '${profile.path}${Platform.pathSeparator}Downloads',
+        ).create();
+
+        expect(
+          AppUpdateService.downloadLocation(r'C:\Tools\mml_admin.exe', {
+            'USERPROFILE': profile.path,
+          }).path,
+          Directory.systemTemp.path,
+        );
+      });
+    });
+  });
+
+  test('deletes only leftover update folders', () async {
+    final location = await Directory.systemTemp.createTemp();
+    addTearDown(() => location.delete(recursive: true));
+    String child(String name) =>
+        '${location.path}${Platform.pathSeparator}$name';
+    final leftover = await Directory(child('mml_update_123')).create();
+    await File(
+      '${leftover.path}${Platform.pathSeparator}mml_admin.msix',
+    ).writeAsBytes([1]);
+    final other = await Directory(child('other')).create();
+    final file = await File(child('mml_update_file')).create();
+
+    await AppUpdateService.deleteUpdateFolders([
+      location,
+      Directory(child('missing')),
+    ]);
+
+    expect(await leftover.exists(), isFalse);
+    expect(await other.exists(), isTrue);
+    expect(await file.exists(), isTrue);
+  });
+}
+
+class _FakeProcess implements Process {
+  final exit = Completer<int>();
+  bool killed = false;
+
+  @override
+  Future<int> get exitCode => exit.future;
+
+  @override
+  Stream<List<int>> get stdout => const Stream.empty();
+
+  @override
+  Stream<List<int>> get stderr => const Stream.empty();
+
+  @override
+  bool kill([ProcessSignal signal = ProcessSignal.sigterm]) => killed = true;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
