@@ -47,21 +47,27 @@ class RecordsViewModel extends ChangeNotifier {
   /// Whether the server supports share links.
   bool isShareSupported = true;
 
-  static bool _isPicking = false;
+  /// Whether a file or folder picker is being opened or is open.
+  static final ValueNotifier<bool> isPicking = ValueNotifier(false);
 
-  /// Opens the file or folder picker [open] and returns its result.
+  /// Opens the file or folder picker [open] and returns its result. The app
+  /// shows the busy cursor until the picker is closed.
   ///
   /// Returns null without opening a picker while another picker is open.
   static Future<T?> pick<T>(Future<T?> Function() open) async {
-    if (_isPicking) {
+    if (isPicking.value) {
       return null;
     }
 
-    _isPicking = true;
+    isPicking.value = true;
     try {
+      await WidgetsBinding.instance.endOfFrame.timeout(
+        const Duration(milliseconds: 100),
+        onTimeout: () {},
+      );
       return await open();
     } finally {
-      _isPicking = false;
+      isPicking.value = false;
     }
   }
 

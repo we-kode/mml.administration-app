@@ -1,4 +1,4 @@
-import 'package:file_picker/file_picker.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_admin/components/async_list_view.dart';
@@ -54,26 +54,17 @@ class RecordsScreen extends StatelessWidget {
                   icon: const Icon(Symbols.drive_folder_upload),
                   onPressed: () async {
                     String? selected = await RecordsViewModel.pick(
-                      () => FilePicker.getDirectoryPath(
-                        dialogTitle: locales.uploadFolder,
-                        linuxOptions: const LinuxOptions(
-                          lockParentWindow: true,
-                        ),
+                      () => getDirectoryPath(
+                        confirmButtonText: locales.uploadFolder,
                       ),
                     );
-                    if (selected == null || !context.mounted) {
+                    if (selected == null) {
                       return false;
                     }
 
-                    await showDialog(
-                      barrierDismissible: false,
-                      context: context,
-                      builder: (BuildContext context) {
-                        return RecordUploadDialog(
-                          folderPath: selected,
-                          files: const [],
-                        );
-                      },
+                    await RecordUploadDialog.show(
+                      folderPath: selected,
+                      files: const [],
                     );
                     return true;
                   },
@@ -81,29 +72,26 @@ class RecordsScreen extends StatelessWidget {
                 ActionButton(
                   icon: const Icon(Symbols.file_upload),
                   onPressed: () async {
-                    List<PlatformFile>? selected = await RecordsViewModel.pick(
-                      () => FilePicker.pickFiles(
-                        type: FileType.custom,
-                        allowedExtensions: ['mp3'],
-                        dialogTitle: locales.uploadFiles,
+                    List<XFile>? selected = await RecordsViewModel.pick(
+                      () => openFiles(
+                        acceptedTypeGroups: const [
+                          XTypeGroup(
+                            label: 'MP3',
+                            extensions: ['mp3'],
+                            uniformTypeIdentifiers: ['public.mp3'],
+                            mimeTypes: ['audio/mpeg'],
+                          ),
+                        ],
+                        confirmButtonText: locales.uploadFiles,
                       ),
                     );
-
-                    if (selected == null ||
-                        selected.isEmpty ||
-                        !context.mounted) {
+                    if (selected == null || selected.isEmpty) {
                       return false;
                     }
 
-                    await showDialog(
-                      barrierDismissible: false,
-                      context: context,
-                      builder: (BuildContext context) {
-                        return RecordUploadDialog(
-                          folderPath: null,
-                          files: selected,
-                        );
-                      },
+                    await RecordUploadDialog.show(
+                      folderPath: null,
+                      files: selected.map((file) => file.path).toList(),
                     );
                     return true;
                   },
