@@ -2247,6 +2247,60 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Ein Link kann höchstens {limit} Aufnahmen enthalten. Wählen Sie weniger Aufnahmen oder einen kleineren Ordner aus und erstellen Sie bei Bedarf mehrere Links.'**
   String shareTooMany(int limit);
+
+  /// No description provided for @sessions.
+  ///
+  /// In de, this message translates to:
+  /// **'Angemeldete Geräte'**
+  String get sessions;
+
+  /// No description provided for @sessionThisDevice.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Gerät'**
+  String get sessionThisDevice;
+
+  /// No description provided for @sessionUnknownDevice.
+  ///
+  /// In de, this message translates to:
+  /// **'Unbekanntes Gerät'**
+  String get sessionUnknownDevice;
+
+  /// No description provided for @sessionSignedInAt.
+  ///
+  /// In de, this message translates to:
+  /// **'Angemeldet seit {date}'**
+  String sessionSignedInAt(String date);
+
+  /// No description provided for @sessionLastActivity.
+  ///
+  /// In de, this message translates to:
+  /// **'Zuletzt aktiv am {date}'**
+  String sessionLastActivity(String date);
+
+  /// No description provided for @sessionEnd.
+  ///
+  /// In de, this message translates to:
+  /// **'Sitzung beenden'**
+  String get sessionEnd;
+
+  /// No description provided for @sessionEndInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Sitzung wird beendet. Das Gerät wird spätestens abgemeldet, wenn seine Anmeldung das nächste Mal erneuert wird.'**
+  String get sessionEndInfo;
+
+  /// No description provided for @logoutAllDevices.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf allen Geräten abmelden'**
+  String get logoutAllDevices;
+
+  /// No description provided for @logoutAllDevicesInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Sitzungen einschließlich dieser werden beendet. Danach ist auf jedem Gerät eine neue Anmeldung nötig.'**
+  String get logoutAllDevicesInfo;
 }
 
 class _AppLocalizationsDelegate

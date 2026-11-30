@@ -356,5 +356,14 @@
   "shareSearchLinkRetention": "Keep after last opened",
   "shareUserSettingsAllowed": "Clients choose the link settings themselves",
   "shareUserSettingsInfo": "Off: the following settings apply to links of clients. On: clients choose validity and single-use link in the app themselves.",
-  "shareTooMany": "A link can contain {limit} records at most. Select fewer records or a smaller folder and create several links if needed."
+  "shareTooMany": "A link can contain {limit} records at most. Select fewer records or a smaller folder and create several links if needed.",
+  "sessions": "Signed-in devices",
+  "sessionThisDevice": "This device",
+  "sessionUnknownDevice": "Unknown device",
+  "sessionSignedInAt": "Signed in since {date}",
+  "sessionLastActivity": "Last active on {date}",
+  "sessionEnd": "End session",
+  "sessionEndInfo": "The session is ended. The device is signed out at the latest when its login is renewed next.",
+  "logoutAllDevices": "Sign out on all devices",
+  "logoutAllDevicesInfo": "All sessions including this one are ended. Afterwards every device has to sign in again."
 }

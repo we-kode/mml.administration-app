@@ -4,6 +4,7 @@ import 'package:mml_admin/components/vertical_spacer.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/view_models/settings/settings.dart';
 import 'package:mml_admin/views/settings/licenses.dart';
+import 'package:mml_admin/views/settings/sessions.dart';
 import 'package:mml_admin/views/settings/settings_compression.dart';
 import 'package:mml_admin/views/settings/share_links.dart';
 import 'package:mml_admin/views/settings/settings_share.dart';
@@ -67,6 +68,17 @@ class SettingsScreen extends StatelessWidget {
                       context: context,
                       builder: (BuildContext context) {
                         return const SettingsConnectionScreen();
+                      },
+                    ),
+                  ),
+                  ListTile(
+                    leading: const Icon(Symbols.devices),
+                    title: Text(vm.locales.sessions),
+                    onTap: () => showDialog(
+                      barrierDismissible: false,
+                      context: context,
+                      builder: (BuildContext context) {
+                        return const SessionsScreen();
                       },
                     ),
                   ),

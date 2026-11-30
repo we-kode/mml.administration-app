@@ -3,12 +3,14 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/models/model_list.dart';
+import 'package:mml_admin/models/session.dart';
 import 'package:mml_admin/models/user.dart';
 import 'package:mml_admin/services/api.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/services/secure_storage.dart';
 import 'package:mml_admin/view_models/login.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 /// Service that handles the admin user data of the server.
 class UserService {
@@ -96,6 +98,18 @@ class UserService {
     );
   }
 
+  /// Returns the description of this device and app sent with the login, e.g.
+  /// `Windows 11 Pro 10.0 (Build 26300) (windows) · 4.1.0`. It contains the
+  /// operating system, the app version and the storage namespace, but no
+  /// name of the device.
+  static Future<String> deviceInfo() async {
+    var version = (await PackageInfo.fromPlatform()).version;
+    var namespace = SecureStorageService.namespace;
+    return '${Platform.operatingSystemVersion.replaceAll('"', '')} '
+        '(${Platform.operatingSystem}) · $version'
+        '${namespace.isEmpty ? '' : ' · $namespace'}';
+  }
+
   /// Tries to login with the given [username] and [password].
   ///
   /// If the login is successfully the returned tokens gets persisted to the
@@ -111,6 +125,7 @@ class UserService {
         'scope': 'offline_access',
         'username': username,
         'password': password,
+        'device_info': await deviceInfo(),
       },
       options: Options(
         method: 'POST',
@@ -160,6 +175,34 @@ class UserService {
           RouterService.getInstance().navigatorKey.currentState!;
       state.pushReplacementNamed(LoginViewModel.route);
     }
+  }
+
+  /// Returns the active login sessions of the current admin.
+  Future<List<Session>> getSessions() async {
+    var response = await _apiService.request(
+      '/identity/user/sessions',
+      options: Options(method: 'GET'),
+    );
+
+    return List<Session>.from(
+      (response.data as List).map((e) => Session.fromJson(e)),
+    );
+  }
+
+  /// Ends the login session with the given [id] on the server.
+  Future<void> endSession(String id) async {
+    await _apiService.request(
+      '/identity/user/sessions/${Uri.encodeComponent(id)}',
+      options: Options(method: 'DELETE'),
+    );
+  }
+
+  /// Ends all login sessions of the current admin on the server.
+  Future<void> endAllSessions() async {
+    await _apiService.request(
+      '/identity/user/sessions/revokeAll',
+      options: Options(method: 'POST'),
+    );
   }
 
   /// Returns the current logged in [User] or null.

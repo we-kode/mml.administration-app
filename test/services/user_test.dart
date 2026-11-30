@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_admin/services/user.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -18,5 +21,20 @@ void main() {
       identical(service.refreshToken()..catchError((_) {}), first),
       isFalse,
     );
+  });
+
+  test('device info contains os and version but no device name', () async {
+    PackageInfo.setMockInitialValues(
+      appName: 'mml_admin',
+      packageName: 'de.wekode.mml_admin',
+      version: '4.1.0',
+      buildNumber: '1',
+      buildSignature: '',
+    );
+
+    var info = await UserService.deviceInfo();
+
+    expect(info, contains('(${Platform.operatingSystem}) · 4.1.0'));
+    expect(info, isNot(contains(Platform.localHostname)));
   });
 }

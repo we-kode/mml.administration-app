@@ -11,6 +11,12 @@ class SecureStorageService {
     wOptions: WindowsOptions(useBackwardCompatibility: true),
   );
 
+  /// Namespace that separates the persisted data of builds sharing one
+  /// storage location, set with `--dart-define=MML_STORAGE_NAMESPACE=<name>`.
+  static const String namespace = String.fromEnvironment(
+    'MML_STORAGE_NAMESPACE',
+  );
+
   /// Key under which the app key is persisted.
   static const String appKeyStorageKey = 'appKey';
 
@@ -54,9 +60,13 @@ class SecureStorageService {
     return _instance;
   }
 
+  /// Returns the given [key] within the configured [namespace].
+  static String namespaced(String key) =>
+      namespace.isEmpty ? key : '$namespace.$key';
+
   /// Returns the value persisted under the given [key].
   Future<String?> get(String key) async {
-    return await _storage.read(key: key);
+    return await _storage.read(key: namespaced(key));
   }
 
   /// Returns a boolean, that indicates whether a value is persisted under
@@ -67,11 +77,11 @@ class SecureStorageService {
 
   /// Stores the [value] under the given [key].
   Future<void> set(String key, String? value) async {
-    return await _storage.write(key: key, value: value);
+    return await _storage.write(key: namespaced(key), value: value);
   }
 
   /// Deletes the value under the given [key] from the secure storage.
   Future<void> delete(String key) async {
-    await _storage.delete(key: key);
+    await _storage.delete(key: namespaced(key));
   }
 }
