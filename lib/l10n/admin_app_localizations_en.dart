@@ -1131,6 +1131,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'The link can be opened for download only once.';
 
   @override
+  String get shareAllowListening => 'Allow listening in the browser';
+
+  @override
+  String get shareAllowListeningHint =>
+      'Recipients can listen to the records on the share page in the browser.';
+
+  @override
+  String get shareListening => 'Allow listening';
+
+  @override
   String get shareUseAsDefault =>
       'Use as default and do not ask again when sharing';
 

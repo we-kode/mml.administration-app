@@ -30,6 +30,7 @@ class ShareSettings {
     userOptions: ShareOptions(
       validForHours: json['userValidForHours'] as int? ?? 2160,
       singleUse: json['userSingleUse'] as bool? ?? true,
+      allowListening: json['userAllowListening'] as bool? ?? true,
     ),
     searchLinkRetentionDays:
         json['searchLinkRetentionDays'] as int? ??
@@ -41,6 +42,7 @@ class ShareSettings {
     'userSettingsAllowed': userSettingsAllowed,
     'userValidForHours': userOptions.validForHours,
     'userSingleUse': userOptions.singleUse,
+    'userAllowListening': userOptions.allowListening,
     'searchLinkRetentionDays': searchLinkRetentionDays,
   };
 }

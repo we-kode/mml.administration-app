@@ -1138,6 +1138,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Link kann nur einmal zum Herunterladen geöffnet werden.';
 
   @override
+  String get shareAllowListening => 'Anhören im Browser erlauben';
+
+  @override
+  String get shareAllowListeningHint =>
+      'Empfänger können die Aufnahmen auf der Share-Seite im Browser anhören.';
+
+  @override
+  String get shareListening => 'Anhören erlauben';
+
+  @override
   String get shareUseAsDefault =>
       'Als Standard verwenden und beim Teilen nicht mehr fragen';
 

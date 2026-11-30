@@ -2074,6 +2074,24 @@ abstract class AppLocalizations {
   /// **'Der Link kann nur einmal zum Herunterladen geöffnet werden.'**
   String get shareSingleUseHint;
 
+  /// No description provided for @shareAllowListening.
+  ///
+  /// In de, this message translates to:
+  /// **'Anhören im Browser erlauben'**
+  String get shareAllowListening;
+
+  /// No description provided for @shareAllowListeningHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Empfänger können die Aufnahmen auf der Share-Seite im Browser anhören.'**
+  String get shareAllowListeningHint;
+
+  /// No description provided for @shareListening.
+  ///
+  /// In de, this message translates to:
+  /// **'Anhören erlauben'**
+  String get shareListening;
+
   /// No description provided for @shareUseAsDefault.
   ///
   /// In de, this message translates to:
