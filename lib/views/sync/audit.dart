@@ -530,7 +530,12 @@ class _AuditTableState extends State<AuditTable> {
                       alignment: columns[i].numeric
                           ? Alignment.centerRight
                           : Alignment.centerLeft,
-                      child: columns[i].content(entry),
+                      // Keeps the tooltips of the cells apart, merged tooltips
+                      // break the accessibility tree on Windows.
+                      child: Semantics(
+                        container: true,
+                        child: columns[i].content(entry),
+                      ),
                     ),
                   ),
                 ),
