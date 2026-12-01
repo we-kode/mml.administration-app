@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/components/progress_indicator.dart';
+import 'package:mml_admin/services/storage.dart';
 import 'package:mml_admin/services/federation_events.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/router.dart';
@@ -60,6 +61,7 @@ class MainViewModel extends ChangeNotifier {
       var federationEvents = FederationEventService.getInstance();
       _federationEvents = federationEvents.events.listen(_onFederationEvent);
       federationEvents.connect();
+      StorageService.getInstance().start();
     }
     return Future<bool>.microtask(() async {
       return true;
@@ -70,6 +72,7 @@ class MainViewModel extends ChangeNotifier {
   void dispose() {
     _federationEvents?.cancel();
     FederationEventService.getInstance().close();
+    StorageService.getInstance().stop();
     syncUpdateAvailable.dispose();
     super.dispose();
   }

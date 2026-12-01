@@ -1,7 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:mml_admin/components/storage_warning_banner.dart';
 import 'package:mml_admin/components/vertical_spacer.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/models/storage_status.dart';
+import 'package:mml_admin/models/storage_usage.dart';
+import 'package:mml_admin/services/storage.dart';
 import 'package:mml_admin/view_models/settings/settings.dart';
 import 'package:mml_admin/views/settings/licenses.dart';
 import 'package:mml_admin/views/settings/sessions.dart';
@@ -196,6 +200,12 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     const Divider(),
                   ],
+                  ValueListenableBuilder<StorageStatus?>(
+                    valueListenable: StorageService.getInstance().status,
+                    builder: (context, status, _) => status == null
+                        ? const SizedBox.shrink()
+                        : _storageSection(context, vm, status),
+                  ),
                   verticalSpacer,
                   ListTile(
                     dense: true,
@@ -278,6 +288,97 @@ class SettingsScreen extends StatelessWidget {
         },
       ),
     );
+  }
+
+  Widget _storageSection(
+    BuildContext context,
+    SettingsViewModel vm,
+    StorageStatus status,
+  ) {
+    var colors = Theme.of(context).colorScheme;
+    return Column(
+      children: [
+        verticalSpacer,
+        ListTile(
+          dense: true,
+          visualDensity: const VisualDensity(vertical: -4),
+          title: Text(
+            vm.locales.storage,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+        ),
+        for (var storage in status.storages)
+          _storageTile(vm.locales, colors, storage, status),
+        ListTile(
+          leading: const Icon(Symbols.notification_important),
+          trailing: DropdownMenu(
+            inputDecorationTheme: InputDecorationTheme(isDense: true),
+            selectOnly: true,
+            dropdownMenuEntries: [
+              for (var percent in {
+                ...StorageStatus.thresholdChoices,
+                status.warningThresholdPercent,
+              }.toList()..sort())
+                DropdownMenuEntry(value: percent, label: '$percent %'),
+            ],
+            initialSelection: status.warningThresholdPercent,
+            onSelected: (value) {
+              if (value != null) {
+                vm.updateStorageThreshold(value);
+              }
+            },
+          ),
+          title: Text(vm.locales.storageWarningThreshold),
+          subtitle: Text(vm.locales.storageWarningThresholdInfo),
+        ),
+        const Divider(),
+      ],
+    );
+  }
+
+  Widget _storageTile(
+    AppLocalizations locales,
+    ColorScheme colors,
+    StorageUsage storage,
+    StorageStatus status,
+  ) {
+    var isFull = storage.usedPercent >= status.warningThresholdPercent;
+    return ListTile(
+      leading: Icon(
+        isFull
+            ? Symbols.warning
+            : storage.name == StorageUsage.records
+            ? Symbols.library_music
+            : Symbols.hard_drive,
+        color: isFull ? colors.error : null,
+      ),
+      title: Text(StorageWarningBanner.label(locales, storage)),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 4),
+          LinearProgressIndicator(
+            value: storage.usedPercent / 100,
+            color: isFull ? colors.error : null,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            locales.storageUsage(
+              _formatBytes(storage.usedBytes),
+              _formatBytes(storage.totalBytes),
+              storage.usedPercent.toStringAsFixed(1),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatBytes(int bytes) {
+    var gb = bytes / (1024 * 1024 * 1024);
+    return gb >= 1024
+        ? '${(gb / 1024).toStringAsFixed(2)} TB'
+        : '${gb.toStringAsFixed(1)} GB';
   }
 
   /// Returns the label of the audit log retention of [days].

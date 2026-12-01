@@ -1273,4 +1273,30 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get logoutAllDevicesInfo =>
       'Все сеансы, включая этот, будут завершены. После этого на каждом устройстве потребуется новый вход.';
+
+  @override
+  String get storage => 'Хранилище';
+
+  @override
+  String get storageRecords => 'Медиа';
+
+  @override
+  String get storageData => 'Сервер и база данных';
+
+  @override
+  String storageUsage(String used, String total, String percent) {
+    return 'Занято $used из $total ($percent %)';
+  }
+
+  @override
+  String get storageWarningThreshold => 'Предупреждать от';
+
+  @override
+  String get storageWarningThresholdInfo =>
+      'При таком заполнении показывается напоминание расширить хранилище.';
+
+  @override
+  String storageFull(String name, int percent) {
+    return 'Хранилище «$name» заполнено на $percent %. Пожалуйста, расширьте хранилище.';
+  }
 }

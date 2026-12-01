@@ -1272,4 +1272,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get logoutAllDevicesInfo =>
       'All sessions including this one are ended. Afterwards every device has to sign in again.';
+
+  @override
+  String get storage => 'Storage';
+
+  @override
+  String get storageRecords => 'Media';
+
+  @override
+  String get storageData => 'Server & database';
+
+  @override
+  String storageUsage(String used, String total, String percent) {
+    return '$used of $total used ($percent %)';
+  }
+
+  @override
+  String get storageWarningThreshold => 'Warn from';
+
+  @override
+  String get storageWarningThresholdInfo =>
+      'From this usage on a notice to extend the storage is shown.';
+
+  @override
+  String storageFull(String name, int percent) {
+    return 'Storage \"$name\" is $percent % full. Please extend the storage.';
+  }
 }

@@ -365,5 +365,12 @@
   "sessionEnd": "End session",
   "sessionEndInfo": "The session is ended. The device is signed out at the latest when its login is renewed next.",
   "logoutAllDevices": "Sign out on all devices",
-  "logoutAllDevicesInfo": "All sessions including this one are ended. Afterwards every device has to sign in again."
+  "logoutAllDevicesInfo": "All sessions including this one are ended. Afterwards every device has to sign in again.",
+  "storage": "Storage",
+  "storageRecords": "Media",
+  "storageData": "Server & database",
+  "storageUsage": "{used} of {total} used ({percent} %)",
+  "storageWarningThreshold": "Warn from",
+  "storageWarningThresholdInfo": "From this usage on a notice to extend the storage is shown.",
+  "storageFull": "Storage \"{name}\" is {percent} % full. Please extend the storage."
 }
