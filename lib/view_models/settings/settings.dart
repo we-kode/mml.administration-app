@@ -8,6 +8,7 @@ import 'package:mml_admin/services/sync.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/services/share.dart';
+import 'package:mml_admin/services/storage.dart';
 import 'package:mml_admin/services/user.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/view_models/change_password.dart';
@@ -61,6 +62,7 @@ class SettingsViewModel extends ChangeNotifier {
         instance = await SyncService.getInstance().get();
         auditRetentionDays = await FederationService.getInstance()
             .getAuditRetention();
+        await StorageService.getInstance().refresh();
       } catch (e) {
         // Catch all errors and do nothing, since handled by api service!
       }
@@ -91,6 +93,15 @@ class SettingsViewModel extends ChangeNotifier {
       // Catch all errors and do nothing, since handled by api service!
     }
     notifyListeners();
+  }
+
+  /// Sets the storage usage in [percent] from which the admin is warned.
+  Future<void> updateStorageThreshold(int percent) async {
+    try {
+      await StorageService.getInstance().setThreshold(percent);
+    } catch (e) {
+      // Catch all errors and do nothing, since handled by api service!
+    }
   }
 
   /// Clears the cache of the app.

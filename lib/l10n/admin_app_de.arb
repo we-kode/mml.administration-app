@@ -685,5 +685,35 @@
   "sessionEnd": "Sitzung beenden",
   "sessionEndInfo": "Die Sitzung wird beendet. Das Gerät wird spätestens abgemeldet, wenn seine Anmeldung das nächste Mal erneuert wird.",
   "logoutAllDevices": "Auf allen Geräten abmelden",
-  "logoutAllDevicesInfo": "Alle Sitzungen einschließlich dieser werden beendet. Danach ist auf jedem Gerät eine neue Anmeldung nötig."
+  "logoutAllDevicesInfo": "Alle Sitzungen einschließlich dieser werden beendet. Danach ist auf jedem Gerät eine neue Anmeldung nötig.",
+  "storage": "Speicher",
+  "storageRecords": "Medien",
+  "storageData": "Server & Datenbank",
+  "storageUsage": "{used} von {total} belegt ({percent} %)",
+  "@storageUsage": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "storageWarningThreshold": "Warnen ab",
+  "storageWarningThresholdInfo": "Ab dieser Belegung wird ein Hinweis angezeigt, den Speicher zu erweitern.",
+  "storageFull": "Speicher „{name}“ ist zu {percent} % belegt. Bitte den Speicher erweitern.",
+  "@storageFull": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  }
 }

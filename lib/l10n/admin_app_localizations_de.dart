@@ -1279,4 +1279,30 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get logoutAllDevicesInfo =>
       'Alle Sitzungen einschließlich dieser werden beendet. Danach ist auf jedem Gerät eine neue Anmeldung nötig.';
+
+  @override
+  String get storage => 'Speicher';
+
+  @override
+  String get storageRecords => 'Medien';
+
+  @override
+  String get storageData => 'Server & Datenbank';
+
+  @override
+  String storageUsage(String used, String total, String percent) {
+    return '$used von $total belegt ($percent %)';
+  }
+
+  @override
+  String get storageWarningThreshold => 'Warnen ab';
+
+  @override
+  String get storageWarningThresholdInfo =>
+      'Ab dieser Belegung wird ein Hinweis angezeigt, den Speicher zu erweitern.';
+
+  @override
+  String storageFull(String name, int percent) {
+    return 'Speicher „$name“ ist zu $percent % belegt. Bitte den Speicher erweitern.';
+  }
 }

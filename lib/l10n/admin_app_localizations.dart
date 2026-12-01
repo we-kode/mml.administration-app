@@ -2301,6 +2301,48 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Alle Sitzungen einschließlich dieser werden beendet. Danach ist auf jedem Gerät eine neue Anmeldung nötig.'**
   String get logoutAllDevicesInfo;
+
+  /// No description provided for @storage.
+  ///
+  /// In de, this message translates to:
+  /// **'Speicher'**
+  String get storage;
+
+  /// No description provided for @storageRecords.
+  ///
+  /// In de, this message translates to:
+  /// **'Medien'**
+  String get storageRecords;
+
+  /// No description provided for @storageData.
+  ///
+  /// In de, this message translates to:
+  /// **'Server & Datenbank'**
+  String get storageData;
+
+  /// No description provided for @storageUsage.
+  ///
+  /// In de, this message translates to:
+  /// **'{used} von {total} belegt ({percent} %)'**
+  String storageUsage(String used, String total, String percent);
+
+  /// No description provided for @storageWarningThreshold.
+  ///
+  /// In de, this message translates to:
+  /// **'Warnen ab'**
+  String get storageWarningThreshold;
+
+  /// No description provided for @storageWarningThresholdInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Ab dieser Belegung wird ein Hinweis angezeigt, den Speicher zu erweitern.'**
+  String get storageWarningThresholdInfo;
+
+  /// No description provided for @storageFull.
+  ///
+  /// In de, this message translates to:
+  /// **'Speicher „{name}“ ist zu {percent} % belegt. Bitte den Speicher erweitern.'**
+  String storageFull(String name, int percent);
 }
 
 class _AppLocalizationsDelegate

@@ -12,6 +12,7 @@ import 'package:mml_admin/components/lazy_list_loader.dart';
 import 'package:mml_admin/components/list_subfilter_view.dart';
 import 'package:mml_admin/components/measure_size.dart';
 import 'package:mml_admin/components/sliver_offset_list.dart';
+import 'package:mml_admin/components/storage_warning_banner.dart';
 import 'package:mml_admin/components/progress_indicator.dart';
 import 'package:mml_admin/components/vertical_spacer.dart';
 import 'package:mml_admin/models/model_base.dart';
@@ -300,6 +301,7 @@ class _AsyncListViewState extends State<AsyncListView> {
           children: [
             // List header with filter and action buttons.
             _createListHeaderWidget(),
+            const StorageWarningBanner(),
 
             // List, loading indicator or no data widget.
             Expanded(
