@@ -23,6 +23,7 @@ class StorageService {
   final ValueNotifier<StorageStatus?> status = ValueNotifier(null);
 
   Timer? _timer;
+  int _session = 0;
 
   /// Private constructor of the service.
   StorageService._();
@@ -32,28 +33,37 @@ class StorageService {
     return _instance;
   }
 
-  /// Loads the usage now and then periodically until [stop] is called.
+  /// Forgets the usage of the last session, loads it now and then
+  /// periodically until [stop] is called.
   void start() {
     _timer?.cancel();
+    _session++;
+    status.value = null;
     _timer = Timer.periodic(refreshInterval, (_) => refresh());
     refresh();
   }
 
-  /// Stops the periodic loading and forgets the last usage.
+  /// Stops the periodic loading. Requests still running are ignored. Does not
+  /// notify listeners, so it can be called while widgets are disposed.
   void stop() {
     _timer?.cancel();
     _timer = null;
-    status.value = null;
+    _session++;
   }
 
   /// Loads the usage of the storages. Servers without storage usage answer
   /// with another format, then the usage is null.
   Future<void> refresh() async {
+    var session = _session;
     try {
       var response = await _apiService.request(
         '/media/settings/storage',
         options: Options(method: 'GET'),
       );
+      if (session != _session) {
+        return;
+      }
+
       status.value = response.data is Map<String, dynamic>
           ? StorageStatus.fromJson(response.data)
           : null;
