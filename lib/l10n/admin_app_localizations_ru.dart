@@ -513,7 +513,8 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get assignAndRemove => 'Gruppen übernehmen und löschen.';
+  String get assignAndRemove =>
+      'Перенести группы и избранное, а затем удалить.';
 
   @override
   String get peers => 'Экземпляры';
@@ -1299,4 +1300,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String storageFull(String name, int percent) {
     return 'Хранилище «$name» заполнено на $percent %. Пожалуйста, расширьте хранилище.';
   }
+
+  @override
+  String get assignAndRemoveConfirmation =>
+      'Группы и сохранённое на сервере избранное будут перенесены на новое устройство. Затем старое устройство будет удалено. Продолжить?';
+
+  @override
+  String get favoritesTransferFailed =>
+      'Не удалось перенести избранное. Старое устройство не удалено.';
 }

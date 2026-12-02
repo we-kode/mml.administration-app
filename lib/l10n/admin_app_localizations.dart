@@ -1051,7 +1051,7 @@ abstract class AppLocalizations {
   /// No description provided for @assignAndRemove.
   ///
   /// In de, this message translates to:
-  /// **'Gruppen übernehmen und löschen.'**
+  /// **'Gruppen und Favoriten übernehmen und löschen.'**
   String get assignAndRemove;
 
   /// No description provided for @peers.
@@ -2343,6 +2343,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Speicher „{name}“ ist zu {percent} % belegt. Bitte den Speicher erweitern.'**
   String storageFull(String name, int percent);
+
+  /// No description provided for @assignAndRemoveConfirmation.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppen und auf dem Server gesicherte Favoriten werden für das neue Gerät übernommen. Danach wird das alte Gerät gelöscht. Fortfahren?'**
+  String get assignAndRemoveConfirmation;
+
+  /// No description provided for @favoritesTransferFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Favoriten konnten nicht übertragen werden. Das alte Gerät wurde nicht gelöscht.'**
+  String get favoritesTransferFailed;
 }
 
 class _AppLocalizationsDelegate

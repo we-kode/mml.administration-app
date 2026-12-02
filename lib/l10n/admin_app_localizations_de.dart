@@ -517,7 +517,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get assignAndRemove => 'Gruppen übernehmen und löschen.';
+  String get assignAndRemove => 'Gruppen und Favoriten übernehmen und löschen.';
 
   @override
   String get peers => 'Instanzen';
@@ -1305,4 +1305,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String storageFull(String name, int percent) {
     return 'Speicher „$name“ ist zu $percent % belegt. Bitte den Speicher erweitern.';
   }
+
+  @override
+  String get assignAndRemoveConfirmation =>
+      'Gruppen und auf dem Server gesicherte Favoriten werden für das neue Gerät übernommen. Danach wird das alte Gerät gelöscht. Fortfahren?';
+
+  @override
+  String get favoritesTransferFailed =>
+      'Favoriten konnten nicht übertragen werden. Das alte Gerät wurde nicht gelöscht.';
 }

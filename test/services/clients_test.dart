@@ -29,8 +29,73 @@ class _Api extends Fake implements ApiService {
   }
 }
 
+/// Api, which records the requested paths and fails the transfer with [transferStatus].
+class _TransferApi extends Fake implements ApiService {
+  final int? transferStatus;
+  final List<String> paths = [];
+
+  _TransferApi([this.transferStatus]);
+
+  @override
+  Future<Response<T>> request<T>(
+    String path, {
+    data,
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+    Options? options,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    paths.add(path);
+    final requestOptions = RequestOptions(path: path);
+    if (path == '/media/favorite/transfer' && transferStatus != null) {
+      throw DioException(
+        requestOptions: requestOptions,
+        response: Response(
+          requestOptions: requestOptions,
+          statusCode: transferStatus,
+        ),
+      );
+    }
+
+    return Response(requestOptions: requestOptions, statusCode: 200);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('assuming a client', () {
+    test('transfers the favorites before the old client is deleted', () async {
+      final api = _TransferApi();
+
+      await ClientService.withApi(api).transferFavoritesAndDelete('old', 'new');
+
+      expect(api.paths, [
+        '/media/favorite/transfer',
+        '/identity/client/deleteList',
+      ]);
+    });
+
+    test('keeps the old client, if the transfer fails', () async {
+      final api = _TransferApi(500);
+
+      await expectLater(
+        ClientService.withApi(api).transferFavoritesAndDelete('old', 'new'),
+        throwsA(isA<DioException>()),
+      );
+
+      expect(api.paths, ['/media/favorite/transfer']);
+    });
+
+    test('deletes the old client on servers without favorites', () async {
+      final api = _TransferApi(404);
+
+      await ClientService.withApi(api).transferFavoritesAndDelete('old', 'new');
+
+      expect(api.paths.last, '/identity/client/deleteList');
+    });
+  });
 
   setUp(() {
     FlutterSecureStorage.setMockInitialValues({
