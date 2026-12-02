@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mml_admin/models/client.dart';
@@ -75,6 +77,33 @@ class ClientService {
       data: clientIds,
       options: Options(method: 'POST', contentType: Headers.jsonContentType),
     );
+  }
+
+  /// Copies the favorites, which the client [sourceClientId] backed up on the
+  /// server, to the client [targetClientId] and deletes the source client
+  /// afterwards. The source client is kept, if the transfer fails.
+  ///
+  /// Servers without favorites are skipped, because they store none.
+  Future<void> transferFavoritesAndDelete(
+    String sourceClientId,
+    String targetClientId,
+  ) async {
+    try {
+      await _apiService.request(
+        '/media/favorite/transfer',
+        data: {
+          'sourceClientId': sourceClientId,
+          'targetClientId': targetClientId,
+        },
+        options: Options(method: 'POST', contentType: Headers.jsonContentType),
+      );
+    } on DioException catch (e) {
+      if (e.response?.statusCode != HttpStatus.notFound) {
+        rethrow;
+      }
+    }
+
+    await deleteClients([sourceClientId]);
   }
 
   /// Updates the given [Client] on the server.
