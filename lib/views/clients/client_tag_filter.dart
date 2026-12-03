@@ -73,7 +73,7 @@ class ClientTagFilterView extends ListSubfilterView {
   Widget _createTagFilter(String label, IconData icon, BuildContext context) {
     return Chip(
       side: BorderSide.none,
-      backgroundColor: Theme.of(context).colorScheme.outlineVariant,
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
       label: Text(label),
       avatar: Icon(icon, color: Theme.of(context).colorScheme.onSurfaceVariant),
     );
@@ -90,16 +90,14 @@ class ClientTagFilterView extends ListSubfilterView {
     return Consumer<ClientTagFilterViewModel>(
       builder: (context, vm, child) {
         final isActive = vm.tagFilter.isNotEmpty(identifier);
-        final brightness = Theme.of(context).brightness;
-        final isDarkMode = brightness == Brightness.dark;
-        var activeColor = isDarkMode ? Colors.black54 : Colors.white;
+        final activeColor = Theme.of(context).colorScheme.onPrimaryContainer;
         return InputChip(
           label: Text(label),
           labelStyle: isActive ? TextStyle(color: activeColor) : null,
           side: BorderSide.none,
           backgroundColor: isActive
-              ? Theme.of(context).colorScheme.secondary
-              : Theme.of(context).colorScheme.outlineVariant,
+              ? Theme.of(context).colorScheme.primaryContainer
+              : Theme.of(context).colorScheme.surfaceContainerHighest,
           avatar: Icon(
             icon,
             color: isActive

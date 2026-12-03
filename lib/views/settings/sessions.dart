@@ -39,46 +39,49 @@ class SessionsScreen extends StatelessWidget {
                   builder: (context, vm, _) {
                     return ListView(
                       shrinkWrap: true,
-                      children: [
-                        for (var session in vm.sessions)
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            leading: Icon(
-                              session.isCurrent
-                                  ? Symbols.computer
-                                  : Symbols.devices,
-                            ),
-                            title: Row(
-                              children: [
-                                Flexible(
-                                  child: Tooltip(
-                                    message:
-                                        session.deviceInfo ??
-                                        locales.sessionUnknownDevice,
-                                    child: Text(
-                                      session.deviceInfo ??
+                      children: ListTile.divideTiles(
+                        context: context,
+                        tiles: [
+                          for (var session in vm.sessions)
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: Icon(
+                                session.isCurrent
+                                    ? Symbols.computer
+                                    : Symbols.devices,
+                              ),
+                              title: Row(
+                                children: [
+                                  Flexible(
+                                    child: Tooltip(
+                                      message:
+                                          session.deviceInfo ??
                                           locales.sessionUnknownDevice,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
+                                      child: Text(
+                                        session.deviceInfo ??
+                                            locales.sessionUnknownDevice,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                if (session.isCurrent)
-                                  Text(' · ${locales.sessionThisDevice}'),
-                              ],
+                                  if (session.isCurrent)
+                                    Text(' · ${locales.sessionThisDevice}'),
+                                ],
+                              ),
+                              subtitle: Text(
+                                '${locales.sessionSignedInAt(date(session.createdAt))}\n'
+                                '${locales.sessionLastActivity(date(session.lastActivity))}',
+                              ),
+                              isThreeLine: true,
+                              trailing: IconButton(
+                                icon: const Icon(Symbols.logout),
+                                tooltip: locales.sessionEnd,
+                                onPressed: () => vm.end(context, session),
+                              ),
                             ),
-                            subtitle: Text(
-                              '${locales.sessionSignedInAt(date(session.createdAt))}\n'
-                              '${locales.sessionLastActivity(date(session.lastActivity))}',
-                            ),
-                            isThreeLine: true,
-                            trailing: IconButton(
-                              icon: const Icon(Symbols.logout),
-                              tooltip: locales.sessionEnd,
-                              onPressed: () => vm.end(context, session),
-                            ),
-                          ),
-                      ],
+                        ],
+                      ).toList(),
                     );
                   },
                 );

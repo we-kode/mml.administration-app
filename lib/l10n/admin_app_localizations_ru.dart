@@ -304,10 +304,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get editBitrates => 'Редактировать битрейты';
 
   @override
-  String get bitrates => 'Bitraten';
+  String get bitrates => 'Битрейты';
 
   @override
-  String get bitrate => 'Bitrate';
+  String get bitrate => 'Битрейт';
 
   @override
   String get info => 'Инфо';
@@ -1308,4 +1308,67 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get favoritesTransferFailed =>
       'Не удалось перенести избранное. Старое устройство не удалено.';
+
+  @override
+  String get themeMode => 'Режим';
+
+  @override
+  String get themeSystem => 'Системный';
+
+  @override
+  String get themeLight => 'Светлый';
+
+  @override
+  String get themeDark => 'Тёмный';
+
+  @override
+  String get colors => 'Цвета';
+
+  @override
+  String get paletteWekode => 'Стандартные';
+
+  @override
+  String get paletteSystem => 'Системные цвета';
+
+  @override
+  String get paletteOcean => 'Океан';
+
+  @override
+  String get paletteForest => 'Лес';
+
+  @override
+  String get paletteViolet => 'Фиолетовый';
+
+  @override
+  String get paletteCoral => 'Коралловый';
+
+  @override
+  String get paletteAmber => 'Янтарный';
+
+  @override
+  String get paletteRose => 'Розовый';
+
+  @override
+  String get languageSystem => 'Язык системы';
+
+  @override
+  String get display => 'Оформление';
+
+  @override
+  String get paletteSky => 'Небо';
+
+  @override
+  String get paletteIndigo => 'Индиго';
+
+  @override
+  String get paletteOlive => 'Оливковый';
+
+  @override
+  String get paletteSun => 'Солнце';
+
+  @override
+  String get paletteGraphite => 'Графит';
+
+  @override
+  String get paletteCocoa => 'Какао';
 }

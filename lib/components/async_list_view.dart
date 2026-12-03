@@ -486,7 +486,12 @@ class _AsyncListViewState extends State<AsyncListView> {
                       side: BorderSide.none,
                       backgroundColor: Theme.of(
                         context,
-                      ).colorScheme.outlineVariant,
+                      ).colorScheme.secondaryContainer,
+                      labelStyle: TextStyle(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSecondaryContainer,
+                      ),
                       label: Text(widget.navState!.path!),
                     ),
                 ],
@@ -930,7 +935,7 @@ class _AsyncListViewState extends State<AsyncListView> {
   }
 
   Widget _groupChip(ModelBase item, String group) {
-    final color = Theme.of(context).colorScheme.outlineVariant;
+    final colors = Theme.of(context).colorScheme;
     final filter = widget.subfilter == null || _isInMultiSelectMode
         ? null
         : item.getGroupFilter();
@@ -938,13 +943,15 @@ class _AsyncListViewState extends State<AsyncListView> {
     return filter == null
         ? Chip(
             side: BorderSide.none,
-            backgroundColor: color,
+            backgroundColor: colors.secondaryContainer,
+            labelStyle: TextStyle(color: colors.onSecondaryContainer),
             label: Text(group),
           )
         : ActionChip(
             mouseCursor: SystemMouseCursors.click,
             side: BorderSide.none,
-            backgroundColor: color,
+            backgroundColor: colors.secondaryContainer,
+            labelStyle: TextStyle(color: colors.onSecondaryContainer),
             label: Text(group),
             onPressed: () => _selectGroup(filter),
           );
@@ -1105,7 +1112,7 @@ class _AsyncListViewState extends State<AsyncListView> {
               width: 200,
               height: 15,
               decoration: BoxDecoration(
-                color: Colors.black,
+                color: Theme.of(context).colorScheme.onSurface,
                 borderRadius: BorderRadius.circular(5),
               ),
             ),

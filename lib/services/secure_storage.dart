@@ -52,6 +52,15 @@ class SecureStorageService {
   /// the defaults without asking.
   static const String shareUseDefaultsStorageKey = 'shareUseDefaults';
 
+  /// Key under which the theme mode chosen by the user is stored.
+  static const String themeModeStorageKey = 'themeMode';
+
+  /// Key under which the color palette chosen by the user is stored.
+  static const String colorPaletteStorageKey = 'colorPalette';
+
+  /// Key under which the language chosen by the user is stored.
+  static const String languageStorageKey = 'language';
+
   /// Private constructor of the service.
   SecureStorageService._();
 

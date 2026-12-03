@@ -52,7 +52,6 @@ class MainScreen extends StatelessWidget {
                     children: [
                       Consumer<MainViewModel>(
                         builder: (context, vm, _) {
-                          var theme = Theme.of(context);
                           return NavigationRail(
                             selectedIndex: vm.selectedIndex,
                             onDestinationSelected: (int index) {
@@ -63,9 +62,6 @@ class MainScreen extends StatelessWidget {
                               vm.loadPage();
                             },
                             labelType: NavigationRailLabelType.all,
-                            selectedLabelTextStyle: TextStyle(
-                              color: theme.colorScheme.secondary,
-                            ),
                             destinations: [
                               _navItem(Symbols.music_note, vm.locales.records),
                               _navItem(Symbols.sensors, vm.locales.livestreams),
@@ -131,6 +127,10 @@ class MainScreen extends StatelessWidget {
   /// Returns a new navigation rail destination with the given
   /// [label] and [icon].
   NavigationRailDestination _navItem(IconData icon, String label) {
-    return NavigationRailDestination(icon: Icon(icon), label: Text(label));
+    return NavigationRailDestination(
+      icon: Icon(icon),
+      selectedIcon: Icon(icon, fill: 1),
+      label: Text(label),
+    );
   }
 }

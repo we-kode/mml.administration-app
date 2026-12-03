@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/lib_color_schemes.g.dart';
+import 'package:mml_admin/models/app_language.dart';
+import 'package:mml_admin/services/appearance.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'services/router.dart';
 import 'package:mml_admin/view_models/records/overview.dart';
@@ -48,6 +49,14 @@ class AdminApp extends StatelessWidget {
   /// Creates the app with the necessary configurations.
   @override
   Widget build(BuildContext context) {
+    final appearance = AppearanceService.getInstance();
+    return ListenableBuilder(
+      listenable: appearance,
+      builder: (context, _) => _buildApp(appearance),
+    );
+  }
+
+  Widget _buildApp(AppearanceService appearance) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
 
@@ -60,9 +69,10 @@ class AdminApp extends StatelessWidget {
       scrollBehavior: MMLAdminScrollBehavior(),
 
       // Configure theme data.
-      theme: ThemeData(colorScheme: lightColorScheme, useMaterial3: true),
-      darkTheme: ThemeData(colorScheme: darkColorScheme, useMaterial3: true),
-      themeMode: ThemeMode.system,
+      theme: appearance.theme(Brightness.light),
+      darkTheme: appearance.theme(Brightness.dark),
+      themeMode: appearance.themeMode,
+      locale: appearance.language.locale,
 
       // Configure the main navigator of the app.
       navigatorKey: RouterService.getInstance().navigatorKey,
@@ -76,11 +86,7 @@ class AdminApp extends StatelessWidget {
       ],
 
       builder: buildRoot,
-      supportedLocales: const [
-        Locale('en', ''),
-        Locale('de', ''),
-        Locale('ru', ''),
-      ],
+      supportedLocales: AppLanguage.supportedLocales,
     );
   }
 }

@@ -129,9 +129,7 @@ class RecordTagFilter extends ListSubfilterView {
             identifier == ID3TagFilters.date &&
             (filter as ID3TagFilter).isGrouped;
         final isActive = vm.tagFilter.isNotEmpty(identifier);
-        final brightness = Theme.of(context).brightness;
-        final isDarkMode = brightness == Brightness.dark;
-        var activeColor = isDarkMode ? Colors.black54 : Colors.white;
+        final activeColor = Theme.of(context).colorScheme.onPrimaryContainer;
         return isFolderView
             ? Container()
             : InputChip(
@@ -139,8 +137,8 @@ class RecordTagFilter extends ListSubfilterView {
                 label: Text(label),
                 labelStyle: isActive ? TextStyle(color: activeColor) : null,
                 backgroundColor: isActive
-                    ? Theme.of(context).colorScheme.secondary
-                    : Theme.of(context).colorScheme.outlineVariant,
+                    ? Theme.of(context).colorScheme.primaryContainer
+                    : Theme.of(context).colorScheme.surfaceContainerHighest,
                 avatar: Icon(
                   icon,
                   color: isActive

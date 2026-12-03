@@ -233,7 +233,9 @@ class _AsyncSelectListDialogState extends State<AsyncSelectListDialog> {
         _onItemChecked(index);
       },
       value: _selectedValues.contains(item.getIdentifier()) || isOnlyInitial,
-      activeColor: isOnlyInitial ? Colors.grey : null,
+      activeColor: isOnlyInitial
+          ? Theme.of(context).colorScheme.onSurfaceVariant
+          : null,
     );
 
     return ListTile(
@@ -259,7 +261,7 @@ class _AsyncSelectListDialogState extends State<AsyncSelectListDialog> {
               width: 200,
               height: 15,
               decoration: BoxDecoration(
-                color: Colors.black,
+                color: Theme.of(context).colorScheme.onSurface,
                 borderRadius: BorderRadius.circular(5),
               ),
             ),

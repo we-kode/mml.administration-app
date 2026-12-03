@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
 import 'package:intl/intl_standalone.dart';
 import 'package:mml_admin/manager/image_cache_manager.dart';
+import 'package:mml_admin/services/appearance.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/view_models/settings/settings.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -31,18 +31,18 @@ class MMLHttpOverrides extends HttpOverrides {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await findSystemLocale();
-
-  var systemLocale = Locale(Intl.systemLocale);
-  var locale = AppLocalizations.delegate.isSupported(systemLocale)
-      ? systemLocale
-      : AppLocalizations.supportedLocales.first;
-
-  var appLocales = await AppLocalizations.delegate.load(locale);
+  final appearance = AppearanceService.getInstance();
+  await appearance.init();
 
   const windowSize = Size(1600, 900);
   final window = WindowManager.instance.getCurrent();
   if (window != null) {
-    window.title = appLocales.appTitle;
+    Future<void> updateTitle() async =>
+        window.title = (await AppLocalizations.delegate.load(
+          appearance.resolvedLocale,
+        )).appTitle;
+    await updateTitle();
+    appearance.addListener(updateTitle);
     window.minimumSize = windowSize.toNative();
     window.setSize(windowSize.toNative(), false);
     window.center();
