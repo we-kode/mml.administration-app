@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mml_admin/models/app_update_status.dart';
 import 'package:mml_admin/services/app_update.dart';
+import 'package:mml_admin/types/app_update_status.dart';
 import 'package:mml_admin/view_models/app_update.dart';
 import 'package:mml_admin/view_models/main.dart';
 

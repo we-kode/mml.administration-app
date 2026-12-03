@@ -1,9 +1,9 @@
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/lib_color_schemes.g.dart';
-import 'package:mml_admin/models/app_language.dart';
-import 'package:mml_admin/models/color_palette.dart';
 import 'package:mml_admin/services/secure_storage.dart';
+import 'package:mml_admin/types/app_language.dart';
+import 'package:mml_admin/types/color_palette.dart';
 
 /// Service that holds the theme mode, the color palette and the language
 /// chosen by the user and notifies the app, when they change.

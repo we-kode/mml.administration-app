@@ -475,6 +475,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get inactive => 'Inaktiv';
 
   @override
+  String get clientOnline => 'Online';
+
+  @override
+  String get clientListening => 'Hört gerade';
+
+  @override
   String get cacheSettings => 'Speicherverwaltung';
 
   @override
@@ -1376,4 +1382,295 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get paletteCocoa => 'Kakao';
+
+  @override
+  String get statistics => 'Statistik';
+
+  @override
+  String get statisticsDisabled =>
+      'Statistik ist deaktiviert – in den Einstellungen aktivieren';
+
+  @override
+  String get statisticsEnabled => 'Hörstatistik erfassen';
+
+  @override
+  String get statisticsEnabledInfo =>
+      'Nur anonyme Zähler pro Tag, ohne Zuordnung zu Geräten.';
+
+  @override
+  String get statisticsRetentionDays => 'Tagesgenaue Statistik aufbewahren';
+
+  @override
+  String get statisticsRetentionDaysInfo =>
+      'Danach bleiben nur die Summen pro Jahr.';
+
+  @override
+  String get statisticsYears => 'Jahresstatistik aufbewahren';
+
+  @override
+  String daysCount(int count) {
+    return '$count Tage';
+  }
+
+  @override
+  String yearsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Jahre',
+      one: '1 Jahr',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get periodCustom => 'Zeitraum';
+
+  @override
+  String get periodYears => 'Jahre';
+
+  @override
+  String get kpiPlays => 'Wiedergaben';
+
+  @override
+  String get kpiListeningTime => 'Hördauer';
+
+  @override
+  String get kpiAveragePlay => 'Ø pro Wiedergabe';
+
+  @override
+  String get kpiCompleted => 'Bis zum Ende gehört';
+
+  @override
+  String get kpiSkipped => 'Übersprungen';
+
+  @override
+  String get kpiListeners => 'Ø Hörer pro Tag';
+
+  @override
+  String get kpiDistinctRecords => 'Verschiedene Aufnahmen';
+
+  @override
+  String get kpiCoverage => 'Katalog gehört';
+
+  @override
+  String get kpiLivestreamTime => 'Livestream-Hördauer';
+
+  @override
+  String get kpiOnlineNow => 'Gerade online';
+
+  @override
+  String kpiListeningNow(int count) {
+    return '$count hören gerade';
+  }
+
+  @override
+  String comparedToPrevious(String change) {
+    return '$change zum Vorzeitraum';
+  }
+
+  @override
+  String get timeline => 'Verlauf';
+
+  @override
+  String get topLists => 'Top 10';
+
+  @override
+  String get artists => 'Interpreten';
+
+  @override
+  String get albums => 'Alben';
+
+  @override
+  String get genres => 'Genres';
+
+  @override
+  String get languages => 'Sprachen';
+
+  @override
+  String get similarTitles => 'Ähnliche Titel';
+
+  @override
+  String get metricListeners => 'Ø Hörer';
+
+  @override
+  String get peakTimes => 'Hörzeiten';
+
+  @override
+  String get layoutWeekdayHour => 'Wochentag × Stunde';
+
+  @override
+  String get layoutMonthWeekday => 'Monat × Wochentag';
+
+  @override
+  String get layoutYearMonth => 'Jahr × Monat';
+
+  @override
+  String get unplayedRecords => 'Nie gehört';
+
+  @override
+  String get deletedEntry => 'Unbekannt';
+
+  @override
+  String variantsCount(int count) {
+    return '$count Versionen';
+  }
+
+  @override
+  String get statisticsEmpty => 'In diesem Zeitraum wurde noch nichts gehört.';
+
+  @override
+  String get export => 'Exportieren';
+
+  @override
+  String get exportPdf => 'PDF-Bericht';
+
+  @override
+  String get exportCsv => 'CSV (Excel)';
+
+  @override
+  String get exportSaved => 'Bericht gespeichert';
+
+  @override
+  String get loadMore => 'Mehr laden';
+
+  @override
+  String heatmapCell(String plays, String time, String listeners) {
+    return '$plays Wiedergaben · $time · Ø $listeners Hörer';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, String minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String durationMinutesSeconds(String minutes, String seconds) {
+    return '$minutes:$seconds min';
+  }
+
+  @override
+  String get statisticsPrivacy =>
+      'Anonyme Zähler ohne Bezug zu einzelnen Geräten.';
+
+  @override
+  String get legendLess => 'weniger';
+
+  @override
+  String get legendMore => 'mehr';
+
+  @override
+  String get metricSkipRate => 'Abbruchquote';
+
+  @override
+  String skipRateHint(int count) {
+    return 'Nur Einträge mit mindestens $count Wiedergaben.';
+  }
+
+  @override
+  String skipRateValue(String rate) {
+    return '$rate übersprungen';
+  }
+
+  @override
+  String get trendsTitle => 'Aufsteiger und Absteiger';
+
+  @override
+  String get trendsRising => 'Aufsteiger';
+
+  @override
+  String get trendsFalling => 'Absteiger';
+
+  @override
+  String get trendsNone => 'Keine Veränderung zum Vorzeitraum.';
+
+  @override
+  String trendPlays(String plays, String previous) {
+    return '$plays statt $previous';
+  }
+
+  @override
+  String get discoveredTitle => 'Neu entdeckt';
+
+  @override
+  String get discoveredHint =>
+      'Aufnahmen, die in diesem Zeitraum zum ersten Mal gehört wurden.';
+
+  @override
+  String get discoveredUnknown =>
+      'Vor diesem Zeitraum gibt es noch keine Statistik.';
+
+  @override
+  String get kpiTopTenShare => 'Anteil der Top 10';
+
+  @override
+  String get kpiTopTenShareNote => 'der Wiedergaben';
+
+  @override
+  String get kpiLivestreamAverage => 'Ø pro Livestream';
+
+  @override
+  String get genreTrendTitle => 'Genre-Verlauf';
+
+  @override
+  String genreTrendHint(String bucket) {
+    return 'Anteil an allen Wiedergaben pro $bucket.';
+  }
+
+  @override
+  String get bucketWeek => 'Woche';
+
+  @override
+  String get bucketMonth => 'Monat';
+
+  @override
+  String get bucketYear => 'Jahr';
+
+  @override
+  String get kpiOnlineNowInfo =>
+      'Geräte, die gerade mit dem Server verbunden sind, und wie viele davon gerade etwas abspielen.';
+
+  @override
+  String get kpiPlaysInfo =>
+      'Wie oft Aufnahmen mindestens 10 Sekunden lang gestreamt wurden. Offline-Playlists zählen nicht.';
+
+  @override
+  String get kpiListeningTimeInfo =>
+      'Gesamte Zeit, in der Aufnahmen gehört wurden.';
+
+  @override
+  String get kpiAveragePlayInfo =>
+      'Durchschnittliche Hördauer einer Wiedergabe.';
+
+  @override
+  String get kpiCompletedInfo =>
+      'Anteil der Wiedergaben, die bis zum Ende der Aufnahme liefen.';
+
+  @override
+  String get kpiSkippedInfo =>
+      'Anteil der Wiedergaben, die zum nächsten Titel übersprungen wurden.';
+
+  @override
+  String get kpiListenersInfo =>
+      'Durchschnittliche Zahl verschiedener Geräte pro Tag, die etwas gehört haben.';
+
+  @override
+  String get kpiDistinctRecordsInfo =>
+      'Wie viele verschiedene Aufnahmen gehört wurden und welcher Anteil des Katalogs das ist.';
+
+  @override
+  String get kpiLivestreamTimeInfo =>
+      'Gesamte Zeit, in der Livestreams gehört wurden.';
+
+  @override
+  String get kpiLivestreamAverageInfo =>
+      'Wie lange ein Livestream nach dem Start im Durchschnitt gehört wurde.';
+
+  @override
+  String get kpiTopTenShareInfo =>
+      'Anteil der Wiedergaben, der auf die zehn meistgehörten Aufnahmen entfällt. Hoch heißt: Es wird immer dasselbe gehört.';
+
+  @override
+  String get kpiDiscoveredInfo =>
+      'Aufnahmen, die in diesem Zeitraum zum ersten Mal gehört wurden, seit es Statistik gibt.';
 }

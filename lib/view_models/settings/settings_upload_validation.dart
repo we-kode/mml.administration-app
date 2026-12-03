@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/progress_indicator.dart';
+import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/record_validation.dart';
 import 'package:mml_admin/services/record.dart';
 import 'package:mml_admin/services/router.dart';
-import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/types/record_validation_state.dart';
 
 class SettingsUploadValidationViewModel extends ChangeNotifier {
   /// Global key of the upload settings form.

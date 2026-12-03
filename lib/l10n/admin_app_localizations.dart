@@ -972,6 +972,18 @@ abstract class AppLocalizations {
   /// **'Inaktiv'**
   String get inactive;
 
+  /// No description provided for @clientOnline.
+  ///
+  /// In de, this message translates to:
+  /// **'Online'**
+  String get clientOnline;
+
+  /// No description provided for @clientListening.
+  ///
+  /// In de, this message translates to:
+  /// **'Hört gerade'**
+  String get clientListening;
+
   /// No description provided for @cacheSettings.
   ///
   /// In de, this message translates to:
@@ -2483,6 +2495,492 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Kakao'**
   String get paletteCocoa;
+
+  /// No description provided for @statistics.
+  ///
+  /// In de, this message translates to:
+  /// **'Statistik'**
+  String get statistics;
+
+  /// No description provided for @statisticsDisabled.
+  ///
+  /// In de, this message translates to:
+  /// **'Statistik ist deaktiviert – in den Einstellungen aktivieren'**
+  String get statisticsDisabled;
+
+  /// No description provided for @statisticsEnabled.
+  ///
+  /// In de, this message translates to:
+  /// **'Hörstatistik erfassen'**
+  String get statisticsEnabled;
+
+  /// No description provided for @statisticsEnabledInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur anonyme Zähler pro Tag, ohne Zuordnung zu Geräten.'**
+  String get statisticsEnabledInfo;
+
+  /// No description provided for @statisticsRetentionDays.
+  ///
+  /// In de, this message translates to:
+  /// **'Tagesgenaue Statistik aufbewahren'**
+  String get statisticsRetentionDays;
+
+  /// No description provided for @statisticsRetentionDaysInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Danach bleiben nur die Summen pro Jahr.'**
+  String get statisticsRetentionDaysInfo;
+
+  /// No description provided for @statisticsYears.
+  ///
+  /// In de, this message translates to:
+  /// **'Jahresstatistik aufbewahren'**
+  String get statisticsYears;
+
+  /// No description provided for @daysCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Tage'**
+  String daysCount(int count);
+
+  /// No description provided for @yearsCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Jahr} other{{count} Jahre}}'**
+  String yearsCount(int count);
+
+  /// No description provided for @periodCustom.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeitraum'**
+  String get periodCustom;
+
+  /// No description provided for @periodYears.
+  ///
+  /// In de, this message translates to:
+  /// **'Jahre'**
+  String get periodYears;
+
+  /// No description provided for @kpiPlays.
+  ///
+  /// In de, this message translates to:
+  /// **'Wiedergaben'**
+  String get kpiPlays;
+
+  /// No description provided for @kpiListeningTime.
+  ///
+  /// In de, this message translates to:
+  /// **'Hördauer'**
+  String get kpiListeningTime;
+
+  /// No description provided for @kpiAveragePlay.
+  ///
+  /// In de, this message translates to:
+  /// **'Ø pro Wiedergabe'**
+  String get kpiAveragePlay;
+
+  /// No description provided for @kpiCompleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Bis zum Ende gehört'**
+  String get kpiCompleted;
+
+  /// No description provided for @kpiSkipped.
+  ///
+  /// In de, this message translates to:
+  /// **'Übersprungen'**
+  String get kpiSkipped;
+
+  /// No description provided for @kpiListeners.
+  ///
+  /// In de, this message translates to:
+  /// **'Ø Hörer pro Tag'**
+  String get kpiListeners;
+
+  /// No description provided for @kpiDistinctRecords.
+  ///
+  /// In de, this message translates to:
+  /// **'Verschiedene Aufnahmen'**
+  String get kpiDistinctRecords;
+
+  /// No description provided for @kpiCoverage.
+  ///
+  /// In de, this message translates to:
+  /// **'Katalog gehört'**
+  String get kpiCoverage;
+
+  /// No description provided for @kpiLivestreamTime.
+  ///
+  /// In de, this message translates to:
+  /// **'Livestream-Hördauer'**
+  String get kpiLivestreamTime;
+
+  /// No description provided for @kpiOnlineNow.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerade online'**
+  String get kpiOnlineNow;
+
+  /// No description provided for @kpiListeningNow.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} hören gerade'**
+  String kpiListeningNow(int count);
+
+  /// No description provided for @comparedToPrevious.
+  ///
+  /// In de, this message translates to:
+  /// **'{change} zum Vorzeitraum'**
+  String comparedToPrevious(String change);
+
+  /// No description provided for @timeline.
+  ///
+  /// In de, this message translates to:
+  /// **'Verlauf'**
+  String get timeline;
+
+  /// No description provided for @topLists.
+  ///
+  /// In de, this message translates to:
+  /// **'Top 10'**
+  String get topLists;
+
+  /// No description provided for @artists.
+  ///
+  /// In de, this message translates to:
+  /// **'Interpreten'**
+  String get artists;
+
+  /// No description provided for @albums.
+  ///
+  /// In de, this message translates to:
+  /// **'Alben'**
+  String get albums;
+
+  /// No description provided for @genres.
+  ///
+  /// In de, this message translates to:
+  /// **'Genres'**
+  String get genres;
+
+  /// No description provided for @languages.
+  ///
+  /// In de, this message translates to:
+  /// **'Sprachen'**
+  String get languages;
+
+  /// No description provided for @similarTitles.
+  ///
+  /// In de, this message translates to:
+  /// **'Ähnliche Titel'**
+  String get similarTitles;
+
+  /// No description provided for @metricListeners.
+  ///
+  /// In de, this message translates to:
+  /// **'Ø Hörer'**
+  String get metricListeners;
+
+  /// No description provided for @peakTimes.
+  ///
+  /// In de, this message translates to:
+  /// **'Hörzeiten'**
+  String get peakTimes;
+
+  /// No description provided for @layoutWeekdayHour.
+  ///
+  /// In de, this message translates to:
+  /// **'Wochentag × Stunde'**
+  String get layoutWeekdayHour;
+
+  /// No description provided for @layoutMonthWeekday.
+  ///
+  /// In de, this message translates to:
+  /// **'Monat × Wochentag'**
+  String get layoutMonthWeekday;
+
+  /// No description provided for @layoutYearMonth.
+  ///
+  /// In de, this message translates to:
+  /// **'Jahr × Monat'**
+  String get layoutYearMonth;
+
+  /// No description provided for @unplayedRecords.
+  ///
+  /// In de, this message translates to:
+  /// **'Nie gehört'**
+  String get unplayedRecords;
+
+  /// No description provided for @deletedEntry.
+  ///
+  /// In de, this message translates to:
+  /// **'Unbekannt'**
+  String get deletedEntry;
+
+  /// No description provided for @variantsCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Versionen'**
+  String variantsCount(int count);
+
+  /// No description provided for @statisticsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'In diesem Zeitraum wurde noch nichts gehört.'**
+  String get statisticsEmpty;
+
+  /// No description provided for @export.
+  ///
+  /// In de, this message translates to:
+  /// **'Exportieren'**
+  String get export;
+
+  /// No description provided for @exportPdf.
+  ///
+  /// In de, this message translates to:
+  /// **'PDF-Bericht'**
+  String get exportPdf;
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In de, this message translates to:
+  /// **'CSV (Excel)'**
+  String get exportCsv;
+
+  /// No description provided for @exportSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Bericht gespeichert'**
+  String get exportSaved;
+
+  /// No description provided for @loadMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Mehr laden'**
+  String get loadMore;
+
+  /// No description provided for @heatmapCell.
+  ///
+  /// In de, this message translates to:
+  /// **'{plays} Wiedergaben · {time} · Ø {listeners} Hörer'**
+  String heatmapCell(String plays, String time, String listeners);
+
+  /// No description provided for @durationHoursMinutes.
+  ///
+  /// In de, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String durationHoursMinutes(int hours, String minutes);
+
+  /// No description provided for @durationMinutesSeconds.
+  ///
+  /// In de, this message translates to:
+  /// **'{minutes}:{seconds} min'**
+  String durationMinutesSeconds(String minutes, String seconds);
+
+  /// No description provided for @statisticsPrivacy.
+  ///
+  /// In de, this message translates to:
+  /// **'Anonyme Zähler ohne Bezug zu einzelnen Geräten.'**
+  String get statisticsPrivacy;
+
+  /// No description provided for @legendLess.
+  ///
+  /// In de, this message translates to:
+  /// **'weniger'**
+  String get legendLess;
+
+  /// No description provided for @legendMore.
+  ///
+  /// In de, this message translates to:
+  /// **'mehr'**
+  String get legendMore;
+
+  /// No description provided for @metricSkipRate.
+  ///
+  /// In de, this message translates to:
+  /// **'Abbruchquote'**
+  String get metricSkipRate;
+
+  /// No description provided for @skipRateHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur Einträge mit mindestens {count} Wiedergaben.'**
+  String skipRateHint(int count);
+
+  /// No description provided for @skipRateValue.
+  ///
+  /// In de, this message translates to:
+  /// **'{rate} übersprungen'**
+  String skipRateValue(String rate);
+
+  /// No description provided for @trendsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufsteiger und Absteiger'**
+  String get trendsTitle;
+
+  /// No description provided for @trendsRising.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufsteiger'**
+  String get trendsRising;
+
+  /// No description provided for @trendsFalling.
+  ///
+  /// In de, this message translates to:
+  /// **'Absteiger'**
+  String get trendsFalling;
+
+  /// No description provided for @trendsNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Veränderung zum Vorzeitraum.'**
+  String get trendsNone;
+
+  /// No description provided for @trendPlays.
+  ///
+  /// In de, this message translates to:
+  /// **'{plays} statt {previous}'**
+  String trendPlays(String plays, String previous);
+
+  /// No description provided for @discoveredTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Neu entdeckt'**
+  String get discoveredTitle;
+
+  /// No description provided for @discoveredHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufnahmen, die in diesem Zeitraum zum ersten Mal gehört wurden.'**
+  String get discoveredHint;
+
+  /// No description provided for @discoveredUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Vor diesem Zeitraum gibt es noch keine Statistik.'**
+  String get discoveredUnknown;
+
+  /// No description provided for @kpiTopTenShare.
+  ///
+  /// In de, this message translates to:
+  /// **'Anteil der Top 10'**
+  String get kpiTopTenShare;
+
+  /// No description provided for @kpiTopTenShareNote.
+  ///
+  /// In de, this message translates to:
+  /// **'der Wiedergaben'**
+  String get kpiTopTenShareNote;
+
+  /// No description provided for @kpiLivestreamAverage.
+  ///
+  /// In de, this message translates to:
+  /// **'Ø pro Livestream'**
+  String get kpiLivestreamAverage;
+
+  /// No description provided for @genreTrendTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Genre-Verlauf'**
+  String get genreTrendTitle;
+
+  /// No description provided for @genreTrendHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Anteil an allen Wiedergaben pro {bucket}.'**
+  String genreTrendHint(String bucket);
+
+  /// No description provided for @bucketWeek.
+  ///
+  /// In de, this message translates to:
+  /// **'Woche'**
+  String get bucketWeek;
+
+  /// No description provided for @bucketMonth.
+  ///
+  /// In de, this message translates to:
+  /// **'Monat'**
+  String get bucketMonth;
+
+  /// No description provided for @bucketYear.
+  ///
+  /// In de, this message translates to:
+  /// **'Jahr'**
+  String get bucketYear;
+
+  /// No description provided for @kpiOnlineNowInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Geräte, die gerade mit dem Server verbunden sind, und wie viele davon gerade etwas abspielen.'**
+  String get kpiOnlineNowInfo;
+
+  /// No description provided for @kpiPlaysInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie oft Aufnahmen mindestens 10 Sekunden lang gestreamt wurden. Offline-Playlists zählen nicht.'**
+  String get kpiPlaysInfo;
+
+  /// No description provided for @kpiListeningTimeInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesamte Zeit, in der Aufnahmen gehört wurden.'**
+  String get kpiListeningTimeInfo;
+
+  /// No description provided for @kpiAveragePlayInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Durchschnittliche Hördauer einer Wiedergabe.'**
+  String get kpiAveragePlayInfo;
+
+  /// No description provided for @kpiCompletedInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Anteil der Wiedergaben, die bis zum Ende der Aufnahme liefen.'**
+  String get kpiCompletedInfo;
+
+  /// No description provided for @kpiSkippedInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Anteil der Wiedergaben, die zum nächsten Titel übersprungen wurden.'**
+  String get kpiSkippedInfo;
+
+  /// No description provided for @kpiListenersInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Durchschnittliche Zahl verschiedener Geräte pro Tag, die etwas gehört haben.'**
+  String get kpiListenersInfo;
+
+  /// No description provided for @kpiDistinctRecordsInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie viele verschiedene Aufnahmen gehört wurden und welcher Anteil des Katalogs das ist.'**
+  String get kpiDistinctRecordsInfo;
+
+  /// No description provided for @kpiLivestreamTimeInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesamte Zeit, in der Livestreams gehört wurden.'**
+  String get kpiLivestreamTimeInfo;
+
+  /// No description provided for @kpiLivestreamAverageInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie lange ein Livestream nach dem Start im Durchschnitt gehört wurde.'**
+  String get kpiLivestreamAverageInfo;
+
+  /// No description provided for @kpiTopTenShareInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Anteil der Wiedergaben, der auf die zehn meistgehörten Aufnahmen entfällt. Hoch heißt: Es wird immer dasselbe gehört.'**
+  String get kpiTopTenShareInfo;
+
+  /// No description provided for @kpiDiscoveredInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufnahmen, die in diesem Zeitraum zum ersten Mal gehört wurden, seit es Statistik gibt.'**
+  String get kpiDiscoveredInfo;
 }
 
 class _AppLocalizationsDelegate

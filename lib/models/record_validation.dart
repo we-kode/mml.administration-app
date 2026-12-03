@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:id3tag/id3tag.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:mml_admin/extensions/flag.dart';
+import 'package:mml_admin/types/record_validation_state.dart';
 
 part 'record_validation.g.dart';
 
@@ -260,9 +261,6 @@ class RecordValidation {
     return isValid;
   }
 }
-
-/// States of validation.
-enum RecordValidationState { doNotValidate, validate, required }
 
 /// Holds the identifiers on which records can be validated.
 abstract class RecordValidationKeys {

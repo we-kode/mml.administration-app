@@ -190,6 +190,8 @@
     }
   },
   "inactive": "Inaktiv",
+  "clientOnline": "Online",
+  "clientListening": "Hört gerade",
   "cacheSettings": "Speicherverwaltung",
   "cacheRemove": "Cache löschen",
   "cacheRemoveTime": "Löschen, nach",
@@ -210,7 +212,7 @@
       }
     }
   },
-  "assignAndRemove":"Gruppen und Favoriten übernehmen und löschen.",
+  "assignAndRemove": "Gruppen und Favoriten übernehmen und löschen.",
   "peers": "Instanzen",
   "invitations": "Einladungen",
   "audit": "Protokoll",
@@ -648,7 +650,8 @@
       }
     }
   },
-  "shareLinkDeleteInfo": "Der Link wird sofort ungültig. Wer ihn bereits erhalten hat, kann nichts mehr herunterladen.",  "shareAdminLinks": "Meine Links",
+  "shareLinkDeleteInfo": "Der Link wird sofort ungültig. Wer ihn bereits erhalten hat, kann nichts mehr herunterladen.",
+  "shareAdminLinks": "Meine Links",
   "shareClientLinks": "Links von Clients",
   "shareSearchLinks": "Such-Links",
   "shareSearchLinksInfo": "Links zu Suchen enthalten nur ein kurzes Token. Der Server speichert die Filter der Suche, gleiche Suchen erhalten dasselbe Token. Wird ein Link so lange nicht geöffnet, wird er gelöscht und funktioniert nicht mehr.",
@@ -738,5 +741,185 @@
   "paletteOlive": "Olive",
   "paletteSun": "Sonne",
   "paletteGraphite": "Graphit",
-  "paletteCocoa": "Kakao"
+  "paletteCocoa": "Kakao",
+  "statistics": "Statistik",
+  "statisticsDisabled": "Statistik ist deaktiviert – in den Einstellungen aktivieren",
+  "statisticsEnabled": "Hörstatistik erfassen",
+  "statisticsEnabledInfo": "Nur anonyme Zähler pro Tag, ohne Zuordnung zu Geräten.",
+  "statisticsRetentionDays": "Tagesgenaue Statistik aufbewahren",
+  "statisticsRetentionDaysInfo": "Danach bleiben nur die Summen pro Jahr.",
+  "statisticsYears": "Jahresstatistik aufbewahren",
+  "daysCount": "{count} Tage",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yearsCount": "{count, plural, =1{1 Jahr} other{{count} Jahre}}",
+  "@yearsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "periodCustom": "Zeitraum",
+  "periodYears": "Jahre",
+  "kpiPlays": "Wiedergaben",
+  "kpiListeningTime": "Hördauer",
+  "kpiAveragePlay": "Ø pro Wiedergabe",
+  "kpiCompleted": "Bis zum Ende gehört",
+  "kpiSkipped": "Übersprungen",
+  "kpiListeners": "Ø Hörer pro Tag",
+  "kpiDistinctRecords": "Verschiedene Aufnahmen",
+  "kpiCoverage": "Katalog gehört",
+  "kpiLivestreamTime": "Livestream-Hördauer",
+  "kpiOnlineNow": "Gerade online",
+  "kpiListeningNow": "{count} hören gerade",
+  "@kpiListeningNow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "comparedToPrevious": "{change} zum Vorzeitraum",
+  "@comparedToPrevious": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "timeline": "Verlauf",
+  "topLists": "Top 10",
+  "artists": "Interpreten",
+  "albums": "Alben",
+  "genres": "Genres",
+  "languages": "Sprachen",
+  "similarTitles": "Ähnliche Titel",
+  "metricListeners": "Ø Hörer",
+  "peakTimes": "Hörzeiten",
+  "layoutWeekdayHour": "Wochentag × Stunde",
+  "layoutMonthWeekday": "Monat × Wochentag",
+  "layoutYearMonth": "Jahr × Monat",
+  "unplayedRecords": "Nie gehört",
+  "deletedEntry": "Unbekannt",
+  "variantsCount": "{count} Versionen",
+  "@variantsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsEmpty": "In diesem Zeitraum wurde noch nichts gehört.",
+  "export": "Exportieren",
+  "exportPdf": "PDF-Bericht",
+  "exportCsv": "CSV (Excel)",
+  "exportSaved": "Bericht gespeichert",
+  "loadMore": "Mehr laden",
+  "heatmapCell": "{plays} Wiedergaben · {time} · Ø {listeners} Hörer",
+  "@heatmapCell": {
+    "placeholders": {
+      "plays": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "listeners": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHoursMinutes": "{hours} h {minutes} min",
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "durationMinutesSeconds": "{minutes}:{seconds} min",
+  "@durationMinutesSeconds": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "statisticsPrivacy": "Anonyme Zähler ohne Bezug zu einzelnen Geräten.",
+  "legendLess": "weniger",
+  "legendMore": "mehr",
+  "metricSkipRate": "Abbruchquote",
+  "skipRateHint": "Nur Einträge mit mindestens {count} Wiedergaben.",
+  "@skipRateHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skipRateValue": "{rate} übersprungen",
+  "@skipRateValue": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsTitle": "Aufsteiger und Absteiger",
+  "trendsRising": "Aufsteiger",
+  "trendsFalling": "Absteiger",
+  "trendsNone": "Keine Veränderung zum Vorzeitraum.",
+  "trendPlays": "{plays} statt {previous}",
+  "@trendPlays": {
+    "placeholders": {
+      "plays": {
+        "type": "String"
+      },
+      "previous": {
+        "type": "String"
+      }
+    }
+  },
+  "discoveredTitle": "Neu entdeckt",
+  "discoveredHint": "Aufnahmen, die in diesem Zeitraum zum ersten Mal gehört wurden.",
+  "discoveredUnknown": "Vor diesem Zeitraum gibt es noch keine Statistik.",
+  "kpiTopTenShare": "Anteil der Top 10",
+  "kpiTopTenShareNote": "der Wiedergaben",
+  "kpiLivestreamAverage": "Ø pro Livestream",
+  "genreTrendTitle": "Genre-Verlauf",
+  "genreTrendHint": "Anteil an allen Wiedergaben pro {bucket}.",
+  "@genreTrendHint": {
+    "placeholders": {
+      "bucket": {
+        "type": "String"
+      }
+    }
+  },
+  "bucketWeek": "Woche",
+  "bucketMonth": "Monat",
+  "bucketYear": "Jahr",
+  "kpiOnlineNowInfo": "Geräte, die gerade mit dem Server verbunden sind, und wie viele davon gerade etwas abspielen.",
+  "kpiPlaysInfo": "Wie oft Aufnahmen mindestens 10 Sekunden lang gestreamt wurden. Offline-Playlists zählen nicht.",
+  "kpiListeningTimeInfo": "Gesamte Zeit, in der Aufnahmen gehört wurden.",
+  "kpiAveragePlayInfo": "Durchschnittliche Hördauer einer Wiedergabe.",
+  "kpiCompletedInfo": "Anteil der Wiedergaben, die bis zum Ende der Aufnahme liefen.",
+  "kpiSkippedInfo": "Anteil der Wiedergaben, die zum nächsten Titel übersprungen wurden.",
+  "kpiListenersInfo": "Durchschnittliche Zahl verschiedener Geräte pro Tag, die etwas gehört haben.",
+  "kpiDistinctRecordsInfo": "Wie viele verschiedene Aufnahmen gehört wurden und welcher Anteil des Katalogs das ist.",
+  "kpiLivestreamTimeInfo": "Gesamte Zeit, in der Livestreams gehört wurden.",
+  "kpiLivestreamAverageInfo": "Wie lange ein Livestream nach dem Start im Durchschnitt gehört wurde.",
+  "kpiTopTenShareInfo": "Anteil der Wiedergaben, der auf die zehn meistgehörten Aufnahmen entfällt. Hoch heißt: Es wird immer dasselbe gehört.",
+  "kpiDiscoveredInfo": "Aufnahmen, die in diesem Zeitraum zum ersten Mal gehört wurden, seit es Statistik gibt."
 }

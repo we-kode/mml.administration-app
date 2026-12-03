@@ -1,20 +1,20 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/chip_choices.dart';
 import 'package:mml_admin/components/expandable_fab.dart';
 import 'package:mml_admin/components/horizontal_spacer.dart';
 import 'package:mml_admin/components/lazy_list_loader.dart';
 import 'package:mml_admin/components/list_subfilter_view.dart';
 import 'package:mml_admin/components/measure_size.dart';
+import 'package:mml_admin/components/progress_indicator.dart';
 import 'package:mml_admin/components/sliver_offset_list.dart';
 import 'package:mml_admin/components/storage_warning_banner.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
 import 'package:mml_admin/components/vertical_spacer.dart';
+import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/model_base.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/navigation_state.dart';
@@ -988,7 +988,12 @@ class _AsyncListViewState extends State<AsyncListView> {
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (item.getSubtitle(context) != null)
+                if (item.getSubtitleWidget(context) case var subtitle?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: subtitle,
+                  )
+                else if (item.getSubtitle(context) != null)
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.only(top: 2),

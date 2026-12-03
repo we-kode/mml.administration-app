@@ -1,8 +1,8 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/floating_extended_chip_update.dart';
-import 'package:mml_admin/view_models/app_update.dart';
 import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/view_models/app_update.dart';
 import 'package:mml_admin/view_models/main.dart';
 import 'package:mml_admin/view_models/records/overview.dart';
 import 'package:mml_admin/view_models/settings/settings.dart';
@@ -89,6 +89,8 @@ class MainScreen extends StatelessWidget {
                                 Symbols.campaign,
                                 vm.locales.announcements,
                               ),
+                              if (vm.statistics != null)
+                                _statisticsItem(vm, vm.statistics!.enabled),
                               _navItem(Symbols.settings, vm.locales.settings),
                             ],
                           );
@@ -121,6 +123,20 @@ class MainScreen extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+
+  /// Returns the destination of the statistics, which is disabled with a hint,
+  /// if the statistics are not [enabled].
+  NavigationRailDestination _statisticsItem(MainViewModel vm, bool enabled) {
+    var icon = const Icon(Symbols.monitoring);
+    return NavigationRailDestination(
+      icon: enabled
+          ? icon
+          : Tooltip(message: vm.locales.statisticsDisabled, child: icon),
+      selectedIcon: const Icon(Symbols.monitoring, fill: 1),
+      label: Text(vm.locales.statistics),
+      disabled: !enabled,
     );
   }
 

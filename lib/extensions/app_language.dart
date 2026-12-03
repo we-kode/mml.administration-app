@@ -1,5 +1,5 @@
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/app_language.dart';
+import 'package:mml_admin/types/app_language.dart';
 
 /// Name of an [AppLanguage] in the settings.
 extension AppLanguageDisplay on AppLanguage {

@@ -15,11 +15,15 @@ class ClientTagFilter extends Subfilter {
   /// Shows only inactive clients
   bool inactive = false;
 
+  /// Shows only clients, which are online.
+  bool online = false;
+
   /// Initializes the model.
   ClientTagFilter({
     List<String>? groups,
     this.onlyNew = false,
     this.inactive = false,
+    this.online = false,
   }) {
     this.groups = groups ?? [];
   }
@@ -43,6 +47,9 @@ class ClientTagFilter extends Subfilter {
       case ClientTagFilters.inactive:
         inactive = value as bool;
         break;
+      case ClientTagFilters.online:
+        online = value as bool;
+        break;
     }
     notifyListeners();
   }
@@ -56,6 +63,8 @@ class ClientTagFilter extends Subfilter {
         return onlyNew;
       case ClientTagFilters.inactive:
         return inactive;
+      case ClientTagFilters.online:
+        return online;
     }
   }
 
@@ -71,6 +80,9 @@ class ClientTagFilter extends Subfilter {
       case ClientTagFilters.inactive:
         inactive = false;
         break;
+      case ClientTagFilters.online:
+        online = false;
+        break;
     }
     notifyListeners();
   }
@@ -84,6 +96,8 @@ class ClientTagFilter extends Subfilter {
         return onlyNew;
       case ClientTagFilters.inactive:
         return inactive;
+      case ClientTagFilters.online:
+        return online;
       default:
         return true;
     }
@@ -100,4 +114,7 @@ abstract class ClientTagFilters {
 
   /// Inactive tag identifier,
   static const String inactive = "inactive";
+
+  /// Online tag identifier.
+  static const String online = "online";
 }

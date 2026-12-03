@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:mml_admin/models/app_update_status.dart';
 import 'package:mml_admin/services/app_update.dart';
+import 'package:mml_admin/types/app_update_status.dart';
 import 'package:mml_admin/view_models/main.dart';
 
 /// View model that checks for a newer release of the app, downloads it and

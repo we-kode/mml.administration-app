@@ -1,7 +1,7 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/color_palette.dart';
+import 'package:mml_admin/types/color_palette.dart';
 
 /// Icon and name of a [ColorPalette] in the settings.
 extension ColorPaletteDisplay on ColorPalette {

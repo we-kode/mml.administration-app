@@ -30,6 +30,12 @@ abstract class ModelBase {
     return null;
   }
 
+  /// Returns a widget shown instead of the [getSubtitle] text, e.g. to update
+  /// it live, or null to show the text.
+  Widget? getSubtitleWidget(BuildContext context) {
+    return null;
+  }
+
   /// Returns a note shown emphasized after the subtitle or null if no note
   /// was set.
   String? getSubtitleNote(BuildContext context) {

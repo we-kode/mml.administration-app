@@ -1,26 +1,28 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/storage_warning_banner.dart';
+import 'package:mml_admin/components/vertical_spacer.dart';
 import 'package:mml_admin/extensions/app_language.dart';
 import 'package:mml_admin/extensions/color_palette.dart';
 import 'package:mml_admin/extensions/theme_mode.dart';
-import 'package:mml_admin/models/app_language.dart';
-import 'package:mml_admin/models/color_palette.dart';
-import 'package:mml_admin/components/vertical_spacer.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/models/statistics/statistics_status.dart';
 import 'package:mml_admin/models/storage_status.dart';
 import 'package:mml_admin/models/storage_usage.dart';
+import 'package:mml_admin/services/federation.dart';
+import 'package:mml_admin/services/statistics.dart';
 import 'package:mml_admin/services/storage.dart';
+import 'package:mml_admin/types/app_language.dart';
+import 'package:mml_admin/types/color_palette.dart';
 import 'package:mml_admin/view_models/settings/settings.dart';
 import 'package:mml_admin/views/settings/licenses.dart';
 import 'package:mml_admin/views/settings/sessions.dart';
 import 'package:mml_admin/views/settings/settings_compression.dart';
-import 'package:mml_admin/views/settings/share_links.dart';
-import 'package:mml_admin/views/settings/settings_share.dart';
 import 'package:mml_admin/views/settings/settings_connection.dart';
 import 'package:mml_admin/views/settings/settings_genre_bitrate.dart';
+import 'package:mml_admin/views/settings/settings_share.dart';
 import 'package:mml_admin/views/settings/settings_upload_validation.dart';
-import 'package:mml_admin/services/federation.dart';
+import 'package:mml_admin/views/settings/share_links.dart';
 import 'package:provider/provider.dart';
 
 /// Screen to modify own app settings.
@@ -286,6 +288,12 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     const Divider(),
                   ],
+                  ValueListenableBuilder<StatisticsStatus?>(
+                    valueListenable: StatisticsService.getInstance().status,
+                    builder: (context, status, _) => status == null
+                        ? const SizedBox.shrink()
+                        : _statisticsSection(context, vm, status),
+                  ),
                   ValueListenableBuilder<StorageStatus?>(
                     valueListenable: StorageService.getInstance().status,
                     builder: (context, status, _) => status == null
@@ -375,6 +383,88 @@ class SettingsScreen extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+
+  Widget _statisticsSection(
+    BuildContext context,
+    SettingsViewModel vm,
+    StatisticsStatus status,
+  ) {
+    var locales = vm.locales;
+    return Column(
+      children: [
+        verticalSpacer,
+        ListTile(
+          dense: true,
+          visualDensity: const VisualDensity(vertical: -4),
+          title: Text(
+            locales.statistics,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Symbols.monitoring),
+          title: Text(locales.statisticsEnabled),
+          subtitle: Text(locales.statisticsEnabledInfo),
+          trailing: Switch(
+            value: status.enabled,
+            onChanged: (value) => vm.updateStatisticsSetting(
+              StatisticsService.enabledSettingKey,
+              value,
+            ),
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Symbols.calendar_month),
+          title: Text(locales.statisticsRetentionDays),
+          subtitle: Text(locales.statisticsRetentionDaysInfo),
+          trailing: DropdownMenu(
+            width: SettingsViewModel.dropdownWidth,
+            inputDecorationTheme: SettingsViewModel.dropdownDecoration,
+            selectOnly: true,
+            dropdownMenuEntries: [
+              for (var days in StatisticsStatus.retentionDayChoices)
+                DropdownMenuEntry(value: days, label: locales.daysCount(days)),
+            ],
+            initialSelection: status.retentionDays,
+            onSelected: (value) {
+              if (value != null) {
+                vm.updateStatisticsSetting(
+                  StatisticsService.retentionDaysSettingKey,
+                  value,
+                );
+              }
+            },
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Symbols.date_range),
+          title: Text(locales.statisticsYears),
+          trailing: DropdownMenu(
+            width: SettingsViewModel.dropdownWidth,
+            inputDecorationTheme: SettingsViewModel.dropdownDecoration,
+            selectOnly: true,
+            dropdownMenuEntries: [
+              for (var years in StatisticsStatus.yearChoices)
+                DropdownMenuEntry(
+                  value: years,
+                  label: locales.yearsCount(years),
+                ),
+            ],
+            initialSelection: status.years,
+            onSelected: (value) {
+              if (value != null) {
+                vm.updateStatisticsSetting(
+                  StatisticsService.yearsSettingKey,
+                  value,
+                );
+              }
+            },
+          ),
+        ),
+        const Divider(),
+      ],
     );
   }
 
