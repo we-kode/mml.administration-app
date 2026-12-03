@@ -54,9 +54,6 @@ class _ChipChoicesState extends State<ChipChoices> {
     );
   }
 
-  /// Text color of the active item.
-  var activeColor = Colors.black54;
-
   @override
   void initState() {
     _selectedValues = widget.initialSelectedItems.toList();
@@ -81,9 +78,6 @@ class _ChipChoicesState extends State<ChipChoices> {
 
   @override
   Widget build(BuildContext context) {
-    final brightness = Theme.of(context).brightness;
-    final isDarkMode = brightness == Brightness.dark;
-    activeColor = isDarkMode ? Colors.black54 : Colors.white;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -95,15 +89,17 @@ class _ChipChoicesState extends State<ChipChoices> {
               showCheckmark: false,
               side: BorderSide(
                 color: _isActive(_items[index]!)
-                    ? Theme.of(context).colorScheme.secondary
-                    : Theme.of(context).colorScheme.surfaceContainerHighest,
+                    ? Theme.of(context).colorScheme.primaryContainer
+                    : Theme.of(context).colorScheme.outline,
               ),
               label: Text(_items[index]!.getDisplayDescription()),
               labelStyle: _isActive(_items[index]!)
-                  ? TextStyle(color: Theme.of(context).colorScheme.secondary)
+                  ? TextStyle(
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                    )
                   : null,
               selected: _isActive(_items[index]!),
-              selectedColor: Theme.of(context).colorScheme.surface,
+              selectedColor: Theme.of(context).colorScheme.primaryContainer,
               onSelected: !widget.isEditable
                   ? null
                   : (val) {

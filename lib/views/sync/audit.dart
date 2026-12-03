@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/models/wkd_status_colors.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_admin/components/async_select_list_dialog.dart';
@@ -652,7 +653,10 @@ class _AuditTableState extends State<AuditTable> {
 Icon statusIcon(BuildContext context, int status) {
   switch (status) {
     case AuditStatus.success:
-      return Icon(Symbols.check_circle, color: Colors.green.shade600);
+      return Icon(
+        Symbols.check_circle,
+        color: Theme.of(context).extension<WkdStatusColors>()?.success,
+      );
     case AuditStatus.failed:
       return Icon(Symbols.error, color: Theme.of(context).colorScheme.error);
     case AuditStatus.pending:
@@ -663,7 +667,7 @@ Icon statusIcon(BuildContext context, int status) {
     default:
       return Icon(
         Symbols.skip_next,
-        color: Theme.of(context).colorScheme.outline,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
       );
   }
 }

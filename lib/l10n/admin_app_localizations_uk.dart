@@ -1,0 +1,1374 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'admin_app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Ukrainian (`uk`).
+class AppLocalizationsUk extends AppLocalizations {
+  AppLocalizationsUk([String locale = 'uk']) : super(locale);
+
+  @override
+  String get appTitle => 'Моя медіатека — Адміністрування';
+
+  @override
+  String get serverName => 'Ім’я сервера (домен:порт)';
+
+  @override
+  String get serverNameUnchanged => 'Ім’я сервера (домен:порт) (без змін)';
+
+  @override
+  String get invalidServerName => 'Потрібно вказати дійсне ім’я сервера!';
+
+  @override
+  String get login => 'Увійти';
+
+  @override
+  String get username => 'Ім’я користувача';
+
+  @override
+  String get password => 'Пароль';
+
+  @override
+  String get passwordUnchanged => 'Пароль (без змін)';
+
+  @override
+  String get clientId => 'Client-ID';
+
+  @override
+  String get clientIdUnchanged => 'Client-ID (без змін)';
+
+  @override
+  String get appKey => 'App-Key';
+
+  @override
+  String get appKeyUnchanged => 'App-Key (без змін)';
+
+  @override
+  String get invalidClientId => 'Потрібно вказати дійсний Client-ID!';
+
+  @override
+  String get invalidAppKey => 'Потрібно вказати дійсний App-Key!';
+
+  @override
+  String get invalidUsername => 'Введіть ім’я користувача!';
+
+  @override
+  String get invalidPassword => 'Введіть пароль!';
+
+  @override
+  String get badCertificate => 'Сталася помилка сертифіката!';
+
+  @override
+  String unexpectedError(String message) {
+    return 'Сталася неочікувана помилка: $message';
+  }
+
+  @override
+  String get forbidden => 'У вас немає прав для виконання цієї дії!';
+
+  @override
+  String get incorrectCredentials => 'Не вдалося увійти!';
+
+  @override
+  String get records => 'Записи';
+
+  @override
+  String get adminUsers => 'Адміністратори';
+
+  @override
+  String get devices => 'Пристрої';
+
+  @override
+  String get settings => 'Налаштування';
+
+  @override
+  String get logout => 'Вийти';
+
+  @override
+  String get relogin => 'Вас автоматично виведено із системи! Увійдіть знову!';
+
+  @override
+  String get advanced => 'Додатково';
+
+  @override
+  String get add => 'Додати';
+
+  @override
+  String get remove => 'Видалити';
+
+  @override
+  String get cancel => 'Скасувати';
+
+  @override
+  String get filter => 'Фільтр';
+
+  @override
+  String get save => 'Застосувати';
+
+  @override
+  String get confirmAccount => 'Змініть пароль, щоб продовжити.';
+
+  @override
+  String get actualPassword => 'Поточний пароль';
+
+  @override
+  String get newPassword => 'Новий пароль';
+
+  @override
+  String get confirmNewPassword => 'Підтвердьте пароль';
+
+  @override
+  String get invalidConfirmPasswords =>
+      'Новий пароль не збігається з підтвердженням.';
+
+  @override
+  String get updatePasswordFailed => 'Не вдалося змінити пароль!';
+
+  @override
+  String get actualUser => 'Поточний користувач';
+
+  @override
+  String get changePassword => 'Змінити пароль';
+
+  @override
+  String get noData => 'Записів не знайдено!';
+
+  @override
+  String get reload => 'Оновити';
+
+  @override
+  String get editClient => 'Редагувати пристрій';
+
+  @override
+  String get registerClient => 'Зареєструвати клієнт';
+
+  @override
+  String get displayName => 'Назва';
+
+  @override
+  String get invalidDisplayName => 'Введіть назву!';
+
+  @override
+  String get deleteConfirmation => 'Ви дійсно хочете видалити вибрані записи?';
+
+  @override
+  String get yes => 'Так';
+
+  @override
+  String get createUser => 'Створити адміністратора';
+
+  @override
+  String get editUser => 'Редагувати адміністратора';
+
+  @override
+  String get notFound => 'Запитаний запис не знайдено!';
+
+  @override
+  String get retrieveTokenFailed => 'Не вдалося отримати токен!';
+
+  @override
+  String get connectingToServer => 'Підключення до сервера …';
+
+  @override
+  String get invalidDeviceName => 'Введіть назву пристрою!';
+
+  @override
+  String get deviceName => 'Назва пристрою';
+
+  @override
+  String lastTokenRefresh(String date) {
+    return 'Остання активність: $date';
+  }
+
+  @override
+  String get groups => 'Групи';
+
+  @override
+  String get groupName => 'Назва групи';
+
+  @override
+  String get createGroup => 'Створити групу';
+
+  @override
+  String get editGroup => 'Редагувати групу';
+
+  @override
+  String get groupIsDefault => 'Група за замовчуванням';
+
+  @override
+  String get groupIsDefaultHint =>
+      'Група призначається за замовчуванням під час створення клієнта.';
+
+  @override
+  String get invalidGroupName => 'Введіть назву!';
+
+  @override
+  String get invalidGroupIsDefault =>
+      'Вкажіть, чи є група групою за замовчуванням!';
+
+  @override
+  String get uploading => 'Файли завантажуються.';
+
+  @override
+  String get unknown => 'Невідомо';
+
+  @override
+  String get date => 'Дата';
+
+  @override
+  String get artist => 'Виконавець';
+
+  @override
+  String get genre => 'Жанр';
+
+  @override
+  String get album => 'Альбом';
+
+  @override
+  String toLargeFile(String fileName) {
+    return 'Файл $fileName завеликий.';
+  }
+
+  @override
+  String uploadingFileFailed(String fileName, String error) {
+    return 'Під час завантаження файлу $fileName сталася помилка: $error';
+  }
+
+  @override
+  String get invalidMp3File => 'Файл не є дійсним MP3-файлом.';
+
+  @override
+  String get invalidFileNoContent => 'Файл порожній.';
+
+  @override
+  String get uploadFolder => 'Завантажити папку';
+
+  @override
+  String get uploadFiles => 'Завантажити файли';
+
+  @override
+  String get actualConnectionSettings => 'Поточні налаштування підключення';
+
+  @override
+  String get editRecord => 'Редагувати запис';
+
+  @override
+  String get title => 'Назва';
+
+  @override
+  String get invalidTitle => 'Потрібно вказати назву.';
+
+  @override
+  String get uploadFinished => 'Завантаження завершено.';
+
+  @override
+  String get notUploadedFiles => 'Наступні файли не завантажено.';
+
+  @override
+  String get uploadSettings => 'Налаштування завантаження';
+
+  @override
+  String get compressionRate => 'Бітрейт у кбіт/с';
+
+  @override
+  String get compressionInfo =>
+      'Стиснення виконується під час наступного завантаження. Якщо бітрейт порожній, стиснення немає.';
+
+  @override
+  String get invalidCompressionRate => 'Значення має бути більшим за нуль.';
+
+  @override
+  String get version => 'Версія';
+
+  @override
+  String get back => 'назад';
+
+  @override
+  String get folder => 'Папка';
+
+  @override
+  String get selectGroups => 'Виберіть групи для записів';
+
+  @override
+  String get language => 'Мова';
+
+  @override
+  String get defaults => 'За замовчуванням';
+
+  @override
+  String get editBitrates => 'Редагувати бітрейти';
+
+  @override
+  String get bitrates => 'Бітрейти';
+
+  @override
+  String get bitrate => 'Бітрейт';
+
+  @override
+  String get info => 'Інформація';
+
+  @override
+  String get ok => 'Ок';
+
+  @override
+  String get livestreams => 'Прямі трансляції';
+
+  @override
+  String get editLivestream => 'Редагувати пряму трансляцію';
+
+  @override
+  String get createLivestream => 'Створити пряму трансляцію';
+
+  @override
+  String get streamUrl => 'URL прямої трансляції';
+
+  @override
+  String get streamUrlHint =>
+      'Внутрішній URL кінцевої точки трансляції: http://<адреса>:<порт>';
+
+  @override
+  String get similarClients => 'Схожі пристрої';
+
+  @override
+  String get onlyNew => 'Нові';
+
+  @override
+  String get uploadValidation => 'Перевірка MP3-тегів';
+
+  @override
+  String get uploadValidLanguage => 'Мову вказано';
+
+  @override
+  String get uploadValidTitle => 'Назву вказано';
+
+  @override
+  String get uploadValidNumber => 'Номер треку вказано';
+
+  @override
+  String get uploadValidCover => 'Обкладинку вказано';
+
+  @override
+  String get uploadValidArtist => 'Виконавця вказано';
+
+  @override
+  String get uploadValidAlbum => 'Альбом вказано';
+
+  @override
+  String get uploadValidGenre => 'Жанр вказано';
+
+  @override
+  String get uploadValidAlbums => 'Дозволені альбоми';
+
+  @override
+  String get uploadValidAlbumInfo =>
+      'Назви альбомів через кому. Якщо порожньо, альбоми не обмежуються.';
+
+  @override
+  String get uploadValidGenres => 'Дозволені жанри';
+
+  @override
+  String get uploadValidGenreInfo =>
+      'Назви жанрів через кому. Якщо порожньо, жанри не обмежуються.';
+
+  @override
+  String get uploadValidFilename => 'Шаблон назви файлу';
+
+  @override
+  String get uploadValidFilenameInfo =>
+      'Назва файлу має відповідати певному формату. Регулярний вираз. За замовчуванням без обмежень.';
+
+  @override
+  String get uploadInvalidLanguage => 'Мову не вказано або вона невідома.';
+
+  @override
+  String get uploadInvalidAlbum => 'Альбом не вказано.';
+
+  @override
+  String get uploadInvalidAlbums => 'Альбом недійсний.';
+
+  @override
+  String get uploadInvalidGenre => 'Жанр не вказано.';
+
+  @override
+  String get uploadInvalidGenres => 'Жанр недійсний.';
+
+  @override
+  String get uploadInvalidArtist => 'Виконавця не вказано.';
+
+  @override
+  String get uploadInvalidTitle => 'Назву не вказано.';
+
+  @override
+  String get uploadInvalidNumber => 'Номер треку не вказано.';
+
+  @override
+  String get uploadInvalidCover => 'Обкладинка відсутня.';
+
+  @override
+  String get uploadInvalidFilenameFormat =>
+      'Назва файлу не відповідає очікуваному формату.';
+
+  @override
+  String get uploadValidFailed =>
+      'Під час завантаження сталася неочікувана помилка.';
+
+  @override
+  String get doNotValidate => 'Не перевіряти';
+
+  @override
+  String get validate => 'Перевіряти';
+
+  @override
+  String get required => 'Обов’язково';
+
+  @override
+  String get assignTo => 'Призначити';
+
+  @override
+  String get selectLoaded => 'Вибрати всі завантажені елементи';
+
+  @override
+  String get makeUndeletable => 'Не видаляється';
+
+  @override
+  String get lock => 'Заблокувати';
+
+  @override
+  String get newUpdate => 'Нове оновлення';
+
+  @override
+  String get later => 'Пізніше';
+
+  @override
+  String get checkUpdate => 'Перегляньте нові функції та покращення.';
+
+  @override
+  String get updateInstall => 'Оновити та встановити';
+
+  @override
+  String get downloading => 'Завантаження...';
+
+  @override
+  String get updateDownloadFailed =>
+      'Не вдалося завантажити. Спробуйте ще раз.';
+
+  @override
+  String newVersion(String latestVersion) {
+    return 'Доступна нова версія $latestVersion.';
+  }
+
+  @override
+  String oldVersion(String appVersion) {
+    return 'Зараз у вас версія $appVersion.';
+  }
+
+  @override
+  String get inactive => 'Неактивний';
+
+  @override
+  String get cacheSettings => 'Керування пам’яттю';
+
+  @override
+  String get cacheRemove => 'Очистити кеш';
+
+  @override
+  String get cacheRemoveTime => 'Очищати через';
+
+  @override
+  String get cacheRangeWeek => '1 тиждень';
+
+  @override
+  String get cacheRangeMonth => '1 місяць';
+
+  @override
+  String get cacheRangeYear => '1 рік';
+
+  @override
+  String get cacheRangeNever => 'Ніколи';
+
+  @override
+  String get cacheCleared => 'Кеш успішно очищено.';
+
+  @override
+  String get cacheClearedFailed => 'Не вдалося очистити кеш.';
+
+  @override
+  String get instance => 'Інстанція';
+
+  @override
+  String get syncUnsupported =>
+      'Сервер не підтримує синхронізацію. Оновіть сервер, щоб нею користуватися.';
+
+  @override
+  String get sync => 'Синхронізація';
+
+  @override
+  String notOwned(String owner) {
+    return 'Властивості може редагувати лише власник «$owner».';
+  }
+
+  @override
+  String get assignAndRemove => 'Перенести групи та обране і видалити.';
+
+  @override
+  String get peers => 'Інстанції';
+
+  @override
+  String get invitations => 'Запрошення';
+
+  @override
+  String get audit => 'Журнал аудиту';
+
+  @override
+  String get approve => 'Схвалити';
+
+  @override
+  String get reject => 'Відхилити';
+
+  @override
+  String get close => 'Закрити';
+
+  @override
+  String get copy => 'Копіювати';
+
+  @override
+  String get unlink => 'Видалити реєстрацію';
+
+  @override
+  String get synchronize => 'Синхронізувати';
+
+  @override
+  String get unassigned => 'Не призначено';
+
+  @override
+  String get recordsOfInstance => 'Записи інстанції';
+
+  @override
+  String get peerStateRequested => 'Запит надіслано';
+
+  @override
+  String get peerStatePendingApproval => 'Очікує схвалення';
+
+  @override
+  String get peerStateResponsePending => 'Схвалено, очікується відповідь';
+
+  @override
+  String get peerStateLinked => 'Пов’язано';
+
+  @override
+  String get peerStateRejected => 'Відхилено';
+
+  @override
+  String peerKeysUpdatedAt(String date) {
+    return 'Ключі востаннє оновлено: $date';
+  }
+
+  @override
+  String get peerPendingApprovalInfo =>
+      'Інстанція хоче синхронізувати записи з цією інстанцією. Після схвалення партнера буде повідомлено, і синхронізацію буде ввімкнено відповідно до правил. Відхилений запит видаляється.';
+
+  @override
+  String get peerRequestedInfo =>
+      'Запит надіслано, він очікує схвалення адміністратора партнера.';
+
+  @override
+  String get peerUrl => 'Адреса партнера';
+
+  @override
+  String get invitationCode => 'Код запрошення';
+
+  @override
+  String get requestRegistration => 'Запросити реєстрацію';
+
+  @override
+  String get requestRegistrationSend => 'Надіслати запит';
+
+  @override
+  String get requestRegistrationInfo =>
+      'Введіть HTTPS-адресу партнера та код запрошення, створений адміністратором партнера.';
+
+  @override
+  String get invitationCreated => 'Запрошення створено';
+
+  @override
+  String invitationInfo(String date) {
+    return 'Передайте адресу та код адміністратору партнера. Код можна використати один раз до $date, і він більше не буде показаний.';
+  }
+
+  @override
+  String invitationExpiresAt(String date) {
+    return 'Дійсне до $date';
+  }
+
+  @override
+  String get outgoingRules => 'Вихідні правила';
+
+  @override
+  String get incomingRules => 'Вхідні правила';
+
+  @override
+  String get outgoingRule => 'Вихідне правило';
+
+  @override
+  String get incomingRule => 'Вхідне правило';
+
+  @override
+  String get outgoingRulesInfo =>
+      'Власні записи, що відповідають правилу, надсилаються партнеру. Без правила нічого не надсилається. Правила застосовуються лише до нових записів або ручної синхронізації.';
+
+  @override
+  String get incomingRulesInfo =>
+      'Отримані записи призначаються групам найконкретнішого відповідного правила. Без відповідного правила вони не призначаються.';
+
+  @override
+  String get ruleInfo =>
+      'Кілька значень одного критерію поєднуються через АБО, критерії — через І. Отримані записи зіставляються за назвою без урахування регістру.';
+
+  @override
+  String get ruleEmptyMatchesAll => 'Порожнє значення відповідає всьому.';
+
+  @override
+  String get ruleMatchesAll => 'Усі записи';
+
+  @override
+  String get ruleGroups => 'Групи отриманих записів';
+
+  @override
+  String unlinkTitle(String instance) {
+    return 'Видалити реєстрацію $instance';
+  }
+
+  @override
+  String get unlinkInfo =>
+      'Синхронізацію буде зупинено, а партнера повідомлено. Синхронізовані записи залишаться, якщо ви їх не видалите.';
+
+  @override
+  String get unlinkDeleteRecords => 'Видалити синхронізовані записи';
+
+  @override
+  String unlinkDeleteRecordsInfo(String instance) {
+    return 'Усі записи, отримані від $instance, буде видалено тут, зокрема заблоковані. $instance отримає запит видалити записи цієї інстанції.';
+  }
+
+  @override
+  String unlinkKeepRecordsInfo(String instance) {
+    return 'Записи, отримані від $instance, залишаться тут, і їх можна видалити вручну.';
+  }
+
+  @override
+  String get unlinkLocally => 'Видалити лише локально';
+
+  @override
+  String unlinkLocallyInfo(String instance) {
+    return 'Не вдалося повідомити $instance. Якщо видалити реєстрацію лише локально, $instance зберігатиме реєстрацію, доки її не видалить адміністратор партнера.';
+  }
+
+  @override
+  String unlinkLocallyDeleteInfo(String instance) {
+    return 'Не вдалося повідомити $instance. Якщо видалити реєстрацію лише локально, записи, отримані від $instance, буде видалено тут. Записи цієї інстанції $instance збереже.';
+  }
+
+  @override
+  String registrationReceived(String instance) {
+    return 'Новий запит на реєстрацію від $instance.';
+  }
+
+  @override
+  String syncResult(int queued, int skipped) {
+    return '$queued передач поставлено в чергу, $skipped записів пропущено.';
+  }
+
+  @override
+  String get federationDisabled => 'Синхронізацію на сервері не налаштовано.';
+
+  @override
+  String get federationInvalidUrl => 'Адреса має бути дійсною HTTPS-адресою.';
+
+  @override
+  String get federationRemoteUnreachable => 'Партнер недоступний.';
+
+  @override
+  String get federationRemoteRejected =>
+      'Партнер відхилив запит. Перевірте код запрошення.';
+
+  @override
+  String get federationInvalidDiscovery =>
+      'Партнер повертає недійсну інформацію.';
+
+  @override
+  String get federationInstanceConflict =>
+      'Інстанцію з такою назвою вже зареєстровано.';
+
+  @override
+  String get federationInvalidState =>
+      'Дія неможлива в поточному стані партнера.';
+
+  @override
+  String get federationInvalidInvitation => 'Код запрошення недійсний.';
+
+  @override
+  String auditRecords(int count) {
+    return '$count записів';
+  }
+
+  @override
+  String get auditStatus => 'Статус';
+
+  @override
+  String get auditSource => 'Джерело';
+
+  @override
+  String get auditTarget => 'Ціль';
+
+  @override
+  String get auditTransaction => 'Транзакція';
+
+  @override
+  String get auditMessage => 'Повідомлення';
+
+  @override
+  String get auditSuccess => 'Успішно';
+
+  @override
+  String get auditFailed => 'Помилка';
+
+  @override
+  String get auditSkipped => 'Пропущено';
+
+  @override
+  String get auditRegistrationRequested => 'Реєстрацію запрошено';
+
+  @override
+  String get auditRegistrationReceived => 'Отримано запит на реєстрацію';
+
+  @override
+  String get auditRegistrationApproved => 'Реєстрацію схвалено';
+
+  @override
+  String get auditRegistrationRejected => 'Реєстрацію відхилено';
+
+  @override
+  String get auditUnlinked => 'Реєстрацію видалено';
+
+  @override
+  String get auditKeysChanged => 'Ключі змінено';
+
+  @override
+  String get auditRecordPushed => 'Запис надіслано';
+
+  @override
+  String get auditRecordReceived => 'Запис отримано';
+
+  @override
+  String get auditRecordUpdated => 'Запис оновлено';
+
+  @override
+  String get auditRecordDeleted => 'Запис видалено';
+
+  @override
+  String get auditRecordsRemoved => 'Записи вилучено';
+
+  @override
+  String rejectTitle(String instance) {
+    return 'Відхилити запит $instance';
+  }
+
+  @override
+  String rejectInfo(String instance) {
+    return '$instance буде повідомлено про відхилення, а запит видалено. Якщо $instance недоступна, запит усе одно буде видалено. Для нового запиту $instance потрібен новий код запрошення.';
+  }
+
+  @override
+  String get auditNewEntries => 'Нові записи – оновити';
+
+  @override
+  String get auditRetention => 'Зберігати журнал аудиту';
+
+  @override
+  String get auditRetentionInfo =>
+      'Старіші записи журналу аудиту синхронізації видаляються автоматично.';
+
+  @override
+  String get retentionThreeMonths => '3 місяці';
+
+  @override
+  String get retentionSixMonths => '6 місяців';
+
+  @override
+  String get invitationAddress => 'Адреса цієї інстанції';
+
+  @override
+  String get rules => 'Правила';
+
+  @override
+  String get ruleAllInstances => 'Усі інстанції';
+
+  @override
+  String get ruleEmptyAllInstances =>
+      'Порожнє значення застосовується до всіх інстанцій, зокрема пов’язаних пізніше.';
+
+  @override
+  String get peerNoRules =>
+      'До цієї інстанції не застосовується жодне правило.';
+
+  @override
+  String get peerRulesInfo =>
+      'Правилами керують у розділі Синхронізація → Правила. Правила, обмежені інстанцією, мають пріоритет над правилами для всіх інстанцій.';
+
+  @override
+  String approveTitle(String instance) {
+    return 'Схвалити запит $instance';
+  }
+
+  @override
+  String approveInfo(String instance, int count) {
+    return '$instance буде повідомлено, і синхронізацію буде ввімкнено. Відтоді до $instance застосовуються $count вихідних правил: нові власні записи, що їм відповідають, надсилаються до $instance.';
+  }
+
+  @override
+  String get ruleSourceGroups => 'Групи записів, які надсилаються';
+
+  @override
+  String receivedFrom(String owner) {
+    return 'Отримано від $owner';
+  }
+
+  @override
+  String get syncState => 'Синхронізація';
+
+  @override
+  String get syncStateReceived => 'Отримано';
+
+  @override
+  String get syncStateSent => 'Надіслано';
+
+  @override
+  String get syncStateProblem => 'Проблема';
+
+  @override
+  String get syncStateNone => 'Не синхронізовано';
+
+  @override
+  String syncProblemWith(String instance) {
+    return 'Не вдалося синхронізувати з $instance';
+  }
+
+  @override
+  String get syncProblemFailed =>
+      'Остаточна помилка. Спробуйте ще раз через «Синхронізувати».';
+
+  @override
+  String syncProblemRetry(String date) {
+    return 'Наступна спроба: $date';
+  }
+
+  @override
+  String syncSentCount(int count) {
+    return 'Надіслано до $count інстанцій';
+  }
+
+  @override
+  String syncProblemCount(int count) {
+    return '$count проблем';
+  }
+
+  @override
+  String get auditResult => 'Результат';
+
+  @override
+  String get auditDirection => 'Напрямок';
+
+  @override
+  String get auditAction => 'Дія';
+
+  @override
+  String get auditIncoming => 'Вхідні';
+
+  @override
+  String get auditOutgoing => 'Вихідні';
+
+  @override
+  String get auditFilterReset => 'Скинути фільтри';
+
+  @override
+  String get auditSelectionClear => 'Скасувати вибір';
+
+  @override
+  String get auditDeleteSelected => 'Видалити вибране';
+
+  @override
+  String auditDeleteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Буде видалено $count записів.',
+      few: 'Буде видалено $count записи.',
+      one: 'Буде видалено 1 запис.',
+    );
+    return '$_temp0 Продовжити?';
+  }
+
+  @override
+  String get auditFilterRemove => 'Видалити фільтр';
+
+  @override
+  String get invitationNew => 'Нове запрошення';
+
+  @override
+  String get invitationNewInfo =>
+      'Буде створено код запрошення, який партнерська інстанція може один раз використати для реєстрації.';
+
+  @override
+  String get create => 'Створити';
+
+  @override
+  String get auditRecordRemoved => 'Запис більше недоступний';
+
+  @override
+  String get auditPending => 'Очікує';
+
+  @override
+  String get invitationValidity => 'Термін дії';
+
+  @override
+  String durationHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count годин',
+      few: '$count години',
+      one: '1 година',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count днів',
+      few: '$count дні',
+      one: '1 день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncStatePending => 'Надсилається';
+
+  @override
+  String get auditRecordRevoked => 'Синхронізацію відкликано';
+
+  @override
+  String get auditAddressChanged => 'Адресу змінено';
+
+  @override
+  String get federationInvalidPeer => 'Вибрану інстанцію не пов’язано.';
+
+  @override
+  String get federationUnknownKeys =>
+      'Інстанція за новою адресою не може довести, що володіє відомим ключем. Якщо її ключі також замінено, видаліть реєстрацію та надішліть запит повторно.';
+
+  @override
+  String get revokeSync => 'Відкликати синхронізацію';
+
+  @override
+  String get revokeSyncInfo =>
+      'Записи буде видалено у вибраних інстанціях і збережено тут. Вони більше не надсилатимуться туди автоматично або разом з папками, доки їх знову не синхронізують по одному.';
+
+  @override
+  String revokeResult(int count) {
+    return 'Заплановано $count видалень у партнерів.';
+  }
+
+  @override
+  String transferPercent(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String transferWaiting(String date) {
+    return 'Очікування до $date';
+  }
+
+  @override
+  String get allInstances => 'Усі інстанції';
+
+  @override
+  String get changeAddress => 'Змінити адресу';
+
+  @override
+  String changeAddressTitle(String instance) {
+    return 'Змінити адресу $instance';
+  }
+
+  @override
+  String changeAddressInfo(String instance) {
+    return '$instance має бути доступна за новою адресою з тією ж назвою та підписувати відомим ключем. Відкриті передачі буде одразу повторено.';
+  }
+
+  @override
+  String addressChanged(String instance, String url) {
+    return '$instance тепер доступна за адресою $url.';
+  }
+
+  @override
+  String syncRevokedAt(String date) {
+    return 'Синхронізацію відкликано $date';
+  }
+
+  @override
+  String syncPendingCount(int count) {
+    return 'Відкрито $count передач';
+  }
+
+  @override
+  String syncRevokedCount(int count) {
+    return 'Відкликано для $count інстанцій';
+  }
+
+  @override
+  String get changeCover => 'Змінити обкладинку';
+
+  @override
+  String get removeCover => 'Видалити обкладинку';
+
+  @override
+  String get invalidCover =>
+      'Обкладинка має бути зображенням JPEG або PNG і не перевищувати розмір, дозволений сервером (за замовчуванням 8 МБ).';
+
+  @override
+  String get licenses => 'Ліцензії';
+
+  @override
+  String get announcements => 'Оголошення';
+
+  @override
+  String get createAnnouncement => 'Створити оголошення';
+
+  @override
+  String get editAnnouncement => 'Редагувати оголошення';
+
+  @override
+  String get announcementsNotSupported =>
+      'Сервер не підтримує оголошення. Оновіть сервер, щоб користуватися оголошеннями.';
+
+  @override
+  String get announcementActive => 'активне';
+
+  @override
+  String get announcementTargetInfo =>
+      'Якщо групи та пристрої не вибрано, оголошення показується на всіх пристроях.';
+
+  @override
+  String get message => 'Повідомлення';
+
+  @override
+  String get invalidMessage => 'Потрібно вказати повідомлення.';
+
+  @override
+  String get severity => 'Тип';
+
+  @override
+  String get severityInfo => 'Інформація';
+
+  @override
+  String get severityMaintenance => 'Технічне обслуговування';
+
+  @override
+  String get severityImportant => 'Важливо';
+
+  @override
+  String get limitPeriod => 'Обмежити період';
+
+  @override
+  String get limitPeriodInfo =>
+      'Оголошення автоматично видаляється після завершення терміну дії.';
+
+  @override
+  String get validUntilDeleted => 'Дійсне до видалення';
+
+  @override
+  String get validFrom => 'Дійсне з';
+
+  @override
+  String get validTo => 'Дійсне до';
+
+  @override
+  String get invalidPeriod => 'Кінець має бути пізніше за початок.';
+
+  @override
+  String get noDevicesSelected => 'Пристрої не вибрано';
+
+  @override
+  String get share => 'Поділитися';
+
+  @override
+  String get shareValidFor => 'Термін дії';
+
+  @override
+  String get shareValid1Hour => '1 година';
+
+  @override
+  String get shareValid1Day => '1 день';
+
+  @override
+  String get shareValid7Days => '7 днів';
+
+  @override
+  String get shareValid30Days => '30 днів';
+
+  @override
+  String get shareValid90Days => '90 днів';
+
+  @override
+  String get shareSingleUse => 'Одноразове посилання';
+
+  @override
+  String get shareSingleUseHint =>
+      'Посилання можна відкрити для завантаження лише один раз.';
+
+  @override
+  String get shareAllowListening => 'Дозволити прослуховування в браузері';
+
+  @override
+  String get shareAllowListeningHint =>
+      'Одержувачі можуть прослухати записи на сторінці посилання в браузері.';
+
+  @override
+  String get shareListening => 'Дозволити прослуховування';
+
+  @override
+  String get shareUseAsDefault =>
+      'Використовувати за замовчуванням і більше не питати під час поширення';
+
+  @override
+  String get shareLinkCreated => 'Посилання створено';
+
+  @override
+  String get shareLinkHint =>
+      'Кожен, хто відкриє посилання, може завантажити записи без застосунку. Кілька записів надаються як ZIP-архів.';
+
+  @override
+  String get linkCopied => 'Посилання скопійовано.';
+
+  @override
+  String get shareRulesInfo =>
+      'Клієнти вибраних груп можуть ділитися записами, що відповідають правилу. У межах критерію достатньо одного збігу, мають збігатися всі критерії. Без правила клієнти не можуть ділитися.';
+
+  @override
+  String get addShareRule => 'Додати правило';
+
+  @override
+  String get editShareRule => 'Редагувати правило';
+
+  @override
+  String get shareRuleNoGroup =>
+      'Кожне правило потребує щонайменше однієї групи.';
+
+  @override
+  String get shareRuleEmpty =>
+      'Кожне правило потребує щонайменше одного жанру, альбому або виконавця, або воно застосовується до всіх записів.';
+
+  @override
+  String get shareNotSupported =>
+      'Сервер не підтримує поширення. Оновіть сервер, щоб ділитися записами.';
+
+  @override
+  String get shareAllRecords => 'Ділитися всіма записами';
+
+  @override
+  String get shareAllRecordsInfo =>
+      'Клієнти груп можуть ділитися всіма записами, до яких мають доступ. Жанр, альбом і виконавець тоді не враховуються.';
+
+  @override
+  String get shareSettings => 'Посилання для поширення';
+
+  @override
+  String get shareMyLinks => 'Мої активні посилання';
+
+  @override
+  String get shareNoLinks => 'Активних посилань немає.';
+
+  @override
+  String shareLinkRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count записів',
+      few: '$count записи',
+      one: '1 запис',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareLinkCreatedAt(String date) {
+    return 'Створено $date';
+  }
+
+  @override
+  String get shareLinkDeleteInfo =>
+      'Посилання одразу стає недійсним. Ті, хто вже отримав його, більше нічого не зможуть завантажити.';
+
+  @override
+  String get shareAdminLinks => 'Мої посилання';
+
+  @override
+  String get shareClientLinks => 'Посилання клієнтів';
+
+  @override
+  String get shareSearchLinks => 'Посилання на пошук';
+
+  @override
+  String get shareSearchLinksInfo =>
+      'Посилання на пошук містять лише короткий токен. Сервер зберігає фільтри пошуку, однакові пошуки отримують однаковий токен. Якщо посилання не відкривали протягом цього часу, його буде видалено, і воно перестане працювати.';
+
+  @override
+  String get shareSearchLinkRetention => 'Зберігати після останнього відкриття';
+
+  @override
+  String get shareUserSettingsAllowed =>
+      'Клієнти самі вибирають налаштування посилань';
+
+  @override
+  String get shareUserSettingsInfo =>
+      'Вимкнено: до посилань клієнтів застосовуються наведені нижче налаштування. Увімкнено: клієнти самі вибирають у застосунку термін дії та одноразове посилання.';
+
+  @override
+  String shareTooMany(int limit) {
+    return 'Посилання може містити щонайбільше $limit записів. Виберіть менше записів або меншу папку і за потреби створіть кілька посилань.';
+  }
+
+  @override
+  String get sessions => 'Пристрої, на яких виконано вхід';
+
+  @override
+  String get sessionThisDevice => 'Цей пристрій';
+
+  @override
+  String get sessionUnknownDevice => 'Невідомий пристрій';
+
+  @override
+  String sessionSignedInAt(String date) {
+    return 'Вхід виконано з $date';
+  }
+
+  @override
+  String sessionLastActivity(String date) {
+    return 'Остання активність $date';
+  }
+
+  @override
+  String get sessionEnd => 'Завершити сеанс';
+
+  @override
+  String get sessionEndInfo =>
+      'Сеанс буде завершено. Пристрій буде виведено із системи щонайпізніше під час наступного оновлення входу.';
+
+  @override
+  String get logoutAllDevices => 'Вийти на всіх пристроях';
+
+  @override
+  String get logoutAllDevicesInfo =>
+      'Усі сеанси, зокрема цей, буде завершено. Після цього кожен пристрій має увійти знову.';
+
+  @override
+  String get storage => 'Сховище';
+
+  @override
+  String get storageRecords => 'Медіа';
+
+  @override
+  String get storageData => 'Сервер і база даних';
+
+  @override
+  String storageUsage(String used, String total, String percent) {
+    return 'Використано $used з $total ($percent %)';
+  }
+
+  @override
+  String get storageWarningThreshold => 'Попереджати від';
+
+  @override
+  String get storageWarningThresholdInfo =>
+      'Починаючи з цього рівня використання, показується повідомлення про потребу розширити сховище.';
+
+  @override
+  String storageFull(String name, int percent) {
+    return 'Сховище «$name» заповнене на $percent %. Розширте сховище.';
+  }
+
+  @override
+  String get assignAndRemoveConfirmation =>
+      'Групи та обране, збережені на сервері, буде перенесено на новий пристрій. Після цього старий пристрій буде видалено. Продовжити?';
+
+  @override
+  String get favoritesTransferFailed =>
+      'Не вдалося перенести обране. Старий пристрій не видалено.';
+
+  @override
+  String get themeMode => 'Режим';
+
+  @override
+  String get themeSystem => 'Системний';
+
+  @override
+  String get themeLight => 'Світлий';
+
+  @override
+  String get themeDark => 'Темний';
+
+  @override
+  String get colors => 'Кольори';
+
+  @override
+  String get paletteWekode => 'Стандартні';
+
+  @override
+  String get paletteSystem => 'Системні кольори';
+
+  @override
+  String get paletteOcean => 'Океан';
+
+  @override
+  String get paletteForest => 'Ліс';
+
+  @override
+  String get paletteViolet => 'Фіолетовий';
+
+  @override
+  String get paletteCoral => 'Кораловий';
+
+  @override
+  String get paletteAmber => 'Бурштиновий';
+
+  @override
+  String get paletteRose => 'Рожевий';
+
+  @override
+  String get languageSystem => 'Мова системи';
+
+  @override
+  String get display => 'Оформлення';
+
+  @override
+  String get paletteSky => 'Небо';
+
+  @override
+  String get paletteIndigo => 'Індиго';
+
+  @override
+  String get paletteOlive => 'Оливковий';
+
+  @override
+  String get paletteSun => 'Сонце';
+
+  @override
+  String get paletteGraphite => 'Графіт';
+
+  @override
+  String get paletteCocoa => 'Какао';
+}

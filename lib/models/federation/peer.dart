@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:mml_admin/models/wkd_status_colors.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/federation/peer_state.dart';
 import 'package:mml_admin/models/model_base.dart';
@@ -104,7 +105,7 @@ class Peer extends ModelBase {
       case PeerState.pendingApproval:
         return Icon(
           Symbols.notification_important,
-          color: Theme.of(context).colorScheme.secondary,
+          color: Theme.of(context).extension<WkdStatusColors>()?.warning,
         );
       default:
         return const Icon(Symbols.hourglass_empty);

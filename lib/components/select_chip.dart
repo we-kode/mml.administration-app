@@ -26,17 +26,15 @@ class SelectChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
-    var activeColor = theme.brightness == Brightness.dark
-        ? Colors.black54
-        : Colors.white;
+    var activeColor = theme.colorScheme.onPrimaryContainer;
 
     return InputChip(
       side: BorderSide.none,
       label: Text(label),
       labelStyle: selected ? TextStyle(color: activeColor) : null,
       backgroundColor: selected
-          ? theme.colorScheme.secondary
-          : theme.colorScheme.outlineVariant,
+          ? theme.colorScheme.primaryContainer
+          : theme.colorScheme.surfaceContainerHighest,
       avatar: Icon(
         icon,
         color: selected ? activeColor : theme.colorScheme.onSurfaceVariant,

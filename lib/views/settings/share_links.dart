@@ -41,27 +41,30 @@ class ShareLinksScreen extends StatelessWidget {
 
                     return ListView(
                       shrinkWrap: true,
-                      children: [
-                        for (var link in vm.links)
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(
-                              '${locales.shareLinkRecords(link.recordCount)}'
-                              '${link.singleUse ? ' · ${locales.shareSingleUse}' : ''}'
-                              '${link.allowListening ? ' · ${locales.shareListening}' : ''}',
+                      children: ListTile.divideTiles(
+                        context: context,
+                        tiles: [
+                          for (var link in vm.links)
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                '${locales.shareLinkRecords(link.recordCount)}'
+                                '${link.singleUse ? ' · ${locales.shareSingleUse}' : ''}'
+                                '${link.allowListening ? ' · ${locales.shareListening}' : ''}',
+                              ),
+                              subtitle: Text(
+                                '${locales.shareLinkCreatedAt(format.format(link.createdAt.toLocal()))}\n'
+                                '${locales.invitationExpiresAt(format.format(link.expiresAt.toLocal()))}',
+                              ),
+                              isThreeLine: true,
+                              trailing: IconButton(
+                                icon: const Icon(Symbols.delete),
+                                tooltip: locales.remove,
+                                onPressed: () => vm.delete(context, link),
+                              ),
                             ),
-                            subtitle: Text(
-                              '${locales.shareLinkCreatedAt(format.format(link.createdAt.toLocal()))}\n'
-                              '${locales.invitationExpiresAt(format.format(link.expiresAt.toLocal()))}',
-                            ),
-                            isThreeLine: true,
-                            trailing: IconButton(
-                              icon: const Icon(Symbols.delete),
-                              tooltip: locales.remove,
-                              onPressed: () => vm.delete(context, link),
-                            ),
-                          ),
-                      ],
+                        ],
+                      ).toList(),
                     );
                   },
                 );

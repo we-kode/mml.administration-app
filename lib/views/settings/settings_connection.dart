@@ -1,6 +1,7 @@
 import 'package:barcode_widget/barcode_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/gen/assets.gen.dart';
+import 'package:mml_admin/services/appearance.dart';
 import 'package:mml_admin/view_models/settings/settings_connection.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
@@ -33,6 +34,9 @@ class SettingsConnectionScreen extends StatelessWidget {
                 );
               }
 
+              final qrColors = AppearanceService.getInstance()
+                  .theme(Brightness.light)
+                  .colorScheme;
               return snapshot.data!
                   ? Stack(
                       alignment: Alignment.center,
@@ -40,7 +44,8 @@ class SettingsConnectionScreen extends StatelessWidget {
                         BarcodeWidget(
                           padding: const EdgeInsets.all(15),
                           barcode: Barcode.qrCode(),
-                          color: Theme.of(context).colorScheme.primary,
+                          color: qrColors.primary,
+                          backgroundColor: qrColors.surfaceContainerLowest,
                           height: 256,
                           width: 256,
                           data: vm.connectionSettings.toString(),
@@ -49,7 +54,7 @@ class SettingsConnectionScreen extends StatelessWidget {
                         ),
                         Container(
                           decoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,
+                            color: qrColors.surfaceContainerLowest,
                             shape: BoxShape.circle,
                           ),
                           margin: const EdgeInsets.all(100.0),

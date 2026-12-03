@@ -1306,4 +1306,67 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get favoritesTransferFailed =>
       'The favorites could not be transferred. The old device was not deleted.';
+
+  @override
+  String get themeMode => 'Mode';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get colors => 'Colors';
+
+  @override
+  String get paletteWekode => 'Default';
+
+  @override
+  String get paletteSystem => 'System colors';
+
+  @override
+  String get paletteOcean => 'Ocean';
+
+  @override
+  String get paletteForest => 'Forest';
+
+  @override
+  String get paletteViolet => 'Violet';
+
+  @override
+  String get paletteCoral => 'Coral';
+
+  @override
+  String get paletteAmber => 'Amber';
+
+  @override
+  String get paletteRose => 'Rose';
+
+  @override
+  String get languageSystem => 'System language';
+
+  @override
+  String get display => 'Appearance';
+
+  @override
+  String get paletteSky => 'Sky';
+
+  @override
+  String get paletteIndigo => 'Indigo';
+
+  @override
+  String get paletteOlive => 'Olive';
+
+  @override
+  String get paletteSun => 'Sun';
+
+  @override
+  String get paletteGraphite => 'Graphite';
+
+  @override
+  String get paletteCocoa => 'Cocoa';
 }

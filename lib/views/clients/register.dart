@@ -7,6 +7,7 @@ import 'package:mml_admin/components/error_animation.dart';
 import 'package:mml_admin/components/vertical_spacer.dart';
 import 'package:mml_admin/gen/assets.gen.dart';
 import 'package:mml_admin/models/group.dart';
+import 'package:mml_admin/services/appearance.dart';
 import 'package:mml_admin/view_models/clients/register.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
@@ -83,12 +84,17 @@ class ClientRegisterDialog extends StatelessWidget {
   Widget _actualState(BuildContext context, ClientsRegisterViewModel vm) {
     switch (vm.state) {
       case RegistrationState.scan:
+        final qrColors = AppearanceService.getInstance()
+            .theme(Brightness.light)
+            .colorScheme;
         return Stack(
           alignment: Alignment.center,
           children: [
             BarcodeWidget(
+              padding: const EdgeInsets.all(15),
               barcode: Barcode.qrCode(),
-              color: Theme.of(context).colorScheme.primary,
+              color: qrColors.primary,
+              backgroundColor: qrColors.surfaceContainerLowest,
               height: 264,
               width: 264,
               data: vm.registration.toString(),
@@ -96,7 +102,7 @@ class ClientRegisterDialog extends StatelessWidget {
             ),
             Container(
               decoration: BoxDecoration(
-                color: Theme.of(context).cardColor,
+                color: qrColors.surfaceContainerLowest,
                 shape: BoxShape.circle,
               ),
               margin: const EdgeInsets.all(100.0),

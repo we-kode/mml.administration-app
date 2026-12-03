@@ -717,5 +717,26 @@
     }
   },
   "assignAndRemoveConfirmation": "Gruppen und auf dem Server gesicherte Favoriten werden für das neue Gerät übernommen. Danach wird das alte Gerät gelöscht. Fortfahren?",
-  "favoritesTransferFailed": "Favoriten konnten nicht übertragen werden. Das alte Gerät wurde nicht gelöscht."
+  "favoritesTransferFailed": "Favoriten konnten nicht übertragen werden. Das alte Gerät wurde nicht gelöscht.",
+  "themeMode": "Modus",
+  "themeSystem": "System",
+  "themeLight": "Hell",
+  "themeDark": "Dunkel",
+  "colors": "Farben",
+  "paletteWekode": "Standard",
+  "paletteSystem": "Systemfarben",
+  "paletteOcean": "Ozean",
+  "paletteForest": "Wald",
+  "paletteViolet": "Violett",
+  "paletteCoral": "Koralle",
+  "paletteAmber": "Bernstein",
+  "paletteRose": "Rosé",
+  "languageSystem": "Systemsprache",
+  "display": "Darstellung",
+  "paletteSky": "Himmel",
+  "paletteIndigo": "Indigo",
+  "paletteOlive": "Olive",
+  "paletteSun": "Sonne",
+  "paletteGraphite": "Graphit",
+  "paletteCocoa": "Kakao"
 }

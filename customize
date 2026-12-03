@@ -14,15 +14,6 @@ cp -a "./config/icons/windows/." "$DIR/windows/runner/resources"
 cp -a "./config/icons/macos/." "$DIR/macos/Runner/Assets.xcassets/AppIcon.appiconset"
 cp -a "./config/debian/." "$DIR/debian"
 
-# replace color schema
-COLOR_SCHEME=./config/lib_color_schemes.g.dart
-if test -f "$COLOR_SCHEME"; then
-    echo "Replacing color scheme"
-    cp "$COLOR_SCHEME" "$DIR/lib/lib_color_schemes.g.dart"
-    # Color schemes created before the material_ui migration import Flutter's material library.
-    sed -i "s#package:flutter/material.dart#package:material_ui/material_ui.dart#" "$DIR/lib/lib_color_schemes.g.dart"
-fi
-
 # replace titles
 echo "Replacing texts"
 input="./config/app.cfg"
@@ -34,6 +25,9 @@ do
 		;;
 	appTitle_ru)
 		sed -i -E "s/\"appTitle\": .*/\"appTitle\": \"$value\",/" "$DIR/lib/l10n/admin_app_ru.arb"
+		;;
+	appTitle_uk)
+		sed -i -E "s/\"appTitle\": .*/\"appTitle\": \"$value\",/" "$DIR/lib/l10n/admin_app_uk.arb"
 		;;
 	appTitle_de)
 		sed -i -E "s/\"appTitle\": .*/\"appTitle\": \"$value\",/" "$DIR/lib/l10n/admin_app_de.arb"
