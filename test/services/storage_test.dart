@@ -50,7 +50,37 @@ void main() {
 
     service.start();
     service.stop();
+    await Future<void>.delayed(Duration.zero);
 
+    expect(service.status.value, isNull);
+  });
+
+  testWidgets('starting while a screen is built does not rebuild listeners', (
+    tester,
+  ) async {
+    service.status.value = StorageStatus(storages: []);
+    service.stop();
+
+    await tester.pumpWidget(
+      Column(
+        children: [
+          ValueListenableBuilder<StorageStatus?>(
+            valueListenable: service.status,
+            builder: (context, status, _) => const SizedBox.shrink(),
+          ),
+          Builder(
+            builder: (context) {
+              service.start();
+              return const SizedBox.shrink();
+            },
+          ),
+        ],
+      ),
+    );
+    service.stop();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(tester.takeException(), isNull);
     expect(service.status.value, isNull);
   });
 }

@@ -34,11 +34,12 @@ class StorageService {
   }
 
   /// Forgets the usage of the last session, loads it now and then
-  /// periodically until [stop] is called.
+  /// periodically until [stop] is called. Can be called while widgets are
+  /// built, the listeners are notified afterwards.
   void start() {
     _timer?.cancel();
     _session++;
-    status.value = null;
+    Future.microtask(() => status.value = null);
     _timer = Timer.periodic(refreshInterval, (_) => refresh());
     refresh();
   }
