@@ -1,10 +1,13 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/client_avatar.dart';
+import 'package:mml_admin/components/client_status_line.dart';
+import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/models/client_status.dart';
 import 'package:mml_admin/models/group.dart';
 import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/l10n/admin_app_localizations.dart';
 
 part 'client.g.dart';
 
@@ -26,12 +29,23 @@ class Client extends ModelBase {
   /// List of groups the client is assigned to.
   List<Group> groups = [];
 
+  /// Whether the client is online. Null if the server does not know the
+  /// online status.
+  @JsonKey(includeToJson: false)
+  bool? isOnline;
+
+  /// Whether the online client is listening to something.
+  @JsonKey(includeToJson: false)
+  bool? isListening;
+
   /// Creates a new client instance with the given values.
   Client({
     required this.clientId,
     this.displayName,
     this.deviceIdentifier,
     this.lastTokenRefreshDate,
+    this.isOnline,
+    this.isListening,
     super.isDeletable,
     List<Group>? groups,
   }) {
@@ -68,18 +82,31 @@ class Client extends ModelBase {
   }
 
   @override
+  Widget? getSubtitleWidget(BuildContext context) {
+    return ClientStatusLine(
+      clientId: clientId!,
+      offlineText: getSubtitle(context)!,
+    );
+  }
+
+  @override
   List<ModelBase>? getTags() {
     return groups;
   }
 
   @override
   Widget? getAvatar(BuildContext context) {
-    if (deviceIdentifier!.startsWith(RegExp(r'i[p|P]hone'))) {
-      return const Icon(Symbols.phone_iphone);
-    } else if (deviceIdentifier!.startsWith(RegExp(r'i[p|P]ad'))) {
-      return const Icon(Symbols.tablet_mac);
-    }
-
-    return const Icon(Symbols.phone_android);
+    var icon = deviceIdentifier!.startsWith(RegExp(r'i[p|P]hone'))
+        ? Symbols.phone_iphone
+        : deviceIdentifier!.startsWith(RegExp(r'i[p|P]ad'))
+        ? Symbols.tablet_mac
+        : Symbols.phone_android;
+    return ClientAvatar(clientId: clientId!, icon: icon);
   }
+
+  /// Returns the online status sent by the server or null, if the server does
+  /// not know it.
+  ClientStatus? get status => isOnline == null
+      ? null
+      : ClientStatus(isOnline: isOnline!, isListening: isListening == true);
 }

@@ -1,18 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/delete_dialog.dart';
+import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/manager/image_cache_manager.dart';
-import 'package:mml_admin/models/color_palette.dart';
 import 'package:mml_admin/models/user.dart';
 import 'package:mml_admin/route_arguments/change_password.dart';
 import 'package:mml_admin/services/appearance.dart';
 import 'package:mml_admin/services/federation.dart';
-import 'package:mml_admin/services/sync.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/services/share.dart';
+import 'package:mml_admin/services/statistics.dart';
 import 'package:mml_admin/services/storage.dart';
+import 'package:mml_admin/services/sync.dart';
 import 'package:mml_admin/services/user.dart';
-import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/types/color_palette.dart';
 import 'package:mml_admin/view_models/change_password.dart';
 
 /// View model for the settings screen.
@@ -151,6 +152,15 @@ class SettingsViewModel extends ChangeNotifier {
   Future<void> updateStorageThreshold(int percent) async {
     try {
       await StorageService.getInstance().setThreshold(percent);
+    } catch (e) {
+      // Catch all errors and do nothing, since handled by api service!
+    }
+  }
+
+  /// Saves the statistics setting [key] with [value].
+  Future<void> updateStatisticsSetting(String key, Object value) async {
+    try {
+      await StatisticsService.getInstance().saveSetting(key, value);
     } catch (e) {
       // Catch all errors and do nothing, since handled by api service!
     }

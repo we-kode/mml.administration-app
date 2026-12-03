@@ -13,6 +13,7 @@ ClientTagFilter _$ClientTagFilterFromJson(Map<String, dynamic> json) =>
           .toList(),
       onlyNew: json['onlyNew'] as bool? ?? false,
       inactive: json['inactive'] as bool? ?? false,
+      online: json['online'] as bool? ?? false,
     )..isGrouped = json['isGrouped'] as bool;
 
 Map<String, dynamic> _$ClientTagFilterToJson(ClientTagFilter instance) =>
@@ -21,4 +22,5 @@ Map<String, dynamic> _$ClientTagFilterToJson(ClientTagFilter instance) =>
       'groups': instance.groups,
       'onlyNew': instance.onlyNew,
       'inactive': instance.inactive,
+      'online': instance.online,
     };

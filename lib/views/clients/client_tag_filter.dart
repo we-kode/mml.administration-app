@@ -1,10 +1,10 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/async_select_list_dialog.dart';
 import 'package:mml_admin/components/horizontal_spacer.dart';
 import 'package:mml_admin/components/list_subfilter_view.dart';
-import 'package:mml_admin/models/client_tag_filter.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/models/client_tag_filter.dart';
 import 'package:mml_admin/view_models/clients/client_tag_filter.dart';
 import 'package:provider/provider.dart';
 
@@ -13,11 +13,15 @@ class ClientTagFilterView extends ListSubfilterView {
   final int clients;
   final ClientTagFilter tagFilter;
 
+  /// Whether the server knows the online status of the clients.
+  final bool onlineSupported;
+
   /// Initializes the [ClientTagFilterView].
   const ClientTagFilterView({
     super.key,
     required this.clients,
     required this.tagFilter,
+    this.onlineSupported = false,
   }) : super(filter: tagFilter);
 
   @override
@@ -59,6 +63,14 @@ class ClientTagFilterView extends ListSubfilterView {
                   Symbols.mobile_off,
                 ),
                 horizontalSpacer,
+                if (onlineSupported) ...[
+                  _createActiveTagFilter(
+                    ClientTagFilters.online,
+                    locales.clientOnline,
+                    Symbols.wifi_tethering,
+                  ),
+                  horizontalSpacer,
+                ],
               ],
             ),
           ),
@@ -138,7 +150,7 @@ class ClientTagFilterView extends ListSubfilterView {
 
       vm.updateFilter(identifier, selectedValues);
     } else {
-      var value = !vm.tagFilter.onlyNew;
+      var value = !(vm.tagFilter[identifier] as bool);
       vm.updateFilter(identifier, value);
     }
   }

@@ -3,10 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/lib_color_schemes.g.dart';
-import 'package:mml_admin/models/app_language.dart';
-import 'package:mml_admin/models/color_palette.dart';
 import 'package:mml_admin/models/wkd_status_colors.dart';
 import 'package:mml_admin/services/appearance.dart';
+import 'package:mml_admin/types/app_language.dart';
+import 'package:mml_admin/types/color_palette.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

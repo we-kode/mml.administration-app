@@ -1,9 +1,10 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/record_validation.dart';
+import 'package:mml_admin/types/record_validation_state.dart';
 import 'package:mml_admin/view_models/settings/settings_upload_validation.dart';
 import 'package:provider/provider.dart';
-import 'package:mml_admin/l10n/admin_app_localizations.dart';
 
 class SettingsUploadValidationScreen extends StatelessWidget {
   /// Initializes the instance.

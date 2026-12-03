@@ -469,6 +469,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inactive => 'Inactive';
 
   @override
+  String get clientOnline => 'Online';
+
+  @override
+  String get clientListening => 'Listening';
+
+  @override
   String get cacheSettings => 'Memory management';
 
   @override
@@ -1369,4 +1375,293 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paletteCocoa => 'Cocoa';
+
+  @override
+  String get statistics => 'Statistics';
+
+  @override
+  String get statisticsDisabled =>
+      'Statistics are disabled – enable them in the settings';
+
+  @override
+  String get statisticsEnabled => 'Record listening statistics';
+
+  @override
+  String get statisticsEnabledInfo =>
+      'Only anonymous counters per day, without assignment to devices.';
+
+  @override
+  String get statisticsRetentionDays => 'Keep daily statistics';
+
+  @override
+  String get statisticsRetentionDaysInfo =>
+      'Afterwards only the sums per year remain.';
+
+  @override
+  String get statisticsYears => 'Keep yearly statistics';
+
+  @override
+  String daysCount(int count) {
+    return '$count days';
+  }
+
+  @override
+  String yearsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get periodCustom => 'Period';
+
+  @override
+  String get periodYears => 'Years';
+
+  @override
+  String get kpiPlays => 'Plays';
+
+  @override
+  String get kpiListeningTime => 'Listening time';
+
+  @override
+  String get kpiAveragePlay => 'Ø per play';
+
+  @override
+  String get kpiCompleted => 'Played to the end';
+
+  @override
+  String get kpiSkipped => 'Skipped';
+
+  @override
+  String get kpiListeners => 'Ø listeners per day';
+
+  @override
+  String get kpiDistinctRecords => 'Different records';
+
+  @override
+  String get kpiCoverage => 'Catalogue played';
+
+  @override
+  String get kpiLivestreamTime => 'Livestream listening time';
+
+  @override
+  String get kpiOnlineNow => 'Online now';
+
+  @override
+  String kpiListeningNow(int count) {
+    return '$count listening';
+  }
+
+  @override
+  String comparedToPrevious(String change) {
+    return '$change vs. previous period';
+  }
+
+  @override
+  String get timeline => 'Course';
+
+  @override
+  String get topLists => 'Top 10';
+
+  @override
+  String get artists => 'Artists';
+
+  @override
+  String get albums => 'Albums';
+
+  @override
+  String get genres => 'Genres';
+
+  @override
+  String get languages => 'Languages';
+
+  @override
+  String get similarTitles => 'Similar titles';
+
+  @override
+  String get metricListeners => 'Ø listeners';
+
+  @override
+  String get peakTimes => 'Listening times';
+
+  @override
+  String get layoutWeekdayHour => 'Weekday × hour';
+
+  @override
+  String get layoutMonthWeekday => 'Month × weekday';
+
+  @override
+  String get layoutYearMonth => 'Year × month';
+
+  @override
+  String get unplayedRecords => 'Never played';
+
+  @override
+  String get deletedEntry => 'Unknown';
+
+  @override
+  String variantsCount(int count) {
+    return '$count versions';
+  }
+
+  @override
+  String get statisticsEmpty => 'Nothing was played in this period yet.';
+
+  @override
+  String get export => 'Export';
+
+  @override
+  String get exportPdf => 'PDF report';
+
+  @override
+  String get exportCsv => 'CSV (Excel)';
+
+  @override
+  String get exportSaved => 'Report saved';
+
+  @override
+  String get loadMore => 'Load more';
+
+  @override
+  String heatmapCell(String plays, String time, String listeners) {
+    return '$plays plays · $time · Ø $listeners listeners';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, String minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String durationMinutesSeconds(String minutes, String seconds) {
+    return '$minutes:$seconds min';
+  }
+
+  @override
+  String get statisticsPrivacy =>
+      'Anonymous counters without reference to single devices.';
+
+  @override
+  String get legendLess => 'less';
+
+  @override
+  String get legendMore => 'more';
+
+  @override
+  String get metricSkipRate => 'Skip rate';
+
+  @override
+  String skipRateHint(int count) {
+    return 'Only entries with at least $count plays.';
+  }
+
+  @override
+  String skipRateValue(String rate) {
+    return '$rate skipped';
+  }
+
+  @override
+  String get trendsTitle => 'Rising and falling';
+
+  @override
+  String get trendsRising => 'Rising';
+
+  @override
+  String get trendsFalling => 'Falling';
+
+  @override
+  String get trendsNone => 'No change compared to the previous period.';
+
+  @override
+  String trendPlays(String plays, String previous) {
+    return '$plays instead of $previous';
+  }
+
+  @override
+  String get discoveredTitle => 'Newly discovered';
+
+  @override
+  String get discoveredHint =>
+      'Records played for the first time in this period.';
+
+  @override
+  String get discoveredUnknown =>
+      'There are no statistics before this period yet.';
+
+  @override
+  String get kpiTopTenShare => 'Share of the top 10';
+
+  @override
+  String get kpiTopTenShareNote => 'of the plays';
+
+  @override
+  String get kpiLivestreamAverage => 'Ø per livestream';
+
+  @override
+  String get genreTrendTitle => 'Genre course';
+
+  @override
+  String genreTrendHint(String bucket) {
+    return 'Share of all plays per $bucket.';
+  }
+
+  @override
+  String get bucketWeek => 'week';
+
+  @override
+  String get bucketMonth => 'month';
+
+  @override
+  String get bucketYear => 'year';
+
+  @override
+  String get kpiOnlineNowInfo =>
+      'Devices connected to the server right now and how many of them are playing something.';
+
+  @override
+  String get kpiPlaysInfo =>
+      'How often records were streamed for at least 10 seconds. Offline playlists are not counted.';
+
+  @override
+  String get kpiListeningTimeInfo => 'Total time records were listened to.';
+
+  @override
+  String get kpiAveragePlayInfo => 'Average listening time of one play.';
+
+  @override
+  String get kpiCompletedInfo =>
+      'Share of the plays that ran to the end of the record.';
+
+  @override
+  String get kpiSkippedInfo =>
+      'Share of the plays that were skipped to the next title.';
+
+  @override
+  String get kpiListenersInfo =>
+      'Average number of different devices per day that listened to something.';
+
+  @override
+  String get kpiDistinctRecordsInfo =>
+      'How many different records were played and which share of the catalogue that is.';
+
+  @override
+  String get kpiLivestreamTimeInfo =>
+      'Total time livestreams were listened to.';
+
+  @override
+  String get kpiLivestreamAverageInfo =>
+      'How long a livestream was listened to on average after it was started.';
+
+  @override
+  String get kpiTopTenShareInfo =>
+      'Share of the plays that falls on the ten most played records. High means the same records are played again and again.';
+
+  @override
+  String get kpiDiscoveredInfo =>
+      'Records played for the first time in this period since statistics exist.';
 }

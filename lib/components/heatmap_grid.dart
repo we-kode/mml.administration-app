@@ -1,0 +1,182 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/extensions/statistics_labels.dart';
+import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/models/statistics/statistics_heatmap_cell.dart';
+import 'package:mml_admin/types/heatmap_layout.dart';
+import 'package:mml_admin/types/statistics_metric.dart';
+
+/// Grid of the heatmap cells with a fixed height for all layouts. The cells
+/// are colored in [levels] steps of the primary color, from little to much,
+/// a legend below shows the steps. Each cell shows its values in a tooltip.
+class HeatmapGrid extends StatelessWidget {
+  /// Number of color steps of cells with values.
+  final int levels;
+
+  /// Height of the grid without the labels and the legend.
+  final double height;
+
+  /// The cells with values, missing cells are empty.
+  final List<StatisticsHeatmapCell> cells;
+
+  /// Rows and columns of the grid.
+  final HeatmapLayout layout;
+
+  /// Metric the cells are colored by.
+  final StatisticsMetric metric;
+
+  /// Initializes the grid.
+  const HeatmapGrid({
+    super.key,
+    required this.cells,
+    required this.layout,
+    required this.metric,
+    this.levels = 5,
+    this.height = 196,
+  });
+
+  /// Returns the rows of the grid. Years are taken from the cells.
+  List<int> rows() => switch (layout) {
+    HeatmapLayout.weekdayHour => [1, 2, 3, 4, 5, 6, 0],
+    HeatmapLayout.monthWeekday => [for (var m = 1; m <= 12; m++) m],
+    HeatmapLayout.yearMonth => ({for (var c in cells) c.row}.toList()..sort()),
+  };
+
+  /// Returns the columns of the grid.
+  List<int> columns() => switch (layout) {
+    HeatmapLayout.weekdayHour => [for (var h = 0; h < 24; h++) h],
+    HeatmapLayout.monthWeekday => [1, 2, 3, 4, 5, 6, 0],
+    HeatmapLayout.yearMonth => [for (var m = 1; m <= 12; m++) m],
+  };
+
+  /// Returns the step of the [value] between 0 (nothing) and [levels]
+  /// relative to the [max] value.
+  int level(double value, double max) => value <= 0 || max <= 0
+      ? 0
+      : (value / max * levels).ceil().clamp(1, levels);
+
+  /// Returns the color of the [level] in the [colors].
+  Color color(ColorScheme colors, int level) => level == 0
+      ? colors.surfaceContainerLowest
+      : colors.primary.withValues(alpha: level / levels);
+
+  double _value(StatisticsHeatmapCell cell) => switch (metric) {
+    StatisticsMetric.time => cell.listenedSeconds.toDouble(),
+    StatisticsMetric.listeners => cell.averageListeners.roundToDouble(),
+    _ => cell.plays.toDouble(),
+  };
+
+  String _format(AppLocalizations locales, double value) => switch (metric) {
+    StatisticsMetric.time => locales.duration(value),
+    _ => locales.number(value.round()),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    var locales = AppLocalizations.of(context)!;
+    var theme = Theme.of(context);
+    var colors = theme.colorScheme;
+    var labelStyle = theme.textTheme.labelSmall?.copyWith(
+      color: colors.onSurfaceVariant,
+    );
+    var byKey = {for (var c in cells) (c.row, c.column): c};
+    var max = cells.map(_value).fold<double>(0, (a, b) => b > a ? b : a);
+    var rows = this.rows();
+
+    Widget cell(int row, int column) {
+      var data = byKey[(row, column)];
+      return Expanded(
+        child: Tooltip(
+          message:
+              '${locales.heatmapCellName(layout, row, column)}\n'
+              '${locales.heatmapCell(locales.number(data?.plays ?? 0), locales.duration(data?.listenedSeconds ?? 0), locales.listeners(data?.averageListeners ?? 0))}',
+          child: Container(
+            margin: const EdgeInsets.all(1),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(4),
+              color: color(colors, data == null ? 0 : level(_value(data), max)),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: height,
+          child: Column(
+            children: [
+              for (var row in rows)
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(
+                        width: 48,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            locales.heatmapRow(layout, row),
+                            style: labelStyle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                      for (var column in columns()) cell(row, column),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Row(
+          children: [
+            const SizedBox(width: 48),
+            for (var column in columns())
+              Expanded(
+                child: Text(
+                  layout == HeatmapLayout.weekdayHour && column % 3 != 0
+                      ? ''
+                      : locales.heatmapColumn(layout, column),
+                  textAlign: TextAlign.center,
+                  style: labelStyle,
+                  maxLines: 1,
+                  overflow: TextOverflow.clip,
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Text(locales.legendLess, style: labelStyle),
+            const SizedBox(width: 8),
+            for (var step = 0; step <= levels; step++)
+              Tooltip(
+                message: step == 0
+                    ? _format(locales, 0)
+                    : '${_format(locales, max * (step - 1) / levels)} – ${_format(locales, max * step / levels)}',
+                child: Container(
+                  width: 16,
+                  height: 16,
+                  margin: const EdgeInsets.symmetric(horizontal: 1),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(4),
+                    color: color(colors, step),
+                  ),
+                ),
+              ),
+            const SizedBox(width: 8),
+            Text(
+              '${locales.legendMore} (${_format(locales, max)})',
+              style: labelStyle,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}

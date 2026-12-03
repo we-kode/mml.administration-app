@@ -13,6 +13,8 @@ Client _$ClientFromJson(Map<String, dynamic> json) => Client(
   lastTokenRefreshDate: json['lastTokenRefreshDate'] == null
       ? null
       : DateTime.parse(json['lastTokenRefreshDate'] as String),
+  isOnline: json['isOnline'] as bool?,
+  isListening: json['isListening'] as bool?,
   isDeletable: json['isDeletable'] as bool? ?? true,
   groups: (json['groups'] as List<dynamic>?)
       ?.map((e) => Group.fromJson(e as Map<String, dynamic>))

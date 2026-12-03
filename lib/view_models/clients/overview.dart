@@ -7,6 +7,7 @@ import 'package:mml_admin/models/group.dart';
 import 'package:mml_admin/models/model_base.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/subfilter.dart';
+import 'package:mml_admin/services/client_status.dart';
 import 'package:mml_admin/services/clients.dart';
 import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/services/router.dart';
@@ -21,6 +22,9 @@ class ClientsViewModel extends ChangeNotifier {
 
   /// Count of clients matching filters.
   int clientCount = 0;
+
+  /// Whether the server knows the online status of the clients.
+  bool onlineSupported = false;
 
   /// filters set for clients.
   ClientTagFilter tagFilter = ClientTagFilter();
@@ -55,6 +59,12 @@ class ClientsViewModel extends ChangeNotifier {
       subfilter as ClientTagFilter?,
     );
     clientCount = clients.totalCount;
+    for (var client in clients.whereType<Client>()) {
+      if (client.status case var status?) {
+        onlineSupported = true;
+        ClientStatusService.getInstance().update(client.clientId!, status);
+      }
+    }
     tagFilter = subfilter!;
     notifyListeners();
     return clients;

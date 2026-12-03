@@ -1,0 +1,109 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mml_admin/models/record.dart';
+import 'package:mml_admin/models/statistics/statistics_period.dart';
+import 'package:mml_admin/services/statistics.dart';
+import 'package:mml_admin/types/heatmap_layout.dart';
+import 'package:mml_admin/types/statistics_dimension.dart';
+import 'package:mml_admin/types/statistics_metric.dart';
+
+void main() {
+  late List<(String, Map<String, dynamic>?, dynamic)> requests;
+  late dynamic answer;
+  late StatisticsService service;
+  final period = StatisticsPeriod(
+    DateTime(2026, 11, 1),
+    DateTime(2026, 11, 30),
+  );
+
+  setUp(() {
+    requests = [];
+    answer = null;
+    service = StatisticsService.test((
+      path, {
+      data,
+      queryParameters,
+      options,
+    }) async {
+      requests.add((path, queryParameters, data));
+      if (answer is DioException) throw answer as DioException;
+      return Response(
+        requestOptions: RequestOptions(path: path),
+        data: answer,
+      );
+    });
+  });
+
+  test('a server without statistics has no status', () async {
+    var options = RequestOptions();
+    answer = DioException(
+      requestOptions: options,
+      response: Response(requestOptions: options, statusCode: 404),
+    );
+
+    await service.refresh();
+
+    expect(service.status.value, isNull);
+  });
+
+  test('loads the status and saves settings', () async {
+    answer = {'enabled': true, 'retentionDays': 400, 'years': 5};
+    await service.saveSetting(StatisticsService.enabledSettingKey, false);
+
+    expect(requests.first.$1, '/media/settings/StatisticsEnabled');
+    expect(requests.first.$3, {'value': 'false'});
+    expect(requests.last.$1, '/media/statistics/status');
+    expect(service.status.value!.years, 5);
+  });
+
+  test('sends the period, dimension and metric of a top list', () async {
+    answer = [
+      {'name': 'Rock', 'plays': 3, 'listenedSeconds': 60, 'variants': 2},
+    ];
+
+    var items = await service.top(
+      period,
+      StatisticsDimension.titleGroup,
+      StatisticsMetric.time,
+    );
+
+    expect(items.single.name, 'Rock');
+    expect(requests.single.$2, {
+      'from': '2026-11-01',
+      'to': '2026-11-30',
+      'yearly': 'false',
+      'dimension': 'titleGroup',
+      'metric': 'time',
+      'take': '10',
+    });
+  });
+
+  test('sends the layout and offset of a heatmap', () async {
+    answer = [
+      {'row': 1, 'column': 20, 'plays': 2, 'averageListeners': 1.5},
+    ];
+
+    var cells = await service.heatmap(period, HeatmapLayout.monthWeekday);
+
+    expect(cells.single.averageListeners, 1.5);
+    expect(requests.single.$2!['layout'], 'monthWeekday');
+    expect(
+      requests.single.$2!['utcOffset'],
+      '${DateTime.now().timeZoneOffset.inMinutes}',
+    );
+  });
+
+  test('loads unplayed records as list', () async {
+    answer = {
+      'totalCount': 7,
+      'items': [
+        {'recordId': 'r1', 'title': 'Title', 'date': '2026-01-01T00:00:00Z'},
+      ],
+    };
+
+    var list = await service.unplayed(period, 0, 20);
+
+    expect(list.totalCount, 7);
+    expect((list[0] as Record).title, "Title");
+  });
+}

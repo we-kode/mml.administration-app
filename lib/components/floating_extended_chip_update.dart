@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/app_update_status.dart';
+import 'package:mml_admin/types/app_update_status.dart';
 import 'package:mml_admin/view_models/app_update.dart';
 import 'package:provider/provider.dart';
 

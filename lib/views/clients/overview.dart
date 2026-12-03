@@ -35,6 +35,7 @@ class ClientsScreen extends StatelessWidget {
                   subfilter: ClientTagFilterView(
                     clients: vm.clientCount,
                     tagFilter: vm.tagFilter,
+                    onlineSupported: vm.onlineSupported,
                   ),
                   deleteItems: <T>(List<T> items) =>
                       vm.deleteClients(items, context),

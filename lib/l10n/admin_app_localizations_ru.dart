@@ -471,6 +471,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get inactive => 'Неактивный';
 
   @override
+  String get clientOnline => 'В сети';
+
+  @override
+  String get clientListening => 'Слушает';
+
+  @override
   String get cacheSettings => 'Управление памятью';
 
   @override
@@ -1371,4 +1377,291 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get paletteCocoa => 'Какао';
+
+  @override
+  String get statistics => 'Статистика';
+
+  @override
+  String get statisticsDisabled =>
+      'Статистика отключена – включите её в настройках';
+
+  @override
+  String get statisticsEnabled => 'Собирать статистику прослушиваний';
+
+  @override
+  String get statisticsEnabledInfo =>
+      'Только анонимные счётчики по дням, без привязки к устройствам.';
+
+  @override
+  String get statisticsRetentionDays => 'Хранить ежедневную статистику';
+
+  @override
+  String get statisticsRetentionDaysInfo =>
+      'После этого остаются только суммы за год.';
+
+  @override
+  String get statisticsYears => 'Хранить годовую статистику';
+
+  @override
+  String daysCount(int count) {
+    return '$count дн.';
+  }
+
+  @override
+  String yearsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count лет',
+      few: '$count года',
+      one: '1 год',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get periodCustom => 'Период';
+
+  @override
+  String get periodYears => 'Годы';
+
+  @override
+  String get kpiPlays => 'Прослушивания';
+
+  @override
+  String get kpiListeningTime => 'Время прослушивания';
+
+  @override
+  String get kpiAveragePlay => 'Ø за прослушивание';
+
+  @override
+  String get kpiCompleted => 'Дослушано до конца';
+
+  @override
+  String get kpiSkipped => 'Пропущено';
+
+  @override
+  String get kpiListeners => 'Ø слушателей в день';
+
+  @override
+  String get kpiDistinctRecords => 'Разные записи';
+
+  @override
+  String get kpiCoverage => 'Прослушано из каталога';
+
+  @override
+  String get kpiLivestreamTime => 'Время прослушивания трансляций';
+
+  @override
+  String get kpiOnlineNow => 'Сейчас в сети';
+
+  @override
+  String kpiListeningNow(int count) {
+    return '$count слушают';
+  }
+
+  @override
+  String comparedToPrevious(String change) {
+    return '$change к прошлому периоду';
+  }
+
+  @override
+  String get timeline => 'Динамика';
+
+  @override
+  String get topLists => 'Топ 10';
+
+  @override
+  String get artists => 'Исполнители';
+
+  @override
+  String get albums => 'Альбомы';
+
+  @override
+  String get genres => 'Жанры';
+
+  @override
+  String get languages => 'Языки';
+
+  @override
+  String get similarTitles => 'Похожие названия';
+
+  @override
+  String get metricListeners => 'Ø слушателей';
+
+  @override
+  String get peakTimes => 'Время прослушивания';
+
+  @override
+  String get layoutWeekdayHour => 'День недели × час';
+
+  @override
+  String get layoutMonthWeekday => 'Месяц × день недели';
+
+  @override
+  String get layoutYearMonth => 'Год × месяц';
+
+  @override
+  String get unplayedRecords => 'Не прослушано';
+
+  @override
+  String get deletedEntry => 'Неизвестно';
+
+  @override
+  String variantsCount(int count) {
+    return '$count версий';
+  }
+
+  @override
+  String get statisticsEmpty => 'В этот период ещё ничего не прослушивалось.';
+
+  @override
+  String get export => 'Экспорт';
+
+  @override
+  String get exportPdf => 'Отчёт PDF';
+
+  @override
+  String get exportCsv => 'CSV (Excel)';
+
+  @override
+  String get exportSaved => 'Отчёт сохранён';
+
+  @override
+  String get loadMore => 'Загрузить ещё';
+
+  @override
+  String heatmapCell(String plays, String time, String listeners) {
+    return '$plays прослушиваний · $time · Ø $listeners слушателей';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, String minutes) {
+    return '$hours ч $minutes мин';
+  }
+
+  @override
+  String durationMinutesSeconds(String minutes, String seconds) {
+    return '$minutes:$seconds мин';
+  }
+
+  @override
+  String get statisticsPrivacy =>
+      'Анонимные счётчики без привязки к отдельным устройствам.';
+
+  @override
+  String get legendLess => 'меньше';
+
+  @override
+  String get legendMore => 'больше';
+
+  @override
+  String get metricSkipRate => 'Доля пропусков';
+
+  @override
+  String skipRateHint(int count) {
+    return 'Только записи минимум с $count прослушиваниями.';
+  }
+
+  @override
+  String skipRateValue(String rate) {
+    return '$rate пропущено';
+  }
+
+  @override
+  String get trendsTitle => 'Рост и падение';
+
+  @override
+  String get trendsRising => 'Растут';
+
+  @override
+  String get trendsFalling => 'Падают';
+
+  @override
+  String get trendsNone => 'Нет изменений по сравнению с прошлым периодом.';
+
+  @override
+  String trendPlays(String plays, String previous) {
+    return '$plays вместо $previous';
+  }
+
+  @override
+  String get discoveredTitle => 'Впервые прослушано';
+
+  @override
+  String get discoveredHint => 'Записи, впервые прослушанные в этот период.';
+
+  @override
+  String get discoveredUnknown => 'До этого периода статистики ещё нет.';
+
+  @override
+  String get kpiTopTenShare => 'Доля топ-10';
+
+  @override
+  String get kpiTopTenShareNote => 'прослушиваний';
+
+  @override
+  String get kpiLivestreamAverage => 'Ø на трансляцию';
+
+  @override
+  String get genreTrendTitle => 'Динамика жанров';
+
+  @override
+  String genreTrendHint(String bucket) {
+    return 'Доля всех прослушиваний за $bucket.';
+  }
+
+  @override
+  String get bucketWeek => 'неделю';
+
+  @override
+  String get bucketMonth => 'месяц';
+
+  @override
+  String get bucketYear => 'год';
+
+  @override
+  String get kpiOnlineNowInfo =>
+      'Устройства, подключённые к серверу сейчас, и сколько из них что-то воспроизводят.';
+
+  @override
+  String get kpiPlaysInfo =>
+      'Сколько раз записи транслировались не менее 10 секунд. Офлайн-плейлисты не учитываются.';
+
+  @override
+  String get kpiListeningTimeInfo => 'Общее время прослушивания записей.';
+
+  @override
+  String get kpiAveragePlayInfo => 'Средняя длительность одного прослушивания.';
+
+  @override
+  String get kpiCompletedInfo =>
+      'Доля прослушиваний, дошедших до конца записи.';
+
+  @override
+  String get kpiSkippedInfo =>
+      'Доля прослушиваний, пропущенных к следующему треку.';
+
+  @override
+  String get kpiListenersInfo =>
+      'Среднее число разных устройств в день, которые что-то слушали.';
+
+  @override
+  String get kpiDistinctRecordsInfo =>
+      'Сколько разных записей прослушано и какая это доля каталога.';
+
+  @override
+  String get kpiLivestreamTimeInfo => 'Общее время прослушивания трансляций.';
+
+  @override
+  String get kpiLivestreamAverageInfo =>
+      'Сколько в среднем слушали трансляцию после запуска.';
+
+  @override
+  String get kpiTopTenShareInfo =>
+      'Доля прослушиваний, приходящаяся на десять самых популярных записей. Высокая доля означает, что слушают одно и то же.';
+
+  @override
+  String get kpiDiscoveredInfo =>
+      'Записи, впервые прослушанные в этот период с начала сбора статистики.';
 }

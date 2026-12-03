@@ -2,13 +2,17 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/components/progress_indicator.dart';
-import 'package:mml_admin/services/storage.dart';
+import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/models/statistics/statistics_status.dart';
+import 'package:mml_admin/services/client_status.dart';
 import 'package:mml_admin/services/federation_events.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/services/statistics.dart';
+import 'package:mml_admin/services/storage.dart';
 import 'package:mml_admin/services/user.dart';
+import 'package:mml_admin/view_models/statistics/statistics.dart';
 import 'package:mml_admin/view_models/sync/overview.dart';
 
 /// View model for the main screen.
@@ -41,12 +45,11 @@ class MainViewModel extends ChangeNotifier {
   /// [RouterService].
   final RouterService _routerService = RouterService.getInstance();
 
-  /// Index of the currently selected route.
-  int _selectedIndex = 0;
+  /// The currently selected route of the navigation.
+  String _selectedRoute = '';
 
   /// Value notifier that indicates if an update of the sync module is available.
   final ValueNotifier<bool> syncUpdateAvailable = ValueNotifier(false);
-  late int _syncRouteIndex;
 
   StreamSubscription<FederationEvent>? _federationEvents;
 
@@ -54,14 +57,17 @@ class MainViewModel extends ChangeNotifier {
   Future<bool> init(BuildContext context) async {
     _context = context;
     locales = AppLocalizations.of(_context)!;
-    _syncRouteIndex = _routerService.nestedRoutes.keys.toList().indexOf(
-      SyncOverviewViewModel.route,
-    );
+    if (_selectedRoute.isEmpty) {
+      _selectedRoute = routes.first;
+    }
     if (_federationEvents == null) {
       var federationEvents = FederationEventService.getInstance();
       _federationEvents = federationEvents.events.listen(_onFederationEvent);
       federationEvents.connect();
       StorageService.getInstance().start();
+      ClientStatusService.getInstance().connect();
+      StatisticsService.getInstance().status.addListener(_onStatisticsChanged);
+      StatisticsService.getInstance().refresh();
     }
     return Future<bool>.microtask(() async {
       return true;
@@ -73,6 +79,8 @@ class MainViewModel extends ChangeNotifier {
     _federationEvents?.cancel();
     FederationEventService.getInstance().close();
     StorageService.getInstance().stop();
+    ClientStatusService.getInstance().close();
+    StatisticsService.getInstance().status.removeListener(_onStatisticsChanged);
     syncUpdateAvailable.dispose();
     super.dispose();
   }
@@ -86,7 +94,7 @@ class MainViewModel extends ChangeNotifier {
       return;
     }
 
-    if (_selectedIndex != _syncRouteIndex) {
+    if (_selectedRoute != SyncOverviewViewModel.route) {
       syncUpdateAvailable.value = true;
     }
 
@@ -97,18 +105,46 @@ class MainViewModel extends ChangeNotifier {
     }
   }
 
+  /// State of the statistics or null, if the server does not support them.
+  StatisticsStatus? get statistics =>
+      StatisticsService.getInstance().status.value;
+
+  /// Routes of the navigation. The statistics are left out, if the server does
+  /// not support them.
+  List<String> get routes => [
+    for (var route in _routerService.nestedRoutes.keys)
+      if (route != StatisticsViewModel.route ||
+          StatisticsService.getInstance().status.value != null)
+        route,
+  ];
+
   /// Sets the actual screens [index] as selected.
   set selectedIndex(int index) {
-    _selectedIndex = index;
+    _selectedRoute = routes[index];
     notifyListeners();
-    if (_selectedIndex == _syncRouteIndex) {
+    if (_selectedRoute == SyncOverviewViewModel.route) {
       syncUpdateAvailable.value = false;
     }
   }
 
   /// Returns index of the actual selected page.
   int get selectedIndex {
-    return _selectedIndex;
+    var index = routes.indexOf(_selectedRoute);
+    return index < 0 ? 0 : index;
+  }
+
+  /// Leaves the statistics, when they are disabled or not supported anymore,
+  /// and updates the navigation.
+  void _onStatisticsChanged() {
+    var status = StatisticsService.getInstance().status.value;
+    if (_selectedRoute == StatisticsViewModel.route &&
+        (status == null || !status.enabled)) {
+      selectedIndex = 0;
+      loadPage();
+      return;
+    }
+
+    notifyListeners();
   }
 
   /// Logouts the user.
@@ -132,8 +168,7 @@ class MainViewModel extends ChangeNotifier {
         });
       });
     });
-    var route = _routerService.nestedRoutes.keys.elementAt(_selectedIndex);
-    state?.pushReplacementNamed(route);
+    state?.pushReplacementNamed(_selectedRoute);
   }
 
   /// Returns the extension of the file depending on the operating system.
