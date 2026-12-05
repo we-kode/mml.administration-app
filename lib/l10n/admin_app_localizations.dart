@@ -1065,7 +1065,7 @@ abstract class AppLocalizations {
   /// No description provided for @assignAndRemove.
   ///
   /// In de, this message translates to:
-  /// **'Gruppen und Favoriten übernehmen und löschen.'**
+  /// **'Daten übernehmen und löschen.'**
   String get assignAndRemove;
 
   /// No description provided for @peers.
@@ -2361,13 +2361,13 @@ abstract class AppLocalizations {
   /// No description provided for @assignAndRemoveConfirmation.
   ///
   /// In de, this message translates to:
-  /// **'Gruppen und auf dem Server gesicherte Favoriten werden für das neue Gerät übernommen. Danach wird das alte Gerät gelöscht. Fortfahren?'**
+  /// **'Gruppen sowie auf dem Server gesicherte Favoriten und Einstellungen werden für das neue Gerät übernommen. Danach wird das alte Gerät gelöscht. Fortfahren?'**
   String get assignAndRemoveConfirmation;
 
   /// No description provided for @favoritesTransferFailed.
   ///
   /// In de, this message translates to:
-  /// **'Favoriten konnten nicht übertragen werden. Das alte Gerät wurde nicht gelöscht.'**
+  /// **'Favoriten und Einstellungen konnten nicht übertragen werden. Das alte Gerät wurde nicht gelöscht.'**
   String get favoritesTransferFailed;
 
   /// No description provided for @themeMode.

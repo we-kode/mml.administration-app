@@ -29,12 +29,17 @@ class _Api extends Fake implements ApiService {
   }
 }
 
-/// Api, which records the requested paths and fails the transfer with [transferStatus].
+/// Api, which records the requested paths and fails the transfer of the
+/// [failingPath] with [transferStatus].
 class _TransferApi extends Fake implements ApiService {
   final int? transferStatus;
+  final String failingPath;
   final List<String> paths = [];
 
-  _TransferApi([this.transferStatus]);
+  _TransferApi([
+    this.transferStatus,
+    this.failingPath = '/media/favorite/transfer',
+  ]);
 
   @override
   Future<Response<T>> request<T>(
@@ -48,7 +53,7 @@ class _TransferApi extends Fake implements ApiService {
   }) async {
     paths.add(path);
     final requestOptions = RequestOptions(path: path);
-    if (path == '/media/favorite/transfer' && transferStatus != null) {
+    if (path == failingPath && transferStatus != null) {
       throw DioException(
         requestOptions: requestOptions,
         response: Response(
@@ -66,35 +71,42 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('assuming a client', () {
-    test('transfers the favorites before the old client is deleted', () async {
-      final api = _TransferApi();
+    test(
+      'transfers favorites and settings before the old client is deleted',
+      () async {
+        final api = _TransferApi();
 
-      await ClientService.withApi(api).transferFavoritesAndDelete('old', 'new');
+        await ClientService.withApi(api).transferDataAndDelete('old', 'new');
 
-      expect(api.paths, [
-        '/media/favorite/transfer',
-        '/identity/client/deleteList',
-      ]);
-    });
+        expect(api.paths, [
+          '/media/favorite/transfer',
+          '/media/clientSettings/transfer',
+          '/identity/client/deleteList',
+        ]);
+      },
+    );
 
-    test('keeps the old client, if the transfer fails', () async {
-      final api = _TransferApi(500);
+    for (final path in ClientService.transferPaths) {
+      test('keeps the old client, if the transfer $path fails', () async {
+        final api = _TransferApi(500, path);
 
-      await expectLater(
-        ClientService.withApi(api).transferFavoritesAndDelete('old', 'new'),
-        throwsA(isA<DioException>()),
-      );
+        await expectLater(
+          ClientService.withApi(api).transferDataAndDelete('old', 'new'),
+          throwsA(isA<DioException>()),
+        );
 
-      expect(api.paths, ['/media/favorite/transfer']);
-    });
+        expect(api.paths, isNot(contains('/identity/client/deleteList')));
+      });
 
-    test('deletes the old client on servers without favorites', () async {
-      final api = _TransferApi(404);
+      test('skips the transfer $path on servers without it', () async {
+        final api = _TransferApi(404, path);
 
-      await ClientService.withApi(api).transferFavoritesAndDelete('old', 'new');
+        await ClientService.withApi(api).transferDataAndDelete('old', 'new');
 
-      expect(api.paths.last, '/identity/client/deleteList');
-    });
+        expect(api.paths.length, 3);
+        expect(api.paths.last, '/identity/client/deleteList');
+      });
+    }
   });
 
   setUp(() {

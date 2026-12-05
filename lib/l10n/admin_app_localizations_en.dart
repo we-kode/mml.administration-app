@@ -517,7 +517,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get assignAndRemove => 'Assume groups and favorites and delete.';
+  String get assignAndRemove => 'Assume data and delete.';
 
   @override
   String get peers => 'Instances';
@@ -1307,11 +1307,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assignAndRemoveConfirmation =>
-      'Groups and favorites backed up on the server are assumed for the new device. Afterwards the old device is deleted. Continue?';
+      'Groups as well as favorites and settings backed up on the server are assumed for the new device. Afterwards the old device is deleted. Continue?';
 
   @override
   String get favoritesTransferFailed =>
-      'The favorites could not be transferred. The old device was not deleted.';
+      'The favorites and settings could not be transferred. The old device was not deleted.';
 
   @override
   String get themeMode => 'Mode';
