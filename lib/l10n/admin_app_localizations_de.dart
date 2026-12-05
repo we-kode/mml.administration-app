@@ -523,7 +523,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get assignAndRemove => 'Gruppen und Favoriten übernehmen und löschen.';
+  String get assignAndRemove => 'Daten übernehmen und löschen.';
 
   @override
   String get peers => 'Instanzen';
@@ -1314,11 +1314,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get assignAndRemoveConfirmation =>
-      'Gruppen und auf dem Server gesicherte Favoriten werden für das neue Gerät übernommen. Danach wird das alte Gerät gelöscht. Fortfahren?';
+      'Gruppen sowie auf dem Server gesicherte Favoriten und Einstellungen werden für das neue Gerät übernommen. Danach wird das alte Gerät gelöscht. Fortfahren?';
 
   @override
   String get favoritesTransferFailed =>
-      'Favoriten konnten nicht übertragen werden. Das alte Gerät wurde nicht gelöscht.';
+      'Favoriten und Einstellungen konnten nicht übertragen werden. Das alte Gerät wurde nicht gelöscht.';
 
   @override
   String get themeMode => 'Modus';

@@ -519,8 +519,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get assignAndRemove =>
-      'Перенести группы и избранное, а затем удалить.';
+  String get assignAndRemove => 'Перенести данные и удалить.';
 
   @override
   String get peers => 'Экземпляры';
@@ -1309,11 +1308,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get assignAndRemoveConfirmation =>
-      'Группы и сохранённое на сервере избранное будут перенесены на новое устройство. Затем старое устройство будет удалено. Продолжить?';
+      'Группы, а также сохранённые на сервере избранное и настройки будут перенесены на новое устройство. Затем старое устройство будет удалено. Продолжить?';
 
   @override
   String get favoritesTransferFailed =>
-      'Не удалось перенести избранное. Старое устройство не удалено.';
+      'Не удалось перенести избранное и настройки. Старое устройство не удалено.';
 
   @override
   String get themeMode => 'Режим';

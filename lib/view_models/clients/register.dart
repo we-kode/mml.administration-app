@@ -256,9 +256,9 @@ class ClientsRegisterViewModel extends ChangeNotifier {
     return shouldDelete;
   }
 
-  /// Assumes the groups and the favorites of the similar client at [index] for
-  /// the new client and deletes the similar client. The similar client is kept,
-  /// if its favorites can not be transferred.
+  /// Assumes the groups, the favorites and the personal settings of the similar
+  /// client at [index] for the new client and deletes the similar client. The
+  /// similar client is kept, if its data can not be transferred.
   Future<bool> assignAndDeleteClient(int index, BuildContext context) async {
     var shouldDelete = await showDeleteDialog(
       context,
@@ -269,7 +269,7 @@ class ClientsRegisterViewModel extends ChangeNotifier {
       try {
         showProgressIndicator();
         var client = similarClients[index] as Client;
-        await _service.transferFavoritesAndDelete(
+        await _service.transferDataAndDelete(
           client.getIdentifier(),
           this.client!.getIdentifier(),
         );

@@ -79,27 +79,41 @@ class ClientService {
     );
   }
 
-  /// Copies the favorites, which the client [sourceClientId] backed up on the
-  /// server, to the client [targetClientId] and deletes the source client
-  /// afterwards. The source client is kept, if the transfer fails.
+  /// Paths of the transfers of the data, which a client backed up on the
+  /// server.
+  static const List<String> transferPaths = [
+    '/media/favorite/transfer',
+    '/media/clientSettings/transfer',
+  ];
+
+  /// Copies the favorites and the personal settings, which the client
+  /// [sourceClientId] backed up on the server, to the client [targetClientId]
+  /// and deletes the source client afterwards. The source client is kept, if a
+  /// transfer fails.
   ///
-  /// Servers without favorites are skipped, because they store none.
-  Future<void> transferFavoritesAndDelete(
+  /// Transfers the server does not support are skipped, because it stores no
+  /// such data.
+  Future<void> transferDataAndDelete(
     String sourceClientId,
     String targetClientId,
   ) async {
-    try {
-      await _apiService.request(
-        '/media/favorite/transfer',
-        data: {
-          'sourceClientId': sourceClientId,
-          'targetClientId': targetClientId,
-        },
-        options: Options(method: 'POST', contentType: Headers.jsonContentType),
-      );
-    } on DioException catch (e) {
-      if (e.response?.statusCode != HttpStatus.notFound) {
-        rethrow;
+    for (final path in transferPaths) {
+      try {
+        await _apiService.request(
+          path,
+          data: {
+            'sourceClientId': sourceClientId,
+            'targetClientId': targetClientId,
+          },
+          options: Options(
+            method: 'POST',
+            contentType: Headers.jsonContentType,
+          ),
+        );
+      } on DioException catch (e) {
+        if (e.response?.statusCode != HttpStatus.notFound) {
+          rethrow;
+        }
       }
     }
 
