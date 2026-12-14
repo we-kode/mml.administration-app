@@ -1884,7 +1884,30 @@ class AppLocalizationsUk extends AppLocalizations {
   String get livestreamChannel => 'Канал';
 
   @override
-  String get livestreamLoadChannels => 'Завантажити канали';
+  String get livestreamChannelsLoading => 'Канали завантажуються …';
+
+  @override
+  String get livestreamNoChannels => 'На сервері каналів немає каналів.';
+
+  @override
+  String get livestreamChannelMissing =>
+      'Цього каналу більше немає на сервері каналів. Виберіть інший.';
+
+  @override
+  String get livestreamUnknownChannel =>
+      'Сервер каналів не знає вибраний канал.';
+
+  @override
+  String get livestreamReasonChannelNotLive =>
+      'Канал зараз не передає. Щойно він почне передавання, трансляція буде онлайн.';
+
+  @override
+  String get livestreamSecretReenter =>
+      'Для зміненої адреси або типу введіть заново.';
+
+  @override
+  String get livestreamRemoveSecretConfirm =>
+      'Видалити збережені дані доступу зараз? Після цього джерело підключається без даних доступу, доки не буде збережено нові.';
 
   @override
   String get livestreamKind => 'Тип';

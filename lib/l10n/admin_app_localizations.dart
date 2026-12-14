@@ -3342,11 +3342,47 @@ abstract class AppLocalizations {
   /// **'Kanal'**
   String get livestreamChannel;
 
-  /// No description provided for @livestreamLoadChannels.
+  /// No description provided for @livestreamChannelsLoading.
   ///
   /// In de, this message translates to:
-  /// **'Kanäle laden'**
-  String get livestreamLoadChannels;
+  /// **'Kanäle werden geladen …'**
+  String get livestreamChannelsLoading;
+
+  /// No description provided for @livestreamNoChannels.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Kanal-Server hat keine Kanäle.'**
+  String get livestreamNoChannels;
+
+  /// No description provided for @livestreamChannelMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Diesen Kanal gibt es auf dem Kanal-Server nicht mehr. Bitte einen anderen wählen.'**
+  String get livestreamChannelMissing;
+
+  /// No description provided for @livestreamUnknownChannel.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Kanal-Server kennt den gewählten Kanal nicht.'**
+  String get livestreamUnknownChannel;
+
+  /// No description provided for @livestreamReasonChannelNotLive.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Kanal sendet gerade nicht. Sobald er sendet, wird der Livestream online.'**
+  String get livestreamReasonChannelNotLive;
+
+  /// No description provided for @livestreamSecretReenter.
+  ///
+  /// In de, this message translates to:
+  /// **'Für die geänderte Adresse oder Art bitte neu eingeben.'**
+  String get livestreamSecretReenter;
+
+  /// No description provided for @livestreamRemoveSecretConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Gespeicherte Zugangsdaten jetzt entfernen? Die Quelle wird danach ohne Zugangsdaten verbunden, bis neue gespeichert werden.'**
+  String get livestreamRemoveSecretConfirm;
 
   /// No description provided for @livestreamKind.
   ///

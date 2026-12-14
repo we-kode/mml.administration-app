@@ -183,23 +183,38 @@ class LivestreamService {
     );
   }
 
-  /// Loads the channels of the channel server at [url] with [apiKey]. Without
-  /// api key the stored key of the livestream [recordId] is used.
-  Future<List<LivestreamChannel>> getChannels(
+  /// Loads [take] channels from [skip] on of the channel server at [url] with
+  /// [apiKey] and returns them with the count of all channels. Without api key
+  /// the stored key of the livestream [recordId] is used.
+  Future<({List<LivestreamChannel> items, int totalCount})> getChannels(
     String url,
     String? apiKey,
-    String? recordId,
-  ) async {
+    String? recordId, {
+    int skip = 0,
+    int take = 50,
+  }) async {
     var response = await _apiService.request(
       '/media/livestream/channels',
-      queryParameters: {'take': '100'},
+      queryParameters: {'skip': '$skip', 'take': '$take'},
       data: {'url': url, 'apiKey': apiKey, 'recordId': recordId},
       options: Options(method: 'POST', contentType: Headers.jsonContentType),
     );
-    return List<LivestreamChannel>.from(
-      (response.data['items'] as List).map(
-        (item) => LivestreamChannel.fromJson(item),
+    return (
+      items: List<LivestreamChannel>.from(
+        (response.data['items'] as List).map(
+          (item) => LivestreamChannel.fromJson(item),
+        ),
       ),
+      totalCount: response.data['totalCount'] as int,
+    );
+  }
+
+  /// Removes the stored credentials of the source of the livestream with the
+  /// [id] at once.
+  Future<void> removeSecret(String id) async {
+    await _apiService.request(
+      '/media/livestream/$id/secret',
+      options: Options(method: 'DELETE'),
     );
   }
 

@@ -35,7 +35,17 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
   late BuildContext _context;
 
   LivestreamSourceType? _storedType;
+  String? _storedUrl;
   String? _storedSource;
+  LivestreamChannel? _chosenChannel;
+  int _channelRequest = 0;
+
+  /// Number of channels loaded at once, when the channel list is opened or
+  /// scrolled to its end.
+  static const channelPageSize = 50;
+
+  /// Most pages of channels searched for the name of the chosen channel.
+  static const maxSearchedChannelPages = 20;
 
   /// The Livestream to be created or edited.
   late Livestream stream;
@@ -59,8 +69,18 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
   /// Sound cards of the server, loaded for sound card sources.
   List<AudioDevice>? devices;
 
-  /// Channels of the channel server, loaded on request.
+  /// Channels of the channel server loaded so far, null until the channel
+  /// list was opened.
   List<LivestreamChannel>? channels;
+
+  /// Number of all channels of the channel server.
+  int channelCount = 0;
+
+  /// Whether channels are loaded at the moment.
+  bool loadingChannels = false;
+
+  /// Whether the channel server does not list the chosen channel any more.
+  bool channelMissing = false;
 
   /// Credentials for sending, which are shown once after they were created.
   PushCredentials? pushCredentials;
@@ -120,6 +140,7 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
     _listen();
     loadedSuccessfully = true;
     notifyListeners();
+    unawaited(findChannelName());
     return true;
   }
 
@@ -132,8 +153,10 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
           )
         : await _service.getLivestream(id);
     stream.sourceType ??= LivestreamSourceType.httpPull;
-    _storedType = id == null ? null : stream.sourceType;
     stream.source ??= LivestreamSource();
+    if (type.isAudioOnly) {
+      stream.kind = 0;
+    }
     stream.secret = LivestreamSecret();
     if (type.isLocal) {
       await _loadDevices();
@@ -191,8 +214,10 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
   Future<void> changeType(LivestreamSourceType value) async {
     stream.sourceType = value;
     _resetCheck();
-    if (value.isLocal) {
+    if (value.isAudioOnly) {
       stream.kind = 0;
+    }
+    if (value.isLocal) {
       await _loadDevices();
     }
     notifyListeners();
@@ -222,7 +247,23 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
   bool get sendsSecretOverHttp =>
       type.hasUrl &&
       (stream.source!.url ?? '').trim().toLowerCase().startsWith('http://') &&
-      (stream.hasSecret || !stream.secret!.isEmpty);
+      (keepsStoredSecret || !stream.secret!.isEmpty);
+
+  /// Whether the stored credentials are used for the entered source. The
+  /// server drops them, when the type or the scheme, host or port of the
+  /// address changes.
+  bool get keepsStoredSecret =>
+      stream.hasSecret &&
+      !typeChanged &&
+      _server(stream.source!.url) != null &&
+      _server(stream.source!.url) == _server(_storedUrl);
+
+  static String? _server(String? url) {
+    final uri = Uri.tryParse(url?.trim() ?? '');
+    return uri == null || !uri.hasScheme || uri.host.isEmpty
+        ? null
+        : '${uri.scheme.toLowerCase()}://${uri.host.toLowerCase()}:${uri.port}';
+  }
 
   /// Validates the display name.
   String? validateDisplayName(String? name) {
@@ -264,15 +305,118 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
           ?.channels ??
       2;
 
-  /// Loads the channels of the channel server with the entered address and
-  /// api key.
-  Future<void> loadChannels() => _run(
-    () async => channels = await _service.getChannels(
-      stream.source!.url?.trim() ?? '',
-      stream.secret!.token,
-      stream.recordId,
-    ),
+  /// Name of the chosen channel, its id while the name is unknown, or null
+  /// if no channel is chosen.
+  String? get channelLabel {
+    final id = stream.source!.channel;
+    return id == null
+        ? null
+        : [
+                ...?channels,
+                ?_chosenChannel,
+              ].where((c) => c.id == id).firstOrNull?.name ??
+              id;
+  }
+
+  /// Whether the channel server has channels, which are not loaded yet.
+  bool get hasMoreChannels =>
+      channels != null && channels!.length < channelCount;
+
+  /// Chooses the [channel] of the channel server.
+  void chooseChannel(LivestreamChannel channel) {
+    stream.source!.channel = channel.id;
+    _chosenChannel = channel;
+    channelMissing = false;
+    changed();
+  }
+
+  /// Loads the first channels of the channel server with the entered address
+  /// and api key again, e.g. when the channel list is opened.
+  Future<void> loadChannels() => _loadChannels(reset: true);
+
+  /// Loads the next channels, when the channel list is scrolled to its end.
+  Future<void> loadMoreChannels() async {
+    if (hasMoreChannels && !loadingChannels) {
+      await _loadChannels();
+    }
+  }
+
+  Future<({List<LivestreamChannel> items, int totalCount})> _channelPage(
+    int skip,
+  ) => _service.getChannels(
+    stream.source!.url?.trim() ?? '',
+    stream.secret!.token,
+    stream.recordId,
+    skip: skip,
+    take: channelPageSize,
   );
+
+  Future<void> _loadChannels({bool reset = false}) async {
+    final request = ++_channelRequest;
+    loadingChannels = true;
+    if (reset) {
+      channels = null;
+      sourceError = null;
+      sourceHint = null;
+    }
+    notifyListeners();
+    try {
+      final page = await _channelPage(reset ? 0 : channels!.length);
+      if (request == _channelRequest) {
+        channels = [...?channels, ...page.items];
+        channelCount = page.totalCount;
+      }
+    } on DioException catch (e) {
+      if (request == _channelRequest) {
+        channels ??= [];
+        sourceError = _code(e);
+        sourceHint = null;
+      }
+    } finally {
+      if (request == _channelRequest) {
+        loadingChannels = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  /// Searches the chosen channel of a channel server page by page, so its
+  /// name is shown instead of its id, or [channelMissing] tells that it is
+  /// gone.
+  @visibleForTesting
+  Future<void> findChannelName() async {
+    final id = stream.source!.channel;
+    if (type != LivestreamSourceType.channelServer || id == null) {
+      return;
+    }
+
+    LivestreamChannel? channel;
+    var searched = false;
+    try {
+      for (var skip = 0, pages = 0; pages < maxSearchedChannelPages; pages++) {
+        final page = await _channelPage(skip);
+        channel = page.items.where((c) => c.id == id).firstOrNull;
+        skip += page.items.length;
+        if (_disposed) {
+          return;
+        }
+
+        if (channel != null || page.items.isEmpty || skip >= page.totalCount) {
+          searched = true;
+          break;
+        }
+      }
+    } on DioException {
+      // The id stays visible, the check of the source tells the cause.
+      return;
+    }
+
+    if (searched && stream.source!.channel == id) {
+      _chosenChannel = channel;
+      channelMissing = channel == null;
+      notifyListeners();
+    }
+  }
 
   /// Checks the source with the entered settings.
   Future<void> test() async {
@@ -294,6 +438,12 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
   Future<void> createPushCredentials() => _run(() async {
     pushCredentials = await _service.createPushCredentials(stream.recordId!);
     stream.hasPushSecret = true;
+  });
+
+  /// Removes the stored credentials of the source at once.
+  Future<void> removeSecret() => _run(() async {
+    await _service.removeSecret(stream.recordId!);
+    stream.hasSecret = false;
   });
 
   /// Removes the credentials for sending.
@@ -358,7 +508,11 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
 
   /// Takes the current source as the saved one.
   @visibleForTesting
-  void markSaved() => _storedSource = _sourceSignature();
+  void markSaved() {
+    _storedType = exists ? type : null;
+    _storedUrl = stream.source!.url;
+    _storedSource = _sourceSignature();
+  }
 
   String _sourceSignature() => jsonEncode(
     request().toJson()
@@ -382,6 +536,7 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
     'INVALID_DEVICE' || 'UNKNOWN_DEVICE' => locales.livestreamNoDevice,
     'INVALID_INPUTS' => locales.livestreamInvalidInputs,
     'INVALID_CHANNEL' => locales.livestreamNoChannel,
+    'UNKNOWN_CHANNEL' => locales.livestreamUnknownChannel,
     'INVALID_TOKEN_NAME' => locales.livestreamInvalidTokenName,
     'NOT_TESTABLE' => locales.livestreamNotTestable,
     'SOURCE_UNREACHABLE' => locales.livestreamSourceUnreachable,
@@ -409,6 +564,7 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
       'UNSUPPORTED_FORMAT' => locales.livestreamReasonUnsupportedFormat(type),
       'NOT_A_PLAYLIST' => locales.livestreamReasonNotAPlaylist(type),
       'EMPTY_RESPONSE' => locales.livestreamReasonEmptyResponse,
+      'CHANNEL_NOT_LIVE' => locales.livestreamReasonChannelNotLive,
       _ => null,
     };
   }

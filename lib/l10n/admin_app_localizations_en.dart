@@ -1879,7 +1879,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get livestreamChannel => 'Channel';
 
   @override
-  String get livestreamLoadChannels => 'Load channels';
+  String get livestreamChannelsLoading => 'Loading channels …';
+
+  @override
+  String get livestreamNoChannels => 'The channel server has no channels.';
+
+  @override
+  String get livestreamChannelMissing =>
+      'This channel no longer exists on the channel server. Please choose another one.';
+
+  @override
+  String get livestreamUnknownChannel =>
+      'The channel server does not know the chosen channel.';
+
+  @override
+  String get livestreamReasonChannelNotLive =>
+      'The channel is not sending right now. As soon as it sends, the livestream goes online.';
+
+  @override
+  String get livestreamSecretReenter =>
+      'Please enter it again for the changed address or kind.';
+
+  @override
+  String get livestreamRemoveSecretConfirm =>
+      'Remove the stored credentials now? The source is then connected without credentials until new ones are saved.';
 
   @override
   String get livestreamKind => 'Kind';

@@ -1,7 +1,10 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/chip_choices.dart';
+import 'package:mml_admin/components/delete_dialog.dart';
 import 'package:mml_admin/components/livestream_preview.dart';
 import 'package:mml_admin/components/livestream_start_button.dart';
 import 'package:mml_admin/components/livestream_state_label.dart';
@@ -128,27 +131,29 @@ class LivestreamEditDialog extends StatelessWidget {
           ),
           verticalSpacer,
           ..._sourceFields(context, vm),
-          if (!type.isLocal) ...[
-            verticalSpacer,
-            DropdownButtonFormField<int>(
-              initialValue: vm.stream.kind ?? 0,
-              decoration: InputDecoration(labelText: locales.livestreamKind),
-              items: [
-                DropdownMenuItem(
-                  value: 0,
-                  child: Text(locales.livestreamKindAudio),
-                ),
+          verticalSpacer,
+          DropdownButtonFormField<int>(
+            key: ValueKey(type.isAudioOnly),
+            initialValue: type.isAudioOnly ? 0 : vm.stream.kind ?? 0,
+            decoration: InputDecoration(labelText: locales.livestreamKind),
+            items: [
+              DropdownMenuItem(
+                value: 0,
+                child: Text(locales.livestreamKindAudio),
+              ),
+              if (!type.isAudioOnly)
                 DropdownMenuItem(
                   value: 1,
                   child: Text(locales.livestreamKindVideo),
                 ),
-              ],
-              onChanged: (value) {
-                vm.stream.kind = value;
-                vm.changed();
-              },
-            ),
-          ],
+            ],
+            onChanged: type.isAudioOnly
+                ? null
+                : (value) {
+                    vm.stream.kind = value;
+                    vm.changed();
+                  },
+          ),
           if (type.canConnectOnDemand)
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
@@ -161,6 +166,11 @@ class LivestreamEditDialog extends StatelessWidget {
               },
             ),
           if (!type.isPush) ...[verticalSpacer, _testRow(context, vm)],
+          if (vm.tested && vm.sourceHint != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: _note(context, vm.sourceHint!, Symbols.info),
+            ),
           if (vm.sourceError != null && !type.isPush)
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -194,8 +204,10 @@ class LivestreamEditDialog extends StatelessWidget {
     final type = vm.type;
     final source = vm.stream.source!;
     final secret = vm.stream.secret!;
-    final stored = vm.stream.hasSecret && !vm.stream.removeSecret
+    final stored = vm.keepsStoredSecret
         ? locales.livestreamSecretStored
+        : vm.stream.hasSecret
+        ? locales.livestreamSecretReenter
         : null;
 
     Widget field(
@@ -204,6 +216,7 @@ class LivestreamEditDialog extends StatelessWidget {
       void Function(String) onChanged, {
       String? hint,
       bool obscure = false,
+      bool secret = false,
       String? Function(String?)? validator,
     }) => Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -215,6 +228,23 @@ class LivestreamEditDialog extends StatelessWidget {
           helperText: hint,
           helperMaxLines: 3,
           errorMaxLines: 3,
+          suffixIcon: secret && vm.keepsStoredSecret
+              ? IconButton(
+                  tooltip: locales.livestreamRemoveSecret,
+                  icon: const Icon(Symbols.key_off),
+                  color: Theme.of(context).colorScheme.error,
+                  onPressed: vm.busy
+                      ? null
+                      : () async {
+                          if (await showDeleteDialog(
+                            context,
+                            message: locales.livestreamRemoveSecretConfirm,
+                          )) {
+                            await vm.removeSecret();
+                          }
+                        },
+                )
+              : null,
         ),
         autovalidateMode: AutovalidateMode.onUserInteraction,
         validator: validator,
@@ -305,47 +335,10 @@ class LivestreamEditDialog extends StatelessWidget {
           null,
           (value) => secret.token = value,
           hint: stored,
+          secret: true,
           obscure: true,
         ),
-        Row(
-          children: [
-            Expanded(
-              child: DropdownButtonFormField<String>(
-                initialValue: source.channel,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: locales.livestreamChannel,
-                ),
-                validator: vm.validateChannel,
-                items: [
-                  if (vm.channels == null && source.channel != null)
-                    DropdownMenuItem(
-                      value: source.channel,
-                      child: Text(source.channel!),
-                    ),
-                  for (final channel in vm.channels ?? [])
-                    DropdownMenuItem(
-                      value: channel.id,
-                      child: Text(
-                        channel.live
-                            ? '${channel.name} · ${locales.livestreamStateOnline}'
-                            : channel.name,
-                      ),
-                    ),
-                ],
-                onChanged: (value) {
-                  source.channel = value;
-                  vm.changed();
-                },
-              ),
-            ),
-            const SizedBox(width: 12),
-            OutlinedButton(
-              onPressed: vm.busy ? null : vm.loadChannels,
-              child: Text(locales.livestreamLoadChannels),
-            ),
-          ],
-        ),
+        _channelField(context, vm),
       ] else ...[
         if (type != LivestreamSourceType.webRtcPull) ...[
           field(
@@ -353,6 +346,7 @@ class LivestreamEditDialog extends StatelessWidget {
             null,
             (value) => secret.username = value,
             hint: stored,
+            secret: true,
           ),
           field(
             type == LivestreamSourceType.rtspSrtPull
@@ -361,6 +355,7 @@ class LivestreamEditDialog extends StatelessWidget {
             null,
             (value) => secret.password = value,
             hint: stored,
+            secret: true,
             obscure: true,
           ),
         ],
@@ -370,6 +365,7 @@ class LivestreamEditDialog extends StatelessWidget {
             null,
             (value) => secret.token = value,
             hint: stored,
+            secret: true,
             obscure: true,
           ),
         if (type.hasTokenName) ...[
@@ -386,17 +382,112 @@ class LivestreamEditDialog extends StatelessWidget {
           ),
         ],
       ],
-      if (vm.stream.hasSecret)
-        CheckboxListTile(
-          contentPadding: EdgeInsets.zero,
-          value: vm.stream.removeSecret,
-          title: Text(locales.livestreamRemoveSecret),
-          onChanged: (value) {
-            vm.stream.removeSecret = value ?? false;
-            vm.changed();
+    ];
+  }
+
+  Widget _channelField(BuildContext context, LivestreamEditDialogViewModel vm) {
+    final locales = vm.locales;
+    return FormField<String>(
+      initialValue: vm.stream.source!.channel,
+      validator: vm.validateChannel,
+      builder: (field) => LayoutBuilder(
+        builder: (context, constraints) => MenuAnchor(
+          onOpen: vm.loadChannels,
+          menuChildren: [
+            SizedBox(
+              width: constraints.maxWidth,
+              child: _channelList(context, vm, field),
+            ),
+          ],
+          builder: (context, controller, _) => InkWell(
+            onTap: () =>
+                controller.isOpen ? controller.close() : controller.open(),
+            child: InputDecorator(
+              isFocused: controller.isOpen,
+              isEmpty: vm.channelLabel == null,
+              decoration: InputDecoration(
+                labelText: locales.livestreamChannel,
+                errorText: field.errorText,
+                helperText: vm.channelMissing
+                    ? locales.livestreamChannelMissing
+                    : null,
+                helperMaxLines: 3,
+                suffixIcon: const Icon(Symbols.arrow_drop_down),
+              ),
+              child: Text(
+                vm.channelLabel ?? '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _channelList(
+    BuildContext context,
+    LivestreamEditDialogViewModel vm,
+    FormFieldState<String> field,
+  ) {
+    final locales = vm.locales;
+    final channels = vm.channels ?? [];
+    final rows =
+        channels.length + (vm.loadingChannels || channels.isEmpty ? 1 : 0);
+    const rowHeight = 48.0;
+    return SizedBox(
+      height: min(rows * rowHeight, 320),
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (notification) {
+          if (notification.metrics.extentAfter < 2 * rowHeight) {
+            vm.loadMoreChannels();
+          }
+          return false;
+        },
+        child: ListView.builder(
+          itemCount: rows,
+          itemExtent: rowHeight,
+          itemBuilder: (context, index) {
+            if (index >= channels.length) {
+              return MenuItemButton(
+                leadingIcon: vm.loadingChannels
+                    ? const SizedBox.square(
+                        dimension: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : null,
+                child: Text(
+                  vm.loadingChannels
+                      ? locales.livestreamChannelsLoading
+                      : vm.sourceError != null
+                      ? vm.errorText(vm.sourceError!)
+                      : locales.livestreamNoChannels,
+                ),
+              );
+            }
+
+            final channel = channels[index];
+            return MenuItemButton(
+              onPressed: () {
+                vm.chooseChannel(channel);
+                field.didChange(channel.id);
+              },
+              trailingIcon: channel.id == vm.stream.source!.channel
+                  ? const Icon(Symbols.check)
+                  : null,
+              child: Text(
+                channel.live
+                    ? '${channel.name} · ${locales.livestreamStateOnline}'
+                    : channel.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            );
           },
         ),
-    ];
+      ),
+    );
   }
 
   Widget _testRow(BuildContext context, LivestreamEditDialogViewModel vm) {

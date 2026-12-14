@@ -1889,7 +1889,30 @@ class AppLocalizationsDe extends AppLocalizations {
   String get livestreamChannel => 'Kanal';
 
   @override
-  String get livestreamLoadChannels => 'Kanäle laden';
+  String get livestreamChannelsLoading => 'Kanäle werden geladen …';
+
+  @override
+  String get livestreamNoChannels => 'Der Kanal-Server hat keine Kanäle.';
+
+  @override
+  String get livestreamChannelMissing =>
+      'Diesen Kanal gibt es auf dem Kanal-Server nicht mehr. Bitte einen anderen wählen.';
+
+  @override
+  String get livestreamUnknownChannel =>
+      'Der Kanal-Server kennt den gewählten Kanal nicht.';
+
+  @override
+  String get livestreamReasonChannelNotLive =>
+      'Der Kanal sendet gerade nicht. Sobald er sendet, wird der Livestream online.';
+
+  @override
+  String get livestreamSecretReenter =>
+      'Für die geänderte Adresse oder Art bitte neu eingeben.';
+
+  @override
+  String get livestreamRemoveSecretConfirm =>
+      'Gespeicherte Zugangsdaten jetzt entfernen? Die Quelle wird danach ohne Zugangsdaten verbunden, bis neue gespeichert werden.';
 
   @override
   String get livestreamKind => 'Art';

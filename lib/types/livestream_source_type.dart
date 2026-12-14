@@ -44,6 +44,11 @@ enum LivestreamSourceType {
   /// Whether the source is a sound card of the server.
   bool get isLocal => this == localInput || this == virtualInput;
 
+  /// Whether the source sends only audio, so the livestream can not be a
+  /// video.
+  bool get isAudioOnly =>
+      isLocal || this == channelServer || this == icecastPush;
+
   /// Whether the server connects to an url.
   bool get hasUrl => !isPush && !isLocal;
 
