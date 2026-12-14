@@ -121,7 +121,13 @@ class _LivestreamPreviewState extends State<LivestreamPreview> {
                       dimension: 16,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Icon(_playing ? Symbols.headset_off : Symbols.headphones),
+                  : Icon(
+                      widget.video
+                          ? (_playing ? Symbols.videocam_off : Symbols.videocam)
+                          : (_playing
+                                ? Symbols.headset_off
+                                : Symbols.headphones),
+                    ),
             ),
             for (final action in widget.actions) ...[
               const SizedBox(width: 8),

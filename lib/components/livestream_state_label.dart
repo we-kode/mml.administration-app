@@ -9,8 +9,21 @@ class LivestreamStateLabel extends StatelessWidget {
   /// The state to show.
   final LivestreamState state;
 
+  /// Whether the source sends to MML, so a livestream, which is not live,
+  /// waits for its sender, e.g. OBS.
+  final bool push;
+
   /// Initializes the label.
-  const LivestreamStateLabel({super.key, required this.state});
+  const LivestreamStateLabel({
+    super.key,
+    required this.state,
+    this.push = false,
+  });
+
+  /// Whether a livestream in [state] waits for its sender, if its source
+  /// sends to MML.
+  static bool waitsForSender(LivestreamState state) =>
+      state == LivestreamState.connecting || state == LivestreamState.offline;
 
   @override
   Widget build(BuildContext context) {
@@ -18,6 +31,11 @@ class LivestreamStateLabel extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final status = Theme.of(context).extension<WkdStatusColors>()!;
     final (icon, color, text) = switch (state) {
+      _ when push && waitsForSender(state) => (
+        Symbols.hourglass_top,
+        status.warning,
+        locales.livestreamStateWaitingForSender,
+      ),
       LivestreamState.online => (
         Symbols.sensors,
         status.success,
@@ -59,7 +77,13 @@ class LivestreamStateLabel extends StatelessWidget {
       children: [
         Icon(icon, size: 16, color: color),
         const SizedBox(width: 4),
-        Text(text, style: TextStyle(color: color)),
+        Flexible(
+          child: Text(
+            text,
+            style: TextStyle(color: color),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
       ],
     );
   }

@@ -1711,6 +1711,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get livestreamStateOffline => 'Офлайн';
 
   @override
+  String get livestreamStateWaitingForSender => 'Очікування відправника';
+
+  @override
+  String get livestreamWaitingForSenderHint =>
+      'Трансляція готова, але відправник ще не під\'єднаний. Після зупинки OBS повторює спробу лише після зростаючої паузи до однієї хвилини. Зупиніть потік в OBS і запустіть його знову, тоді трансляція одразу вийде в ефір.';
+
+  @override
   String get livestreamSource => 'Джерело';
 
   @override
@@ -1927,6 +1934,58 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get livestreamInvalidResponse =>
       'Джерело надсилає формат, який не підтримується.';
+
+  @override
+  String livestreamReasonHostNotFound(String host) {
+    return 'Сервер «$host» не знайдено. Перевірте адресу на помилки.';
+  }
+
+  @override
+  String livestreamReasonConnectionRefused(String host) {
+    return '«$host» відхиляє з\'єднання. Перевірте порт і чи працює джерело.';
+  }
+
+  @override
+  String livestreamReasonHostUnreachable(String host) {
+    return '«$host» недоступний із сервера. Перевірте, чи має сервер доступ до мережі джерела.';
+  }
+
+  @override
+  String livestreamReasonTimeout(String host) {
+    return '«$host» не відповів протягом 10 секунд. З\'єднання блокує брандмауер, або джерело перевантажене.';
+  }
+
+  @override
+  String livestreamReasonTlsFailed(String host) {
+    return 'Зашифроване з\'єднання з «$host» не вдалося, зазвичай через недійсний або прострочений сертифікат.';
+  }
+
+  @override
+  String livestreamReasonHttpError(int status) {
+    return 'Джерело відповідає помилкою $status. При 404 неправильний шлях, при 5xx проблема в джерела.';
+  }
+
+  @override
+  String get livestreamReasonTooManyRedirects =>
+      'Джерело надто часто перенаправляє. Вкажіть адресу, за якою потік доступний напряму.';
+
+  @override
+  String get livestreamReasonForbiddenTarget =>
+      'Джерело вказує на адресу, до якої сервер не може підключатися, наприклад на внутрішню мережу сервера.';
+
+  @override
+  String livestreamReasonUnsupportedFormat(String contentType) {
+    return 'Джерело надсилає «$contentType» замість аудіо чи відео. Ймовірно, адреса веде на вебсторінку, а не на потік.';
+  }
+
+  @override
+  String livestreamReasonNotAPlaylist(String contentType) {
+    return 'За адресою не HLS‑плейлист (.m3u8), а «$contentType».';
+  }
+
+  @override
+  String get livestreamReasonEmptyResponse =>
+      'Джерело відповідає без вмісту. Зараз воно нічого не передає.';
 
   @override
   String get livestreamUnknownError => 'Невідома помилка. Спробуйте ще раз.';

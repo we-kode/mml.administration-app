@@ -939,6 +939,8 @@
   "livestreamStateError": "Fehler",
   "livestreamStateStopped": "Gestoppt",
   "livestreamStateOffline": "Offline",
+  "livestreamStateWaitingForSender": "Wartet auf Sender",
+  "livestreamWaitingForSenderHint": "Der Livestream ist bereit, aber der Sender ist noch nicht verbunden. Nach einem Stopp versucht OBS es erst nach einer wachsenden Pause von bis zu einer Minute erneut. Beende den Stream in OBS und starte ihn neu, dann ist der Livestream sofort live.",
   "livestreamSource": "Quelle",
   "livestreamSourceType": "Woher kommt der Ton?",
   "livestreamTypeHttpPull": "Internetradio / Icecast / HLS",
@@ -1002,6 +1004,73 @@
   "livestreamSourceUnreachable": "Quelle nicht erreichbar.",
   "livestreamSourceUnauthorized": "Die Quelle lehnt die Zugangsdaten ab.",
   "livestreamInvalidResponse": "Die Quelle sendet ein Format, das nicht unterstützt wird.",
+  "livestreamReasonHostNotFound": "Der Server „{host}“ wurde nicht gefunden. Prüfe die Adresse auf Tippfehler.",
+  "@livestreamReasonHostNotFound": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "livestreamReasonConnectionRefused": "„{host}“ lehnt die Verbindung ab. Prüfe den Port und ob die Quelle gerade sendet.",
+  "@livestreamReasonConnectionRefused": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "livestreamReasonHostUnreachable": "„{host}“ ist vom Server aus nicht erreichbar. Prüfe, ob der Server ins Netz der Quelle kommt.",
+  "@livestreamReasonHostUnreachable": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "livestreamReasonTimeout": "„{host}“ hat nicht innerhalb von 10 Sekunden geantwortet. Eine Firewall blockiert die Verbindung oder die Quelle ist überlastet.",
+  "@livestreamReasonTimeout": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "livestreamReasonTlsFailed": "Die verschlüsselte Verbindung zu „{host}“ ist fehlgeschlagen, meist wegen eines ungültigen oder abgelaufenen Zertifikats.",
+  "@livestreamReasonTlsFailed": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "livestreamReasonHttpError": "Die Quelle antwortet mit dem Fehler {status}. Bei 404 stimmt der Pfad nicht, bei 5xx hat die Quelle ein Problem.",
+  "@livestreamReasonHttpError": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "livestreamReasonTooManyRedirects": "Die Quelle leitet zu oft weiter. Trage die Adresse ein, unter der der Stream direkt läuft.",
+  "livestreamReasonForbiddenTarget": "Die Quelle zeigt auf eine Adresse, die der Server nicht aufrufen darf, zum Beispiel ein internes Netz des Servers.",
+  "livestreamReasonUnsupportedFormat": "Die Quelle sendet „{contentType}“ statt Audio oder Video. Die Adresse zeigt vermutlich auf eine Webseite statt auf den Stream.",
+  "@livestreamReasonUnsupportedFormat": {
+    "placeholders": {
+      "contentType": {
+        "type": "String"
+      }
+    }
+  },
+  "livestreamReasonNotAPlaylist": "Unter der Adresse liegt keine HLS-Playlist (.m3u8), sondern „{contentType}“.",
+  "@livestreamReasonNotAPlaylist": {
+    "placeholders": {
+      "contentType": {
+        "type": "String"
+      }
+    }
+  },
+  "livestreamReasonEmptyResponse": "Die Quelle antwortet ohne Inhalt. Sie sendet gerade nichts.",
   "livestreamUnknownError": "Unbekannter Fehler. Bitte erneut versuchen.",
   "livestreamMigrated": "Dieser Livestream wurde übernommen. Bitte Zugangsdaten der Quelle neu eingeben und speichern.",
   "livestreamPush": "Senden an MML",

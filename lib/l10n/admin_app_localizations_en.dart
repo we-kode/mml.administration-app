@@ -1708,6 +1708,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get livestreamStateOffline => 'Offline';
 
   @override
+  String get livestreamStateWaitingForSender => 'Waiting for sender';
+
+  @override
+  String get livestreamWaitingForSenderHint =>
+      'The livestream is ready, but the sender is not connected yet. After a stop, OBS tries again only after a growing pause of up to a minute. Stop the stream in OBS and start it again, then the livestream is live at once.';
+
+  @override
   String get livestreamSource => 'Source';
 
   @override
@@ -1924,6 +1931,58 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get livestreamInvalidResponse =>
       'The source sends a format, which is not supported.';
+
+  @override
+  String livestreamReasonHostNotFound(String host) {
+    return 'The server “$host” was not found. Check the address for typos.';
+  }
+
+  @override
+  String livestreamReasonConnectionRefused(String host) {
+    return '“$host” refuses the connection. Check the port and whether the source is sending.';
+  }
+
+  @override
+  String livestreamReasonHostUnreachable(String host) {
+    return '“$host” can not be reached from the server. Check whether the server reaches the network of the source.';
+  }
+
+  @override
+  String livestreamReasonTimeout(String host) {
+    return '“$host” did not answer within 10 seconds. A firewall blocks the connection or the source is overloaded.';
+  }
+
+  @override
+  String livestreamReasonTlsFailed(String host) {
+    return 'The encrypted connection to “$host” failed, mostly because of an invalid or expired certificate.';
+  }
+
+  @override
+  String livestreamReasonHttpError(int status) {
+    return 'The source answers with the error $status. With 404 the path is wrong, with 5xx the source has a problem.';
+  }
+
+  @override
+  String get livestreamReasonTooManyRedirects =>
+      'The source redirects too often. Enter the address, at which the stream runs directly.';
+
+  @override
+  String get livestreamReasonForbiddenTarget =>
+      'The source points to an address, which the server may not connect, e.g. an internal network of the server.';
+
+  @override
+  String livestreamReasonUnsupportedFormat(String contentType) {
+    return 'The source sends “$contentType” instead of audio or video. The address probably points to a web page instead of the stream.';
+  }
+
+  @override
+  String livestreamReasonNotAPlaylist(String contentType) {
+    return 'The address has no HLS playlist (.m3u8), but “$contentType”.';
+  }
+
+  @override
+  String get livestreamReasonEmptyResponse =>
+      'The source answers without content. It is not sending right now.';
 
   @override
   String get livestreamUnknownError => 'Unknown error. Please try again.';

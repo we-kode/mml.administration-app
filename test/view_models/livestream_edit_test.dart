@@ -1,4 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/livestreams/livestream.dart';
 import 'package:mml_admin/models/livestreams/livestream_capabilities.dart';
 import 'package:mml_admin/models/livestreams/livestream_ingest.dart';
@@ -127,5 +129,19 @@ void main() {
 
     expect(vm.icecastAddress, isNull);
     expect(vm.rtmpAddress('pw'), isNull);
+  });
+
+  test('explains the reason of a failed check with host, status and type', () {
+    vm.locales = lookupAppLocalizations(const Locale('en'));
+
+    expect(vm.reasonText('HOST_NOT_FOUND'), contains('“radio.example”'));
+    expect(vm.reasonText('HTTP_ERROR', status: 404), contains('404'));
+    expect(
+      vm.reasonText('UNSUPPORTED_FORMAT', contentType: 'text/html'),
+      contains('“text/html”'),
+    );
+    expect(vm.reasonText('HTTP_ERROR'), isNull);
+    expect(vm.reasonText('SOMETHING_NEW'), isNull);
+    expect(vm.reasonText(null), isNull);
   });
 }

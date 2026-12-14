@@ -3048,6 +3048,18 @@ abstract class AppLocalizations {
   /// **'Offline'**
   String get livestreamStateOffline;
 
+  /// No description provided for @livestreamStateWaitingForSender.
+  ///
+  /// In de, this message translates to:
+  /// **'Wartet auf Sender'**
+  String get livestreamStateWaitingForSender;
+
+  /// No description provided for @livestreamWaitingForSenderHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Livestream ist bereit, aber der Sender ist noch nicht verbunden. Nach einem Stopp versucht OBS es erst nach einer wachsenden Pause von bis zu einer Minute erneut. Beende den Stream in OBS und starte ihn neu, dann ist der Livestream sofort live.'**
+  String get livestreamWaitingForSenderHint;
+
   /// No description provided for @livestreamSource.
   ///
   /// In de, this message translates to:
@@ -3425,6 +3437,72 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Die Quelle sendet ein Format, das nicht unterstützt wird.'**
   String get livestreamInvalidResponse;
+
+  /// No description provided for @livestreamReasonHostNotFound.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Server „{host}“ wurde nicht gefunden. Prüfe die Adresse auf Tippfehler.'**
+  String livestreamReasonHostNotFound(String host);
+
+  /// No description provided for @livestreamReasonConnectionRefused.
+  ///
+  /// In de, this message translates to:
+  /// **'„{host}“ lehnt die Verbindung ab. Prüfe den Port und ob die Quelle gerade sendet.'**
+  String livestreamReasonConnectionRefused(String host);
+
+  /// No description provided for @livestreamReasonHostUnreachable.
+  ///
+  /// In de, this message translates to:
+  /// **'„{host}“ ist vom Server aus nicht erreichbar. Prüfe, ob der Server ins Netz der Quelle kommt.'**
+  String livestreamReasonHostUnreachable(String host);
+
+  /// No description provided for @livestreamReasonTimeout.
+  ///
+  /// In de, this message translates to:
+  /// **'„{host}“ hat nicht innerhalb von 10 Sekunden geantwortet. Eine Firewall blockiert die Verbindung oder die Quelle ist überlastet.'**
+  String livestreamReasonTimeout(String host);
+
+  /// No description provided for @livestreamReasonTlsFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die verschlüsselte Verbindung zu „{host}“ ist fehlgeschlagen, meist wegen eines ungültigen oder abgelaufenen Zertifikats.'**
+  String livestreamReasonTlsFailed(String host);
+
+  /// No description provided for @livestreamReasonHttpError.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Quelle antwortet mit dem Fehler {status}. Bei 404 stimmt der Pfad nicht, bei 5xx hat die Quelle ein Problem.'**
+  String livestreamReasonHttpError(int status);
+
+  /// No description provided for @livestreamReasonTooManyRedirects.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Quelle leitet zu oft weiter. Trage die Adresse ein, unter der der Stream direkt läuft.'**
+  String get livestreamReasonTooManyRedirects;
+
+  /// No description provided for @livestreamReasonForbiddenTarget.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Quelle zeigt auf eine Adresse, die der Server nicht aufrufen darf, zum Beispiel ein internes Netz des Servers.'**
+  String get livestreamReasonForbiddenTarget;
+
+  /// No description provided for @livestreamReasonUnsupportedFormat.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Quelle sendet „{contentType}“ statt Audio oder Video. Die Adresse zeigt vermutlich auf eine Webseite statt auf den Stream.'**
+  String livestreamReasonUnsupportedFormat(String contentType);
+
+  /// No description provided for @livestreamReasonNotAPlaylist.
+  ///
+  /// In de, this message translates to:
+  /// **'Unter der Adresse liegt keine HLS-Playlist (.m3u8), sondern „{contentType}“.'**
+  String livestreamReasonNotAPlaylist(String contentType);
+
+  /// No description provided for @livestreamReasonEmptyResponse.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Quelle antwortet ohne Inhalt. Sie sendet gerade nichts.'**
+  String get livestreamReasonEmptyResponse;
 
   /// No description provided for @livestreamUnknownError.
   ///

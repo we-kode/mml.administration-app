@@ -68,6 +68,10 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
   /// Error code of the last check or save of the source, null if none.
   String? sourceError;
 
+  /// Cause of the failed check of the source with a hint how to fix it, null
+  /// if unknown.
+  String? sourceHint;
+
   /// Whether the last check of the source succeeded.
   bool tested = false;
 
@@ -210,6 +214,7 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
 
   void _resetCheck() {
     sourceError = null;
+    sourceHint = null;
     tested = false;
   }
 
@@ -273,7 +278,13 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
   Future<void> test() async {
     if (formKey.currentState!.validate()) {
       await _run(() async {
-        sourceError = await _service.test(request());
+        final result = await _service.test(request());
+        sourceError = result.code;
+        sourceHint = reasonText(
+          result.reason,
+          status: result.status,
+          contentType: result.contentType,
+        );
         tested = sourceError == null;
       });
     }
@@ -300,6 +311,7 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
       await action();
     } on DioException catch (e) {
       sourceError = _code(e);
+      sourceHint = null;
     } finally {
       busy = false;
       notifyListeners();
@@ -378,6 +390,29 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
     _ => locales.livestreamUnknownError,
   };
 
+  /// Returns the cause with a hint for a [reason] of a failed check of the
+  /// source, or null for an unknown reason.
+  String? reasonText(String? reason, {int? status, String? contentType}) {
+    final host = Uri.tryParse(stream.source?.url?.trim() ?? '')?.host ?? '';
+    final type = contentType ?? '?';
+    return switch (reason) {
+      'HOST_NOT_FOUND' => locales.livestreamReasonHostNotFound(host),
+      'CONNECTION_REFUSED' => locales.livestreamReasonConnectionRefused(host),
+      'HOST_UNREACHABLE' => locales.livestreamReasonHostUnreachable(host),
+      'TIMEOUT' => locales.livestreamReasonTimeout(host),
+      'TLS_FAILED' => locales.livestreamReasonTlsFailed(host),
+      'HTTP_ERROR' when status != null => locales.livestreamReasonHttpError(
+        status,
+      ),
+      'TOO_MANY_REDIRECTS' => locales.livestreamReasonTooManyRedirects,
+      'FORBIDDEN_TARGET' => locales.livestreamReasonForbiddenTarget,
+      'UNSUPPORTED_FORMAT' => locales.livestreamReasonUnsupportedFormat(type),
+      'NOT_A_PLAYLIST' => locales.livestreamReasonNotAPlaylist(type),
+      'EMPTY_RESPONSE' => locales.livestreamReasonEmptyResponse,
+      _ => null,
+    };
+  }
+
   /// Saves the livestream settings and closes the dialog or, if [close] is
   /// false, loads the saved livestream again to go on with it.
   void save({bool close = true}) async {
@@ -422,6 +457,7 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
           formKey.currentState!.validate();
         } else {
           sourceError = _code(e);
+          sourceHint = null;
           notifyListeners();
         }
       }

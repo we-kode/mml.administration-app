@@ -1717,6 +1717,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get livestreamStateOffline => 'Offline';
 
   @override
+  String get livestreamStateWaitingForSender => 'Wartet auf Sender';
+
+  @override
+  String get livestreamWaitingForSenderHint =>
+      'Der Livestream ist bereit, aber der Sender ist noch nicht verbunden. Nach einem Stopp versucht OBS es erst nach einer wachsenden Pause von bis zu einer Minute erneut. Beende den Stream in OBS und starte ihn neu, dann ist der Livestream sofort live.';
+
+  @override
   String get livestreamSource => 'Quelle';
 
   @override
@@ -1934,6 +1941,58 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get livestreamInvalidResponse =>
       'Die Quelle sendet ein Format, das nicht unterstützt wird.';
+
+  @override
+  String livestreamReasonHostNotFound(String host) {
+    return 'Der Server „$host“ wurde nicht gefunden. Prüfe die Adresse auf Tippfehler.';
+  }
+
+  @override
+  String livestreamReasonConnectionRefused(String host) {
+    return '„$host“ lehnt die Verbindung ab. Prüfe den Port und ob die Quelle gerade sendet.';
+  }
+
+  @override
+  String livestreamReasonHostUnreachable(String host) {
+    return '„$host“ ist vom Server aus nicht erreichbar. Prüfe, ob der Server ins Netz der Quelle kommt.';
+  }
+
+  @override
+  String livestreamReasonTimeout(String host) {
+    return '„$host“ hat nicht innerhalb von 10 Sekunden geantwortet. Eine Firewall blockiert die Verbindung oder die Quelle ist überlastet.';
+  }
+
+  @override
+  String livestreamReasonTlsFailed(String host) {
+    return 'Die verschlüsselte Verbindung zu „$host“ ist fehlgeschlagen, meist wegen eines ungültigen oder abgelaufenen Zertifikats.';
+  }
+
+  @override
+  String livestreamReasonHttpError(int status) {
+    return 'Die Quelle antwortet mit dem Fehler $status. Bei 404 stimmt der Pfad nicht, bei 5xx hat die Quelle ein Problem.';
+  }
+
+  @override
+  String get livestreamReasonTooManyRedirects =>
+      'Die Quelle leitet zu oft weiter. Trage die Adresse ein, unter der der Stream direkt läuft.';
+
+  @override
+  String get livestreamReasonForbiddenTarget =>
+      'Die Quelle zeigt auf eine Adresse, die der Server nicht aufrufen darf, zum Beispiel ein internes Netz des Servers.';
+
+  @override
+  String livestreamReasonUnsupportedFormat(String contentType) {
+    return 'Die Quelle sendet „$contentType“ statt Audio oder Video. Die Adresse zeigt vermutlich auf eine Webseite statt auf den Stream.';
+  }
+
+  @override
+  String livestreamReasonNotAPlaylist(String contentType) {
+    return 'Unter der Adresse liegt keine HLS-Playlist (.m3u8), sondern „$contentType“.';
+  }
+
+  @override
+  String get livestreamReasonEmptyResponse =>
+      'Die Quelle antwortet ohne Inhalt. Sie sendet gerade nichts.';
 
   @override
   String get livestreamUnknownError =>

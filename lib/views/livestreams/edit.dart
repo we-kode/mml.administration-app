@@ -166,7 +166,7 @@ class LivestreamEditDialog extends StatelessWidget {
               padding: const EdgeInsets.only(top: 8),
               child: _note(
                 context,
-                vm.errorText(vm.sourceError!),
+                [vm.errorText(vm.sourceError!), ?vm.sourceHint].join(' '),
                 Symbols.error,
                 error: true,
               ),
@@ -508,12 +508,15 @@ class LivestreamEditDialog extends StatelessWidget {
   ) {
     final locales = vm.locales;
     final stream = vm.stream;
+    final push = stream.sourceType?.isPush ?? false;
     return [
       verticalSpacer,
       _section(context, locales.livestreamDiagnostics),
       Row(
         children: [
-          Expanded(child: LivestreamStateLabel(state: stream.state)),
+          Expanded(
+            child: LivestreamStateLabel(state: stream.state, push: push),
+          ),
           Expanded(
             child: Text(
               locales.livestreamListenersInfo(
@@ -531,6 +534,15 @@ class LivestreamEditDialog extends StatelessWidget {
           ),
         ],
       ),
+      if (push && LivestreamStateLabel.waitsForSender(stream.state))
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: _note(
+            context,
+            locales.livestreamWaitingForSenderHint,
+            Symbols.info,
+          ),
+        ),
       if (stream.lastError != null)
         Padding(
           padding: const EdgeInsets.only(top: 8),

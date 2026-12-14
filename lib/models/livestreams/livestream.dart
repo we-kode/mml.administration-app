@@ -163,7 +163,7 @@ class Livestream extends ModelBase {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Symbols.headphones, size: 14),
+              Icon(kind == 1 ? Symbols.videocam : Symbols.headphones, size: 14),
               const SizedBox(width: 4),
               Text(
                 fallbackListeners > 0

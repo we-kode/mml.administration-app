@@ -204,13 +204,22 @@ class LivestreamService {
   }
 
   /// Checks whether the source of [stream] can be reached and sends a
-  /// supported format. Returns null or the error code.
-  Future<String?> test(Livestream stream) async {
+  /// supported format. Returns no code, if it works, otherwise the error code
+  /// and, if the server knows it, the reason with the http status or the sent
+  /// content type of the source.
+  Future<({String? code, String? reason, int? status, String? contentType})>
+  test(Livestream stream) async {
     var response = await _apiService.request(
       '/media/livestream/test',
       data: stream.toJson(),
       options: Options(method: 'POST', contentType: Headers.jsonContentType),
     );
-    return response.data['code'] as String?;
+    final data = response.data as Map<String, dynamic>;
+    return (
+      code: data['code'] as String?,
+      reason: data['reason'] as String?,
+      status: data['status'] as int?,
+      contentType: data['contentType'] as String?,
+    );
   }
 }
