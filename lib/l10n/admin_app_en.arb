@@ -536,6 +536,7 @@
   "livestreamOnDemandHint": "The source is connected when somebody listens and disconnected 30 s after the last listener.",
   "livestreamDevice": "Sound card",
   "livestreamNoDevices": "No sound card is passed into the server. See the documentation about sound cards in the Media container.",
+  "livestreamNoVirtualDevices": "No sound server (PulseAudio or PipeWire) is reachable for Media. See the documentation about virtual sound cards in the Media container.",
   "livestreamInputs": "Inputs",
   "livestreamInputMono": "Input {input} (mono)",
   "livestreamInputStereo": "Inputs {first}+{second} (stereo)",

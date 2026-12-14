@@ -536,6 +536,7 @@
   "livestreamOnDemandHint": "Источник подключается, когда кто-то слушает, и отключается через 30 с после последнего слушателя.",
   "livestreamDevice": "Звуковая карта",
   "livestreamNoDevices": "На сервере нет подключённой звуковой карты. См. документацию о звуковых картах в контейнере Media.",
+  "livestreamNoVirtualDevices": "Для Media недоступен звуковой сервер (PulseAudio или PipeWire). См. документацию о виртуальных звуковых картах в контейнере Media.",
   "livestreamInputs": "Входы",
   "livestreamInputMono": "Вход {input} (моно)",
   "livestreamInputStereo": "Входы {first}+{second} (стерео)",

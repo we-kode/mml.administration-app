@@ -1863,6 +1863,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'No sound card is passed into the server. See the documentation about sound cards in the Media container.';
 
   @override
+  String get livestreamNoVirtualDevices =>
+      'No sound server (PulseAudio or PipeWire) is reachable for Media. See the documentation about virtual sound cards in the Media container.';
+
+  @override
   String get livestreamInputs => 'Inputs';
 
   @override

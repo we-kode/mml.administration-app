@@ -1873,6 +1873,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Am Server ist keine Soundkarte eingebunden. Siehe die Doku zu Soundkarten im Media-Container.';
 
   @override
+  String get livestreamNoVirtualDevices =>
+      'Kein Soundserver (PulseAudio oder PipeWire) ist für Media erreichbar. Siehe die Doku zu virtuellen Soundkarten im Media-Container.';
+
+  @override
   String get livestreamInputs => 'Eingänge';
 
   @override

@@ -1867,6 +1867,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'На сервере нет подключённой звуковой карты. См. документацию о звуковых картах в контейнере Media.';
 
   @override
+  String get livestreamNoVirtualDevices =>
+      'Для Media недоступен звуковой сервер (PulseAudio или PipeWire). См. документацию о виртуальных звуковых картах в контейнере Media.';
+
+  @override
   String get livestreamInputs => 'Входы';
 
   @override

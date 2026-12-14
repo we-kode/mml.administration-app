@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/models/livestreams/audio_device.dart';
 import 'package:mml_admin/models/livestreams/livestream.dart';
 import 'package:mml_admin/models/livestreams/livestream_capabilities.dart';
 import 'package:mml_admin/models/livestreams/livestream_channel.dart';
@@ -53,6 +54,18 @@ class _FakeLivestreamService implements LivestreamService {
 
   @override
   Future<void> removeSecret(String id) async => removedSecrets.add(id);
+
+  final List<bool> deviceRequests = [];
+
+  @override
+  Future<List<AudioDevice>> getDevices({bool virtual = false}) async {
+    deviceRequests.add(virtual);
+    return [
+      virtual
+          ? AudioDevice(device: 'mml.monitor', name: 'Monitor of Null Output')
+          : AudioDevice(device: 'hw:1,0', name: 'USB', channels: 4),
+    ];
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -240,6 +253,26 @@ void main() {
 
     expect(vm.stream.kind, 0);
   });
+
+  test(
+    'loads the sources of the sound server for virtual sound cards',
+    () async {
+      final service = _FakeLivestreamService(0);
+      vm = LivestreamEditDialogViewModel(service)..stream = vm.stream;
+
+      await vm.changeType(LivestreamSourceType.localInput);
+      expect(vm.devices!.single.device, 'hw:1,0');
+      expect(vm.deviceInputs, 4);
+
+      await vm.changeType(LivestreamSourceType.virtualInput);
+      expect(vm.devices!.single.device, 'mml.monitor');
+      vm.stream.source!.device = 'mml.monitor';
+      expect(vm.deviceInputs, 2);
+
+      await vm.changeType(LivestreamSourceType.virtualInput);
+      expect(service.deviceRequests, [false, true]);
+    },
+  );
 
   test('loads the channels in chunks, when the list is scrolled', () async {
     final service = _FakeLivestreamService(120);

@@ -260,8 +260,16 @@ class LivestreamEditDialog extends StatelessWidget {
       final inputs = vm.deviceInputs;
       String key(List<int>? values) => (values ?? [1]).join(',');
       return [
-        if (devices.isEmpty)
-          _note(context, locales.livestreamNoDevices, Symbols.info)
+        if (vm.devices == null)
+          const LinearProgressIndicator()
+        else if (devices.isEmpty)
+          _note(
+            context,
+            type == LivestreamSourceType.virtualInput
+                ? locales.livestreamNoVirtualDevices
+                : locales.livestreamNoDevices,
+            Symbols.info,
+          )
         else ...[
           DropdownButtonFormField<String>(
             initialValue: devices.any((d) => d.device == source.device)

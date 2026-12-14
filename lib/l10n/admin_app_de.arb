@@ -991,6 +991,7 @@
   "livestreamOnDemandHint": "Die Quelle wird erst verbunden, wenn jemand zuhört, und 30 s nach dem letzten Hörer getrennt.",
   "livestreamDevice": "Soundkarte",
   "livestreamNoDevices": "Am Server ist keine Soundkarte eingebunden. Siehe die Doku zu Soundkarten im Media-Container.",
+  "livestreamNoVirtualDevices": "Kein Soundserver (PulseAudio oder PipeWire) ist für Media erreichbar. Siehe die Doku zu virtuellen Soundkarten im Media-Container.",
   "livestreamInputs": "Eingänge",
   "livestreamInputMono": "Eingang {input} (Mono)",
   "livestreamInputStereo": "Eingänge {first}+{second} (Stereo)",

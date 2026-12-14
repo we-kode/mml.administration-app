@@ -66,8 +66,11 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
   /// Paths of the server for listening and sending.
   LivestreamCapabilities? capabilities;
 
-  /// Sound cards of the server, loaded for sound card sources.
+  /// Sound cards of the server, or the sources of its sound server for
+  /// virtual sound cards, loaded for these source types.
   List<AudioDevice>? devices;
+
+  bool? _devicesVirtual;
 
   /// Channels of the channel server loaded so far, null until the channel
   /// list was opened.
@@ -224,10 +227,24 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
   }
 
   Future<void> _loadDevices() async {
+    final virtual = stream.sourceType == LivestreamSourceType.virtualInput;
+    if (devices != null && _devicesVirtual == virtual) {
+      return;
+    }
+
+    _devicesVirtual = virtual;
+    devices = null;
+    notifyListeners();
+    List<AudioDevice> loaded;
     try {
-      devices ??= await _service.getDevices();
+      loaded = await _service.getDevices(virtual: virtual);
     } catch (_) {
-      devices = [];
+      loaded = [];
+    }
+
+    // the type may have changed while loading
+    if (_devicesVirtual == virtual) {
+      devices = loaded;
     }
   }
 

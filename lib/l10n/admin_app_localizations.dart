@@ -3318,6 +3318,12 @@ abstract class AppLocalizations {
   /// **'Am Server ist keine Soundkarte eingebunden. Siehe die Doku zu Soundkarten im Media-Container.'**
   String get livestreamNoDevices;
 
+  /// No description provided for @livestreamNoVirtualDevices.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Soundserver (PulseAudio oder PipeWire) ist für Media erreichbar. Siehe die Doku zu virtuellen Soundkarten im Media-Container.'**
+  String get livestreamNoVirtualDevices;
+
   /// No description provided for @livestreamInputs.
   ///
   /// In de, this message translates to:

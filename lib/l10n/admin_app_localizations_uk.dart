@@ -1868,6 +1868,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'На сервері немає підключеної звукової карти. Див. документацію про звукові карти в контейнері Media.';
 
   @override
+  String get livestreamNoVirtualDevices =>
+      'Для Media недоступний звуковий сервер (PulseAudio або PipeWire). Див. документацію про віртуальні звукові карти в контейнері Media.';
+
+  @override
   String get livestreamInputs => 'Входи';
 
   @override

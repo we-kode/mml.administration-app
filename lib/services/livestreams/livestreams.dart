@@ -172,10 +172,12 @@ class LivestreamService {
     );
   }
 
-  /// Loads the sound cards of the server.
-  Future<List<AudioDevice>> getDevices() async {
+  /// Loads the sound cards of the server or, if [virtual], the sources of its
+  /// sound server for virtual sound cards.
+  Future<List<AudioDevice>> getDevices({bool virtual = false}) async {
     var response = await _apiService.request(
       '/media/livestream/devices',
+      queryParameters: virtual ? {'virtual': 'true'} : null,
       options: Options(method: 'GET'),
     );
     return List<AudioDevice>.from(
