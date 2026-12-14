@@ -1643,7 +1643,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kpiListenersInfo =>
-      'Average number of different devices per day that listened to something.';
+      'Average number of different devices per day that listened to something, records and livestreams together. A device counts once per day.';
 
   @override
   String get kpiDistinctRecordsInfo =>
@@ -1664,4 +1664,412 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get kpiDiscoveredInfo =>
       'Records played for the first time in this period since statistics exist.';
+
+  @override
+  String get livestreamServerTooOld =>
+      'Livestreams need Media 4.1.0 or newer. Please update the server to edit livestreams.';
+
+  @override
+  String get livestreamStart => 'Start livestream';
+
+  @override
+  String get livestreamStop => 'Stop livestream';
+
+  @override
+  String livestreamListenersInfo(int listeners, int fallback) {
+    String _temp0 = intl.Intl.pluralLogic(
+      listeners,
+      locale: localeName,
+      other: '$listeners listeners',
+      one: '1 listener',
+    );
+    return '$_temp0, $fallback of them over HLS';
+  }
+
+  @override
+  String get livestreamStateOnline => 'Live';
+
+  @override
+  String get livestreamStateStandby => 'Ready';
+
+  @override
+  String get livestreamStateConnecting => 'Connecting';
+
+  @override
+  String get livestreamStateSourceLost => 'Source lost';
+
+  @override
+  String get livestreamStateError => 'Error';
+
+  @override
+  String get livestreamStateStopped => 'Stopped';
+
+  @override
+  String get livestreamStateOffline => 'Offline';
+
+  @override
+  String get livestreamSource => 'Source';
+
+  @override
+  String get livestreamSourceType => 'Where does the sound come from?';
+
+  @override
+  String get livestreamTypeHttpPull => 'Internet radio / Icecast / HLS';
+
+  @override
+  String get livestreamTypeLocalInput =>
+      'Sound card / mixing desk at the server';
+
+  @override
+  String get livestreamTypeVirtualInput => 'Virtual sound card at the server';
+
+  @override
+  String get livestreamTypeChannelServer => 'Channel of a channel server';
+
+  @override
+  String get livestreamTypeWebRtcPull => 'WebRTC source (WHEP)';
+
+  @override
+  String get livestreamTypeWebRtcPush => 'OBS / browser / encoder (WHIP)';
+
+  @override
+  String get livestreamTypeRtspSrtPull => 'Pull camera / encoder (RTSP, SRT)';
+
+  @override
+  String get livestreamTypeRtspSrtRtmpPush =>
+      'Encoder sends to MML (RTMP, SRT)';
+
+  @override
+  String get livestreamTypeIcecastPush =>
+      'Broadcast software sends to MML (Icecast, e.g. BUTT)';
+
+  @override
+  String get livestreamHelpHttpPull =>
+      'For web radios and streams already running on the internet. You need the stream address.';
+
+  @override
+  String get livestreamHelpLocalInput =>
+      'For a mixing desk or microphone connected to the server. Choose the sound card and the inputs.';
+
+  @override
+  String get livestreamHelpVirtualInput =>
+      'For programs on the server playing into a virtual sound card. Choose the sound card and the inputs.';
+
+  @override
+  String get livestreamHelpChannelServer =>
+      'For channels of a channel server. You need its address and api key, then you choose the channel.';
+
+  @override
+  String get livestreamHelpWebRtcPull =>
+      'For sources sending with WHEP themselves. You need the WHEP address and maybe a token.';
+
+  @override
+  String get livestreamHelpWebRtcPush =>
+      'OBS, a browser or an encoder sends to MML with WHIP. After saving you create the credentials here.';
+
+  @override
+  String get livestreamHelpRtspSrtPull =>
+      'For cameras and encoders MML pulls with RTSP or SRT. You need the address and maybe user and password.';
+
+  @override
+  String get livestreamHelpRtspSrtRtmpPush =>
+      'An encoder sends to MML with RTMP or SRT. After saving you create the credentials here.';
+
+  @override
+  String get livestreamHelpIcecastPush =>
+      'Broadcast software like BUTT or Mixxx sends like to an Icecast server. After saving you create the credentials here.';
+
+  @override
+  String get livestreamDelayInstant => 'Delay: instant (below 0.2 s).';
+
+  @override
+  String get livestreamDelayOneSecond => 'Delay: instant up to 1 s.';
+
+  @override
+  String get livestreamDelayBelowOneSecond => 'Delay: below 1 s.';
+
+  @override
+  String get livestreamDelayAboutOneSecond => 'Delay: about 1 s.';
+
+  @override
+  String get livestreamDelaySource =>
+      'Delay: like the source, mostly 2 to 10 s.';
+
+  @override
+  String get livestreamUrl => 'Address of the source';
+
+  @override
+  String get livestreamChannelServerUrl => 'Address of the channel server';
+
+  @override
+  String get livestreamUrlHint =>
+      'Credentials in the address are stored encrypted.';
+
+  @override
+  String get livestreamHttpWarning =>
+      'The credentials are sent unencrypted over http. Use https, if the source supports it.';
+
+  @override
+  String get livestreamUsername => 'User';
+
+  @override
+  String get livestreamPassword => 'Password';
+
+  @override
+  String get livestreamPasswordOrPassphrase => 'Password or SRT passphrase';
+
+  @override
+  String get livestreamToken => 'Token';
+
+  @override
+  String get livestreamApiKey => 'Api key';
+
+  @override
+  String get livestreamHeaderName => 'Header of the token';
+
+  @override
+  String get livestreamHeaderNameHint =>
+      'Leave empty to send the token as bearer token.';
+
+  @override
+  String get livestreamQueryName => 'Query parameter of the token';
+
+  @override
+  String get livestreamSecretStored => 'Stored. Leave empty to keep it.';
+
+  @override
+  String get livestreamRemoveSecret => 'Remove stored credentials';
+
+  @override
+  String get livestreamOnDemand => 'Connect only on demand';
+
+  @override
+  String get livestreamOnDemandHint =>
+      'The source is connected when somebody listens and disconnected 30 s after the last listener.';
+
+  @override
+  String get livestreamDevice => 'Sound card';
+
+  @override
+  String get livestreamNoDevices =>
+      'No sound card is passed into the server. See the documentation about sound cards in the Media container.';
+
+  @override
+  String get livestreamInputs => 'Inputs';
+
+  @override
+  String livestreamInputMono(Object input) {
+    return 'Input $input (mono)';
+  }
+
+  @override
+  String livestreamInputStereo(Object first, Object second) {
+    return 'Inputs $first+$second (stereo)';
+  }
+
+  @override
+  String get livestreamChannel => 'Channel';
+
+  @override
+  String get livestreamLoadChannels => 'Load channels';
+
+  @override
+  String get livestreamKind => 'Kind';
+
+  @override
+  String get livestreamKindAudio => 'Audio only';
+
+  @override
+  String get livestreamKindVideo => 'Video with audio';
+
+  @override
+  String get livestreamTest => 'Test connection';
+
+  @override
+  String get livestreamTestOk => 'The source works.';
+
+  @override
+  String get livestreamInvalidUrl =>
+      'Please enter a valid address, e.g. https://radio.example.com/stream.';
+
+  @override
+  String get livestreamForbiddenHost =>
+      'This address is not allowed, e.g. because it points to the server itself.';
+
+  @override
+  String get livestreamNoDevice => 'Please choose a sound card of the server.';
+
+  @override
+  String get livestreamInvalidInputs =>
+      'The sound card does not have these inputs.';
+
+  @override
+  String get livestreamNoChannel => 'Please choose a channel.';
+
+  @override
+  String get livestreamInvalidTokenName =>
+      'Header or query parameter, not both, and only letters, digits and -.';
+
+  @override
+  String get livestreamNotTestable =>
+      'This source can not be tested, because it sends to MML itself.';
+
+  @override
+  String get livestreamSourceUnreachable => 'Source not reachable.';
+
+  @override
+  String get livestreamSourceUnauthorized =>
+      'The source rejects the credentials.';
+
+  @override
+  String get livestreamInvalidResponse =>
+      'The source sends a format, which is not supported.';
+
+  @override
+  String get livestreamUnknownError => 'Unknown error. Please try again.';
+
+  @override
+  String get livestreamMigrated =>
+      'This livestream was taken over. Please enter the credentials of the source again and save.';
+
+  @override
+  String get livestreamPush => 'Sending to MML';
+
+  @override
+  String get livestreamPushSaveFirst =>
+      'Save the livestream, then you can create credentials for sending here.';
+
+  @override
+  String get livestreamSourceSaveFirst =>
+      'The changes to the source are not saved yet. Starting and listening use the saved source, so save first. \"Test connection\" already checks the entered data.';
+
+  @override
+  String get livestreamSaveKeepOpen => 'Save';
+
+  @override
+  String get livestreamSaveKeepOpenHint =>
+      'Saves the livestream without closing the dialog.';
+
+  @override
+  String get livestreamPushNone => 'No credentials for sending yet.';
+
+  @override
+  String get livestreamPushExists =>
+      'Credentials for sending exist. The password is only shown when it is created.';
+
+  @override
+  String get livestreamPushCreate => 'Create credentials';
+
+  @override
+  String get livestreamPushRecreate => 'Create new credentials';
+
+  @override
+  String get livestreamPushRemove => 'Remove credentials';
+
+  @override
+  String get livestreamPushShownOnce =>
+      'The password is only shown now. Copy it into your broadcast software.';
+
+  @override
+  String get livestreamPushUser => 'User';
+
+  @override
+  String get livestreamPushPassword => 'Password';
+
+  @override
+  String get livestreamPasswordPlaceholder => '<password>';
+
+  @override
+  String get livestreamObs => 'OBS (WHIP)';
+
+  @override
+  String get livestreamObsHint =>
+      'In OBS: Settings → Stream → service \"WHIP\", server = this address, bearer token = password. Switch off DTX in the encoder, otherwise the delay grows after silence.';
+
+  @override
+  String get livestreamButt => 'BUTT / Icecast';
+
+  @override
+  String get livestreamButtHint =>
+      'Server type Icecast, address and port from this address, mount ingest/<id>, user source, password as above, TLS on.';
+
+  @override
+  String get livestreamRtmp => 'RTMP';
+
+  @override
+  String get livestreamSrt => 'SRT';
+
+  @override
+  String get livestreamNoIngest =>
+      'Nothing is switched on for this way on the server. RTMP and SRT are switched on in the deployment.';
+
+  @override
+  String get livestreamCopy => 'Copy';
+
+  @override
+  String get livestreamDiagnostics => 'State';
+
+  @override
+  String livestreamRestarts(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count restarts today',
+      one: '1 restart today',
+      zero: 'No restarts today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get livestreamLastError => 'Last error';
+
+  @override
+  String get livestreamPreviewListen => 'Listen';
+
+  @override
+  String get livestreamPreviewWatch => 'Watch';
+
+  @override
+  String get livestreamPreviewStop => 'Stop listening';
+
+  @override
+  String get livestreamPreviewOffline =>
+      'The livestream does not send at the moment.';
+
+  @override
+  String get livestreamPreviewFailed => 'No connection to the livestream.';
+
+  @override
+  String get livestreamPreviewUnavailable =>
+      'Listening is not possible on this system. The level shows, whether sound arrives.';
+
+  @override
+  String get statisticsLivestreams => 'Livestreams';
+
+  @override
+  String get livestreamPeak => 'Peak';
+
+  @override
+  String get livestreamAverageListeners => 'Ø at once';
+
+  @override
+  String get livestreamClientsPerDay => 'Ø devices per day';
+
+  @override
+  String get livestreamTimePerClient => 'Ø listening time per device and day';
+
+  @override
+  String get livestreamHlsShare => 'HLS share';
+
+  @override
+  String get livestreamAvailability => 'Availability';
+
+  @override
+  String get livestreamDeleted => 'Deleted livestream';
+
+  @override
+  String durationDaysDecimal(Object days) {
+    return '$days days';
+  }
 }

@@ -9,6 +9,7 @@ import 'package:mml_admin/models/model_base.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/statistics/statistics_genre_trend.dart';
 import 'package:mml_admin/models/statistics/statistics_heatmap_cell.dart';
+import 'package:mml_admin/models/statistics/statistics_livestream_usage.dart';
 import 'package:mml_admin/models/statistics/statistics_period.dart';
 import 'package:mml_admin/models/statistics/statistics_report.dart';
 import 'package:mml_admin/models/statistics/statistics_summary.dart';
@@ -103,6 +104,9 @@ class StatisticsViewModel extends ChangeNotifier {
 
   /// Cells of the heatmap.
   List<StatisticsHeatmapCell> heatmap = [];
+
+  /// Usage of the livestreams in the period.
+  List<StatisticsLivestreamUsage> livestreams = [];
 
   /// Ids of the clients, which are online now, and whether they are listening,
   /// or null if the server does not know the online status. Kept up to date
@@ -310,6 +314,7 @@ class StatisticsViewModel extends ChangeNotifier {
         _service.trends(period, trendDimension),
         _service.discovered(period),
         _service.genres(period),
+        _service.livestreams(period),
       ]);
       if (session != _session) {
         return;
@@ -327,6 +332,7 @@ class StatisticsViewModel extends ChangeNotifier {
       trends = results[6] as StatisticsTrends;
       discovered = results[7] as List<StatisticsTopItem>;
       genreTrend = results[8] as StatisticsGenreTrend;
+      livestreams = results[9] as List<StatisticsLivestreamUsage>;
       var online = (results[5] as ModelList).whereType<Client>().toList();
       var supported = online.isEmpty || online.any((c) => c.status != null);
       onlineClients = supported
@@ -385,6 +391,7 @@ class StatisticsViewModel extends ChangeNotifier {
       trends: trends,
       discovered: discovered,
       genres: genreTrend,
+      livestreams: livestreams,
     );
   }
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:mml_admin/models/client_status.dart';
 import 'package:mml_admin/services/secure_storage.dart';
+import 'package:mml_admin/services/user.dart';
 import 'package:signalr_pure/signalr_pure.dart' hide Stream;
 
 /// Service, which keeps the online status of the clients up to date with the
@@ -56,8 +57,9 @@ class ClientStatusService {
   }
 
   /// Connects to the server socket. Lost connections are established again
-  /// until [close] is called.
-  Future<void> connect() async {
+  /// until [close] is called. A rejected access token is renewed once, unless
+  /// [refreshed] tells that it was renewed already.
+  Future<void> connect({bool refreshed = false}) async {
     _isActive = true;
     _reconnectTimer?.cancel();
     final serverName = await _secureStore.get(
@@ -66,9 +68,7 @@ class ClientStatusService {
     final appKey = await _secureStore.get(
       SecureStorageService.appKeyStorageKey,
     );
-    final accessToken = await _secureStore.get(
-      SecureStorageService.accessTokenStorageKey,
-    );
+    final accessToken = await UserService.getInstance().validAccessToken();
 
     final connection =
         (HubConnectionBuilder()
@@ -80,7 +80,7 @@ class ClientStatusService {
                 },
               )
               ..logLevel = LogLevel.error
-              ..reconnect = true)
+              ..reconnect = false)
             .build();
     connection.on('CLIENT_STATUS_CHANGED', (args) {
       if (args.isEmpty || args.first is! Map) {
@@ -96,12 +96,27 @@ class ClientStatusService {
         ),
       );
     });
-    connection.onclose((_) => _scheduleReconnect());
+    connection.onclose((_) => _reconnectWithNewToken(connection));
     _connection = connection;
 
     try {
       await connection.startAsync();
     } on HttpException catch (e) {
+      if (e.statusCode == 401 && !refreshed) {
+        _connection = null;
+        try {
+          await UserService.getInstance().refreshToken();
+        } catch (_) {
+          _scheduleReconnect();
+          return;
+        }
+
+        if (_isActive) {
+          await connect(refreshed: true);
+        }
+        return;
+      }
+
       // Servers without online status do not provide the socket.
       if (e.statusCode != 404) {
         _scheduleReconnect();
@@ -121,6 +136,26 @@ class ClientStatusService {
       await connection?.stopAsync();
     } catch (_) {
       // The connection is closed already.
+    }
+  }
+
+  // The server closes the connection, when the access token expires, so it is
+  // renewed before connecting again.
+  Future<void> _reconnectWithNewToken(HubConnection connection) async {
+    if (!_isActive || _connection != connection) {
+      return;
+    }
+
+    _connection = null;
+    try {
+      await UserService.getInstance().refreshToken();
+    } catch (_) {
+      _scheduleReconnect();
+      return;
+    }
+
+    if (_isActive) {
+      await connect(refreshed: true);
     }
   }
 

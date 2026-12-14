@@ -134,14 +134,7 @@ class UserService {
     );
 
     if (response.statusCode == HttpStatus.ok) {
-      await _storage.set(
-        SecureStorageService.accessTokenStorageKey,
-        response.data?['access_token'],
-      );
-      await _storage.set(
-        SecureStorageService.refreshTokenStorageKey,
-        response.data?['refresh_token'],
-      );
+      await _storeTokens(response.data);
     }
   }
 
@@ -168,6 +161,7 @@ class UserService {
     } finally {
       // Delete the tokens from the storage.
       await _storage.delete(SecureStorageService.accessTokenStorageKey);
+      await _storage.delete(SecureStorageService.accessTokenExpiresStorageKey);
       await _storage.delete(SecureStorageService.refreshTokenStorageKey);
 
       // Redirect the user to the login screen.
@@ -219,6 +213,43 @@ class UserService {
     return null;
   }
 
+  /// Returns the stored access token. It is refreshed before, if it expires
+  /// within [margin] or its expiry is unknown, e.g. for sockets, which the
+  /// server rejects with an expired token.
+  Future<String?> validAccessToken({
+    Duration margin = const Duration(seconds: 30),
+  }) async {
+    var expires = DateTime.tryParse(
+      await _storage.get(SecureStorageService.accessTokenExpiresStorageKey) ??
+          '',
+    );
+    if (expires == null || DateTime.now().add(margin).isAfter(expires)) {
+      await refreshToken();
+    }
+
+    return _storage.get(SecureStorageService.accessTokenStorageKey);
+  }
+
+  Future<void> _storeTokens(dynamic data) async {
+    await _storage.set(
+      SecureStorageService.accessTokenStorageKey,
+      data?['access_token'],
+    );
+    await _storage.set(
+      SecureStorageService.refreshTokenStorageKey,
+      data?['refresh_token'],
+    );
+    var seconds = (data?['expires_in'] as num?)?.toInt();
+    if (seconds == null) {
+      await _storage.delete(SecureStorageService.accessTokenExpiresStorageKey);
+    } else {
+      await _storage.set(
+        SecureStorageService.accessTokenExpiresStorageKey,
+        DateTime.now().add(Duration(seconds: seconds)).toIso8601String(),
+      );
+    }
+  }
+
   /// Tries to refresh the tokens with the credentials stored in the secure
   /// storage. Concurrent calls wait for the same refresh.
   Future<void> refreshToken() {
@@ -256,14 +287,7 @@ class UserService {
 
       // Store the tokens on successfull request.
       if (response.statusCode == HttpStatus.ok) {
-        await _storage.set(
-          SecureStorageService.accessTokenStorageKey,
-          response.data?['access_token'],
-        );
-        await _storage.set(
-          SecureStorageService.refreshTokenStorageKey,
-          response.data?['refresh_token'],
-        );
+        await _storeTokens(response.data);
       } else {
         _messenger.showMessage(_messenger.relogin);
         await UserService.getInstance().logout();

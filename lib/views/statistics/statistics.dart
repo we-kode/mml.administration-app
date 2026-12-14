@@ -320,6 +320,13 @@ class StatisticsScreen extends StatelessWidget {
             ),
           ),
         ],
+        if (vm.livestreams.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          StatisticsSection(
+            title: locales.statisticsLivestreams,
+            child: _livestreams(context, vm),
+          ),
+        ],
         const SizedBox(height: 24),
         StatisticsSection(
           title: '${locales.unplayedRecords} (${vm.unplayedCount})',
@@ -373,14 +380,16 @@ class StatisticsScreen extends StatelessWidget {
         icon: Symbols.play_circle,
         label: l.kpiPlays,
         description: l.kpiPlaysInfo,
-        value: l.number(current.plays),
+        value: l.shortNumber(current.plays),
+        exact: l.number(current.plays),
         note: change(current.plays, previous.plays),
       ),
       KpiTile(
         icon: Symbols.schedule,
         label: l.kpiListeningTime,
         description: l.kpiListeningTimeInfo,
-        value: l.duration(current.listenedSeconds),
+        value: l.shortDuration(current.listenedSeconds),
+        exact: l.duration(current.listenedSeconds),
         note: change(current.listenedSeconds, previous.listenedSeconds),
       ),
       KpiTile(
@@ -447,7 +456,8 @@ class StatisticsScreen extends StatelessWidget {
         icon: Symbols.sensors,
         label: l.kpiLivestreamTime,
         description: l.kpiLivestreamTimeInfo,
-        value: l.duration(current.livestreamSeconds),
+        value: l.shortDuration(current.livestreamSeconds),
+        exact: l.duration(current.livestreamSeconds),
         note: change(current.livestreamSeconds, previous.livestreamSeconds),
       ),
       KpiTile(
@@ -461,6 +471,94 @@ class StatisticsScreen extends StatelessWidget {
         ),
       ),
     ];
+  }
+
+  Widget _livestreams(BuildContext context, StatisticsViewModel vm) {
+    var l = vm.locales;
+    var header = Theme.of(context).textTheme.labelLarge;
+    Widget cell(String value, [String? exact]) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+      child: exact == null || exact == value
+          ? Text(value, textAlign: TextAlign.end)
+          : Tooltip(
+              message: exact,
+              child: Text(value, textAlign: TextAlign.end),
+            ),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        var table = Table(
+          defaultColumnWidth: constraints.maxWidth < 1000
+              ? const IntrinsicColumnWidth()
+              : const MaxColumnWidth(FlexColumnWidth(), IntrinsicColumnWidth()),
+          columnWidths: constraints.maxWidth < 1000
+              ? null
+              : const {0: FlexColumnWidth(2)},
+          defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+          children: [
+            TableRow(
+              children: [
+                for (var title in [
+                  l.displayName,
+                  l.livestreamPeak,
+                  l.livestreamAverageListeners,
+                  l.livestreamClientsPerDay,
+                  l.livestreamTimePerClient,
+                  l.livestreamHlsShare,
+                  l.livestreamAvailability,
+                ])
+                  Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Text(
+                      title,
+                      style: header,
+                      textAlign: title == l.displayName
+                          ? TextAlign.start
+                          : TextAlign.end,
+                    ),
+                  ),
+              ],
+            ),
+            for (var usage in vm.livestreams)
+              TableRow(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 6,
+                      horizontal: 4,
+                    ),
+                    child: Text(usage.name ?? l.livestreamDeleted),
+                  ),
+                  cell(
+                    l.shortNumber(usage.peakListeners),
+                    l.number(usage.peakListeners),
+                  ),
+                  cell(
+                    l.number(usage.averageListeners),
+                    l.number(usage.averageListeners, decimals: 1),
+                  ),
+                  cell(
+                    l.number(usage.averageClientsPerDay),
+                    l.number(usage.averageClientsPerDay, decimals: 1),
+                  ),
+                  cell(
+                    l.shortDuration(usage.averageMinutesPerClient * 60),
+                    l.duration(usage.averageMinutesPerClient * 60),
+                  ),
+                  cell(l.percent(usage.fallbackShare)),
+                  cell(l.percent(usage.availability)),
+                ],
+              ),
+          ],
+        );
+        return constraints.maxWidth < 1000
+            ? SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: table,
+              )
+            : table;
+      },
+    );
   }
 
   Widget _hint(BuildContext context, String text) => Text(

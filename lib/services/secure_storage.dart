@@ -29,6 +29,9 @@ class SecureStorageService {
   /// Key under which the access token is persisted.
   static const String accessTokenStorageKey = 'a';
 
+  /// Key under which the expiry of the access token is persisted.
+  static const String accessTokenExpiresStorageKey = 'ae';
+
   /// Key under which the refresh token is persisted.
   static const String refreshTokenStorageKey = 'r';
 

@@ -52,6 +52,18 @@ abstract class ModelBase {
     return null;
   }
 
+  /// Returns a widget shown instead of the [getMetadata] text in the line of
+  /// the title, e.g. to update it live, or null to show the text.
+  Widget? getMetadataWidget(BuildContext context) {
+    return null;
+  }
+
+  /// Returns a widget shown instead of the [getSubMetadata] text, e.g. to
+  /// update it live, or null to show the text.
+  Widget? getSubMetadataWidget(BuildContext context) {
+    return null;
+  }
+
   /// Returns the filter matching the elements of [getGroup] or null if the
   /// group can not be filtered.
   Subfilter? getGroupFilter() {

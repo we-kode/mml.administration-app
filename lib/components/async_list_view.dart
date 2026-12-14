@@ -1021,24 +1021,30 @@ class _AsyncListViewState extends State<AsyncListView> {
           : null,
       trailing:
           (item.getMetadata(context) != null ||
-              item.getSubMetadata(context) != null)
+              item.getSubMetadata(context) != null ||
+              item.getMetadataWidget(context) != null ||
+              item.getSubMetadataWidget(context) != null)
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                item.getMetadata(context) != null
-                    ? Text(
-                        item.getMetadata(context)!,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      )
-                    : const SizedBox.shrink(),
-                item.getSubMetadata(context) != null
-                    ? Text(
-                        item.getSubMetadata(context)!,
-                        style: trailingSubStyle!.copyWith(
-                          color: Theme.of(context).textTheme.bodySmall!.color,
-                        ),
-                      )
-                    : const SizedBox.shrink(),
+                item.getMetadataWidget(context) ??
+                    (item.getMetadata(context) != null
+                        ? Text(
+                            item.getMetadata(context)!,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          )
+                        : const SizedBox.shrink()),
+                item.getSubMetadataWidget(context) ??
+                    (item.getSubMetadata(context) != null
+                        ? Text(
+                            item.getSubMetadata(context)!,
+                            style: trailingSubStyle!.copyWith(
+                              color: Theme.of(
+                                context,
+                              ).textTheme.bodySmall!.color,
+                            ),
+                          )
+                        : const SizedBox.shrink()),
               ],
             )
           : null,

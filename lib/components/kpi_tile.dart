@@ -23,6 +23,9 @@ class KpiTile extends StatelessWidget {
   /// Description of the key figure shown in the tooltip.
   final String description;
 
+  /// Exact value shown in the tooltip, if [value] is shortened.
+  final String? exact;
+
   /// Initializes the tile.
   const KpiTile({
     super.key,
@@ -31,6 +34,7 @@ class KpiTile extends StatelessWidget {
     required this.icon,
     required this.description,
     this.note,
+    this.exact,
     this.width = 208,
   });
 
@@ -40,7 +44,9 @@ class KpiTile extends StatelessWidget {
     var colors = theme.colorScheme;
     var muted = TextStyle(color: colors.onSurfaceVariant);
     return Tooltip(
-      message: '$label\n$description',
+      message: exact == null || exact == value
+          ? '$label\n$description'
+          : '$label: $exact\n$description',
       constraints: const BoxConstraints(maxWidth: 320),
       child: SizedBox(
         width: width,

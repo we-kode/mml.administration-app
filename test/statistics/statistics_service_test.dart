@@ -93,6 +93,39 @@ void main() {
     );
   });
 
+  test('loads the usage of the livestreams', () async {
+    answer = [
+      {
+        'id': 'a',
+        'name': 'Radio',
+        'peakListeners': 3,
+        'averageListeners': 1.5,
+        'fallbackShare': 0.25,
+        'averageClientsPerDay': 2,
+        'averageMinutesPerClient': 90,
+        'availability': 0.99,
+        'points': [],
+      },
+    ];
+
+    var usage = await service.livestreams(period);
+
+    expect(requests.single.$1, '/media/statistics/livestreams');
+    expect(usage.single.name, 'Radio');
+    expect(usage.single.averageMinutesPerClient, 90);
+    expect(usage.single.availability, 0.99);
+  });
+
+  test('servers without livestream statistics return none', () async {
+    var options = RequestOptions();
+    answer = DioException(
+      requestOptions: options,
+      response: Response(requestOptions: options, statusCode: 404),
+    );
+
+    expect(await service.livestreams(period), isEmpty);
+  });
+
   test('loads unplayed records as list', () async {
     answer = {
       'totalCount': 7,

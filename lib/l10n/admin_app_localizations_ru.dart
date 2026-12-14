@@ -1643,7 +1643,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get kpiListenersInfo =>
-      'Среднее число разных устройств в день, которые что-то слушали.';
+      'Среднее число разных устройств в день, которые что-то слушали, записи и трансляции вместе. Устройство учитывается один раз в день.';
 
   @override
   String get kpiDistinctRecordsInfo =>
@@ -1663,4 +1663,418 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get kpiDiscoveredInfo =>
       'Записи, впервые прослушанные в этот период с начала сбора статистики.';
+
+  @override
+  String get livestreamServerTooOld =>
+      'Для прямых трансляций нужен Media 4.1.0 или новее. Обновите сервер, чтобы редактировать трансляции.';
+
+  @override
+  String get livestreamStart => 'Запустить трансляцию';
+
+  @override
+  String get livestreamStop => 'Остановить трансляцию';
+
+  @override
+  String livestreamListenersInfo(int listeners, int fallback) {
+    String _temp0 = intl.Intl.pluralLogic(
+      listeners,
+      locale: localeName,
+      other: '$listeners слушателей',
+      many: '$listeners слушателей',
+      few: '$listeners слушателя',
+      one: '1 слушатель',
+    );
+    return '$_temp0, из них $fallback через HLS';
+  }
+
+  @override
+  String get livestreamStateOnline => 'В эфире';
+
+  @override
+  String get livestreamStateStandby => 'Готова';
+
+  @override
+  String get livestreamStateConnecting => 'Подключение';
+
+  @override
+  String get livestreamStateSourceLost => 'Источник потерян';
+
+  @override
+  String get livestreamStateError => 'Ошибка';
+
+  @override
+  String get livestreamStateStopped => 'Остановлена';
+
+  @override
+  String get livestreamStateOffline => 'Офлайн';
+
+  @override
+  String get livestreamSource => 'Источник';
+
+  @override
+  String get livestreamSourceType => 'Откуда идёт звук?';
+
+  @override
+  String get livestreamTypeHttpPull => 'Интернет-радио / Icecast / HLS';
+
+  @override
+  String get livestreamTypeLocalInput => 'Звуковая карта / микшер на сервере';
+
+  @override
+  String get livestreamTypeVirtualInput =>
+      'Виртуальная звуковая карта на сервере';
+
+  @override
+  String get livestreamTypeChannelServer => 'Канал сервера каналов';
+
+  @override
+  String get livestreamTypeWebRtcPull => 'Источник WebRTC (WHEP)';
+
+  @override
+  String get livestreamTypeWebRtcPush => 'OBS / браузер / энкодер (WHIP)';
+
+  @override
+  String get livestreamTypeRtspSrtPull =>
+      'Забирать с камеры / энкодера (RTSP, SRT)';
+
+  @override
+  String get livestreamTypeRtspSrtRtmpPush =>
+      'Энкодер отправляет в MML (RTMP, SRT)';
+
+  @override
+  String get livestreamTypeIcecastPush =>
+      'Программа вещания отправляет в MML (Icecast, напр. BUTT)';
+
+  @override
+  String get livestreamHelpHttpPull =>
+      'Для веб-радио и потоков, которые уже идут в интернете. Нужен адрес потока.';
+
+  @override
+  String get livestreamHelpLocalInput =>
+      'Для микшера или микрофона, подключённого к серверу. Выберите звуковую карту и входы.';
+
+  @override
+  String get livestreamHelpVirtualInput =>
+      'Для программ на сервере, которые играют в виртуальную звуковую карту. Выберите звуковую карту и входы.';
+
+  @override
+  String get livestreamHelpChannelServer =>
+      'Для каналов сервера каналов. Нужны его адрес и API-ключ, затем выберите канал.';
+
+  @override
+  String get livestreamHelpWebRtcPull =>
+      'Для источников, которые сами отдают поток по WHEP. Нужен адрес WHEP и, возможно, токен.';
+
+  @override
+  String get livestreamHelpWebRtcPush =>
+      'OBS, браузер или энкодер отправляет в MML по WHIP. После сохранения создайте здесь данные доступа.';
+
+  @override
+  String get livestreamHelpRtspSrtPull =>
+      'Для камер и энкодеров, которые MML забирает по RTSP или SRT. Нужен адрес и, возможно, пользователь и пароль.';
+
+  @override
+  String get livestreamHelpRtspSrtRtmpPush =>
+      'Энкодер отправляет в MML по RTMP или SRT. После сохранения создайте здесь данные доступа.';
+
+  @override
+  String get livestreamHelpIcecastPush =>
+      'Программа вещания, например BUTT или Mixxx, отправляет как на сервер Icecast. После сохранения создайте здесь данные доступа.';
+
+  @override
+  String get livestreamDelayInstant => 'Задержка: мгновенно (меньше 0,2 с).';
+
+  @override
+  String get livestreamDelayOneSecond => 'Задержка: мгновенно до 1 с.';
+
+  @override
+  String get livestreamDelayBelowOneSecond => 'Задержка: меньше 1 с.';
+
+  @override
+  String get livestreamDelayAboutOneSecond => 'Задержка: около 1 с.';
+
+  @override
+  String get livestreamDelaySource =>
+      'Задержка: как у источника, обычно 2–10 с.';
+
+  @override
+  String get livestreamUrl => 'Адрес источника';
+
+  @override
+  String get livestreamChannelServerUrl => 'Адрес сервера каналов';
+
+  @override
+  String get livestreamUrlHint =>
+      'Данные доступа в адресе сохраняются в зашифрованном виде.';
+
+  @override
+  String get livestreamHttpWarning =>
+      'Данные доступа передаются по http без шифрования. Используйте https, если источник его поддерживает.';
+
+  @override
+  String get livestreamUsername => 'Пользователь';
+
+  @override
+  String get livestreamPassword => 'Пароль';
+
+  @override
+  String get livestreamPasswordOrPassphrase => 'Пароль или парольная фраза SRT';
+
+  @override
+  String get livestreamToken => 'Токен';
+
+  @override
+  String get livestreamApiKey => 'API-ключ';
+
+  @override
+  String get livestreamHeaderName => 'Заголовок для токена';
+
+  @override
+  String get livestreamHeaderNameHint =>
+      'Оставьте пустым, чтобы отправлять токен как Bearer-токен.';
+
+  @override
+  String get livestreamQueryName => 'Параметр запроса для токена';
+
+  @override
+  String get livestreamSecretStored =>
+      'Сохранено. Оставьте пустым, чтобы сохранить.';
+
+  @override
+  String get livestreamRemoveSecret => 'Удалить сохранённые данные доступа';
+
+  @override
+  String get livestreamOnDemand => 'Подключать только по запросу';
+
+  @override
+  String get livestreamOnDemandHint =>
+      'Источник подключается, когда кто-то слушает, и отключается через 30 с после последнего слушателя.';
+
+  @override
+  String get livestreamDevice => 'Звуковая карта';
+
+  @override
+  String get livestreamNoDevices =>
+      'На сервере нет подключённой звуковой карты. См. документацию о звуковых картах в контейнере Media.';
+
+  @override
+  String get livestreamInputs => 'Входы';
+
+  @override
+  String livestreamInputMono(Object input) {
+    return 'Вход $input (моно)';
+  }
+
+  @override
+  String livestreamInputStereo(Object first, Object second) {
+    return 'Входы $first+$second (стерео)';
+  }
+
+  @override
+  String get livestreamChannel => 'Канал';
+
+  @override
+  String get livestreamLoadChannels => 'Загрузить каналы';
+
+  @override
+  String get livestreamKind => 'Тип';
+
+  @override
+  String get livestreamKindAudio => 'Только звук';
+
+  @override
+  String get livestreamKindVideo => 'Видео со звуком';
+
+  @override
+  String get livestreamTest => 'Проверить соединение';
+
+  @override
+  String get livestreamTestOk => 'Источник работает.';
+
+  @override
+  String get livestreamInvalidUrl =>
+      'Введите корректный адрес, например https://radio.example.com/stream.';
+
+  @override
+  String get livestreamForbiddenHost =>
+      'Этот адрес не разрешён, например, потому что он указывает на сам сервер.';
+
+  @override
+  String get livestreamNoDevice => 'Выберите звуковую карту сервера.';
+
+  @override
+  String get livestreamInvalidInputs => 'У звуковой карты нет таких входов.';
+
+  @override
+  String get livestreamNoChannel => 'Выберите канал.';
+
+  @override
+  String get livestreamInvalidTokenName =>
+      'Заголовок или параметр запроса, не оба, и только буквы, цифры и -.';
+
+  @override
+  String get livestreamNotTestable =>
+      'Этот источник нельзя проверить, так как он сам отправляет в MML.';
+
+  @override
+  String get livestreamSourceUnreachable => 'Источник недоступен.';
+
+  @override
+  String get livestreamSourceUnauthorized =>
+      'Источник отклоняет данные доступа.';
+
+  @override
+  String get livestreamInvalidResponse =>
+      'Источник отправляет неподдерживаемый формат.';
+
+  @override
+  String get livestreamUnknownError =>
+      'Неизвестная ошибка. Попробуйте ещё раз.';
+
+  @override
+  String get livestreamMigrated =>
+      'Эта трансляция перенесена. Введите данные доступа источника заново и сохраните.';
+
+  @override
+  String get livestreamPush => 'Отправка в MML';
+
+  @override
+  String get livestreamPushSaveFirst =>
+      'Сохраните трансляцию, затем здесь можно создать данные доступа для отправки.';
+
+  @override
+  String get livestreamSourceSaveFirst =>
+      'Изменения источника ещё не сохранены. Запуск и прослушивание используют сохранённый источник, поэтому сначала сохраните. «Проверить соединение» уже проверяет введённые данные.';
+
+  @override
+  String get livestreamSaveKeepOpen => 'Сохранить';
+
+  @override
+  String get livestreamSaveKeepOpenHint =>
+      'Сохраняет трансляцию, не закрывая диалог.';
+
+  @override
+  String get livestreamPushNone => 'Данных доступа для отправки пока нет.';
+
+  @override
+  String get livestreamPushExists =>
+      'Данные доступа для отправки созданы. Пароль показывается только при создании.';
+
+  @override
+  String get livestreamPushCreate => 'Создать данные доступа';
+
+  @override
+  String get livestreamPushRecreate => 'Создать новые данные доступа';
+
+  @override
+  String get livestreamPushRemove => 'Удалить данные доступа';
+
+  @override
+  String get livestreamPushShownOnce =>
+      'Пароль показывается только сейчас. Скопируйте его в программу вещания.';
+
+  @override
+  String get livestreamPushUser => 'Пользователь';
+
+  @override
+  String get livestreamPushPassword => 'Пароль';
+
+  @override
+  String get livestreamPasswordPlaceholder => '<пароль>';
+
+  @override
+  String get livestreamObs => 'OBS (WHIP)';
+
+  @override
+  String get livestreamObsHint =>
+      'В OBS: Настройки → Трансляция → сервис «WHIP», сервер = этот адрес, Bearer-токен = пароль. Отключите DTX в энкодере, иначе задержка растёт после тишины.';
+
+  @override
+  String get livestreamButt => 'BUTT / Icecast';
+
+  @override
+  String get livestreamButtHint =>
+      'Тип сервера Icecast, адрес и порт из этого адреса, точка монтирования ingest/<ID>, пользователь source, пароль как выше, TLS включён.';
+
+  @override
+  String get livestreamRtmp => 'RTMP';
+
+  @override
+  String get livestreamSrt => 'SRT';
+
+  @override
+  String get livestreamNoIngest =>
+      'Для этого способа на сервере ничего не включено. RTMP и SRT включаются в развёртывании.';
+
+  @override
+  String get livestreamCopy => 'Копировать';
+
+  @override
+  String get livestreamDiagnostics => 'Состояние';
+
+  @override
+  String livestreamRestarts(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count перезапусков сегодня',
+      many: '$count перезапусков сегодня',
+      few: '$count перезапуска сегодня',
+      one: '1 перезапуск сегодня',
+      zero: 'Сегодня без перезапусков',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get livestreamLastError => 'Последняя ошибка';
+
+  @override
+  String get livestreamPreviewListen => 'Слушать';
+
+  @override
+  String get livestreamPreviewWatch => 'Смотреть';
+
+  @override
+  String get livestreamPreviewStop => 'Прекратить прослушивание';
+
+  @override
+  String get livestreamPreviewOffline => 'Трансляция сейчас не передаётся.';
+
+  @override
+  String get livestreamPreviewFailed => 'Нет соединения с трансляцией.';
+
+  @override
+  String get livestreamPreviewUnavailable =>
+      'Прослушивание на этой системе невозможно. Индикатор уровня показывает, поступает ли звук.';
+
+  @override
+  String get statisticsLivestreams => 'Трансляции';
+
+  @override
+  String get livestreamPeak => 'Пик';
+
+  @override
+  String get livestreamAverageListeners => 'Ø одновременно';
+
+  @override
+  String get livestreamClientsPerDay => 'Ø устройств в день';
+
+  @override
+  String get livestreamTimePerClient =>
+      'Ø время прослушивания на устройство в день';
+
+  @override
+  String get livestreamHlsShare => 'Доля HLS';
+
+  @override
+  String get livestreamAvailability => 'Доступность';
+
+  @override
+  String get livestreamDeleted => 'Удалённая трансляция';
+
+  @override
+  String durationDaysDecimal(Object days) {
+    return '$days дн.';
+  }
 }

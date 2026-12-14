@@ -66,6 +66,9 @@ set_target_properties(${BINARY_NAME}
 
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
+# Checks the prebuilt libwebrtc of flutter_webrtc against a pinned hash.
+include("${CMAKE_CURRENT_SOURCE_DIR}/../cmake/libwebrtc.cmake")
+
 include(flutter/generated_plugins.cmake)
 
 

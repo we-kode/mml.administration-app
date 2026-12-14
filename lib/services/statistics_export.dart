@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart' show Color, ColorScheme;
 import 'package:mml_admin/extensions/statistics_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/statistics/statistics_kpis.dart';
+import 'package:mml_admin/models/statistics/statistics_livestream_usage.dart';
 import 'package:mml_admin/models/statistics/statistics_report.dart';
 import 'package:mml_admin/models/statistics/statistics_top_item.dart';
 import 'package:mml_admin/types/statistics_dimension.dart';
@@ -105,6 +106,11 @@ class StatisticsExport {
           l.duration(cell.listenedSeconds),
           l.listeners(cell.averageListeners),
         ],
+      if (report.livestreams.isNotEmpty) ...[
+        [],
+        _livestreamHeader(),
+        for (var usage in report.livestreams) _livestreamRow(usage),
+      ],
       [],
       [l.timeline, l.kpiPlays, l.kpiListeningTime, l.metricListeners],
       for (var point in report.timeline)
@@ -296,6 +302,17 @@ class StatisticsExport {
               ],
             ),
           ],
+          if (report.livestreams.isNotEmpty) ...[
+            pw.SizedBox(height: 16),
+            pw.Text(
+              l.statisticsLivestreams,
+              style: const pw.TextStyle(fontSize: 12),
+            ),
+            pw.SizedBox(height: 6),
+            table(_livestreamHeader(), [
+              for (var usage in report.livestreams) _livestreamRow(usage),
+            ]),
+          ],
           if (report.genres.genres.isNotEmpty) ...[
             pw.SizedBox(height: 16),
             pw.Text(l.genreTrendTitle, style: const pw.TextStyle(fontSize: 12)),
@@ -317,6 +334,26 @@ class StatisticsExport {
     );
     return document.save();
   }
+
+  List<String> _livestreamHeader() => [
+    _locales.displayName,
+    _locales.livestreamPeak,
+    _locales.livestreamAverageListeners,
+    _locales.livestreamClientsPerDay,
+    _locales.livestreamTimePerClient,
+    _locales.livestreamHlsShare,
+    _locales.livestreamAvailability,
+  ];
+
+  List<String> _livestreamRow(StatisticsLivestreamUsage usage) => [
+    usage.name ?? _locales.livestreamDeleted,
+    _locales.number(usage.peakListeners),
+    _locales.number(usage.averageListeners, decimals: 1),
+    _locales.number(usage.averageClientsPerDay, decimals: 1),
+    _locales.duration(usage.averageMinutesPerClient * 60),
+    _locales.percent(usage.fallbackShare),
+    _locales.percent(usage.availability),
+  ];
 
   String _name(StatisticsTopItem item) => [
     _locales.itemName(item),

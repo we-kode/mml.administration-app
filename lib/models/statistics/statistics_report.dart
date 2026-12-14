@@ -1,5 +1,6 @@
 import 'package:mml_admin/models/statistics/statistics_genre_trend.dart';
 import 'package:mml_admin/models/statistics/statistics_heatmap_cell.dart';
+import 'package:mml_admin/models/statistics/statistics_livestream_usage.dart';
 import 'package:mml_admin/models/statistics/statistics_period.dart';
 import 'package:mml_admin/models/statistics/statistics_summary.dart';
 import 'package:mml_admin/models/statistics/statistics_timeline_point.dart';
@@ -40,6 +41,9 @@ class StatisticsReport {
   /// Plays of the most played genres per week, month or year.
   final StatisticsGenreTrend genres;
 
+  /// Usage of the livestreams.
+  final List<StatisticsLivestreamUsage> livestreams;
+
   /// Initializes the report.
   StatisticsReport({
     required this.period,
@@ -52,6 +56,7 @@ class StatisticsReport {
     StatisticsTrends? trends,
     this.discovered = const [],
     StatisticsGenreTrend? genres,
+    this.livestreams = const [],
   }) : trends = trends ?? StatisticsTrends(),
        genres = genres ?? StatisticsGenreTrend();
 }

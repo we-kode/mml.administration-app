@@ -1,13 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/async_list_view.dart';
 import 'package:mml_admin/components/async_select_list_dialog.dart';
-import 'package:mml_admin/models/livestream.dart';
+import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/models/livestreams/livestream.dart';
 import 'package:mml_admin/models/model_base.dart';
 import 'package:mml_admin/models/subfilter.dart';
 import 'package:mml_admin/view_models/livestreams/overview.dart';
 import 'package:mml_admin/views/livestreams/edit.dart';
 import 'package:provider/provider.dart';
 
+/// Overview of the livestreams with their live state.
 class LiveStreamsScreen extends StatelessWidget {
   /// Initializes the instance.
   const LiveStreamsScreen({super.key});
@@ -25,6 +27,18 @@ class LiveStreamsScreen extends StatelessWidget {
           builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
             if (!snapshot.hasData) {
               return const Center(child: CircularProgressIndicator());
+            }
+            if (!vm.supported) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    AppLocalizations.of(context)!.livestreamServerTooOld,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                ),
+              );
             }
             return AsyncListView(
               deleteItems: <T>(List<T> items) => vm.delete(context, items),
