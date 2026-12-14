@@ -23,7 +23,6 @@ extension StatisticsLabels on AppLocalizations {
     StatisticsDimension.album => albums,
     StatisticsDimension.genre => genres,
     StatisticsDimension.language => languages,
-    StatisticsDimension.livestream => livestreams,
     StatisticsDimension.titleGroup => similarTitles,
   };
 
@@ -32,6 +31,7 @@ extension StatisticsLabels on AppLocalizations {
     StatisticsMetric.plays => kpiPlays,
     StatisticsMetric.time => kpiListeningTime,
     StatisticsMetric.listeners => metricListeners,
+    StatisticsMetric.livestreamListeners => metricLivestreamListeners,
     StatisticsMetric.skipRate => metricSkipRate,
   };
 

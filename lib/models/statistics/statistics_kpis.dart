@@ -17,10 +17,8 @@ class StatisticsKpis {
   /// Listened time of records in seconds.
   final int listenedSeconds;
 
-  /// Number of times livestreams were started.
-  final int livestreamStarts;
-
-  /// Listened time of livestreams in seconds.
+  /// Listened time of livestreams in seconds, sampled once per minute by the
+  /// server.
   final int livestreamSeconds;
 
   /// Number of different records played.
@@ -45,7 +43,6 @@ class StatisticsKpis {
     this.completedPlays = 0,
     this.skips = 0,
     this.listenedSeconds = 0,
-    this.livestreamStarts = 0,
     this.livestreamSeconds = 0,
     this.distinctRecords = 0,
     this.catalogueRecords = 0,
@@ -69,10 +66,6 @@ class StatisticsKpis {
 
   /// Share of the plays of the ten most played records between 0 and 1.
   double get topTenShare => plays == 0 ? 0 : topTenPlays / plays;
-
-  /// Average listened time per livestream start in seconds.
-  double get averageLivestreamSeconds =>
-      livestreamStarts == 0 ? 0 : livestreamSeconds / livestreamStarts;
 
   /// Share of the available records played at least once between 0 and 1.
   double get coverage => catalogueRecords == 0

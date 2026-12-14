@@ -246,7 +246,7 @@ class StatisticsScreen extends StatelessWidget {
               ),
               _metricSelector(
                 vm,
-                StatisticsViewModel.topMetrics(vm.dimension),
+                StatisticsViewModel.topMetrics,
                 vm.topMetric,
                 (metric) => vm.selectTop(vm.dimension, metric),
               ),
@@ -459,16 +459,6 @@ class StatisticsScreen extends StatelessWidget {
         value: l.shortDuration(current.livestreamSeconds),
         exact: l.duration(current.livestreamSeconds),
         note: change(current.livestreamSeconds, previous.livestreamSeconds),
-      ),
-      KpiTile(
-        icon: Symbols.avg_time,
-        label: l.kpiLivestreamAverage,
-        description: l.kpiLivestreamAverageInfo,
-        value: l.duration(current.averageLivestreamSeconds),
-        note: change(
-          current.averageLivestreamSeconds,
-          previous.averageLivestreamSeconds,
-        ),
       ),
     ];
   }

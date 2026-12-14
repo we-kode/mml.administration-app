@@ -801,6 +801,7 @@
   "languages": "Sprachen",
   "similarTitles": "Ähnliche Titel",
   "metricListeners": "Ø Hörer",
+  "metricLivestreamListeners": "Ø Live-Hörer",
   "peakTimes": "Hörzeiten",
   "layoutWeekdayHour": "Wochentag × Stunde",
   "layoutMonthWeekday": "Monat × Wochentag",
@@ -830,6 +831,14 @@
       "time": {
         "type": "String"
       },
+      "listeners": {
+        "type": "String"
+      }
+    }
+  },
+  "heatmapLivestreamCell": "Ø {listeners} Live-Hörer",
+  "@heatmapLivestreamCell": {
+    "placeholders": {
       "listeners": {
         "type": "String"
       }
@@ -897,7 +906,6 @@
   "discoveredUnknown": "Vor diesem Zeitraum gibt es noch keine Statistik.",
   "kpiTopTenShare": "Anteil der Top 10",
   "kpiTopTenShareNote": "der Wiedergaben",
-  "kpiLivestreamAverage": "Ø pro Livestream",
   "genreTrendTitle": "Genre-Verlauf",
   "genreTrendHint": "Anteil an allen Wiedergaben pro {bucket}.",
   "@genreTrendHint": {
@@ -918,8 +926,7 @@
   "kpiSkippedInfo": "Anteil der Wiedergaben, die zum nächsten Titel übersprungen wurden.",
   "kpiListenersInfo": "Durchschnittliche Zahl verschiedener Geräte pro Tag, die etwas gehört haben, Aufnahmen und Livestreams zusammen. Ein Gerät zählt pro Tag einmal.",
   "kpiDistinctRecordsInfo": "Wie viele verschiedene Aufnahmen gehört wurden und welcher Anteil des Katalogs das ist.",
-  "kpiLivestreamTimeInfo": "Gesamte Zeit, in der Livestreams gehört wurden.",
-  "kpiLivestreamAverageInfo": "Wie lange ein Livestream nach dem Start im Durchschnitt gehört wurde.",
+  "kpiLivestreamTimeInfo": "Gesamte Zeit, in der Clients Livestreams gehört haben. Der Server misst sie jede Minute selbst.",
   "kpiTopTenShareInfo": "Anteil der Wiedergaben, der auf die zehn meistgehörten Aufnahmen entfällt. Hoch heißt: Es wird immer dasselbe gehört.",
   "kpiDiscoveredInfo": "Aufnahmen, die in diesem Zeitraum zum ersten Mal gehört wurden, seit es Statistik gibt.",
   "livestreamServerTooOld": "Livestreams brauchen Media 4.1.0 oder neuer. Bitte aktualisiere den Server, um Livestreams zu bearbeiten.",

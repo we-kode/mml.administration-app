@@ -80,12 +80,19 @@ void main() {
 
   test('sends the layout and offset of a heatmap', () async {
     answer = [
-      {'row': 1, 'column': 20, 'plays': 2, 'averageListeners': 1.5},
+      {
+        'row': 1,
+        'column': 20,
+        'plays': 2,
+        'averageListeners': 1.5,
+        'averageLivestreamListeners': 2.5,
+      },
     ];
 
     var cells = await service.heatmap(period, HeatmapLayout.monthWeekday);
 
     expect(cells.single.averageListeners, 1.5);
+    expect(cells.single.averageLivestreamListeners, 2.5);
     expect(requests.single.$2!['layout'], 'monthWeekday');
     expect(
       requests.single.$2!['utcOffset'],

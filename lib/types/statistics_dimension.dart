@@ -16,9 +16,6 @@ enum StatisticsDimension {
   /// Languages of the records.
   language,
 
-  /// Livestreams.
-  livestream,
-
   /// Records with a similar title.
   titleGroup,
 }

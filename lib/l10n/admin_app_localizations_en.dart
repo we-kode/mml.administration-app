@@ -1487,6 +1487,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get metricListeners => 'Ø listeners';
 
   @override
+  String get metricLivestreamListeners => 'Ø live listeners';
+
+  @override
   String get peakTimes => 'Listening times';
 
   @override
@@ -1530,6 +1533,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String heatmapCell(String plays, String time, String listeners) {
     return '$plays plays · $time · Ø $listeners listeners';
+  }
+
+  @override
+  String heatmapLivestreamCell(String listeners) {
+    return 'Ø $listeners live listeners';
   }
 
   @override
@@ -1600,9 +1608,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kpiTopTenShareNote => 'of the plays';
 
   @override
-  String get kpiLivestreamAverage => 'Ø per livestream';
-
-  @override
   String get genreTrendTitle => 'Genre course';
 
   @override
@@ -1651,11 +1656,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kpiLivestreamTimeInfo =>
-      'Total time livestreams were listened to.';
-
-  @override
-  String get kpiLivestreamAverageInfo =>
-      'How long a livestream was listened to on average after it was started.';
+      'Total time clients listened to livestreams. The server measures it itself every minute.';
 
   @override
   String get kpiTopTenShareInfo =>

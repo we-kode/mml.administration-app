@@ -38,6 +38,7 @@ class StatisticsViewModel extends ChangeNotifier {
     StatisticsMetric.plays,
     StatisticsMetric.time,
     StatisticsMetric.listeners,
+    StatisticsMetric.livestreamListeners,
   ];
 
   /// Fewest plays of an entry ranked by the skip rate, the same as
@@ -213,7 +214,7 @@ class StatisticsViewModel extends ChangeNotifier {
   bool get isEmpty {
     var current = summary?.current;
     return current == null ||
-        current.plays == 0 && current.livestreamStarts == 0;
+        current.plays == 0 && current.livestreamSeconds == 0;
   }
 
   /// Selects a [range], which is not [StatisticsRange.custom], and loads it.
@@ -239,25 +240,20 @@ class StatisticsViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Returns the metrics the top list of the [dimension] can be ranked by.
-  /// Livestreams can not be skipped.
-  static List<StatisticsMetric> topMetrics(StatisticsDimension dimension) => [
+  /// Metrics the top lists can be ranked by.
+  static const topMetrics = [
     StatisticsMetric.plays,
     StatisticsMetric.time,
-    if (dimension != StatisticsDimension.livestream) StatisticsMetric.skipRate,
+    StatisticsMetric.skipRate,
   ];
 
-  /// Shows the top list of the [dimension] ranked by the [metric]. Falls back
-  /// to the plays, if the [dimension] can not be ranked by the [metric].
+  /// Shows the top list of the [dimension] ranked by the [metric].
   Future<void> selectTop(
     StatisticsDimension dimension,
     StatisticsMetric metric,
   ) async {
     this.dimension = dimension;
-    topMetric = topMetrics(dimension).contains(metric)
-        ? metric
-        : StatisticsMetric.plays;
-    metric = topMetric;
+    topMetric = metric;
     var session = _session;
     var items = await _service.top(period, dimension, metric);
     if (session == _session) {

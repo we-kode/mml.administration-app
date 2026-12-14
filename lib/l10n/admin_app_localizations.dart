@@ -2682,6 +2682,12 @@ abstract class AppLocalizations {
   /// **'Ø Hörer'**
   String get metricListeners;
 
+  /// No description provided for @metricLivestreamListeners.
+  ///
+  /// In de, this message translates to:
+  /// **'Ø Live-Hörer'**
+  String get metricLivestreamListeners;
+
   /// No description provided for @peakTimes.
   ///
   /// In de, this message translates to:
@@ -2765,6 +2771,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{plays} Wiedergaben · {time} · Ø {listeners} Hörer'**
   String heatmapCell(String plays, String time, String listeners);
+
+  /// No description provided for @heatmapLivestreamCell.
+  ///
+  /// In de, this message translates to:
+  /// **'Ø {listeners} Live-Hörer'**
+  String heatmapLivestreamCell(String listeners);
 
   /// No description provided for @durationHoursMinutes.
   ///
@@ -2874,12 +2886,6 @@ abstract class AppLocalizations {
   /// **'der Wiedergaben'**
   String get kpiTopTenShareNote;
 
-  /// No description provided for @kpiLivestreamAverage.
-  ///
-  /// In de, this message translates to:
-  /// **'Ø pro Livestream'**
-  String get kpiLivestreamAverage;
-
   /// No description provided for @genreTrendTitle.
   ///
   /// In de, this message translates to:
@@ -2961,14 +2967,8 @@ abstract class AppLocalizations {
   /// No description provided for @kpiLivestreamTimeInfo.
   ///
   /// In de, this message translates to:
-  /// **'Gesamte Zeit, in der Livestreams gehört wurden.'**
+  /// **'Gesamte Zeit, in der Clients Livestreams gehört haben. Der Server misst sie jede Minute selbst.'**
   String get kpiLivestreamTimeInfo;
-
-  /// No description provided for @kpiLivestreamAverageInfo.
-  ///
-  /// In de, this message translates to:
-  /// **'Wie lange ein Livestream nach dem Start im Durchschnitt gehört wurde.'**
-  String get kpiLivestreamAverageInfo;
 
   /// No description provided for @kpiTopTenShareInfo.
   ///

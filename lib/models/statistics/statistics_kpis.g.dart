@@ -12,7 +12,6 @@ StatisticsKpis _$StatisticsKpisFromJson(Map<String, dynamic> json) =>
       completedPlays: (json['completedPlays'] as num?)?.toInt() ?? 0,
       skips: (json['skips'] as num?)?.toInt() ?? 0,
       listenedSeconds: (json['listenedSeconds'] as num?)?.toInt() ?? 0,
-      livestreamStarts: (json['livestreamStarts'] as num?)?.toInt() ?? 0,
       livestreamSeconds: (json['livestreamSeconds'] as num?)?.toInt() ?? 0,
       distinctRecords: (json['distinctRecords'] as num?)?.toInt() ?? 0,
       catalogueRecords: (json['catalogueRecords'] as num?)?.toInt() ?? 0,

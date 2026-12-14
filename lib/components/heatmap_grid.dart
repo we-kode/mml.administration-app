@@ -62,6 +62,8 @@ class HeatmapGrid extends StatelessWidget {
   double _value(StatisticsHeatmapCell cell) => switch (metric) {
     StatisticsMetric.time => cell.listenedSeconds.toDouble(),
     StatisticsMetric.listeners => cell.averageListeners.roundToDouble(),
+    StatisticsMetric.livestreamListeners =>
+      cell.averageLivestreamListeners.roundToDouble(),
     _ => cell.plays.toDouble(),
   };
 
@@ -88,7 +90,8 @@ class HeatmapGrid extends StatelessWidget {
         child: Tooltip(
           message:
               '${locales.heatmapCellName(layout, row, column)}\n'
-              '${locales.heatmapCell(locales.number(data?.plays ?? 0), locales.duration(data?.listenedSeconds ?? 0), locales.listeners(data?.averageListeners ?? 0))}',
+              '${locales.heatmapCell(locales.number(data?.plays ?? 0), locales.duration(data?.listenedSeconds ?? 0), locales.listeners(data?.averageListeners ?? 0))}\n'
+              '${locales.heatmapLivestreamCell(locales.listeners(data?.averageLivestreamListeners ?? 0))}',
           child: Container(
             margin: const EdgeInsets.all(1),
             decoration: BoxDecoration(

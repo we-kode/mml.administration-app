@@ -1489,6 +1489,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get metricListeners => 'Ø слушателей';
 
   @override
+  String get metricLivestreamListeners => 'Ø слушателей эфира';
+
+  @override
   String get peakTimes => 'Время прослушивания';
 
   @override
@@ -1532,6 +1535,11 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String heatmapCell(String plays, String time, String listeners) {
     return '$plays прослушиваний · $time · Ø $listeners слушателей';
+  }
+
+  @override
+  String heatmapLivestreamCell(String listeners) {
+    return 'Ø $listeners слушателей эфира';
   }
 
   @override
@@ -1600,9 +1608,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get kpiTopTenShareNote => 'прослушиваний';
 
   @override
-  String get kpiLivestreamAverage => 'Ø на трансляцию';
-
-  @override
   String get genreTrendTitle => 'Динамика жанров';
 
   @override
@@ -1650,11 +1655,8 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сколько разных записей прослушано и какая это доля каталога.';
 
   @override
-  String get kpiLivestreamTimeInfo => 'Общее время прослушивания трансляций.';
-
-  @override
-  String get kpiLivestreamAverageInfo =>
-      'Сколько в среднем слушали трансляцию после запуска.';
+  String get kpiLivestreamTimeInfo =>
+      'Общее время, в течение которого клиенты слушали трансляции. Сервер сам измеряет его каждую минуту.';
 
   @override
   String get kpiTopTenShareInfo =>

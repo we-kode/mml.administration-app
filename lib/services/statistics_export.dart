@@ -98,6 +98,7 @@ class StatisticsExport {
         l.kpiPlays,
         l.kpiListeningTime,
         l.metricListeners,
+        l.metricLivestreamListeners,
       ],
       for (var cell in report.heatmap)
         [
@@ -105,6 +106,7 @@ class StatisticsExport {
           '${cell.plays}',
           l.duration(cell.listenedSeconds),
           l.listeners(cell.averageListeners),
+          l.listeners(cell.averageLivestreamListeners),
         ],
       if (report.livestreams.isNotEmpty) ...[
         [],
@@ -112,7 +114,13 @@ class StatisticsExport {
         for (var usage in report.livestreams) _livestreamRow(usage),
       ],
       [],
-      [l.timeline, l.kpiPlays, l.kpiListeningTime, l.metricListeners],
+      [
+        l.timeline,
+        l.kpiPlays,
+        l.kpiListeningTime,
+        l.metricListeners,
+        l.metricLivestreamListeners,
+      ],
       for (var point in report.timeline)
         [
           report.period.yearly
@@ -121,6 +129,7 @@ class StatisticsExport {
           '${point.plays}',
           l.duration(point.listenedSeconds),
           l.listeners(point.activeListeners),
+          l.listeners(point.livestreamListeners),
         ],
     ];
   }
@@ -425,14 +434,6 @@ class StatisticsExport {
         l.kpiLivestreamTime,
         l.duration(current.livestreamSeconds),
         change(current.livestreamSeconds, previous.livestreamSeconds),
-      ),
-      (
-        l.kpiLivestreamAverage,
-        l.duration(current.averageLivestreamSeconds),
-        change(
-          current.averageLivestreamSeconds,
-          previous.averageLivestreamSeconds,
-        ),
       ),
     ];
   }
