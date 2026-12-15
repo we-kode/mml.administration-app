@@ -87,13 +87,12 @@ class ClientService {
   ];
 
   /// Copies the favorites and the personal settings, which the client
-  /// [sourceClientId] backed up on the server, to the client [targetClientId]
-  /// and deletes the source client afterwards. The source client is kept, if a
-  /// transfer fails.
+  /// [sourceClientId] backed up on the server, to the client [targetClientId].
+  /// Both clients stay independent afterwards.
   ///
   /// Transfers the server does not support are skipped, because it stores no
   /// such data.
-  Future<void> transferDataAndDelete(
+  Future<void> transferData(
     String sourceClientId,
     String targetClientId,
   ) async {
@@ -116,7 +115,16 @@ class ClientService {
         }
       }
     }
+  }
 
+  /// Copies the data of the client [sourceClientId] like [transferData] and
+  /// deletes the source client afterwards. The source client is kept, if a
+  /// transfer fails.
+  Future<void> transferDataAndDelete(
+    String sourceClientId,
+    String targetClientId,
+  ) async {
+    await transferData(sourceClientId, targetClientId);
     await deleteClients([sourceClientId]);
   }
 

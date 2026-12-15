@@ -213,6 +213,8 @@
     }
   },
   "assignAndRemove": "Daten übernehmen und löschen.",
+  "assign": "Daten übernehmen, altes Gerät behalten.",
+  "assignFailed": "Favoriten und Einstellungen konnten nicht übernommen werden.",
   "peers": "Instanzen",
   "invitations": "Einladungen",
   "audit": "Protokoll",
@@ -1126,5 +1128,44 @@
   "livestreamHlsShare": "Anteil HLS",
   "livestreamAvailability": "Verfügbarkeit",
   "livestreamDeleted": "Gelöschter Livestream",
-  "durationDaysDecimal": "{days} Tage"
+  "durationDaysDecimal": "{days} Tage",
+  "statisticsClients": "Geräte",
+  "clientsTotal": "Registrierte Geräte",
+  "clientsTotalInfo": "Alle Geräte, die zurzeit registriert sind.",
+  "clientsActive": "Aktive Geräte",
+  "clientsActiveInfo": "Geräte, die sich in den letzten {days} Tagen beim Server gemeldet haben.",
+  "@clientsActiveInfo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "clientsActivePerDay": "Aktiv am Tag",
+  "clientsRegistered": "Neu registriert",
+  "clientsRegisteredInfo": "Geräte, die im Zeitraum registriert wurden.",
+  "clientsDeleted": "Gelöscht",
+  "clientsDeletedInfo": "Geräte, die im Zeitraum gelöscht wurden, vom Administrator oder durch Löschen der Registrierung in der App.",
+  "clientsDeletedNote": "{admin} Administrator, {client} selbst",
+  "@clientsDeletedNote": {
+    "placeholders": {
+      "admin": {
+        "type": "int"
+      },
+      "client": {
+        "type": "int"
+      }
+    }
+  },
+  "clientsDeletedByAdmin": "Vom Administrator gelöscht",
+  "clientsDeletedByClient": "Registrierung selbst gelöscht",
+  "clientsCountedSince": "Löschungen und aktive Geräte pro Tag werden seit {date} gezählt.",
+  "@clientsCountedSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clientsCountedSinceUnknown": "Löschungen und aktive Geräte pro Tag werden ab jetzt gezählt."
 }

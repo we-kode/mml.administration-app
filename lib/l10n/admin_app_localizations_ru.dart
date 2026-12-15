@@ -522,6 +522,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get assignAndRemove => 'Перенести данные и удалить.';
 
   @override
+  String get assign => 'Перенести данные и сохранить старое устройство.';
+
+  @override
+  String get assignFailed => 'Не удалось перенести избранное и настройки.';
+
+  @override
   String get peers => 'Экземпляры';
 
   @override
@@ -2165,4 +2171,58 @@ class AppLocalizationsRu extends AppLocalizations {
   String durationDaysDecimal(Object days) {
     return '$days дн.';
   }
+
+  @override
+  String get statisticsClients => 'Устройства';
+
+  @override
+  String get clientsTotal => 'Зарегистрированные устройства';
+
+  @override
+  String get clientsTotalInfo => 'Все устройства, зарегистрированные сейчас.';
+
+  @override
+  String get clientsActive => 'Активные устройства';
+
+  @override
+  String clientsActiveInfo(int days) {
+    return 'Устройства, связавшиеся с сервером за последние $days дней.';
+  }
+
+  @override
+  String get clientsActivePerDay => 'Активны за день';
+
+  @override
+  String get clientsRegistered => 'Новые регистрации';
+
+  @override
+  String get clientsRegisteredInfo =>
+      'Устройства, зарегистрированные за период.';
+
+  @override
+  String get clientsDeleted => 'Удалено';
+
+  @override
+  String get clientsDeletedInfo =>
+      'Устройства, удалённые за период администратором или удалением регистрации в приложении.';
+
+  @override
+  String clientsDeletedNote(int admin, int client) {
+    return '$admin администратором, $client самостоятельно';
+  }
+
+  @override
+  String get clientsDeletedByAdmin => 'Удалено администратором';
+
+  @override
+  String get clientsDeletedByClient => 'Регистрация удалена в приложении';
+
+  @override
+  String clientsCountedSince(String date) {
+    return 'Удаления и активные устройства за день считаются с $date.';
+  }
+
+  @override
+  String get clientsCountedSinceUnknown =>
+      'Удаления и активные устройства за день считаются с этого момента.';
 }

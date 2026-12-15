@@ -86,6 +86,14 @@ void main() {
       },
     );
 
+    test('keeps the old client, when only the data is copied', () async {
+      final api = _TransferApi();
+
+      await ClientService.withApi(api).transferData('old', 'new');
+
+      expect(api.paths, ClientService.transferPaths);
+    });
+
     for (final path in ClientService.transferPaths) {
       test('keeps the old client, if the transfer $path fails', () async {
         final api = _TransferApi(500, path);

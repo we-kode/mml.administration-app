@@ -1,11 +1,13 @@
 import 'dart:math';
 
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Small animated equalizer, which shows that a client is listening. Shows
-/// still bars, if animations are turned off in the system.
+/// Small animated waveform in the shape of the graphic_eq symbol, which shows
+/// that a client is listening. Shows the still symbol, if animations are
+/// turned off in the system.
 class ListeningIndicator extends StatefulWidget {
-  /// Color of the bars.
+  /// Color of the waveform.
   final Color color;
 
   /// Height of the indicator.
@@ -20,15 +22,20 @@ class ListeningIndicator extends StatefulWidget {
 
 class _ListeningIndicatorState extends State<ListeningIndicator>
     with SingleTickerProviderStateMixin {
+  static const _bars = [0.45, 0.8, 1.0, 0.65, 0.4];
+
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1200),
+    duration: const Duration(milliseconds: 1400),
   );
+
+  bool _still = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.of(context).disableAnimations) {
+    _still = MediaQuery.of(context).disableAnimations;
+    if (_still) {
       _controller.stop();
     } else if (!_controller.isAnimating) {
       _controller.repeat();
@@ -44,6 +51,11 @@ class _ListeningIndicatorState extends State<ListeningIndicator>
   @override
   Widget build(BuildContext context) {
     var size = widget.size;
+    if (_still) {
+      return Icon(Symbols.graphic_eq, size: size, color: widget.color);
+    }
+
+    var width = size / (_bars.length * 2 - 1);
     return SizedBox(
       width: size,
       height: size,
@@ -51,23 +63,27 @@ class _ListeningIndicatorState extends State<ListeningIndicator>
         animation: _controller,
         builder: (context, _) => Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            for (var bar = 0; bar < 3; bar++)
+            for (var bar = 0; bar < _bars.length; bar++)
               Container(
-                width: size / 4,
+                width: width,
                 height:
                     size *
-                    (0.35 +
-                        0.65 *
-                            (0.5 +
-                                0.5 *
-                                    sin(
-                                      2 * pi * (_controller.value + bar / 3),
-                                    ))),
+                    max(
+                      0.2,
+                      _bars[bar] *
+                          (0.6 +
+                              0.4 *
+                                  sin(
+                                    2 *
+                                        pi *
+                                        (_controller.value +
+                                            bar / _bars.length),
+                                  )),
+                    ),
                 decoration: BoxDecoration(
                   color: widget.color,
-                  borderRadius: BorderRadius.circular(size / 8),
+                  borderRadius: BorderRadius.circular(width / 2),
                 ),
               ),
           ],
