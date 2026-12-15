@@ -20,7 +20,11 @@ import 'package:signalr_pure/signalr_pure.dart';
 /// View model for the register client dialog.
 class ClientsRegisterViewModel extends ChangeNotifier {
   /// [ClientService] used to load data for the client registration dialog.
-  final ClientService _service = ClientService.getInstance();
+  final ClientService _service;
+
+  /// Initializes the view model. The [service] can be replaced in tests.
+  ClientsRegisterViewModel({ClientService? service})
+    : _service = service ?? ClientService.getInstance();
 
   /// [GroupService] used to load data for the groups of the client register
   /// screen.
@@ -254,6 +258,30 @@ class ClientsRegisterViewModel extends ChangeNotifier {
 
     notifyListeners();
     return shouldDelete;
+  }
+
+  /// Copies the groups, the favorites and the personal settings of the similar
+  /// client at [index] to the new client. Both clients stay registered and
+  /// independent of each other.
+  Future<bool> assignClient(int index) async {
+    try {
+      showProgressIndicator();
+      var client = similarClients[index] as Client;
+      await _service.transferData(
+        client.getIdentifier(),
+        this.client!.getIdentifier(),
+      );
+      this.client!.groups = client.groups;
+      removeSimilarClient(index);
+      RouterService.getInstance().navigatorKey.currentState!.pop();
+    } catch (e) {
+      RouterService.getInstance().navigatorKey.currentState!.pop();
+      MessengerService.getInstance().showMessage(locales.assignFailed);
+      return false;
+    }
+
+    notifyListeners();
+    return true;
   }
 
   /// Assumes the groups, the favorites and the personal settings of the similar

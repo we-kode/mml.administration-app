@@ -28,6 +28,7 @@ import 'package:mml_admin/types/statistics_dimension.dart';
 import 'package:mml_admin/types/statistics_metric.dart';
 import 'package:mml_admin/types/statistics_range.dart';
 import 'package:mml_admin/view_models/statistics/statistics.dart';
+import 'package:mml_admin/views/statistics/client_statistics_view.dart';
 import 'package:provider/provider.dart';
 
 /// Screen with the anonymous listening statistics of a period.
@@ -317,6 +318,16 @@ class StatisticsScreen extends StatelessWidget {
                   TopList(items: vm.discovered, metric: StatisticsMetric.plays),
                 ],
               ],
+            ),
+          ),
+        ],
+        if (vm.clients case var clients?) ...[
+          const SizedBox(height: 24),
+          StatisticsSection(
+            title: locales.statisticsClients,
+            child: ClientStatisticsView(
+              statistics: clients,
+              yearly: vm.period.yearly,
             ),
           ),
         ],

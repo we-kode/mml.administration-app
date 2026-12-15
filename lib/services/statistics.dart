@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/models/statistics/client_statistics.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/record.dart';
 import 'package:mml_admin/models/statistics/statistics_genre_trend.dart';
@@ -197,6 +198,25 @@ class StatisticsService {
       offset,
       data['totalCount'],
     );
+  }
+
+  /// Loads the numbers of the registered clients of the [period]. Returns
+  /// null, if the server does not count them.
+  Future<ClientStatistics?> clients(StatisticsPeriod period) async {
+    var query = period.toQuery()..remove('yearly');
+    try {
+      var response = await _request(
+        '/identity/client/statistics',
+        queryParameters: query,
+        options: Options(method: 'GET'),
+      );
+      return ClientStatistics.fromJson(response.data);
+    } on DioException catch (e) {
+      if (e.response?.statusCode == HttpStatus.notFound) {
+        return null;
+      }
+      rethrow;
+    }
   }
 
   Future<dynamic> _get(

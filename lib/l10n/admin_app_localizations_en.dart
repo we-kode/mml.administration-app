@@ -520,6 +520,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assignAndRemove => 'Assume data and delete.';
 
   @override
+  String get assign => 'Assume data and keep the old device.';
+
+  @override
+  String get assignFailed => 'The favorites and settings could not be assumed.';
+
+  @override
   String get peers => 'Instances';
 
   @override
@@ -2159,4 +2165,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String durationDaysDecimal(Object days) {
     return '$days days';
   }
+
+  @override
+  String get statisticsClients => 'Devices';
+
+  @override
+  String get clientsTotal => 'Registered devices';
+
+  @override
+  String get clientsTotalInfo => 'All devices, which are registered now.';
+
+  @override
+  String get clientsActive => 'Active devices';
+
+  @override
+  String clientsActiveInfo(int days) {
+    return 'Devices, which contacted the server within the last $days days.';
+  }
+
+  @override
+  String get clientsActivePerDay => 'Active on the day';
+
+  @override
+  String get clientsRegistered => 'Newly registered';
+
+  @override
+  String get clientsRegisteredInfo => 'Devices registered in the period.';
+
+  @override
+  String get clientsDeleted => 'Deleted';
+
+  @override
+  String get clientsDeletedInfo =>
+      'Devices deleted in the period, by the administrator or by removing the registration in the app.';
+
+  @override
+  String clientsDeletedNote(int admin, int client) {
+    return '$admin administrator, $client themselves';
+  }
+
+  @override
+  String get clientsDeletedByAdmin => 'Deleted by the administrator';
+
+  @override
+  String get clientsDeletedByClient => 'Registration removed in the app';
+
+  @override
+  String clientsCountedSince(String date) {
+    return 'Deletions and active devices per day are counted since $date.';
+  }
+
+  @override
+  String get clientsCountedSinceUnknown =>
+      'Deletions and active devices per day are counted from now on.';
 }

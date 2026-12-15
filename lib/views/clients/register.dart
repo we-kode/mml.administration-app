@@ -172,6 +172,13 @@ class ClientRegisterDialog extends StatelessWidget {
                       children: [
                         IconButton(
                           onPressed: () {
+                            vm.assignClient(index);
+                          },
+                          icon: const Icon(Symbols.content_copy),
+                          tooltip: AppLocalizations.of(context)!.assign,
+                        ),
+                        IconButton(
+                          onPressed: () {
                             vm.assignAndDeleteClient(index, context);
                           },
                           icon: const Icon(Symbols.delete_sweep),

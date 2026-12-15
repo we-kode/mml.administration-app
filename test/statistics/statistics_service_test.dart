@@ -146,4 +146,41 @@ void main() {
     expect(list.totalCount, 7);
     expect((list[0] as Record).title, "Title");
   });
+
+  test('loads the numbers of the registered clients', () async {
+    answer = {
+      'total': 5,
+      'active': 3,
+      'activeDays': 30,
+      'countedSince': '2026-11-10',
+      'days': [
+        {
+          'day': '2026-11-01',
+          'total': 4,
+          'registered': 2,
+          'deletedByAdmin': 1,
+          'deletedByClient': 0,
+          'active': 2,
+        },
+      ],
+    };
+
+    var clients = (await service.clients(period))!;
+
+    expect(requests.single.$1, '/identity/client/statistics');
+    expect(requests.single.$2, {'from': '2026-11-01', 'to': '2026-11-30'});
+    expect(clients.total, 5);
+    expect(clients.countedSince, DateTime(2026, 11, 10));
+    expect(clients.days.single.deleted, 1);
+  });
+
+  test('servers without client statistics return none', () async {
+    var options = RequestOptions();
+    answer = DioException(
+      requestOptions: options,
+      response: Response(requestOptions: options, statusCode: 404),
+    );
+
+    expect(await service.clients(period), isNull);
+  });
 }

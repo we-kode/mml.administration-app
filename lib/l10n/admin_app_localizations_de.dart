@@ -526,6 +526,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get assignAndRemove => 'Daten übernehmen und löschen.';
 
   @override
+  String get assign => 'Daten übernehmen, altes Gerät behalten.';
+
+  @override
+  String get assignFailed =>
+      'Favoriten und Einstellungen konnten nicht übernommen werden.';
+
+  @override
   String get peers => 'Instanzen';
 
   @override
@@ -2169,4 +2176,58 @@ class AppLocalizationsDe extends AppLocalizations {
   String durationDaysDecimal(Object days) {
     return '$days Tage';
   }
+
+  @override
+  String get statisticsClients => 'Geräte';
+
+  @override
+  String get clientsTotal => 'Registrierte Geräte';
+
+  @override
+  String get clientsTotalInfo => 'Alle Geräte, die zurzeit registriert sind.';
+
+  @override
+  String get clientsActive => 'Aktive Geräte';
+
+  @override
+  String clientsActiveInfo(int days) {
+    return 'Geräte, die sich in den letzten $days Tagen beim Server gemeldet haben.';
+  }
+
+  @override
+  String get clientsActivePerDay => 'Aktiv am Tag';
+
+  @override
+  String get clientsRegistered => 'Neu registriert';
+
+  @override
+  String get clientsRegisteredInfo =>
+      'Geräte, die im Zeitraum registriert wurden.';
+
+  @override
+  String get clientsDeleted => 'Gelöscht';
+
+  @override
+  String get clientsDeletedInfo =>
+      'Geräte, die im Zeitraum gelöscht wurden, vom Administrator oder durch Löschen der Registrierung in der App.';
+
+  @override
+  String clientsDeletedNote(int admin, int client) {
+    return '$admin Administrator, $client selbst';
+  }
+
+  @override
+  String get clientsDeletedByAdmin => 'Vom Administrator gelöscht';
+
+  @override
+  String get clientsDeletedByClient => 'Registrierung selbst gelöscht';
+
+  @override
+  String clientsCountedSince(String date) {
+    return 'Löschungen und aktive Geräte pro Tag werden seit $date gezählt.';
+  }
+
+  @override
+  String get clientsCountedSinceUnknown =>
+      'Löschungen und aktive Geräte pro Tag werden ab jetzt gezählt.';
 }

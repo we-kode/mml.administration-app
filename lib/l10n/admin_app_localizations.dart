@@ -1068,6 +1068,18 @@ abstract class AppLocalizations {
   /// **'Daten übernehmen und löschen.'**
   String get assignAndRemove;
 
+  /// No description provided for @assign.
+  ///
+  /// In de, this message translates to:
+  /// **'Daten übernehmen, altes Gerät behalten.'**
+  String get assign;
+
+  /// No description provided for @assignFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Favoriten und Einstellungen konnten nicht übernommen werden.'**
+  String get assignFailed;
+
   /// No description provided for @peers.
   ///
   /// In de, this message translates to:
@@ -3797,6 +3809,96 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{days} Tage'**
   String durationDaysDecimal(Object days);
+
+  /// No description provided for @statisticsClients.
+  ///
+  /// In de, this message translates to:
+  /// **'Geräte'**
+  String get statisticsClients;
+
+  /// No description provided for @clientsTotal.
+  ///
+  /// In de, this message translates to:
+  /// **'Registrierte Geräte'**
+  String get clientsTotal;
+
+  /// No description provided for @clientsTotalInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Geräte, die zurzeit registriert sind.'**
+  String get clientsTotalInfo;
+
+  /// No description provided for @clientsActive.
+  ///
+  /// In de, this message translates to:
+  /// **'Aktive Geräte'**
+  String get clientsActive;
+
+  /// No description provided for @clientsActiveInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Geräte, die sich in den letzten {days} Tagen beim Server gemeldet haben.'**
+  String clientsActiveInfo(int days);
+
+  /// No description provided for @clientsActivePerDay.
+  ///
+  /// In de, this message translates to:
+  /// **'Aktiv am Tag'**
+  String get clientsActivePerDay;
+
+  /// No description provided for @clientsRegistered.
+  ///
+  /// In de, this message translates to:
+  /// **'Neu registriert'**
+  String get clientsRegistered;
+
+  /// No description provided for @clientsRegisteredInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Geräte, die im Zeitraum registriert wurden.'**
+  String get clientsRegisteredInfo;
+
+  /// No description provided for @clientsDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Gelöscht'**
+  String get clientsDeleted;
+
+  /// No description provided for @clientsDeletedInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Geräte, die im Zeitraum gelöscht wurden, vom Administrator oder durch Löschen der Registrierung in der App.'**
+  String get clientsDeletedInfo;
+
+  /// No description provided for @clientsDeletedNote.
+  ///
+  /// In de, this message translates to:
+  /// **'{admin} Administrator, {client} selbst'**
+  String clientsDeletedNote(int admin, int client);
+
+  /// No description provided for @clientsDeletedByAdmin.
+  ///
+  /// In de, this message translates to:
+  /// **'Vom Administrator gelöscht'**
+  String get clientsDeletedByAdmin;
+
+  /// No description provided for @clientsDeletedByClient.
+  ///
+  /// In de, this message translates to:
+  /// **'Registrierung selbst gelöscht'**
+  String get clientsDeletedByClient;
+
+  /// No description provided for @clientsCountedSince.
+  ///
+  /// In de, this message translates to:
+  /// **'Löschungen und aktive Geräte pro Tag werden seit {date} gezählt.'**
+  String clientsCountedSince(String date);
+
+  /// No description provided for @clientsCountedSinceUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Löschungen und aktive Geräte pro Tag werden ab jetzt gezählt.'**
+  String get clientsCountedSinceUnknown;
 }
 
 class _AppLocalizationsDelegate
