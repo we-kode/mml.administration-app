@@ -20,6 +20,10 @@ class StatisticsHeatmapCell {
   /// Average number of different listeners per hour or day of the cell.
   final double averageListeners;
 
+  /// Average number of different livestream listeners per hour or day of the
+  /// cell with livestream listeners.
+  final double averageLivestreamListeners;
+
   /// Initializes the model.
   StatisticsHeatmapCell({
     required this.row,
@@ -27,6 +31,7 @@ class StatisticsHeatmapCell {
     this.plays = 0,
     this.listenedSeconds = 0,
     this.averageListeners = 0,
+    this.averageLivestreamListeners = 0,
   });
 
   /// Converts a json object/map to the model.

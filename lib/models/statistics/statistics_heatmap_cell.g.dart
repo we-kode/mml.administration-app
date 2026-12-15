@@ -14,4 +14,6 @@ StatisticsHeatmapCell _$StatisticsHeatmapCellFromJson(
   plays: (json['plays'] as num?)?.toInt() ?? 0,
   listenedSeconds: (json['listenedSeconds'] as num?)?.toInt() ?? 0,
   averageListeners: (json['averageListeners'] as num?)?.toDouble() ?? 0,
+  averageLivestreamListeners:
+      (json['averageLivestreamListeners'] as num?)?.toDouble() ?? 0,
 );

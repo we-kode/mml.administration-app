@@ -80,17 +80,57 @@ void main() {
 
   test('sends the layout and offset of a heatmap', () async {
     answer = [
-      {'row': 1, 'column': 20, 'plays': 2, 'averageListeners': 1.5},
+      {
+        'row': 1,
+        'column': 20,
+        'plays': 2,
+        'averageListeners': 1.5,
+        'averageLivestreamListeners': 2.5,
+      },
     ];
 
     var cells = await service.heatmap(period, HeatmapLayout.monthWeekday);
 
     expect(cells.single.averageListeners, 1.5);
+    expect(cells.single.averageLivestreamListeners, 2.5);
     expect(requests.single.$2!['layout'], 'monthWeekday');
     expect(
       requests.single.$2!['utcOffset'],
       '${DateTime.now().timeZoneOffset.inMinutes}',
     );
+  });
+
+  test('loads the usage of the livestreams', () async {
+    answer = [
+      {
+        'id': 'a',
+        'name': 'Radio',
+        'peakListeners': 3,
+        'averageListeners': 1.5,
+        'fallbackShare': 0.25,
+        'averageClientsPerDay': 2,
+        'averageMinutesPerClient': 90,
+        'availability': 0.99,
+        'points': [],
+      },
+    ];
+
+    var usage = await service.livestreams(period);
+
+    expect(requests.single.$1, '/media/statistics/livestreams');
+    expect(usage.single.name, 'Radio');
+    expect(usage.single.averageMinutesPerClient, 90);
+    expect(usage.single.availability, 0.99);
+  });
+
+  test('servers without livestream statistics return none', () async {
+    var options = RequestOptions();
+    answer = DioException(
+      requestOptions: options,
+      response: Response(requestOptions: options, statusCode: 404),
+    );
+
+    expect(await service.livestreams(period), isEmpty);
   });
 
   test('loads unplayed records as list', () async {

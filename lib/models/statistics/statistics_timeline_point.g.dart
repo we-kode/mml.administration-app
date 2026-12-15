@@ -13,4 +13,5 @@ StatisticsTimelinePoint _$StatisticsTimelinePointFromJson(
   plays: (json['plays'] as num?)?.toInt() ?? 0,
   listenedSeconds: (json['listenedSeconds'] as num?)?.toInt() ?? 0,
   activeListeners: (json['activeListeners'] as num?)?.toDouble() ?? 0,
+  livestreamListeners: (json['livestreamListeners'] as num?)?.toDouble() ?? 0,
 );

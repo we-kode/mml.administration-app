@@ -33,6 +33,8 @@ class TimelineChart extends StatelessWidget {
   double _value(StatisticsTimelinePoint point) => switch (metric) {
     StatisticsMetric.time => point.listenedSeconds / 3600,
     StatisticsMetric.listeners => point.activeListeners.roundToDouble(),
+    StatisticsMetric.livestreamListeners =>
+      point.livestreamListeners.roundToDouble(),
     _ => point.plays.toDouble(),
   };
 
@@ -40,6 +42,9 @@ class TimelineChart extends StatelessWidget {
       switch (metric) {
         StatisticsMetric.time => locales.duration(point.listenedSeconds),
         StatisticsMetric.listeners => locales.listeners(point.activeListeners),
+        StatisticsMetric.livestreamListeners => locales.listeners(
+          point.livestreamListeners,
+        ),
         _ => locales.number(point.plays),
       };
 

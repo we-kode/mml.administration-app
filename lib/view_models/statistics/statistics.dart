@@ -9,6 +9,7 @@ import 'package:mml_admin/models/model_base.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/statistics/statistics_genre_trend.dart';
 import 'package:mml_admin/models/statistics/statistics_heatmap_cell.dart';
+import 'package:mml_admin/models/statistics/statistics_livestream_usage.dart';
 import 'package:mml_admin/models/statistics/statistics_period.dart';
 import 'package:mml_admin/models/statistics/statistics_report.dart';
 import 'package:mml_admin/models/statistics/statistics_summary.dart';
@@ -37,6 +38,7 @@ class StatisticsViewModel extends ChangeNotifier {
     StatisticsMetric.plays,
     StatisticsMetric.time,
     StatisticsMetric.listeners,
+    StatisticsMetric.livestreamListeners,
   ];
 
   /// Fewest plays of an entry ranked by the skip rate, the same as
@@ -103,6 +105,9 @@ class StatisticsViewModel extends ChangeNotifier {
 
   /// Cells of the heatmap.
   List<StatisticsHeatmapCell> heatmap = [];
+
+  /// Usage of the livestreams in the period.
+  List<StatisticsLivestreamUsage> livestreams = [];
 
   /// Ids of the clients, which are online now, and whether they are listening,
   /// or null if the server does not know the online status. Kept up to date
@@ -209,7 +214,7 @@ class StatisticsViewModel extends ChangeNotifier {
   bool get isEmpty {
     var current = summary?.current;
     return current == null ||
-        current.plays == 0 && current.livestreamStarts == 0;
+        current.plays == 0 && current.livestreamSeconds == 0;
   }
 
   /// Selects a [range], which is not [StatisticsRange.custom], and loads it.
@@ -235,25 +240,20 @@ class StatisticsViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Returns the metrics the top list of the [dimension] can be ranked by.
-  /// Livestreams can not be skipped.
-  static List<StatisticsMetric> topMetrics(StatisticsDimension dimension) => [
+  /// Metrics the top lists can be ranked by.
+  static const topMetrics = [
     StatisticsMetric.plays,
     StatisticsMetric.time,
-    if (dimension != StatisticsDimension.livestream) StatisticsMetric.skipRate,
+    StatisticsMetric.skipRate,
   ];
 
-  /// Shows the top list of the [dimension] ranked by the [metric]. Falls back
-  /// to the plays, if the [dimension] can not be ranked by the [metric].
+  /// Shows the top list of the [dimension] ranked by the [metric].
   Future<void> selectTop(
     StatisticsDimension dimension,
     StatisticsMetric metric,
   ) async {
     this.dimension = dimension;
-    topMetric = topMetrics(dimension).contains(metric)
-        ? metric
-        : StatisticsMetric.plays;
-    metric = topMetric;
+    topMetric = metric;
     var session = _session;
     var items = await _service.top(period, dimension, metric);
     if (session == _session) {
@@ -310,6 +310,7 @@ class StatisticsViewModel extends ChangeNotifier {
         _service.trends(period, trendDimension),
         _service.discovered(period),
         _service.genres(period),
+        _service.livestreams(period),
       ]);
       if (session != _session) {
         return;
@@ -327,6 +328,7 @@ class StatisticsViewModel extends ChangeNotifier {
       trends = results[6] as StatisticsTrends;
       discovered = results[7] as List<StatisticsTopItem>;
       genreTrend = results[8] as StatisticsGenreTrend;
+      livestreams = results[9] as List<StatisticsLivestreamUsage>;
       var online = (results[5] as ModelList).whereType<Client>().toList();
       var supported = online.isEmpty || online.any((c) => c.status != null);
       onlineClients = supported
@@ -385,6 +387,7 @@ class StatisticsViewModel extends ChangeNotifier {
       trends: trends,
       discovered: discovered,
       genres: genreTrend,
+      livestreams: livestreams,
     );
   }
 }

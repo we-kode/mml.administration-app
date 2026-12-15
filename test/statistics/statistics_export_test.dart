@@ -29,14 +29,17 @@ void main() {
         listenedSeconds: 3725,
         topTenPlays: 4,
         discoveredRecords: 1,
-        livestreamStarts: 2,
         livestreamSeconds: 120,
       ),
       previous: StatisticsKpis(plays: 2, listenedSeconds: 100),
     ),
     timeline: [
       StatisticsTimelinePoint(date: DateTime(2026, 11, 1), plays: 1),
-      StatisticsTimelinePoint(date: DateTime(2026, 11, 2), plays: 3),
+      StatisticsTimelinePoint(
+        date: DateTime(2026, 11, 2),
+        plays: 3,
+        livestreamListeners: 5,
+      ),
     ],
     tops: {
       for (var dimension in StatisticsDimension.values)
@@ -48,7 +51,14 @@ void main() {
             : <StatisticsTopItem>[],
     },
     layout: HeatmapLayout.weekdayHour,
-    heatmap: [StatisticsHeatmapCell(row: 1, column: 20, plays: 4)],
+    heatmap: [
+      StatisticsHeatmapCell(
+        row: 1,
+        column: 20,
+        plays: 4,
+        averageLivestreamListeners: 2,
+      ),
+    ],
     trends: StatisticsTrends(
       rising: [StatisticsTopItem(name: 'Up', plays: 3, previousPlays: 1)],
     ),
@@ -71,12 +81,15 @@ void main() {
     expect(rows, contains(equals(['Unknown', '1', '0:00 min'])));
     expect(
       rows,
-      contains(equals(['Monday, 20:00 – 21:00', '4', '0:00 min', '0'])),
+      contains(equals(['Monday, 20:00 – 21:00', '4', '0:00 min', '0', '2'])),
     );
-    expect(rows, contains(equals(['2026-11-02', '3', '0:00 min', '0'])));
+    expect(rows, contains(equals(['2026-11-02', '3', '0:00 min', '0', '5'])));
     expect(rows, contains(equals(['Share of the top 10', '100%', '–'])));
     expect(rows, contains(equals(['Newly discovered', '1', '–'])));
-    expect(rows, contains(equals(['Ø per livestream', '1:00 min', '–'])));
+    expect(
+      rows,
+      contains(equals(['Livestream listening time', '2:00 min', '–'])),
+    );
     expect(rows, contains(equals(['Up', '3', '1'])));
     expect(rows, contains(equals(['Fresh', '2'])));
     expect(rows, contains(equals(['Rock', '100%', '0%'])));

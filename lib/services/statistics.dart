@@ -6,6 +6,7 @@ import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/record.dart';
 import 'package:mml_admin/models/statistics/statistics_genre_trend.dart';
 import 'package:mml_admin/models/statistics/statistics_heatmap_cell.dart';
+import 'package:mml_admin/models/statistics/statistics_livestream_usage.dart';
 import 'package:mml_admin/models/statistics/statistics_period.dart';
 import 'package:mml_admin/models/statistics/statistics_status.dart';
 import 'package:mml_admin/models/statistics/statistics_summary.dart';
@@ -161,6 +162,23 @@ class StatisticsService {
   ) async {
     var data = await _get('timeline', period);
     return [for (var point in data) StatisticsTimelinePoint.fromJson(point)];
+  }
+
+  /// Loads the usage of the livestreams in the [period]. Servers before 4.1.0
+  /// return no livestreams.
+  Future<List<StatisticsLivestreamUsage>> livestreams(
+    StatisticsPeriod period,
+  ) async {
+    try {
+      var data = await _get('livestreams', period);
+      return [for (var item in data) StatisticsLivestreamUsage.fromJson(item)];
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        return [];
+      }
+
+      rethrow;
+    }
   }
 
   /// Loads [take] records starting at [offset], which were not played in the

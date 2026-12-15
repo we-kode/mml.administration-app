@@ -2682,6 +2682,12 @@ abstract class AppLocalizations {
   /// **'Ø Hörer'**
   String get metricListeners;
 
+  /// No description provided for @metricLivestreamListeners.
+  ///
+  /// In de, this message translates to:
+  /// **'Ø Live-Hörer'**
+  String get metricLivestreamListeners;
+
   /// No description provided for @peakTimes.
   ///
   /// In de, this message translates to:
@@ -2765,6 +2771,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{plays} Wiedergaben · {time} · Ø {listeners} Hörer'**
   String heatmapCell(String plays, String time, String listeners);
+
+  /// No description provided for @heatmapLivestreamCell.
+  ///
+  /// In de, this message translates to:
+  /// **'Ø {listeners} Live-Hörer'**
+  String heatmapLivestreamCell(String listeners);
 
   /// No description provided for @durationHoursMinutes.
   ///
@@ -2874,12 +2886,6 @@ abstract class AppLocalizations {
   /// **'der Wiedergaben'**
   String get kpiTopTenShareNote;
 
-  /// No description provided for @kpiLivestreamAverage.
-  ///
-  /// In de, this message translates to:
-  /// **'Ø pro Livestream'**
-  String get kpiLivestreamAverage;
-
   /// No description provided for @genreTrendTitle.
   ///
   /// In de, this message translates to:
@@ -2949,7 +2955,7 @@ abstract class AppLocalizations {
   /// No description provided for @kpiListenersInfo.
   ///
   /// In de, this message translates to:
-  /// **'Durchschnittliche Zahl verschiedener Geräte pro Tag, die etwas gehört haben.'**
+  /// **'Durchschnittliche Zahl verschiedener Geräte pro Tag, die etwas gehört haben, Aufnahmen und Livestreams zusammen. Ein Gerät zählt pro Tag einmal.'**
   String get kpiListenersInfo;
 
   /// No description provided for @kpiDistinctRecordsInfo.
@@ -2961,14 +2967,8 @@ abstract class AppLocalizations {
   /// No description provided for @kpiLivestreamTimeInfo.
   ///
   /// In de, this message translates to:
-  /// **'Gesamte Zeit, in der Livestreams gehört wurden.'**
+  /// **'Gesamte Zeit, in der Clients Livestreams gehört haben. Der Server misst sie jede Minute selbst.'**
   String get kpiLivestreamTimeInfo;
-
-  /// No description provided for @kpiLivestreamAverageInfo.
-  ///
-  /// In de, this message translates to:
-  /// **'Wie lange ein Livestream nach dem Start im Durchschnitt gehört wurde.'**
-  String get kpiLivestreamAverageInfo;
 
   /// No description provided for @kpiTopTenShareInfo.
   ///
@@ -2981,6 +2981,822 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Aufnahmen, die in diesem Zeitraum zum ersten Mal gehört wurden, seit es Statistik gibt.'**
   String get kpiDiscoveredInfo;
+
+  /// No description provided for @livestreamServerTooOld.
+  ///
+  /// In de, this message translates to:
+  /// **'Livestreams brauchen Media 4.1.0 oder neuer. Bitte aktualisiere den Server, um Livestreams zu bearbeiten.'**
+  String get livestreamServerTooOld;
+
+  /// No description provided for @livestreamStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Livestream starten'**
+  String get livestreamStart;
+
+  /// No description provided for @livestreamStop.
+  ///
+  /// In de, this message translates to:
+  /// **'Livestream stoppen'**
+  String get livestreamStop;
+
+  /// No description provided for @livestreamListenersInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'{listeners, plural, =1{1 Hörer} other{{listeners} Hörer}}, davon {fallback} über HLS'**
+  String livestreamListenersInfo(int listeners, int fallback);
+
+  /// No description provided for @livestreamStateOnline.
+  ///
+  /// In de, this message translates to:
+  /// **'Live'**
+  String get livestreamStateOnline;
+
+  /// No description provided for @livestreamStateStandby.
+  ///
+  /// In de, this message translates to:
+  /// **'Bereit'**
+  String get livestreamStateStandby;
+
+  /// No description provided for @livestreamStateConnecting.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbindet'**
+  String get livestreamStateConnecting;
+
+  /// No description provided for @livestreamStateSourceLost.
+  ///
+  /// In de, this message translates to:
+  /// **'Quelle verloren'**
+  String get livestreamStateSourceLost;
+
+  /// No description provided for @livestreamStateError.
+  ///
+  /// In de, this message translates to:
+  /// **'Fehler'**
+  String get livestreamStateError;
+
+  /// No description provided for @livestreamStateStopped.
+  ///
+  /// In de, this message translates to:
+  /// **'Gestoppt'**
+  String get livestreamStateStopped;
+
+  /// No description provided for @livestreamStateOffline.
+  ///
+  /// In de, this message translates to:
+  /// **'Offline'**
+  String get livestreamStateOffline;
+
+  /// No description provided for @livestreamStateWaitingForSender.
+  ///
+  /// In de, this message translates to:
+  /// **'Wartet auf Sender'**
+  String get livestreamStateWaitingForSender;
+
+  /// No description provided for @livestreamWaitingForSenderHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Livestream ist bereit, aber der Sender ist noch nicht verbunden. Nach einem Stopp versucht OBS es erst nach einer wachsenden Pause von bis zu einer Minute erneut. Beende den Stream in OBS und starte ihn neu, dann ist der Livestream sofort live.'**
+  String get livestreamWaitingForSenderHint;
+
+  /// No description provided for @livestreamSource.
+  ///
+  /// In de, this message translates to:
+  /// **'Quelle'**
+  String get livestreamSource;
+
+  /// No description provided for @livestreamSourceType.
+  ///
+  /// In de, this message translates to:
+  /// **'Woher kommt der Ton?'**
+  String get livestreamSourceType;
+
+  /// No description provided for @livestreamTypeHttpPull.
+  ///
+  /// In de, this message translates to:
+  /// **'Internetradio / Icecast / HLS'**
+  String get livestreamTypeHttpPull;
+
+  /// No description provided for @livestreamTypeLocalInput.
+  ///
+  /// In de, this message translates to:
+  /// **'Soundkarte / Mischpult am Server'**
+  String get livestreamTypeLocalInput;
+
+  /// No description provided for @livestreamTypeVirtualInput.
+  ///
+  /// In de, this message translates to:
+  /// **'Virtuelle Soundkarte am Server'**
+  String get livestreamTypeVirtualInput;
+
+  /// No description provided for @livestreamTypeChannelServer.
+  ///
+  /// In de, this message translates to:
+  /// **'Kanal eines Kanal-Servers'**
+  String get livestreamTypeChannelServer;
+
+  /// No description provided for @livestreamTypeWebRtcPull.
+  ///
+  /// In de, this message translates to:
+  /// **'WebRTC-Quelle (WHEP)'**
+  String get livestreamTypeWebRtcPull;
+
+  /// No description provided for @livestreamTypeWebRtcPush.
+  ///
+  /// In de, this message translates to:
+  /// **'OBS / Browser / Encoder (WHIP)'**
+  String get livestreamTypeWebRtcPush;
+
+  /// No description provided for @livestreamTypeRtspSrtPull.
+  ///
+  /// In de, this message translates to:
+  /// **'Kamera / Encoder abrufen (RTSP, SRT)'**
+  String get livestreamTypeRtspSrtPull;
+
+  /// No description provided for @livestreamTypeRtspSrtRtmpPush.
+  ///
+  /// In de, this message translates to:
+  /// **'Encoder sendet an MML (RTMP, SRT)'**
+  String get livestreamTypeRtspSrtRtmpPush;
+
+  /// No description provided for @livestreamTypeIcecastPush.
+  ///
+  /// In de, this message translates to:
+  /// **'Sendeprogramm sendet an MML (Icecast, z. B. BUTT)'**
+  String get livestreamTypeIcecastPush;
+
+  /// No description provided for @livestreamHelpHttpPull.
+  ///
+  /// In de, this message translates to:
+  /// **'Für Webradios und Streams, die schon im Internet laufen. Du brauchst die Stream-Adresse.'**
+  String get livestreamHelpHttpPull;
+
+  /// No description provided for @livestreamHelpLocalInput.
+  ///
+  /// In de, this message translates to:
+  /// **'Für ein Mischpult oder Mikrofon, das am Server angeschlossen ist. Wähle die Soundkarte und die Eingänge.'**
+  String get livestreamHelpLocalInput;
+
+  /// No description provided for @livestreamHelpVirtualInput.
+  ///
+  /// In de, this message translates to:
+  /// **'Für Programme auf dem Server, die in eine virtuelle Soundkarte spielen. Wähle die Soundkarte und die Eingänge.'**
+  String get livestreamHelpVirtualInput;
+
+  /// No description provided for @livestreamHelpChannelServer.
+  ///
+  /// In de, this message translates to:
+  /// **'Für Kanäle eines Kanal-Servers. Du brauchst dessen Adresse und API-Key, danach wählst du den Kanal.'**
+  String get livestreamHelpChannelServer;
+
+  /// No description provided for @livestreamHelpWebRtcPull.
+  ///
+  /// In de, this message translates to:
+  /// **'Für Quellen, die selbst per WHEP senden. Du brauchst die WHEP-Adresse und ggf. ein Token.'**
+  String get livestreamHelpWebRtcPull;
+
+  /// No description provided for @livestreamHelpWebRtcPush.
+  ///
+  /// In de, this message translates to:
+  /// **'OBS, ein Browser oder ein Encoder sendet per WHIP an MML. Nach dem Speichern erzeugst du hier die Zugangsdaten.'**
+  String get livestreamHelpWebRtcPush;
+
+  /// No description provided for @livestreamHelpRtspSrtPull.
+  ///
+  /// In de, this message translates to:
+  /// **'Für Kameras und Encoder, die MML per RTSP oder SRT abholt. Du brauchst die Adresse und ggf. Benutzer und Passwort.'**
+  String get livestreamHelpRtspSrtPull;
+
+  /// No description provided for @livestreamHelpRtspSrtRtmpPush.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Encoder sendet per RTMP oder SRT an MML. Nach dem Speichern erzeugst du hier die Zugangsdaten.'**
+  String get livestreamHelpRtspSrtRtmpPush;
+
+  /// No description provided for @livestreamHelpIcecastPush.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Sendeprogramm wie BUTT oder Mixxx sendet wie an einen Icecast-Server. Nach dem Speichern erzeugst du hier die Zugangsdaten.'**
+  String get livestreamHelpIcecastPush;
+
+  /// No description provided for @livestreamDelayInstant.
+  ///
+  /// In de, this message translates to:
+  /// **'Verzögerung: sofort (unter 0,2 s).'**
+  String get livestreamDelayInstant;
+
+  /// No description provided for @livestreamDelayOneSecond.
+  ///
+  /// In de, this message translates to:
+  /// **'Verzögerung: sofort bis 1 s.'**
+  String get livestreamDelayOneSecond;
+
+  /// No description provided for @livestreamDelayBelowOneSecond.
+  ///
+  /// In de, this message translates to:
+  /// **'Verzögerung: unter 1 s.'**
+  String get livestreamDelayBelowOneSecond;
+
+  /// No description provided for @livestreamDelayAboutOneSecond.
+  ///
+  /// In de, this message translates to:
+  /// **'Verzögerung: ca. 1 s.'**
+  String get livestreamDelayAboutOneSecond;
+
+  /// No description provided for @livestreamDelaySource.
+  ///
+  /// In de, this message translates to:
+  /// **'Verzögerung: wie die Quelle, meist 2 bis 10 s.'**
+  String get livestreamDelaySource;
+
+  /// No description provided for @livestreamUrl.
+  ///
+  /// In de, this message translates to:
+  /// **'Adresse der Quelle'**
+  String get livestreamUrl;
+
+  /// No description provided for @livestreamChannelServerUrl.
+  ///
+  /// In de, this message translates to:
+  /// **'Adresse des Kanal-Servers'**
+  String get livestreamChannelServerUrl;
+
+  /// No description provided for @livestreamUrlHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Zugangsdaten in der Adresse werden verschlüsselt gespeichert.'**
+  String get livestreamUrlHint;
+
+  /// No description provided for @livestreamHttpWarning.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Zugangsdaten gehen unverschlüsselt über http. Nutze https, wenn die Quelle es kann.'**
+  String get livestreamHttpWarning;
+
+  /// No description provided for @livestreamUsername.
+  ///
+  /// In de, this message translates to:
+  /// **'Benutzer'**
+  String get livestreamUsername;
+
+  /// No description provided for @livestreamPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort'**
+  String get livestreamPassword;
+
+  /// No description provided for @livestreamPasswordOrPassphrase.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort oder SRT-Passphrase'**
+  String get livestreamPasswordOrPassphrase;
+
+  /// No description provided for @livestreamToken.
+  ///
+  /// In de, this message translates to:
+  /// **'Token'**
+  String get livestreamToken;
+
+  /// No description provided for @livestreamApiKey.
+  ///
+  /// In de, this message translates to:
+  /// **'API-Key'**
+  String get livestreamApiKey;
+
+  /// No description provided for @livestreamHeaderName.
+  ///
+  /// In de, this message translates to:
+  /// **'Header für das Token'**
+  String get livestreamHeaderName;
+
+  /// No description provided for @livestreamHeaderNameHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Leer lassen, um das Token als Bearer-Token zu senden.'**
+  String get livestreamHeaderNameHint;
+
+  /// No description provided for @livestreamQueryName.
+  ///
+  /// In de, this message translates to:
+  /// **'Query-Parameter für das Token'**
+  String get livestreamQueryName;
+
+  /// No description provided for @livestreamSecretStored.
+  ///
+  /// In de, this message translates to:
+  /// **'Gespeichert. Leer lassen, um es zu behalten.'**
+  String get livestreamSecretStored;
+
+  /// No description provided for @livestreamRemoveSecret.
+  ///
+  /// In de, this message translates to:
+  /// **'Gespeicherte Zugangsdaten entfernen'**
+  String get livestreamRemoveSecret;
+
+  /// No description provided for @livestreamOnDemand.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur bei Bedarf verbinden'**
+  String get livestreamOnDemand;
+
+  /// No description provided for @livestreamOnDemandHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Quelle wird erst verbunden, wenn jemand zuhört, und 30 s nach dem letzten Hörer getrennt.'**
+  String get livestreamOnDemandHint;
+
+  /// No description provided for @livestreamDevice.
+  ///
+  /// In de, this message translates to:
+  /// **'Soundkarte'**
+  String get livestreamDevice;
+
+  /// No description provided for @livestreamNoDevices.
+  ///
+  /// In de, this message translates to:
+  /// **'Am Server ist keine Soundkarte eingebunden. Siehe die Doku zu Soundkarten im Media-Container.'**
+  String get livestreamNoDevices;
+
+  /// No description provided for @livestreamNoVirtualDevices.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Soundserver (PulseAudio oder PipeWire) ist für Media erreichbar. Siehe die Doku zu virtuellen Soundkarten im Media-Container.'**
+  String get livestreamNoVirtualDevices;
+
+  /// No description provided for @livestreamInputs.
+  ///
+  /// In de, this message translates to:
+  /// **'Eingänge'**
+  String get livestreamInputs;
+
+  /// No description provided for @livestreamInputMono.
+  ///
+  /// In de, this message translates to:
+  /// **'Eingang {input} (Mono)'**
+  String livestreamInputMono(Object input);
+
+  /// No description provided for @livestreamInputStereo.
+  ///
+  /// In de, this message translates to:
+  /// **'Eingänge {first}+{second} (Stereo)'**
+  String livestreamInputStereo(Object first, Object second);
+
+  /// No description provided for @livestreamChannel.
+  ///
+  /// In de, this message translates to:
+  /// **'Kanal'**
+  String get livestreamChannel;
+
+  /// No description provided for @livestreamChannelsLoading.
+  ///
+  /// In de, this message translates to:
+  /// **'Kanäle werden geladen …'**
+  String get livestreamChannelsLoading;
+
+  /// No description provided for @livestreamNoChannels.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Kanal-Server hat keine Kanäle.'**
+  String get livestreamNoChannels;
+
+  /// No description provided for @livestreamChannelMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Diesen Kanal gibt es auf dem Kanal-Server nicht mehr. Bitte einen anderen wählen.'**
+  String get livestreamChannelMissing;
+
+  /// No description provided for @livestreamUnknownChannel.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Kanal-Server kennt den gewählten Kanal nicht.'**
+  String get livestreamUnknownChannel;
+
+  /// No description provided for @livestreamReasonChannelNotLive.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Kanal sendet gerade nicht. Sobald er sendet, wird der Livestream online.'**
+  String get livestreamReasonChannelNotLive;
+
+  /// No description provided for @livestreamSecretReenter.
+  ///
+  /// In de, this message translates to:
+  /// **'Für die geänderte Adresse oder Art bitte neu eingeben.'**
+  String get livestreamSecretReenter;
+
+  /// No description provided for @livestreamRemoveSecretConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Gespeicherte Zugangsdaten jetzt entfernen? Die Quelle wird danach ohne Zugangsdaten verbunden, bis neue gespeichert werden.'**
+  String get livestreamRemoveSecretConfirm;
+
+  /// No description provided for @livestreamKind.
+  ///
+  /// In de, this message translates to:
+  /// **'Art'**
+  String get livestreamKind;
+
+  /// No description provided for @livestreamKindAudio.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur Ton'**
+  String get livestreamKindAudio;
+
+  /// No description provided for @livestreamKindVideo.
+  ///
+  /// In de, this message translates to:
+  /// **'Video mit Ton'**
+  String get livestreamKindVideo;
+
+  /// No description provided for @livestreamTest.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbindung testen'**
+  String get livestreamTest;
+
+  /// No description provided for @livestreamTestOk.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Quelle funktioniert.'**
+  String get livestreamTestOk;
+
+  /// No description provided for @livestreamInvalidUrl.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine gültige Adresse eingeben, z. B. https://radio.example.com/stream.'**
+  String get livestreamInvalidUrl;
+
+  /// No description provided for @livestreamForbiddenHost.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Adresse ist nicht erlaubt, z. B. weil sie auf den Server selbst zeigt.'**
+  String get livestreamForbiddenHost;
+
+  /// No description provided for @livestreamNoDevice.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Soundkarte des Servers wählen.'**
+  String get livestreamNoDevice;
+
+  /// No description provided for @livestreamInvalidInputs.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Eingänge hat die Soundkarte nicht.'**
+  String get livestreamInvalidInputs;
+
+  /// No description provided for @livestreamNoChannel.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen Kanal wählen.'**
+  String get livestreamNoChannel;
+
+  /// No description provided for @livestreamInvalidTokenName.
+  ///
+  /// In de, this message translates to:
+  /// **'Header oder Query-Parameter, nicht beides, und nur Buchstaben, Ziffern und -.'**
+  String get livestreamInvalidTokenName;
+
+  /// No description provided for @livestreamNotTestable.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Quelle lässt sich nicht testen, weil sie selbst an MML sendet.'**
+  String get livestreamNotTestable;
+
+  /// No description provided for @livestreamSourceUnreachable.
+  ///
+  /// In de, this message translates to:
+  /// **'Quelle nicht erreichbar.'**
+  String get livestreamSourceUnreachable;
+
+  /// No description provided for @livestreamSourceUnauthorized.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Quelle lehnt die Zugangsdaten ab.'**
+  String get livestreamSourceUnauthorized;
+
+  /// No description provided for @livestreamInvalidResponse.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Quelle sendet ein Format, das nicht unterstützt wird.'**
+  String get livestreamInvalidResponse;
+
+  /// No description provided for @livestreamReasonHostNotFound.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Server „{host}“ wurde nicht gefunden. Prüfe die Adresse auf Tippfehler.'**
+  String livestreamReasonHostNotFound(String host);
+
+  /// No description provided for @livestreamReasonConnectionRefused.
+  ///
+  /// In de, this message translates to:
+  /// **'„{host}“ lehnt die Verbindung ab. Prüfe den Port und ob die Quelle gerade sendet.'**
+  String livestreamReasonConnectionRefused(String host);
+
+  /// No description provided for @livestreamReasonHostUnreachable.
+  ///
+  /// In de, this message translates to:
+  /// **'„{host}“ ist vom Server aus nicht erreichbar. Prüfe, ob der Server ins Netz der Quelle kommt.'**
+  String livestreamReasonHostUnreachable(String host);
+
+  /// No description provided for @livestreamReasonTimeout.
+  ///
+  /// In de, this message translates to:
+  /// **'„{host}“ hat nicht innerhalb von 10 Sekunden geantwortet. Eine Firewall blockiert die Verbindung oder die Quelle ist überlastet.'**
+  String livestreamReasonTimeout(String host);
+
+  /// No description provided for @livestreamReasonTlsFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die verschlüsselte Verbindung zu „{host}“ ist fehlgeschlagen, meist wegen eines ungültigen oder abgelaufenen Zertifikats.'**
+  String livestreamReasonTlsFailed(String host);
+
+  /// No description provided for @livestreamReasonHttpError.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Quelle antwortet mit dem Fehler {status}. Bei 404 stimmt der Pfad nicht, bei 5xx hat die Quelle ein Problem.'**
+  String livestreamReasonHttpError(int status);
+
+  /// No description provided for @livestreamReasonTooManyRedirects.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Quelle leitet zu oft weiter. Trage die Adresse ein, unter der der Stream direkt läuft.'**
+  String get livestreamReasonTooManyRedirects;
+
+  /// No description provided for @livestreamReasonForbiddenTarget.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Quelle zeigt auf eine Adresse, die der Server nicht aufrufen darf, zum Beispiel ein internes Netz des Servers.'**
+  String get livestreamReasonForbiddenTarget;
+
+  /// No description provided for @livestreamReasonUnsupportedFormat.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Quelle sendet „{contentType}“ statt Audio oder Video. Die Adresse zeigt vermutlich auf eine Webseite statt auf den Stream.'**
+  String livestreamReasonUnsupportedFormat(String contentType);
+
+  /// No description provided for @livestreamReasonNotAPlaylist.
+  ///
+  /// In de, this message translates to:
+  /// **'Unter der Adresse liegt keine HLS-Playlist (.m3u8), sondern „{contentType}“.'**
+  String livestreamReasonNotAPlaylist(String contentType);
+
+  /// No description provided for @livestreamReasonEmptyResponse.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Quelle antwortet ohne Inhalt. Sie sendet gerade nichts.'**
+  String get livestreamReasonEmptyResponse;
+
+  /// No description provided for @livestreamUnknownError.
+  ///
+  /// In de, this message translates to:
+  /// **'Unbekannter Fehler. Bitte erneut versuchen.'**
+  String get livestreamUnknownError;
+
+  /// No description provided for @livestreamMigrated.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Livestream wurde übernommen. Bitte Zugangsdaten der Quelle neu eingeben und speichern.'**
+  String get livestreamMigrated;
+
+  /// No description provided for @livestreamPush.
+  ///
+  /// In de, this message translates to:
+  /// **'Senden an MML'**
+  String get livestreamPush;
+
+  /// No description provided for @livestreamPushSaveFirst.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichere den Livestream, danach kannst du hier Zugangsdaten zum Senden erzeugen.'**
+  String get livestreamPushSaveFirst;
+
+  /// No description provided for @livestreamSourceSaveFirst.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Änderungen an der Quelle sind noch nicht gespeichert. Starten und Anhören nutzen die gespeicherte Quelle, speichere also zuerst. „Verbindung testen“ prüft schon die eingegebenen Daten.'**
+  String get livestreamSourceSaveFirst;
+
+  /// No description provided for @livestreamSaveKeepOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern'**
+  String get livestreamSaveKeepOpen;
+
+  /// No description provided for @livestreamSaveKeepOpenHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichert den Livestream, ohne den Dialog zu schließen.'**
+  String get livestreamSaveKeepOpenHint;
+
+  /// No description provided for @livestreamPushNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Zugangsdaten zum Senden.'**
+  String get livestreamPushNone;
+
+  /// No description provided for @livestreamPushExists.
+  ///
+  /// In de, this message translates to:
+  /// **'Zugangsdaten zum Senden sind vergeben. Das Passwort wird nur beim Erzeugen angezeigt.'**
+  String get livestreamPushExists;
+
+  /// No description provided for @livestreamPushCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Zugangsdaten erzeugen'**
+  String get livestreamPushCreate;
+
+  /// No description provided for @livestreamPushRecreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Zugangsdaten erzeugen'**
+  String get livestreamPushRecreate;
+
+  /// No description provided for @livestreamPushRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Zugangsdaten entfernen'**
+  String get livestreamPushRemove;
+
+  /// No description provided for @livestreamPushShownOnce.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Passwort wird nur jetzt angezeigt. Kopiere es in dein Sendeprogramm.'**
+  String get livestreamPushShownOnce;
+
+  /// No description provided for @livestreamPushUser.
+  ///
+  /// In de, this message translates to:
+  /// **'Benutzer'**
+  String get livestreamPushUser;
+
+  /// No description provided for @livestreamPushPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort'**
+  String get livestreamPushPassword;
+
+  /// No description provided for @livestreamPasswordPlaceholder.
+  ///
+  /// In de, this message translates to:
+  /// **'<Passwort>'**
+  String get livestreamPasswordPlaceholder;
+
+  /// No description provided for @livestreamObs.
+  ///
+  /// In de, this message translates to:
+  /// **'OBS (WHIP)'**
+  String get livestreamObs;
+
+  /// No description provided for @livestreamObsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'In OBS: Einstellungen → Stream → Dienst „WHIP“, Server = diese Adresse, Bearer-Token = Passwort. DTX im Encoder ausschalten, sonst steigt die Verzögerung nach Stille.'**
+  String get livestreamObsHint;
+
+  /// No description provided for @livestreamButt.
+  ///
+  /// In de, this message translates to:
+  /// **'BUTT / Icecast'**
+  String get livestreamButt;
+
+  /// No description provided for @livestreamButtHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Servertyp Icecast, Adresse und Port aus dieser Adresse, Mount ingest/<ID>, Benutzer source, Passwort wie oben, TLS an.'**
+  String get livestreamButtHint;
+
+  /// No description provided for @livestreamRtmp.
+  ///
+  /// In de, this message translates to:
+  /// **'RTMP'**
+  String get livestreamRtmp;
+
+  /// No description provided for @livestreamSrt.
+  ///
+  /// In de, this message translates to:
+  /// **'SRT'**
+  String get livestreamSrt;
+
+  /// No description provided for @livestreamNoIngest.
+  ///
+  /// In de, this message translates to:
+  /// **'Für diesen Weg ist auf dem Server nichts eingeschaltet. RTMP und SRT werden im Deployment freigeschaltet.'**
+  String get livestreamNoIngest;
+
+  /// No description provided for @livestreamCopy.
+  ///
+  /// In de, this message translates to:
+  /// **'Kopieren'**
+  String get livestreamCopy;
+
+  /// No description provided for @livestreamDiagnostics.
+  ///
+  /// In de, this message translates to:
+  /// **'Zustand'**
+  String get livestreamDiagnostics;
+
+  /// No description provided for @livestreamRestarts.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Keine Neustarts heute} =1{1 Neustart heute} other{{count} Neustarts heute}}'**
+  String livestreamRestarts(num count);
+
+  /// No description provided for @livestreamLastError.
+  ///
+  /// In de, this message translates to:
+  /// **'Letzter Fehler'**
+  String get livestreamLastError;
+
+  /// No description provided for @livestreamPreviewListen.
+  ///
+  /// In de, this message translates to:
+  /// **'Anhören'**
+  String get livestreamPreviewListen;
+
+  /// No description provided for @livestreamPreviewWatch.
+  ///
+  /// In de, this message translates to:
+  /// **'Ansehen'**
+  String get livestreamPreviewWatch;
+
+  /// No description provided for @livestreamPreviewStop.
+  ///
+  /// In de, this message translates to:
+  /// **'Anhören beenden'**
+  String get livestreamPreviewStop;
+
+  /// No description provided for @livestreamPreviewOffline.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Livestream sendet gerade nicht.'**
+  String get livestreamPreviewOffline;
+
+  /// No description provided for @livestreamPreviewFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Verbindung zum Livestream.'**
+  String get livestreamPreviewFailed;
+
+  /// No description provided for @livestreamPreviewUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Anhören ist auf diesem System nicht möglich. Die Pegelanzeige zeigt, ob Ton ankommt.'**
+  String get livestreamPreviewUnavailable;
+
+  /// No description provided for @statisticsLivestreams.
+  ///
+  /// In de, this message translates to:
+  /// **'Livestreams'**
+  String get statisticsLivestreams;
+
+  /// No description provided for @livestreamPeak.
+  ///
+  /// In de, this message translates to:
+  /// **'Spitze'**
+  String get livestreamPeak;
+
+  /// No description provided for @livestreamAverageListeners.
+  ///
+  /// In de, this message translates to:
+  /// **'Ø gleichzeitig'**
+  String get livestreamAverageListeners;
+
+  /// No description provided for @livestreamClientsPerDay.
+  ///
+  /// In de, this message translates to:
+  /// **'Ø Geräte pro Tag'**
+  String get livestreamClientsPerDay;
+
+  /// No description provided for @livestreamTimePerClient.
+  ///
+  /// In de, this message translates to:
+  /// **'Ø Hörzeit pro Gerät und Tag'**
+  String get livestreamTimePerClient;
+
+  /// No description provided for @livestreamHlsShare.
+  ///
+  /// In de, this message translates to:
+  /// **'Anteil HLS'**
+  String get livestreamHlsShare;
+
+  /// No description provided for @livestreamAvailability.
+  ///
+  /// In de, this message translates to:
+  /// **'Verfügbarkeit'**
+  String get livestreamAvailability;
+
+  /// No description provided for @livestreamDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Gelöschter Livestream'**
+  String get livestreamDeleted;
+
+  /// No description provided for @durationDaysDecimal.
+  ///
+  /// In de, this message translates to:
+  /// **'{days} Tage'**
+  String durationDaysDecimal(Object days);
 }
 
 class _AppLocalizationsDelegate

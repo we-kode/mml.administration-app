@@ -11,7 +11,6 @@ import 'package:mml_admin/services/client_status.dart';
 import 'package:mml_admin/services/statistics.dart';
 import 'package:mml_admin/types/genre_bucket.dart';
 import 'package:mml_admin/types/statistics_dimension.dart';
-import 'package:mml_admin/types/statistics_metric.dart';
 import 'package:mml_admin/types/statistics_range.dart';
 import 'package:mml_admin/view_models/statistics/statistics.dart';
 import 'package:provider/provider.dart';
@@ -158,15 +157,6 @@ void main() {
     await vm.selectTrends(StatisticsDimension.genre);
     expect(vm.trendDimension, StatisticsDimension.genre);
     expect(queries.last!['dimension'], 'genre');
-  });
-
-  test('livestreams are not ranked by the skip rate', () async {
-    await vm.selectTop(StatisticsDimension.record, StatisticsMetric.skipRate);
-    expect(queries.last!['metric'], 'skipRate');
-
-    await vm.selectTop(StatisticsDimension.livestream, vm.topMetric);
-    expect(vm.topMetric, StatisticsMetric.plays);
-    expect(queries.last!['metric'], 'plays');
   });
 
   test('the timeline adds days and years without plays', () {

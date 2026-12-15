@@ -2,14 +2,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/delete_dialog.dart';
 import 'package:mml_admin/components/progress_indicator.dart';
 import 'package:mml_admin/models/group.dart';
-import 'package:mml_admin/models/livestream.dart';
+import 'package:mml_admin/models/livestreams/livestream.dart';
 import 'package:mml_admin/models/model_base.dart';
 import 'package:mml_admin/models/subfilter.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/services/group.dart';
-import 'package:mml_admin/services/livestreams.dart';
+import 'package:mml_admin/services/livestreams/livestream_hub.dart';
+import 'package:mml_admin/services/livestreams/livestreams.dart';
 import 'package:mml_admin/services/router.dart';
 
+/// View model of the livestream overview, which keeps the livestream hub
+/// connected while it is shown.
 class LiveStreamsViewModel extends ChangeNotifier {
   /// Route for the records overview screen.
   static String route = '/livestreams';
@@ -21,16 +24,39 @@ class LiveStreamsViewModel extends ChangeNotifier {
   /// screen.
   final GroupService _groupService = GroupService.getInstance();
 
+  final LivestreamHubService _hub = LivestreamHubService.getInstance();
+
   /// Available groups.
   late ModelList groups;
+
+  /// Whether the server supports livestream sources, false for servers before
+  /// 4.1.0.
+  bool supported = false;
+
+  bool _retained = false;
 
   /// Initializes the view model.
   Future<bool> init(BuildContext context) {
     return Future.microtask(() async {
+      supported = await _service.getCapabilities() != null;
+      if (supported && !_retained) {
+        _retained = true;
+        _hub.retain();
+      }
       groups = await _groupService.getMediaGroups(null, 0, -1);
       return true;
     });
   }
+
+  @override
+  void dispose() {
+    if (_retained) {
+      _hub.release();
+    }
+    super.dispose();
+  }
+
+  /// Loads the livestreams.
 
   Future<ModelList> load({
     String? filter,

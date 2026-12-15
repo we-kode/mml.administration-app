@@ -23,7 +23,6 @@ extension StatisticsLabels on AppLocalizations {
     StatisticsDimension.album => albums,
     StatisticsDimension.genre => genres,
     StatisticsDimension.language => languages,
-    StatisticsDimension.livestream => livestreams,
     StatisticsDimension.titleGroup => similarTitles,
   };
 
@@ -32,6 +31,7 @@ extension StatisticsLabels on AppLocalizations {
     StatisticsMetric.plays => kpiPlays,
     StatisticsMetric.time => kpiListeningTime,
     StatisticsMetric.listeners => metricListeners,
+    StatisticsMetric.livestreamListeners => metricLivestreamListeners,
     StatisticsMetric.skipRate => metricSkipRate,
   };
 
@@ -78,6 +78,23 @@ extension StatisticsLabels on AppLocalizations {
         locale: localeName,
         decimalDigits: decimals,
       ).format(value);
+
+  /// Formats [seconds] like [duration], but times from 100 hours on as days,
+  /// so long times fit into tiles and tables.
+  String shortDuration(num seconds) {
+    var total = seconds.round();
+    if (total < 100 * 3600) {
+      return duration(total);
+    }
+
+    var days = total / 86400;
+    return durationDaysDecimal(number(days, decimals: days < 10 ? 1 : 0));
+  }
+
+  /// Formats [value] like [number], but from 100 000 on compact, e.g. 123K.
+  String shortNumber(num value) => value.abs() >= 100000
+      ? NumberFormat.compact(locale: localeName).format(value)
+      : number(value);
 
   /// Formats a share between 0 and 1 as percent.
   String percent(double share) =>
