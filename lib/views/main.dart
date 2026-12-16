@@ -89,6 +89,11 @@ class MainScreen extends StatelessWidget {
                                 Symbols.campaign,
                                 vm.locales.announcements,
                               ),
+                              if (vm.isAiShown)
+                                _navItem(
+                                  Symbols.auto_awesome,
+                                  vm.locales.aiNavigation,
+                                ),
                               if (vm.statistics != null)
                                 _statisticsItem(vm, vm.statistics!.enabled),
                               _navItem(Symbols.settings, vm.locales.settings),

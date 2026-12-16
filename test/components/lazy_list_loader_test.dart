@@ -46,6 +46,32 @@ void main() {
     expect(loader.items!.totalCount, 5);
   });
 
+  test(
+    'a quiet reload keeps the items until the new ones are loaded',
+    () async {
+      loader.reload();
+      await complete(0, total: 5);
+
+      loader.reload(quiet: true);
+      expect(loader.isLoading, isFalse);
+      expect(loader.items!.totalCount, 5);
+
+      await complete(1, total: 3);
+      expect(loader.items!.totalCount, 3);
+    },
+  );
+
+  test('a failed quiet reload keeps the items', () async {
+    loader.reload();
+    await complete(0, total: 5);
+
+    loader.reload(quiet: true);
+    loads[1].$3.completeError(Exception());
+    await pumpEventQueue();
+
+    expect(loader.items!.totalCount, 5);
+  });
+
   test('loads one window at a time around the last request', () async {
     loader.reload();
     await complete(0);

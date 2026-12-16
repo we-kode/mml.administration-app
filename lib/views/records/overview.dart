@@ -13,6 +13,7 @@ import 'package:mml_admin/components/expandable_fab.dart';
 import 'package:mml_admin/models/model_base.dart';
 import 'package:mml_admin/view_models/records/overview.dart';
 import 'package:mml_admin/views/records/upload.dart';
+import 'package:mml_admin/services/ai.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 
@@ -179,6 +180,10 @@ class RecordsScreen extends StatelessWidget {
                   : null,
               revokeSyncItems: vm.isSyncSupported
                   ? <T>(List<T> items) => vm.revokeSync(items, context)
+                  : null,
+              transcribeItems:
+                  AiService.getInstance().status.value?.enabled ?? false
+                  ? <T>(List<T> items) => vm.transcribe(items, context)
                   : null,
               lockItems: <T>(List<T> items) async {
                 await vm.lockRecords(items);

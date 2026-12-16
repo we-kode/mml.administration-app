@@ -1,5 +1,3 @@
-import 'dart:ui' as ui;
-
 import '../view_models/sync_audit_test.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,56 +6,10 @@ import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/view_models/sync/audit.dart';
 import 'package:mml_admin/views/sync/audit.dart';
 
-/// Semantics nodes sent to the platform, by id with their children.
-final Map<int, List<int>> _tree = {};
-
-/// Ids of sent nodes, which are not part of the tree, like the Windows
-/// accessibility bridge rejects them.
-final List<int> _orphans = [];
-
-/// Records the semantics updates instead of sending them to the platform.
-class _RecordingBuilder implements ui.SemanticsUpdateBuilder {
-  _RecordingBuilder(this._builder);
-
-  final ui.SemanticsUpdateBuilder _builder;
-  final Map<int, List<int>> _updates = {};
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) {
-    if (invocation.memberName == #updateNode) {
-      _updates[invocation.namedArguments[#id] as int] =
-          (invocation.namedArguments[#childrenInTraversalOrder] as List<int>)
-              .toList();
-      return null;
-    }
-    if (invocation.memberName != #build) {
-      return null;
-    }
-
-    _tree.addAll(_updates);
-    final reachable = <int>{};
-    void visit(int id) {
-      if (reachable.add(id)) {
-        _tree[id]?.forEach(visit);
-      }
-    }
-
-    visit(0);
-    _orphans.addAll(_updates.keys.where((id) => !reachable.contains(id)));
-    _tree.removeWhere((id, _) => !reachable.contains(id));
-    return _builder.build();
-  }
-}
-
-/// Test binding recording the semantics updates.
-class _RecordingBinding extends AutomatedTestWidgetsFlutterBinding {
-  @override
-  ui.SemanticsUpdateBuilder createSemanticsUpdateBuilder() =>
-      _RecordingBuilder(super.createSemanticsUpdateBuilder());
-}
+import '../util/semantics_recorder.dart';
 
 void main() {
-  _RecordingBinding();
+  final binding = SemanticsRecordingBinding();
   final locales = lookupAppLocalizations(const Locale('en'));
 
   testWidgets('hovering the tooltips of a row keeps all nodes in the tree', (
@@ -92,7 +44,7 @@ void main() {
     await mouse.moveTo(Offset.zero);
     await tester.pumpAndSettle();
 
-    expect(_orphans, isEmpty);
+    expect(binding.orphans, isEmpty);
     semantics.dispose();
   });
 }

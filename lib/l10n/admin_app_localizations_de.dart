@@ -2230,4 +2230,308 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get clientsCountedSinceUnknown =>
       'Löschungen und aktive Geräte pro Tag werden ab jetzt gezählt.';
+
+  @override
+  String get aiNavigation => 'KI';
+
+  @override
+  String get aiProcessing => 'KI-Aufbereitung';
+
+  @override
+  String get aiEnabled => 'KI-Aufbereitung aktivieren';
+
+  @override
+  String get aiEnabledInfo =>
+      'Aufnahmen der eingestellten Genres werden nach dem Hochladen im Hintergrund transkribiert und aufbereitet. Audio und Text werden dazu an die eingestellten Endpunkte gesendet.';
+
+  @override
+  String get aiTitleGeneration => 'Titel generieren';
+
+  @override
+  String get aiTitleGenerationInfo =>
+      'Erzeugt aus dem Inhalt einen Titel mit höchstens 7 Wörtern, wenn die Datei keinen Titel hat und sonst der Dateiname verwendet würde.';
+
+  @override
+  String get aiTranscription => 'Transkription';
+
+  @override
+  String get aiPreparation => 'Aufbereitung';
+
+  @override
+  String get aiSemanticSearch => 'Semantische Suche';
+
+  @override
+  String get aiEndpoint => 'Endpunkt (Basis-URL)';
+
+  @override
+  String get aiEndpointHint =>
+      'OpenAI-kompatibel, z. B. http://192.168.1.5:8000';
+
+  @override
+  String get aiModel => 'Modell';
+
+  @override
+  String get aiApiKey => 'API-Key';
+
+  @override
+  String get aiApiKeyStored => 'Gespeichert – leer lassen, um ihn zu behalten';
+
+  @override
+  String get aiRemoveKey => 'API-Key entfernen';
+
+  @override
+  String get aiLanguage => 'Sprache (optional, z. B. de)';
+
+  @override
+  String get aiContextTokens => 'Kontextfenster (Tokens)';
+
+  @override
+  String get aiContextTokensInfo =>
+      'Größe des Kontextfensters des Modells. Lange Aufnahmen werden in Teilen aufbereitet, die hineinpassen, ohne dass Text abgeschnitten wird.';
+
+  @override
+  String get aiReasoning => 'Denkaufwand';
+
+  @override
+  String get aiReasoningDefault => 'Standard des Modells';
+
+  @override
+  String get aiReasoningEffort => 'Stufe';
+
+  @override
+  String get aiReasoningToggle => 'Thinking an/aus';
+
+  @override
+  String get aiReasoningEnabled => 'Thinking aktivieren';
+
+  @override
+  String get aiReasoningInfo =>
+      'Nicht jedes Modell unterstützt jede Stufe. Der Verbindungstest prüft die eingegebene Einstellung.';
+
+  @override
+  String get aiSemanticThreshold => 'Mindestähnlichkeit';
+
+  @override
+  String get aiVectorStoreMissing =>
+      'Die Datenbank bietet kein pgvector. Die semantische Suche ist nicht verfügbar.';
+
+  @override
+  String get aiTest => 'Verbindung testen';
+
+  @override
+  String get aiTestInfo =>
+      'Getestet werden die eingegebenen Werte, ohne sie zu speichern.';
+
+  @override
+  String get aiTestSuccess => 'Verbindung erfolgreich';
+
+  @override
+  String aiTestRateLimited(String message) {
+    return 'Erreichbar, aber der Anbieter begrenzt gerade die Anfragen: $message';
+  }
+
+  @override
+  String aiTestFailed(String message) {
+    return 'Verbindung fehlgeschlagen: $message';
+  }
+
+  @override
+  String get aiInvalidUrl =>
+      'Bitte geben Sie eine http- oder https-URL eines Servers ein. localhost und die Dienste von MML sind nicht erlaubt.';
+
+  @override
+  String get aiInvalidLanguage =>
+      'Bitte geben Sie einen Sprachcode aus 2–3 Kleinbuchstaben ein';
+
+  @override
+  String get aiGenres => 'Genres';
+
+  @override
+  String get aiTemplates => 'Vorlagen';
+
+  @override
+  String get aiJobs => 'Aufträge';
+
+  @override
+  String get aiWithoutGenre => 'Ohne Genre';
+
+  @override
+  String get aiTranscribe => 'Transkribieren';
+
+  @override
+  String get aiNoPrompt => 'Nur transkribieren';
+
+  @override
+  String get aiCustomPrompt => 'Eigener Prompt';
+
+  @override
+  String get aiTemplateName => 'Name';
+
+  @override
+  String get aiPrompt => 'Prompt';
+
+  @override
+  String get aiBuiltIn => 'Vorgegeben';
+
+  @override
+  String get aiAddTemplate => 'Vorlage hinzufügen';
+
+  @override
+  String get aiEditTemplate => 'Vorlage bearbeiten';
+
+  @override
+  String get aiShowTemplate => 'Vorlage anzeigen';
+
+  @override
+  String get aiBackfill => 'Bestehende Aufnahmen verarbeiten';
+
+  @override
+  String aiBackfillDone(int count) {
+    return '$count Aufnahmen werden verarbeitet';
+  }
+
+  @override
+  String get aiFailedOnly => 'Nur fehlgeschlagene';
+
+  @override
+  String get aiStepTranscribe => 'Transkription';
+
+  @override
+  String get aiStepPrepare => 'Aufbereitung';
+
+  @override
+  String get aiStepTitle => 'Titel';
+
+  @override
+  String get aiStepEmbed => 'Suchindex';
+
+  @override
+  String get aiJobRunning => 'Läuft';
+
+  @override
+  String get aiJobFailed => 'Fehlgeschlagen';
+
+  @override
+  String get aiJobPending => 'Wartet';
+
+  @override
+  String get aiRetry => 'Erneut versuchen';
+
+  @override
+  String get transcript => 'Transkript';
+
+  @override
+  String get transcriptPrepared => 'Aufbereitet';
+
+  @override
+  String get transcriptRaw => 'Original';
+
+  @override
+  String get transcriptEdited => 'Von einem Admin bearbeitet';
+
+  @override
+  String get transcriptNone =>
+      'Noch kein Transkript vorhanden. Sie können es selbst eingeben oder die Aufnahme verarbeiten lassen.';
+
+  @override
+  String get transcriptReprocess => 'Neu verarbeiten';
+
+  @override
+  String get transcriptReprocessQuestion =>
+      'Transkript neu erstellen? Ihre Änderungen am Transkript werden ersetzt.';
+
+  @override
+  String get transcriptReprocessStarted => 'Die Aufnahme wird neu verarbeitet';
+
+  @override
+  String get aiInvalidContext =>
+      'Bitte geben Sie eine Zahl zwischen 2048 und 2000000 ein';
+
+  @override
+  String get aiInvalidThreshold =>
+      'Bitte geben Sie einen Wert zwischen 0,05 und 0,95 ein';
+
+  @override
+  String get aiRequired => 'Bitte geben Sie einen Text ein';
+
+  @override
+  String get aiSummarize => 'Text zusammenfassen';
+
+  @override
+  String get aiSummarizeInfo =>
+      'Aus: Der ganze Text bleibt erhalten und wird nur gegliedert und korrigiert, z. B. Liedtexte und Gedichte. Es wird geprüft, dass nichts fehlt oder doppelt ist. An: Der Text wird verdichtet, z. B. eine Rede zu Zusammenfassung, rotem Faden und Zitaten; lange Aufnahmen ergeben eine gemeinsame Zusammenfassung.';
+
+  @override
+  String get aiNotTranscribed => 'Nicht transkribiert';
+
+  @override
+  String aiAttempts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Fehlversuche',
+      one: '1 Fehlversuch',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiDeleteTemplatesQuestion =>
+      'Die ausgewählten Vorlagen löschen? Genres mit diesen Vorlagen werden danach nur transkribiert.';
+
+  @override
+  String get transcriptExportPdf => 'Als PDF exportieren';
+
+  @override
+  String get transcriptExported => 'Transkript gespeichert';
+
+  @override
+  String get aiCancelJob => 'Auftrag abbrechen';
+
+  @override
+  String get transcribe => 'Transkribieren';
+
+  @override
+  String transcribeQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Die $count ausgewählten Aufnahmen transkribieren und aufbereiten? Vorhandene Transkripte werden ersetzt, außer sie wurden von einem Admin bearbeitet.',
+      one:
+          'Die ausgewählte Aufnahme transkribieren und aufbereiten? Ein vorhandenes Transkript wird ersetzt, außer es wurde von einem Admin bearbeitet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transcribeStarted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Aufnahmen werden transkribiert',
+      one: '1 Aufnahme wird transkribiert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get similarRecords => 'Ähnliche Aufnahmen';
+
+  @override
+  String get noSimilarRecords => 'Keine ähnlichen Aufnahmen gefunden';
+
+  @override
+  String get aiParallelProcessing => 'Transkription und Aufbereitung parallel';
+
+  @override
+  String get aiParallelProcessingInfo =>
+      'Transkribiert eine Aufnahme, während eine andere aufbereitet wird. Nur einschalten, wenn Transkription und Chat-Modell nicht dieselbe GPU nutzen, z. B. bei getrennten Servern oder einem Cloud-Anbieter. Sonst bremsen sie sich gegenseitig.';
+
+  @override
+  String get aiStagedProcessing => 'Nach Stufen verarbeiten';
+
+  @override
+  String get aiStagedProcessingInfo =>
+      'Transkribiert erst alle wartenden Aufnahmen, bereitet sie dann auf, erzeugt danach Titel und Suchindex. Sinnvoll, wenn ein lokaler Server die Modelle nicht gleichzeitig im Speicher halten kann und sonst bei jeder Aufnahme neu laden müsste. Die ersten Ergebnisse kommen dafür später.';
 }

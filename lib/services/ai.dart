@@ -1,0 +1,246 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/models/ai/ai_genre_setting.dart';
+import 'package:mml_admin/models/ai/ai_job.dart';
+import 'package:mml_admin/models/ai/ai_prompt_template.dart';
+import 'package:mml_admin/models/ai/ai_settings.dart';
+import 'package:mml_admin/models/ai/ai_status.dart';
+import 'package:mml_admin/models/ai/transcript.dart';
+import 'package:mml_admin/models/record.dart';
+import 'package:mml_admin/services/api.dart';
+
+/// Service that changes the AI processing of the server: settings, prompts,
+/// jobs and transcripts.
+class AiService {
+  /// Number of jobs loaded at once.
+  static const int jobPageSize = 100;
+
+  static final AiService _instance = AiService._(
+    ApiService.getInstance().request,
+  );
+
+  final Future<Response<dynamic>> Function(
+    String path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+  })
+  _request;
+
+  /// Last loaded state of the AI features, null as long as it is not loaded
+  /// or if the server does not support them.
+  final ValueNotifier<AiStatus?> status = ValueNotifier(null);
+
+  AiService._(this._request);
+
+  /// Creates a service, which sends its requests with [request].
+  @visibleForTesting
+  AiService.test(this._request);
+
+  /// Returns the singleton instance of the [AiService].
+  static AiService getInstance() {
+    return _instance;
+  }
+
+  /// Loads the state of the AI features. Servers without AI features answer
+  /// with 404, then the state is null.
+  Future<void> refresh() async {
+    try {
+      var response = await _request(
+        '/media/ai/status',
+        options: Options(method: 'GET'),
+      );
+      status.value = AiStatus.fromJson(response.data);
+    } on DioException catch (e) {
+      if (e.response?.statusCode == HttpStatus.notFound) {
+        status.value = null;
+      }
+    } catch (_) {
+      // Other errors are shown by the api service, the last state is kept.
+    }
+  }
+
+  /// Loads the settings without API keys.
+  Future<AiSettings> settings() async {
+    var response = await _request(
+      '/media/ai/settings',
+      options: Options(method: 'GET'),
+    );
+    return AiSettings.fromJson(response.data);
+  }
+
+  /// Saves the [settings] and reloads the state.
+  Future<void> saveSettings(AiSettings settings) async {
+    await _request(
+      '/media/ai/settings',
+      data: settings.toJson(),
+      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+    );
+    await refresh();
+  }
+
+  /// Tests the [settings] of the [api] (transcription, chat or embedding)
+  /// without saving them. Returns whether the API answered, otherwise the
+  /// error and the status code of the answer, e.g. 429 if the provider limits
+  /// the requests.
+  Future<({bool success, String message, int? statusCode})> test(
+    String api,
+    AiSettings settings,
+  ) async {
+    var response = await _request(
+      '/media/ai/test/$api',
+      data: settings.toJson(),
+      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+    );
+    return (
+      success: response.data['success'] == true,
+      message: response.data['message'] as String? ?? '',
+      statusCode: response.data['statusCode'] as int?,
+    );
+  }
+
+  /// Loads the built-in and the admin defined prompt templates.
+  Future<List<AiPromptTemplate>> templates() async {
+    var response = await _request(
+      '/media/ai/templates',
+      options: Options(method: 'GET'),
+    );
+    return [for (var item in response.data) AiPromptTemplate.fromJson(item)];
+  }
+
+  /// Creates or changes the [template].
+  Future<void> saveTemplate(AiPromptTemplate template) async {
+    await _request(
+      '/media/ai/templates',
+      data: template.toJson(),
+      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+    );
+  }
+
+  /// Removes the template with the [templateId].
+  Future<void> deleteTemplate(String templateId) async {
+    await _request(
+      '/media/ai/templates/$templateId',
+      options: Options(method: 'DELETE'),
+    );
+  }
+
+  /// Loads the settings of all genres. The first entry is the setting of the
+  /// records without genre.
+  Future<List<AiGenreSetting>> genres() async {
+    var response = await _request(
+      '/media/ai/genres',
+      options: Options(method: 'GET'),
+    );
+    return [for (var item in response.data) AiGenreSetting.fromJson(item)];
+  }
+
+  /// Saves the [setting] of one genre.
+  Future<void> saveGenre(AiGenreSetting setting) async {
+    await _request(
+      '/media/ai/genres',
+      data: setting.toJson(),
+      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+    );
+  }
+
+  /// Loads [take] pending or failed jobs, oldest first, starting at [offset]
+  /// and their total count. Only failed jobs are loaded if [failedOnly] is
+  /// set and only jobs of records whose title contains the [filter].
+  Future<(List<AiJob>, int)> jobs({
+    bool failedOnly = false,
+    String? filter,
+    int offset = 0,
+    int take = jobPageSize,
+  }) async {
+    var response = await _request(
+      '/media/ai/jobs',
+      data: {
+        'failedOnly': failedOnly,
+        if (filter?.trim().isNotEmpty ?? false) 'filter': filter!.trim(),
+        'skip': offset,
+        'take': take.clamp(1, jobPageSize),
+      },
+      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+    );
+    return (
+      [for (var item in response.data['items']) AiJob.fromJson(item)],
+      response.data['totalCount'] as int,
+    );
+  }
+
+  /// Makes the failed job of the record with the [recordId] due again.
+  Future<void> retry(String recordId) async {
+    await _request(
+      '/media/ai/jobs/$recordId/retry',
+      options: Options(method: 'POST'),
+    );
+  }
+
+  /// Cancels the job of the record with the [recordId]. A running job is
+  /// stopped.
+  Future<void> cancel(String recordId) async {
+    await _request(
+      '/media/ai/jobs/$recordId',
+      options: Options(method: 'DELETE'),
+    );
+  }
+
+  /// Creates jobs for all records of transcribed genres without transcript.
+  /// Returns the number of created jobs.
+  Future<int> backfill() async {
+    var response = await _request(
+      '/media/ai/backfill',
+      options: Options(method: 'POST'),
+    );
+    return response.data as int;
+  }
+
+  /// Processes the records with the [recordIds] again. Transcripts changed by
+  /// an admin are only replaced if [force] is set.
+  Future<void> reprocess(List<String> recordIds, {bool force = false}) async {
+    await _request(
+      '/media/ai/reprocess',
+      data: {'recordIds': recordIds, 'force': force},
+      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+    );
+  }
+
+  /// Loads the records similar to the record with the [recordId]: versions
+  /// with the same title first, then records with similar transcripts.
+  Future<List<Record>> similar(String recordId) async {
+    var response = await _request(
+      '/media/record/$recordId/similar',
+      options: Options(method: 'GET'),
+    );
+    return [for (var item in response.data['items']) Record.fromJson(item)];
+  }
+
+  /// Loads the transcript of the record with the [recordId] or null if the
+  /// record has none.
+  Future<Transcript?> transcript(String recordId) async {
+    try {
+      var response = await _request(
+        '/media/record/$recordId/transcript',
+        options: Options(method: 'GET'),
+      );
+      return Transcript.fromJson(response.data);
+    } on DioException catch (e) {
+      if (e.response?.statusCode == HttpStatus.notFound) {
+        return null;
+      }
+      rethrow;
+    }
+  }
+
+  /// Saves the [transcript] of the record with the [recordId].
+  Future<void> saveTranscript(String recordId, Transcript transcript) async {
+    await _request(
+      '/media/record/$recordId/transcript',
+      data: transcript.toJson(),
+      options: Options(method: 'PUT', contentType: Headers.jsonContentType),
+    );
+  }
+}

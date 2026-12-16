@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/progress_indicator.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/statistics/statistics_status.dart';
+import 'package:mml_admin/services/ai.dart';
 import 'package:mml_admin/services/client_status.dart';
 import 'package:mml_admin/services/federation_events.dart';
 import 'package:mml_admin/services/messenger.dart';
@@ -12,6 +13,7 @@ import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/services/statistics.dart';
 import 'package:mml_admin/services/storage.dart';
 import 'package:mml_admin/services/user.dart';
+import 'package:mml_admin/view_models/ai/ai.dart';
 import 'package:mml_admin/view_models/statistics/statistics.dart';
 import 'package:mml_admin/view_models/sync/overview.dart';
 
@@ -68,6 +70,8 @@ class MainViewModel extends ChangeNotifier {
       ClientStatusService.getInstance().connect();
       StatisticsService.getInstance().status.addListener(_onStatisticsChanged);
       StatisticsService.getInstance().refresh();
+      AiService.getInstance().status.addListener(_onAiChanged);
+      AiService.getInstance().refresh();
     }
     return Future<bool>.microtask(() async {
       return true;
@@ -81,6 +85,7 @@ class MainViewModel extends ChangeNotifier {
     StorageService.getInstance().stop();
     ClientStatusService.getInstance().close();
     StatisticsService.getInstance().status.removeListener(_onStatisticsChanged);
+    AiService.getInstance().status.removeListener(_onAiChanged);
     syncUpdateAvailable.dispose();
     super.dispose();
   }
@@ -109,12 +114,17 @@ class MainViewModel extends ChangeNotifier {
   StatisticsStatus? get statistics =>
       StatisticsService.getInstance().status.value;
 
+  /// Whether the AI page is shown, which it is only while the AI processing
+  /// is enabled.
+  bool get isAiShown => AiService.getInstance().status.value?.enabled ?? false;
+
   /// Routes of the navigation. The statistics are left out, if the server does
-  /// not support them.
+  /// not support them, the AI page, if the AI processing is not enabled.
   List<String> get routes => [
     for (var route in _routerService.nestedRoutes.keys)
-      if (route != StatisticsViewModel.route ||
-          StatisticsService.getInstance().status.value != null)
+      if ((route != StatisticsViewModel.route ||
+              StatisticsService.getInstance().status.value != null) &&
+          (route != AiViewModel.route || isAiShown))
         route,
   ];
 
@@ -139,6 +149,18 @@ class MainViewModel extends ChangeNotifier {
     var status = StatisticsService.getInstance().status.value;
     if (_selectedRoute == StatisticsViewModel.route &&
         (status == null || !status.enabled)) {
+      selectedIndex = 0;
+      loadPage();
+      return;
+    }
+
+    notifyListeners();
+  }
+
+  /// Leaves the AI page, when the AI processing is disabled, and updates the
+  /// navigation. The selected page is kept, although its index changes.
+  void _onAiChanged() {
+    if (_selectedRoute == AiViewModel.route && !isAiShown) {
       selectedIndex = 0;
       loadPage();
       return;

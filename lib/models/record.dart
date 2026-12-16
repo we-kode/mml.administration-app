@@ -75,6 +75,11 @@ class Record extends ModelBase {
   /// Indicates whether the record is locked for some operations on records..
   bool? locked;
 
+  /// Whether the record has a transcript. Servers without AI processing do
+  /// not send it.
+  @JsonKey(includeToJson: false)
+  bool hasTranscript;
+
   /// List of groups the client is assigned to.
   List<Group> groups = [];
 
@@ -97,6 +102,7 @@ class Record extends ModelBase {
     super.isDeletable,
     List<Group>? groups,
     this.syncState = RecordSyncState.none,
+    this.hasTranscript = false,
   }) {
     this.groups = groups ?? [];
   }

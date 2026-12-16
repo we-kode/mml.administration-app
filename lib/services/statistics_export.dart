@@ -147,7 +147,7 @@ class StatisticsExport {
   /// theme.
   Future<Uint8List> pdf(StatisticsReport report, ColorScheme colors) async {
     var l = _locales;
-    var font = await _loadFont();
+    var font = await loadFont();
     PdfColor color(Color c) => PdfColor.fromInt(c.toARGB32());
     var document = pw.Document(
       theme: font == null
@@ -438,7 +438,8 @@ class StatisticsExport {
     ];
   }
 
-  static Future<pw.Font?> _loadFont() async {
+  /// Loads the first available font of the [fontCandidates] or returns null.
+  static Future<pw.Font?> loadFont() async {
     for (var path in fontCandidates) {
       var file = File(path);
       if (await file.exists()) {

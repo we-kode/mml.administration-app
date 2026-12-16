@@ -41,13 +41,21 @@ class LazyListLoader {
   /// Indicates whether the list is loaded from the beginning.
   bool get isLoading => _isLoading;
 
-  /// Reloads the list from the beginning and drops all pending loads.
-  void reload() {
+  /// Reloads the list from the beginning and drops all pending loads. A
+  /// [quiet] reload keeps the loaded items until the new ones are loaded.
+  void reload({bool quiet = false}) {
     final generation = ++_generation;
     _busy = false;
     _wanted = null;
-    onChanged(() => _isLoading = true);
-    load(0, _initialTake).catchError((_) => ModelList([], 0, 0)).then((value) {
+    final previous = quiet ? _items : null;
+    if (previous == null) {
+      onChanged(() => _isLoading = true);
+    }
+
+    load(
+      0,
+      _initialTake,
+    ).catchError((_) => previous ?? ModelList([], 0, 0)).then((value) {
       if (generation != _generation) {
         return;
       }

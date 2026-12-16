@@ -7,8 +7,12 @@ import 'package:mml_admin/components/vertical_spacer.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/federation/sync_direction.dart';
 import 'package:mml_admin/models/federation/transfer_progress.dart';
+import 'package:mml_admin/models/ai/ai_status.dart';
 import 'package:mml_admin/models/group.dart';
+import 'package:mml_admin/services/ai.dart';
 import 'package:mml_admin/view_models/records/edit.dart';
+import 'package:mml_admin/views/records/similar_records_dialog.dart';
+import 'package:mml_admin/views/records/transcript_dialog.dart';
 import 'package:provider/provider.dart';
 
 /// Edit screen of the record of the music lib.
@@ -366,6 +370,47 @@ class RecordEditDialog extends StatelessWidget {
     var locales = AppLocalizations.of(context)!;
 
     return [
+      ValueListenableBuilder<AiStatus?>(
+        valueListenable: AiService.getInstance().status,
+        builder: (context, status, _) => status == null
+            ? const SizedBox.shrink()
+            : Consumer<RecordEditViewModel>(
+                builder: (context, value, child) => TextButton.icon(
+                  onPressed: value.loadedSuccessfully
+                      ? () => showDialog(
+                          context: context,
+                          barrierDismissible: false,
+                          builder: (context) => TranscriptDialog(
+                            recordId: recordId!,
+                            title: value.record.title ?? '',
+                          ),
+                        )
+                      : null,
+                  icon: const Icon(Symbols.subject),
+                  label: Text(locales.transcript),
+                ),
+              ),
+      ),
+      ValueListenableBuilder<AiStatus?>(
+        valueListenable: AiService.getInstance().status,
+        builder: (context, status, _) => status == null
+            ? const SizedBox.shrink()
+            : Consumer<RecordEditViewModel>(
+                builder: (context, value, child) => TextButton.icon(
+                  onPressed: value.loadedSuccessfully
+                      ? () => showDialog(
+                          context: context,
+                          builder: (context) => SimilarRecordsDialog(
+                            recordId: recordId!,
+                            title: value.record.title ?? '',
+                          ),
+                        )
+                      : null,
+                  icon: const Icon(Symbols.library_music),
+                  label: Text(locales.similarRecords),
+                ),
+              ),
+      ),
       Consumer<RecordEditViewModel>(
         builder: (context, value, child) {
           return TextButton(
