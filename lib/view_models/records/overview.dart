@@ -11,6 +11,9 @@ import 'package:mml_admin/models/navigation_state.dart';
 import 'package:mml_admin/models/record.dart';
 import 'package:mml_admin/models/record_folder.dart';
 import 'package:mml_admin/models/subfilter.dart';
+import 'package:mml_admin/services/ai.dart';
+import 'package:mml_admin/services/messenger.dart';
+import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/services/record.dart';
 import 'package:mml_admin/services/router.dart';
@@ -223,6 +226,46 @@ class RecordsViewModel extends ChangeNotifier {
       folders: items.whereType<RecordFolder>().toList(),
     );
     return false;
+  }
+
+  /// Transcribes and prepares the selected records again after the admin
+  /// confirmed it. Transcripts changed by an admin are kept. Returns whether
+  /// the records were scheduled, so the selection ends.
+  Future<bool> transcribe(List items, BuildContext context) async {
+    var locales = AppLocalizations.of(context)!;
+    var ids = items.whereType<Record>().map((e) => e.recordId!).toList();
+    if (ids.isEmpty ||
+        !(await showDialog<bool>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: Text(locales.transcribe),
+                content: Text(locales.transcribeQuestion(ids.length)),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context, false),
+                    child: Text(locales.cancel),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(context, true),
+                    child: Text(locales.transcribe),
+                  ),
+                ],
+              ),
+            ) ??
+            false)) {
+      return false;
+    }
+
+    try {
+      await AiService.getInstance().reprocess(ids);
+      MessengerService.getInstance().showMessage(
+        locales.transcribeStarted(ids.length),
+      );
+      return true;
+    } catch (_) {
+      // Errors are shown by the api service.
+      return false;
+    }
   }
 
   /// Creates a share link for the selected [items] and shows it. Returns false,

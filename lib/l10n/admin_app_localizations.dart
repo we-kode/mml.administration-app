@@ -3899,6 +3899,516 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Löschungen und aktive Geräte pro Tag werden ab jetzt gezählt.'**
   String get clientsCountedSinceUnknown;
+
+  /// No description provided for @aiNavigation.
+  ///
+  /// In de, this message translates to:
+  /// **'KI'**
+  String get aiNavigation;
+
+  /// No description provided for @aiProcessing.
+  ///
+  /// In de, this message translates to:
+  /// **'KI-Aufbereitung'**
+  String get aiProcessing;
+
+  /// No description provided for @aiEnabled.
+  ///
+  /// In de, this message translates to:
+  /// **'KI-Aufbereitung aktivieren'**
+  String get aiEnabled;
+
+  /// No description provided for @aiEnabledInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufnahmen der eingestellten Genres werden nach dem Hochladen im Hintergrund transkribiert und aufbereitet. Audio und Text werden dazu an die eingestellten Endpunkte gesendet.'**
+  String get aiEnabledInfo;
+
+  /// No description provided for @aiTitleGeneration.
+  ///
+  /// In de, this message translates to:
+  /// **'Titel generieren'**
+  String get aiTitleGeneration;
+
+  /// No description provided for @aiTitleGenerationInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Erzeugt aus dem Inhalt einen Titel mit höchstens 7 Wörtern, wenn die Datei keinen Titel hat und sonst der Dateiname verwendet würde.'**
+  String get aiTitleGenerationInfo;
+
+  /// No description provided for @aiTranscription.
+  ///
+  /// In de, this message translates to:
+  /// **'Transkription'**
+  String get aiTranscription;
+
+  /// No description provided for @aiPreparation.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufbereitung'**
+  String get aiPreparation;
+
+  /// No description provided for @aiSemanticSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Semantische Suche'**
+  String get aiSemanticSearch;
+
+  /// No description provided for @aiEndpoint.
+  ///
+  /// In de, this message translates to:
+  /// **'Endpunkt (Basis-URL)'**
+  String get aiEndpoint;
+
+  /// No description provided for @aiEndpointHint.
+  ///
+  /// In de, this message translates to:
+  /// **'OpenAI-kompatibel, z. B. http://192.168.1.5:8000'**
+  String get aiEndpointHint;
+
+  /// No description provided for @aiModel.
+  ///
+  /// In de, this message translates to:
+  /// **'Modell'**
+  String get aiModel;
+
+  /// No description provided for @aiApiKey.
+  ///
+  /// In de, this message translates to:
+  /// **'API-Key'**
+  String get aiApiKey;
+
+  /// No description provided for @aiApiKeyStored.
+  ///
+  /// In de, this message translates to:
+  /// **'Gespeichert – leer lassen, um ihn zu behalten'**
+  String get aiApiKeyStored;
+
+  /// No description provided for @aiRemoveKey.
+  ///
+  /// In de, this message translates to:
+  /// **'API-Key entfernen'**
+  String get aiRemoveKey;
+
+  /// No description provided for @aiLanguage.
+  ///
+  /// In de, this message translates to:
+  /// **'Sprache (optional, z. B. de)'**
+  String get aiLanguage;
+
+  /// No description provided for @aiContextTokens.
+  ///
+  /// In de, this message translates to:
+  /// **'Kontextfenster (Tokens)'**
+  String get aiContextTokens;
+
+  /// No description provided for @aiContextTokensInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Größe des Kontextfensters des Modells. Lange Aufnahmen werden in Teilen aufbereitet, die hineinpassen, ohne dass Text abgeschnitten wird.'**
+  String get aiContextTokensInfo;
+
+  /// No description provided for @aiReasoning.
+  ///
+  /// In de, this message translates to:
+  /// **'Denkaufwand'**
+  String get aiReasoning;
+
+  /// No description provided for @aiReasoningDefault.
+  ///
+  /// In de, this message translates to:
+  /// **'Standard des Modells'**
+  String get aiReasoningDefault;
+
+  /// No description provided for @aiReasoningEffort.
+  ///
+  /// In de, this message translates to:
+  /// **'Stufe'**
+  String get aiReasoningEffort;
+
+  /// No description provided for @aiReasoningToggle.
+  ///
+  /// In de, this message translates to:
+  /// **'Thinking an/aus'**
+  String get aiReasoningToggle;
+
+  /// No description provided for @aiReasoningEnabled.
+  ///
+  /// In de, this message translates to:
+  /// **'Thinking aktivieren'**
+  String get aiReasoningEnabled;
+
+  /// No description provided for @aiReasoningInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht jedes Modell unterstützt jede Stufe. Der Verbindungstest prüft die eingegebene Einstellung.'**
+  String get aiReasoningInfo;
+
+  /// No description provided for @aiSemanticThreshold.
+  ///
+  /// In de, this message translates to:
+  /// **'Mindestähnlichkeit'**
+  String get aiSemanticThreshold;
+
+  /// No description provided for @aiVectorStoreMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datenbank bietet kein pgvector. Die semantische Suche ist nicht verfügbar.'**
+  String get aiVectorStoreMissing;
+
+  /// No description provided for @aiTest.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbindung testen'**
+  String get aiTest;
+
+  /// No description provided for @aiTestInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Getestet werden die eingegebenen Werte, ohne sie zu speichern.'**
+  String get aiTestInfo;
+
+  /// No description provided for @aiTestSuccess.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbindung erfolgreich'**
+  String get aiTestSuccess;
+
+  /// No description provided for @aiTestRateLimited.
+  ///
+  /// In de, this message translates to:
+  /// **'Erreichbar, aber der Anbieter begrenzt gerade die Anfragen: {message}'**
+  String aiTestRateLimited(String message);
+
+  /// No description provided for @aiTestFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbindung fehlgeschlagen: {message}'**
+  String aiTestFailed(String message);
+
+  /// No description provided for @aiInvalidUrl.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte geben Sie eine http- oder https-URL eines Servers ein. localhost und die Dienste von MML sind nicht erlaubt.'**
+  String get aiInvalidUrl;
+
+  /// No description provided for @aiInvalidLanguage.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte geben Sie einen Sprachcode aus 2–3 Kleinbuchstaben ein'**
+  String get aiInvalidLanguage;
+
+  /// No description provided for @aiGenres.
+  ///
+  /// In de, this message translates to:
+  /// **'Genres'**
+  String get aiGenres;
+
+  /// No description provided for @aiTemplates.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorlagen'**
+  String get aiTemplates;
+
+  /// No description provided for @aiJobs.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufträge'**
+  String get aiJobs;
+
+  /// No description provided for @aiWithoutGenre.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Genre'**
+  String get aiWithoutGenre;
+
+  /// No description provided for @aiTranscribe.
+  ///
+  /// In de, this message translates to:
+  /// **'Transkribieren'**
+  String get aiTranscribe;
+
+  /// No description provided for @aiNoPrompt.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur transkribieren'**
+  String get aiNoPrompt;
+
+  /// No description provided for @aiCustomPrompt.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigener Prompt'**
+  String get aiCustomPrompt;
+
+  /// No description provided for @aiTemplateName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get aiTemplateName;
+
+  /// No description provided for @aiPrompt.
+  ///
+  /// In de, this message translates to:
+  /// **'Prompt'**
+  String get aiPrompt;
+
+  /// No description provided for @aiBuiltIn.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorgegeben'**
+  String get aiBuiltIn;
+
+  /// No description provided for @aiAddTemplate.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorlage hinzufügen'**
+  String get aiAddTemplate;
+
+  /// No description provided for @aiEditTemplate.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorlage bearbeiten'**
+  String get aiEditTemplate;
+
+  /// No description provided for @aiShowTemplate.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorlage anzeigen'**
+  String get aiShowTemplate;
+
+  /// No description provided for @aiBackfill.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestehende Aufnahmen verarbeiten'**
+  String get aiBackfill;
+
+  /// No description provided for @aiBackfillDone.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Aufnahmen werden verarbeitet'**
+  String aiBackfillDone(int count);
+
+  /// No description provided for @aiFailedOnly.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur fehlgeschlagene'**
+  String get aiFailedOnly;
+
+  /// No description provided for @aiStepTranscribe.
+  ///
+  /// In de, this message translates to:
+  /// **'Transkription'**
+  String get aiStepTranscribe;
+
+  /// No description provided for @aiStepPrepare.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufbereitung'**
+  String get aiStepPrepare;
+
+  /// No description provided for @aiStepTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Titel'**
+  String get aiStepTitle;
+
+  /// No description provided for @aiStepEmbed.
+  ///
+  /// In de, this message translates to:
+  /// **'Suchindex'**
+  String get aiStepEmbed;
+
+  /// No description provided for @aiJobRunning.
+  ///
+  /// In de, this message translates to:
+  /// **'Läuft'**
+  String get aiJobRunning;
+
+  /// No description provided for @aiJobFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Fehlgeschlagen'**
+  String get aiJobFailed;
+
+  /// No description provided for @aiJobPending.
+  ///
+  /// In de, this message translates to:
+  /// **'Wartet'**
+  String get aiJobPending;
+
+  /// No description provided for @aiRetry.
+  ///
+  /// In de, this message translates to:
+  /// **'Erneut versuchen'**
+  String get aiRetry;
+
+  /// No description provided for @transcript.
+  ///
+  /// In de, this message translates to:
+  /// **'Transkript'**
+  String get transcript;
+
+  /// No description provided for @transcriptPrepared.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufbereitet'**
+  String get transcriptPrepared;
+
+  /// No description provided for @transcriptRaw.
+  ///
+  /// In de, this message translates to:
+  /// **'Original'**
+  String get transcriptRaw;
+
+  /// No description provided for @transcriptEdited.
+  ///
+  /// In de, this message translates to:
+  /// **'Von einem Admin bearbeitet'**
+  String get transcriptEdited;
+
+  /// No description provided for @transcriptNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch kein Transkript vorhanden. Sie können es selbst eingeben oder die Aufnahme verarbeiten lassen.'**
+  String get transcriptNone;
+
+  /// No description provided for @transcriptReprocess.
+  ///
+  /// In de, this message translates to:
+  /// **'Neu verarbeiten'**
+  String get transcriptReprocess;
+
+  /// No description provided for @transcriptReprocessQuestion.
+  ///
+  /// In de, this message translates to:
+  /// **'Transkript neu erstellen? Ihre Änderungen am Transkript werden ersetzt.'**
+  String get transcriptReprocessQuestion;
+
+  /// No description provided for @transcriptReprocessStarted.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Aufnahme wird neu verarbeitet'**
+  String get transcriptReprocessStarted;
+
+  /// No description provided for @aiInvalidContext.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte geben Sie eine Zahl zwischen 2048 und 2000000 ein'**
+  String get aiInvalidContext;
+
+  /// No description provided for @aiInvalidThreshold.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte geben Sie einen Wert zwischen 0,05 und 0,95 ein'**
+  String get aiInvalidThreshold;
+
+  /// No description provided for @aiRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte geben Sie einen Text ein'**
+  String get aiRequired;
+
+  /// No description provided for @aiSummarize.
+  ///
+  /// In de, this message translates to:
+  /// **'Text zusammenfassen'**
+  String get aiSummarize;
+
+  /// No description provided for @aiSummarizeInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus: Der ganze Text bleibt erhalten und wird nur gegliedert und korrigiert, z. B. Liedtexte und Gedichte. Es wird geprüft, dass nichts fehlt oder doppelt ist. An: Der Text wird verdichtet, z. B. eine Rede zu Zusammenfassung, rotem Faden und Zitaten; lange Aufnahmen ergeben eine gemeinsame Zusammenfassung.'**
+  String get aiSummarizeInfo;
+
+  /// No description provided for @aiNotTranscribed.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht transkribiert'**
+  String get aiNotTranscribed;
+
+  /// No description provided for @aiAttempts.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Fehlversuch} other{{count} Fehlversuche}}'**
+  String aiAttempts(int count);
+
+  /// No description provided for @aiDeleteTemplatesQuestion.
+  ///
+  /// In de, this message translates to:
+  /// **'Die ausgewählten Vorlagen löschen? Genres mit diesen Vorlagen werden danach nur transkribiert.'**
+  String get aiDeleteTemplatesQuestion;
+
+  /// No description provided for @transcriptExportPdf.
+  ///
+  /// In de, this message translates to:
+  /// **'Als PDF exportieren'**
+  String get transcriptExportPdf;
+
+  /// No description provided for @transcriptExported.
+  ///
+  /// In de, this message translates to:
+  /// **'Transkript gespeichert'**
+  String get transcriptExported;
+
+  /// No description provided for @aiCancelJob.
+  ///
+  /// In de, this message translates to:
+  /// **'Auftrag abbrechen'**
+  String get aiCancelJob;
+
+  /// No description provided for @transcribe.
+  ///
+  /// In de, this message translates to:
+  /// **'Transkribieren'**
+  String get transcribe;
+
+  /// No description provided for @transcribeQuestion.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Die ausgewählte Aufnahme transkribieren und aufbereiten? Ein vorhandenes Transkript wird ersetzt, außer es wurde von einem Admin bearbeitet.} other{Die {count} ausgewählten Aufnahmen transkribieren und aufbereiten? Vorhandene Transkripte werden ersetzt, außer sie wurden von einem Admin bearbeitet.}}'**
+  String transcribeQuestion(int count);
+
+  /// No description provided for @transcribeStarted.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Aufnahme wird transkribiert} other{{count} Aufnahmen werden transkribiert}}'**
+  String transcribeStarted(int count);
+
+  /// No description provided for @similarRecords.
+  ///
+  /// In de, this message translates to:
+  /// **'Ähnliche Aufnahmen'**
+  String get similarRecords;
+
+  /// No description provided for @noSimilarRecords.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine ähnlichen Aufnahmen gefunden'**
+  String get noSimilarRecords;
+
+  /// No description provided for @aiParallelProcessing.
+  ///
+  /// In de, this message translates to:
+  /// **'Transkription und Aufbereitung parallel'**
+  String get aiParallelProcessing;
+
+  /// No description provided for @aiParallelProcessingInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Transkribiert eine Aufnahme, während eine andere aufbereitet wird. Nur einschalten, wenn Transkription und Chat-Modell nicht dieselbe GPU nutzen, z. B. bei getrennten Servern oder einem Cloud-Anbieter. Sonst bremsen sie sich gegenseitig.'**
+  String get aiParallelProcessingInfo;
+
+  /// No description provided for @aiStagedProcessing.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach Stufen verarbeiten'**
+  String get aiStagedProcessing;
+
+  /// No description provided for @aiStagedProcessingInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Transkribiert erst alle wartenden Aufnahmen, bereitet sie dann auf, erzeugt danach Titel und Suchindex. Sinnvoll, wenn ein lokaler Server die Modelle nicht gleichzeitig im Speicher halten kann und sonst bei jeder Aufnahme neu laden müsste. Die ersten Ergebnisse kommen dafür später.'**
+  String get aiStagedProcessingInfo;
 }
 
 class _AppLocalizationsDelegate

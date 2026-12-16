@@ -6,9 +6,11 @@ import 'package:mml_admin/extensions/app_language.dart';
 import 'package:mml_admin/extensions/color_palette.dart';
 import 'package:mml_admin/extensions/theme_mode.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/models/ai/ai_status.dart';
 import 'package:mml_admin/models/statistics/statistics_status.dart';
 import 'package:mml_admin/models/storage_status.dart';
 import 'package:mml_admin/models/storage_usage.dart';
+import 'package:mml_admin/services/ai.dart';
 import 'package:mml_admin/services/federation.dart';
 import 'package:mml_admin/services/statistics.dart';
 import 'package:mml_admin/services/storage.dart';
@@ -17,6 +19,7 @@ import 'package:mml_admin/types/color_palette.dart';
 import 'package:mml_admin/view_models/settings/settings.dart';
 import 'package:mml_admin/views/settings/licenses.dart';
 import 'package:mml_admin/views/settings/sessions.dart';
+import 'package:mml_admin/views/settings/settings_ai.dart';
 import 'package:mml_admin/views/settings/settings_compression.dart';
 import 'package:mml_admin/views/settings/settings_connection.dart';
 import 'package:mml_admin/views/settings/settings_genre_bitrate.dart';
@@ -288,6 +291,12 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     const Divider(),
                   ],
+                  ValueListenableBuilder<AiStatus?>(
+                    valueListenable: AiService.getInstance().status,
+                    builder: (context, status, _) => status == null
+                        ? const SizedBox.shrink()
+                        : _aiSection(context, vm),
+                  ),
                   ValueListenableBuilder<StatisticsStatus?>(
                     valueListenable: StatisticsService.getInstance().status,
                     builder: (context, status, _) => status == null
@@ -383,6 +392,33 @@ class SettingsScreen extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+
+  Widget _aiSection(BuildContext context, SettingsViewModel vm) {
+    return Column(
+      children: [
+        verticalSpacer,
+        ListTile(
+          dense: true,
+          visualDensity: const VisualDensity(vertical: -4),
+          title: Text(
+            vm.locales.aiNavigation,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Symbols.auto_awesome),
+          title: Text(vm.locales.aiProcessing),
+          subtitle: Text(vm.locales.aiEnabledInfo),
+          onTap: () => showDialog(
+            barrierDismissible: false,
+            context: context,
+            builder: (BuildContext context) => const SettingsAiScreen(),
+          ),
+        ),
+        const Divider(),
+      ],
     );
   }
 

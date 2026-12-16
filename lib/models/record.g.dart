@@ -26,6 +26,7 @@ Record _$RecordFromJson(Map<String, dynamic> json) => Record(
       ?.map((e) => Group.fromJson(e as Map<String, dynamic>))
       .toList(),
   syncState: (json['syncState'] as num?)?.toInt() ?? RecordSyncState.none,
+  hasTranscript: json['hasTranscript'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$RecordToJson(Record instance) => <String, dynamic>{

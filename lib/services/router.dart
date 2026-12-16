@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/view_models/ai/ai.dart';
+import 'package:mml_admin/views/ai/ai.dart';
 import 'package:mml_admin/view_models/announcements/overview.dart';
 import 'package:mml_admin/view_models/change_password.dart';
 import 'package:mml_admin/view_models/clients/overview.dart';
@@ -95,6 +97,10 @@ class RouterService {
       AnnouncementsViewModel.route: PageRouteBuilder(
         pageBuilder: (context, animation1, animation2) =>
             const AnnouncementsScreen(),
+        transitionDuration: const Duration(seconds: 0),
+      ),
+      AiViewModel.route: PageRouteBuilder(
+        pageBuilder: (context, animation1, animation2) => const AiScreen(),
         transitionDuration: const Duration(seconds: 0),
       ),
       StatisticsViewModel.route: PageRouteBuilder(

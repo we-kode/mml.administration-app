@@ -2218,4 +2218,306 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get clientsCountedSinceUnknown =>
       'Deletions and active devices per day are counted from now on.';
+
+  @override
+  String get aiNavigation => 'AI';
+
+  @override
+  String get aiProcessing => 'AI processing';
+
+  @override
+  String get aiEnabled => 'Enable AI processing';
+
+  @override
+  String get aiEnabledInfo =>
+      'Records of the configured genres are transcribed and prepared in the background after the upload. Audio and text are sent to the configured endpoints.';
+
+  @override
+  String get aiTitleGeneration => 'Generate titles';
+
+  @override
+  String get aiTitleGenerationInfo =>
+      'Creates a title of at most 7 words from the content, if the file has no title and the file name would be used otherwise.';
+
+  @override
+  String get aiTranscription => 'Transcription';
+
+  @override
+  String get aiPreparation => 'Preparation';
+
+  @override
+  String get aiSemanticSearch => 'Semantic search';
+
+  @override
+  String get aiEndpoint => 'Endpoint (base URL)';
+
+  @override
+  String get aiEndpointHint =>
+      'OpenAI compatible, e.g. http://192.168.1.5:8000';
+
+  @override
+  String get aiModel => 'Model';
+
+  @override
+  String get aiApiKey => 'API key';
+
+  @override
+  String get aiApiKeyStored => 'Stored – leave empty to keep it';
+
+  @override
+  String get aiRemoveKey => 'Remove API key';
+
+  @override
+  String get aiLanguage => 'Language (optional, e.g. en)';
+
+  @override
+  String get aiContextTokens => 'Context window (tokens)';
+
+  @override
+  String get aiContextTokensInfo =>
+      'Size of the context window of the model. Long recordings are prepared in parts that fit, without cutting off any text.';
+
+  @override
+  String get aiReasoning => 'Reasoning';
+
+  @override
+  String get aiReasoningDefault => 'Model default';
+
+  @override
+  String get aiReasoningEffort => 'Effort level';
+
+  @override
+  String get aiReasoningToggle => 'Thinking on/off';
+
+  @override
+  String get aiReasoningEnabled => 'Enable thinking';
+
+  @override
+  String get aiReasoningInfo =>
+      'Not every model supports every level. The connection test checks the entered setting.';
+
+  @override
+  String get aiSemanticThreshold => 'Minimum similarity';
+
+  @override
+  String get aiVectorStoreMissing =>
+      'The database offers no pgvector. The semantic search is not available.';
+
+  @override
+  String get aiTest => 'Test connection';
+
+  @override
+  String get aiTestInfo => 'Tests the entered values without saving them.';
+
+  @override
+  String get aiTestSuccess => 'Connection successful';
+
+  @override
+  String aiTestRateLimited(String message) {
+    return 'Reachable, but the provider is limiting requests right now: $message';
+  }
+
+  @override
+  String aiTestFailed(String message) {
+    return 'Connection failed: $message';
+  }
+
+  @override
+  String get aiInvalidUrl =>
+      'Please enter an http or https URL of a server. localhost and the services of MML are not allowed.';
+
+  @override
+  String get aiInvalidLanguage =>
+      'Please enter a language code of 2–3 lower case letters';
+
+  @override
+  String get aiGenres => 'Genres';
+
+  @override
+  String get aiTemplates => 'Templates';
+
+  @override
+  String get aiJobs => 'Jobs';
+
+  @override
+  String get aiWithoutGenre => 'Without genre';
+
+  @override
+  String get aiTranscribe => 'Transcribe';
+
+  @override
+  String get aiNoPrompt => 'Transcribe only';
+
+  @override
+  String get aiCustomPrompt => 'Custom prompt';
+
+  @override
+  String get aiTemplateName => 'Name';
+
+  @override
+  String get aiPrompt => 'Prompt';
+
+  @override
+  String get aiBuiltIn => 'Built-in';
+
+  @override
+  String get aiAddTemplate => 'Add template';
+
+  @override
+  String get aiEditTemplate => 'Edit template';
+
+  @override
+  String get aiShowTemplate => 'Show template';
+
+  @override
+  String get aiBackfill => 'Process existing records';
+
+  @override
+  String aiBackfillDone(int count) {
+    return '$count records are processed';
+  }
+
+  @override
+  String get aiFailedOnly => 'Failed only';
+
+  @override
+  String get aiStepTranscribe => 'Transcription';
+
+  @override
+  String get aiStepPrepare => 'Preparation';
+
+  @override
+  String get aiStepTitle => 'Title';
+
+  @override
+  String get aiStepEmbed => 'Search index';
+
+  @override
+  String get aiJobRunning => 'Running';
+
+  @override
+  String get aiJobFailed => 'Failed';
+
+  @override
+  String get aiJobPending => 'Waiting';
+
+  @override
+  String get aiRetry => 'Retry';
+
+  @override
+  String get transcript => 'Transcript';
+
+  @override
+  String get transcriptPrepared => 'Prepared';
+
+  @override
+  String get transcriptRaw => 'Original';
+
+  @override
+  String get transcriptEdited => 'Edited by an admin';
+
+  @override
+  String get transcriptNone =>
+      'No transcript yet. You can enter it yourself or have the record processed.';
+
+  @override
+  String get transcriptReprocess => 'Process again';
+
+  @override
+  String get transcriptReprocessQuestion =>
+      'Create the transcript again? Your changes of the transcript are replaced.';
+
+  @override
+  String get transcriptReprocessStarted => 'The record is processed again';
+
+  @override
+  String get aiInvalidContext =>
+      'Please enter a number between 2048 and 2000000';
+
+  @override
+  String get aiInvalidThreshold => 'Please enter a value between 0.05 and 0.95';
+
+  @override
+  String get aiRequired => 'Please enter a text';
+
+  @override
+  String get aiSummarize => 'Summarize text';
+
+  @override
+  String get aiSummarizeInfo =>
+      'Off: the whole text is kept and only structured and corrected, e.g. lyrics and poems. It is checked that nothing is missing or repeated. On: the text is condensed, e.g. a speech into a summary, common thread and quotes; long recordings result in one summary.';
+
+  @override
+  String get aiNotTranscribed => 'Not transcribed';
+
+  @override
+  String aiAttempts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count failed attempts',
+      one: '1 failed attempt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiDeleteTemplatesQuestion =>
+      'Delete the selected templates? Genres using them are only transcribed afterwards.';
+
+  @override
+  String get transcriptExportPdf => 'Export as PDF';
+
+  @override
+  String get transcriptExported => 'Transcript saved';
+
+  @override
+  String get aiCancelJob => 'Cancel job';
+
+  @override
+  String get transcribe => 'Transcribe';
+
+  @override
+  String transcribeQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Transcribe and prepare the $count selected records? Existing transcripts are replaced unless an admin changed them.',
+      one:
+          'Transcribe and prepare the selected record? An existing transcript is replaced unless an admin changed it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transcribeStarted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records are transcribed',
+      one: '1 record is transcribed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get similarRecords => 'Similar records';
+
+  @override
+  String get noSimilarRecords => 'No similar records found';
+
+  @override
+  String get aiParallelProcessing => 'Transcribe and prepare in parallel';
+
+  @override
+  String get aiParallelProcessingInfo =>
+      'Transcribes one record while another one is prepared. Only switch it on if transcription and chat model do not share one GPU, e.g. on separate servers or with a cloud provider. Otherwise they slow each other down.';
+
+  @override
+  String get aiStagedProcessing => 'Process step by step';
+
+  @override
+  String get aiStagedProcessingInfo =>
+      'Transcribes all waiting records first, then prepares them, then creates titles and search index. Useful if a local server cannot keep the models in memory at once and would otherwise reload them for every record. The first results come later.';
 }

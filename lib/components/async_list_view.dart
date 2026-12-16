@@ -130,6 +130,15 @@ class AsyncListView extends StatefulWidget {
   /// returned.
   final ActionPerformedFunction? shareItems;
 
+  /// Function that transcribes the items with the passed [itemIdentifiers]
+  /// again with the AI processing.
+  ///
+  /// This function should return a [Future], that either resolves with true
+  /// after successful operation or false on cancel.
+  /// The list will reload the data starting from beginning, if true will be
+  /// returned.
+  final ActionPerformedFunction? transcribeItems;
+
   /// Indicates, whether the add button should be shown or not.
   final bool showAddButton;
 
@@ -171,6 +180,13 @@ class AsyncListView extends StatefulWidget {
   /// Indicates whether to enable fast action switch in header or not.
   final bool enableFastActionSwitch;
 
+  /// Buttons shown next to the filter input.
+  final List<Widget>? actions;
+
+  /// Notifies when the data changed on the server. The list is reloaded
+  /// without a loading indicator.
+  final Listenable? refresh;
+
   /// Initializes the list view.
   const AsyncListView({
     super.key,
@@ -182,6 +198,7 @@ class AsyncListView extends StatefulWidget {
     this.syncItems,
     this.revokeSyncItems,
     this.shareItems,
+    this.transcribeItems,
     this.addItem,
     this.showAddButton = true,
     this.subactions,
@@ -191,6 +208,8 @@ class AsyncListView extends StatefulWidget {
     this.availableTags,
     this.onChangedAvailableTags,
     this.enableFastActionSwitch = false,
+    this.actions,
+    this.refresh,
   });
 
   @override
@@ -259,6 +278,7 @@ class _AsyncListViewState extends State<AsyncListView> {
     if (widget.subfilter != null) {
       widget.subfilter!.filter.addListener(_reloadData);
     }
+    widget.refresh?.addListener(_refreshData);
     if (widget.navState != null) {
       widget.navState!.addListener(_handleNavState);
     }
@@ -269,6 +289,7 @@ class _AsyncListViewState extends State<AsyncListView> {
   void dispose() {
     super.dispose();
     widget.subfilter?.filter.removeListener(_reloadData);
+    widget.refresh?.removeListener(_refreshData);
     widget.navState?.removeListener(_handleNavState);
     _filterController.dispose();
     _scrollController.dispose();
@@ -355,6 +376,15 @@ class _AsyncListViewState extends State<AsyncListView> {
     }
 
     _loader.reload();
+  }
+
+  /// Reloads the data and keeps the shown items until it is loaded.
+  void _refreshData() {
+    if (!mounted || _isInMultiSelectMode) {
+      return;
+    }
+
+    _loader.reload(quiet: true);
   }
 
   /// Applies a change of the loaded items and keeps the visible items in
@@ -476,6 +506,7 @@ class _AsyncListViewState extends State<AsyncListView> {
                               ),
                             )
                           : const SizedBox.shrink(),
+                      ...?widget.actions,
                     ],
                   ),
                   // add subfilter if one is provided.
@@ -552,6 +583,12 @@ class _AsyncListViewState extends State<AsyncListView> {
                         widget.revokeSyncItems!,
                         Symbols.sync_disabled,
                         AppLocalizations.of(context)!.revokeSync,
+                      ),
+                    if (widget.transcribeItems != null)
+                      _createSelectionAction(
+                        widget.transcribeItems!,
+                        Symbols.lyrics,
+                        AppLocalizations.of(context)!.transcribe,
                       ),
                     if (widget.lockItems != null)
                       _createSelectionAction(

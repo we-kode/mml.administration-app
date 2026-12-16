@@ -2223,4 +2223,309 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get clientsCountedSinceUnknown =>
       'Видалення та активні пристрої за день рахуються відтепер.';
+
+  @override
+  String get aiNavigation => 'ШІ';
+
+  @override
+  String get aiProcessing => 'Обробка ШІ';
+
+  @override
+  String get aiEnabled => 'Увімкнути обробку ШІ';
+
+  @override
+  String get aiEnabledInfo =>
+      'Записи вибраних жанрів після завантаження транскрибуються та обробляються у фоні. Аудіо й текст надсилаються на вказані адреси.';
+
+  @override
+  String get aiTitleGeneration => 'Створювати назви';
+
+  @override
+  String get aiTitleGenerationInfo =>
+      'Створює за змістом назву не довшу за 7 слів, якщо файл не має назви й інакше використовувалася б назва файлу.';
+
+  @override
+  String get aiTranscription => 'Транскрипція';
+
+  @override
+  String get aiPreparation => 'Обробка';
+
+  @override
+  String get aiSemanticSearch => 'Смисловий пошук';
+
+  @override
+  String get aiEndpoint => 'Адреса (базова URL)';
+
+  @override
+  String get aiEndpointHint =>
+      'Сумісний з OpenAI, напр. http://192.168.1.5:8000';
+
+  @override
+  String get aiModel => 'Модель';
+
+  @override
+  String get aiApiKey => 'API-ключ';
+
+  @override
+  String get aiApiKeyStored => 'Збережено – залиште порожнім, щоб зберегти';
+
+  @override
+  String get aiRemoveKey => 'Видалити API-ключ';
+
+  @override
+  String get aiLanguage => 'Мова (необов’язково, напр. uk)';
+
+  @override
+  String get aiContextTokens => 'Контекстне вікно (токени)';
+
+  @override
+  String get aiContextTokensInfo =>
+      'Розмір контекстного вікна моделі. Довгі записи обробляються частинами, що в нього вміщуються, без обрізання тексту.';
+
+  @override
+  String get aiReasoning => 'Міркування';
+
+  @override
+  String get aiReasoningDefault => 'Типово для моделі';
+
+  @override
+  String get aiReasoningEffort => 'Рівень';
+
+  @override
+  String get aiReasoningToggle => 'Thinking увімк./вимк.';
+
+  @override
+  String get aiReasoningEnabled => 'Увімкнути thinking';
+
+  @override
+  String get aiReasoningInfo =>
+      'Не кожна модель підтримує кожен рівень. Перевірка з’єднання перевіряє введене налаштування.';
+
+  @override
+  String get aiSemanticThreshold => 'Мінімальна схожість';
+
+  @override
+  String get aiVectorStoreMissing =>
+      'База даних не має pgvector. Смисловий пошук недоступний.';
+
+  @override
+  String get aiTest => 'Перевірити з’єднання';
+
+  @override
+  String get aiTestInfo => 'Перевіряються введені значення без збереження.';
+
+  @override
+  String get aiTestSuccess => 'З’єднання успішне';
+
+  @override
+  String aiTestRateLimited(String message) {
+    return 'Доступно, але провайдер зараз обмежує запити: $message';
+  }
+
+  @override
+  String aiTestFailed(String message) {
+    return 'Помилка з’єднання: $message';
+  }
+
+  @override
+  String get aiInvalidUrl =>
+      'Введіть URL сервера з http або https. localhost і служби MML не дозволені.';
+
+  @override
+  String get aiInvalidLanguage => 'Введіть код мови з 2–3 малих літер';
+
+  @override
+  String get aiGenres => 'Жанри';
+
+  @override
+  String get aiTemplates => 'Шаблони';
+
+  @override
+  String get aiJobs => 'Завдання';
+
+  @override
+  String get aiWithoutGenre => 'Без жанру';
+
+  @override
+  String get aiTranscribe => 'Транскрибувати';
+
+  @override
+  String get aiNoPrompt => 'Лише транскрипція';
+
+  @override
+  String get aiCustomPrompt => 'Власний промпт';
+
+  @override
+  String get aiTemplateName => 'Назва';
+
+  @override
+  String get aiPrompt => 'Промпт';
+
+  @override
+  String get aiBuiltIn => 'Вбудований';
+
+  @override
+  String get aiAddTemplate => 'Додати шаблон';
+
+  @override
+  String get aiEditTemplate => 'Змінити шаблон';
+
+  @override
+  String get aiShowTemplate => 'Показати шаблон';
+
+  @override
+  String get aiBackfill => 'Обробити наявні записи';
+
+  @override
+  String aiBackfillDone(int count) {
+    return 'Обробляється записів: $count';
+  }
+
+  @override
+  String get aiFailedOnly => 'Лише з помилкою';
+
+  @override
+  String get aiStepTranscribe => 'Транскрипція';
+
+  @override
+  String get aiStepPrepare => 'Обробка';
+
+  @override
+  String get aiStepTitle => 'Назва';
+
+  @override
+  String get aiStepEmbed => 'Пошуковий індекс';
+
+  @override
+  String get aiJobRunning => 'Виконується';
+
+  @override
+  String get aiJobFailed => 'Помилка';
+
+  @override
+  String get aiJobPending => 'Очікує';
+
+  @override
+  String get aiRetry => 'Повторити';
+
+  @override
+  String get transcript => 'Транскрипт';
+
+  @override
+  String get transcriptPrepared => 'Оброблений';
+
+  @override
+  String get transcriptRaw => 'Оригінал';
+
+  @override
+  String get transcriptEdited => 'Змінено адміністратором';
+
+  @override
+  String get transcriptNone =>
+      'Транскрипту ще немає. Його можна ввести вручну або запустити обробку запису.';
+
+  @override
+  String get transcriptReprocess => 'Обробити знову';
+
+  @override
+  String get transcriptReprocessQuestion =>
+      'Створити транскрипт заново? Ваші зміни буде замінено.';
+
+  @override
+  String get transcriptReprocessStarted => 'Запис обробляється знову';
+
+  @override
+  String get aiInvalidContext => 'Введіть число від 2048 до 2000000';
+
+  @override
+  String get aiInvalidThreshold => 'Введіть значення від 0,05 до 0,95';
+
+  @override
+  String get aiRequired => 'Введіть текст';
+
+  @override
+  String get aiSummarize => 'Стиснути текст';
+
+  @override
+  String get aiSummarizeInfo =>
+      'Вимк.: увесь текст зберігається, лише структурується та виправляється, наприклад тексти пісень і вірші. Перевіряється, що нічого не пропущено й не повторено. Увімк.: текст стискається, наприклад промова в резюме, головну думку та цитати; довгі записи дають одне спільне резюме.';
+
+  @override
+  String get aiNotTranscribed => 'Не транскрибується';
+
+  @override
+  String aiAttempts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count невдалих спроб',
+      many: '$count невдалих спроб',
+      few: '$count невдалі спроби',
+      one: '1 невдала спроба',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiDeleteTemplatesQuestion =>
+      'Видалити вибрані шаблони? Жанри з цими шаблонами після цього лише транскрибуватимуться.';
+
+  @override
+  String get transcriptExportPdf => 'Експорт у PDF';
+
+  @override
+  String get transcriptExported => 'Транскрипт збережено';
+
+  @override
+  String get aiCancelJob => 'Скасувати завдання';
+
+  @override
+  String get transcribe => 'Транскрибувати';
+
+  @override
+  String transcribeQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Транскрибувати та обробити $count вибраних записів? Наявні транскрипти буде замінено, якщо їх не змінював адміністратор.',
+      few:
+          'Транскрибувати та обробити $count вибрані записи? Наявні транскрипти буде замінено, якщо їх не змінював адміністратор.',
+      one:
+          'Транскрибувати та обробити вибраний запис? Наявний транскрипт буде замінено, якщо його не змінював адміністратор.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transcribeStarted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count записів транскрибуються',
+      few: '$count записи транскрибуються',
+      one: '1 запис транскрибується',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get similarRecords => 'Схожі записи';
+
+  @override
+  String get noSimilarRecords => 'Схожих записів не знайдено';
+
+  @override
+  String get aiParallelProcessing => 'Транскрипція та обробка паралельно';
+
+  @override
+  String get aiParallelProcessingInfo =>
+      'Транскрибує один запис, поки обробляється інший. Вмикайте, лише якщо транскрипція та чат-модель не використовують одну GPU, наприклад на різних серверах або в хмарного провайдера. Інакше вони гальмують одна одну.';
+
+  @override
+  String get aiStagedProcessing => 'Обробляти поетапно';
+
+  @override
+  String get aiStagedProcessingInfo =>
+      'Спочатку транскрибує всі записи в черзі, потім обробляє їх, після цього створює назви та пошуковий індекс. Корисно, якщо локальний сервер не може тримати моделі в пам’яті одночасно й інакше завантажував би їх заново для кожного запису. Перші результати з’являться пізніше.';
 }
