@@ -4409,6 +4409,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Transkribiert erst alle wartenden Aufnahmen, bereitet sie dann auf, erzeugt danach Titel und Suchindex. Sinnvoll, wenn ein lokaler Server die Modelle nicht gleichzeitig im Speicher halten kann und sonst bei jeder Aufnahme neu laden müsste. Die ersten Ergebnisse kommen dafür später.'**
   String get aiStagedProcessingInfo;
+
+  /// No description provided for @excludeSelectionDescription.
+  ///
+  /// In de, this message translates to:
+  /// **'Umkehren: Einträge zeigen, die keinem gewählten Wert entsprechen'**
+  String get excludeSelectionDescription;
+
+  /// No description provided for @excludedTag.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht {label}'**
+  String excludedTag(String label);
 }
 
 class _AppLocalizationsDelegate

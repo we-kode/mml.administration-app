@@ -37,6 +37,10 @@ class ID3TagFilter extends Subfilter {
   /// End date of a date interval or null if not set.
   DateTime? endDate;
 
+  /// Identifiers of the filters, which return the entries matching none of
+  /// their selected values, see [ID3TagFilters.invertible].
+  List<String> inverted = [];
+
   /// Initializes the model.
   ID3TagFilter({
     List<String>? artists,
@@ -151,11 +155,26 @@ class ID3TagFilter extends Subfilter {
     syncStates = other.syncStates;
     startDate = other.startDate;
     endDate = other.endDate;
+    inverted = [...other.inverted];
     notifyListeners();
+  }
+
+  /// Whether the filter [identifier] returns the entries matching none of its
+  /// selected values.
+  bool isInverted(String identifier) => inverted.contains(identifier);
+
+  /// Sets whether the filter [identifier] returns the entries matching none of
+  /// its selected values. Listeners are not notified.
+  void setInverted(String identifier, bool value) {
+    inverted.remove(identifier);
+    if (value && ID3TagFilters.invertible.contains(identifier)) {
+      inverted.add(identifier);
+    }
   }
 
   /// Clears the filter value of the [identifier].
   void clear(String identifier) {
+    setInverted(identifier, false);
     switch (identifier) {
       case ID3TagFilters.artists:
         artists.clear();
@@ -254,4 +273,15 @@ abstract class ID3TagFilters {
 
   /// Synchronization states identifier.
   static const String syncStates = "syncStates";
+
+  /// Identifiers of the tags, whose selected values can be excluded.
+  static const List<String> invertible = [
+    artists,
+    genres,
+    albums,
+    languages,
+    groups,
+    instances,
+    syncStates,
+  ];
 }

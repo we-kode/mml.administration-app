@@ -29,7 +29,11 @@ ID3TagFilter _$ID3TagFilterFromJson(Map<String, dynamic> json) => ID3TagFilter(
   endDate: json['endDate'] == null
       ? null
       : DateTime.parse(json['endDate'] as String),
-)..isGrouped = json['isGrouped'] as bool;
+)
+  ..isGrouped = json['isGrouped'] as bool
+  ..inverted = (json['inverted'] as List<dynamic>)
+      .map((e) => e as String)
+      .toList();
 
 Map<String, dynamic> _$ID3TagFilterToJson(ID3TagFilter instance) =>
     <String, dynamic>{
@@ -44,4 +48,5 @@ Map<String, dynamic> _$ID3TagFilterToJson(ID3TagFilter instance) =>
       'syncStates': instance.syncStates,
       'startDate': ?instance.startDate?.toIso8601String(),
       'endDate': ?instance.endDate?.toIso8601String(),
+      'inverted': instance.inverted,
     };

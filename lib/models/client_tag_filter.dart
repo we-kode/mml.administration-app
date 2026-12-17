@@ -18,6 +18,10 @@ class ClientTagFilter extends Subfilter {
   /// Shows only clients, which are online.
   bool online = false;
 
+  /// Identifiers of the filters, which return the entries matching none of
+  /// their selected values, see [ClientTagFilters.invertible].
+  List<String> inverted = [];
+
   /// Initializes the model.
   ClientTagFilter({
     List<String>? groups,
@@ -68,8 +72,22 @@ class ClientTagFilter extends Subfilter {
     }
   }
 
+  /// Whether the filter [identifier] returns the entries matching none of its
+  /// selected values.
+  bool isInverted(String identifier) => inverted.contains(identifier);
+
+  /// Sets whether the filter [identifier] returns the entries matching none of
+  /// its selected values. Listeners are not notified.
+  void setInverted(String identifier, bool value) {
+    inverted.remove(identifier);
+    if (value && ClientTagFilters.invertible.contains(identifier)) {
+      inverted.add(identifier);
+    }
+  }
+
   /// Clears the filter value of the [identifier].
   void clear(String identifier) {
+    setInverted(identifier, false);
     switch (identifier) {
       case ClientTagFilters.groups:
         groups.clear();
@@ -117,4 +135,7 @@ abstract class ClientTagFilters {
 
   /// Online tag identifier.
   static const String online = "online";
+
+  /// Identifiers of the filters, whose selected values can be excluded.
+  static const List<String> invertible = [groups];
 }
