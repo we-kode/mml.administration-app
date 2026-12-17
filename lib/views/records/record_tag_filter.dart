@@ -130,11 +130,16 @@ class RecordTagFilter extends ListSubfilterView {
             (filter as ID3TagFilter).isGrouped;
         final isActive = vm.tagFilter.isNotEmpty(identifier);
         final activeColor = Theme.of(context).colorScheme.onPrimaryContainer;
+        final isExcluded = isActive && vm.tagFilter.isInverted(identifier);
         return isFolderView
             ? Container()
             : InputChip(
                 side: BorderSide.none,
-                label: Text(label),
+                label: Text(
+                  isExcluded
+                      ? AppLocalizations.of(context)!.excludedTag(label)
+                      : label,
+                ),
                 labelStyle: isActive ? TextStyle(color: activeColor) : null,
                 backgroundColor: isActive
                     ? Theme.of(context).colorScheme.primaryContainer
@@ -208,6 +213,7 @@ class RecordTagFilter extends ListSubfilterView {
             take: take,
           ),
           initialSelected: vm.tagFilter[identifier],
+          initialExcluded: vm.tagFilter.isInverted(identifier),
         );
       },
     );
@@ -215,6 +221,7 @@ class RecordTagFilter extends ListSubfilterView {
       return;
     }
 
-    vm.updateFilter(identifier, selectedValues);
+    final (values, excluded) = selectedValues as (List<dynamic>, bool);
+    vm.updateFilter(identifier, values, inverted: excluded);
   }
 }

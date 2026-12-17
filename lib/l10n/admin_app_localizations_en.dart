@@ -2520,4 +2520,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiStagedProcessingInfo =>
       'Transcribes all waiting records first, then prepares them, then creates titles and search index. Useful if a local server cannot keep the models in memory at once and would otherwise reload them for every record. The first results come later.';
+
+  @override
+  String get excludeSelectionDescription =>
+      'Invert: show entries matching none of the selected values';
+
+  @override
+  String excludedTag(String label) {
+    return 'Not $label';
+  }
 }

@@ -1258,5 +1258,14 @@
   "aiParallelProcessing": "Transkription und Aufbereitung parallel",
   "aiParallelProcessingInfo": "Transkribiert eine Aufnahme, während eine andere aufbereitet wird. Nur einschalten, wenn Transkription und Chat-Modell nicht dieselbe GPU nutzen, z. B. bei getrennten Servern oder einem Cloud-Anbieter. Sonst bremsen sie sich gegenseitig.",
   "aiStagedProcessing": "Nach Stufen verarbeiten",
-  "aiStagedProcessingInfo": "Transkribiert erst alle wartenden Aufnahmen, bereitet sie dann auf, erzeugt danach Titel und Suchindex. Sinnvoll, wenn ein lokaler Server die Modelle nicht gleichzeitig im Speicher halten kann und sonst bei jeder Aufnahme neu laden müsste. Die ersten Ergebnisse kommen dafür später."
+  "aiStagedProcessingInfo": "Transkribiert erst alle wartenden Aufnahmen, bereitet sie dann auf, erzeugt danach Titel und Suchindex. Sinnvoll, wenn ein lokaler Server die Modelle nicht gleichzeitig im Speicher halten kann und sonst bei jeder Aufnahme neu laden müsste. Die ersten Ergebnisse kommen dafür später.",
+  "excludeSelectionDescription": "Umkehren: Einträge zeigen, die keinem gewählten Wert entsprechen",
+  "excludedTag": "Nicht {label}",
+  "@excludedTag": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  }
 }

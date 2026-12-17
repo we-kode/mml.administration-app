@@ -104,7 +104,11 @@ class ClientTagFilterView extends ListSubfilterView {
         final isActive = vm.tagFilter.isNotEmpty(identifier);
         final activeColor = Theme.of(context).colorScheme.onPrimaryContainer;
         return InputChip(
-          label: Text(label),
+          label: Text(
+            isActive && vm.tagFilter.isInverted(identifier)
+                ? AppLocalizations.of(context)!.excludedTag(label)
+                : label,
+          ),
           labelStyle: isActive ? TextStyle(color: activeColor) : null,
           side: BorderSide.none,
           backgroundColor: isActive
@@ -141,14 +145,16 @@ class ClientTagFilterView extends ListSubfilterView {
             loadData: ({filter, offset, take}) =>
                 vm.load(identifier, filter: filter, offset: offset, take: take),
             initialSelected: vm.tagFilter[identifier],
+            initialExcluded: vm.tagFilter.isInverted(identifier),
           );
         },
       );
-      if (selectedValues == null) {
+      if (selectedValues is! (List<dynamic>, bool)) {
         return;
       }
 
-      vm.updateFilter(identifier, selectedValues);
+      final (values, excluded) = selectedValues;
+      vm.updateFilter(identifier, values, inverted: excluded);
     } else {
       var value = !(vm.tagFilter[identifier] as bool);
       vm.updateFilter(identifier, value);

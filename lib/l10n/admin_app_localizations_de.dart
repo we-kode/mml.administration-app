@@ -2534,4 +2534,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get aiStagedProcessingInfo =>
       'Transkribiert erst alle wartenden Aufnahmen, bereitet sie dann auf, erzeugt danach Titel und Suchindex. Sinnvoll, wenn ein lokaler Server die Modelle nicht gleichzeitig im Speicher halten kann und sonst bei jeder Aufnahme neu laden müsste. Die ersten Ergebnisse kommen dafür später.';
+
+  @override
+  String get excludeSelectionDescription =>
+      'Umkehren: Einträge zeigen, die keinem gewählten Wert entsprechen';
+
+  @override
+  String excludedTag(String label) {
+    return 'Nicht $label';
+  }
 }

@@ -2530,4 +2530,13 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get aiStagedProcessingInfo =>
       'Сначала транскрибирует все ожидающие записи, затем обрабатывает их, после этого создаёт названия и поисковый индекс. Полезно, если локальный сервер не может держать модели в памяти одновременно и иначе загружал бы их заново для каждой записи. Первые результаты появятся позже.';
+
+  @override
+  String get excludeSelectionDescription =>
+      'Инвертировать: показывать записи, не соответствующие ни одному выбранному значению';
+
+  @override
+  String excludedTag(String label) {
+    return 'Не $label';
+  }
 }

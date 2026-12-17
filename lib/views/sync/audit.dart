@@ -15,6 +15,7 @@ import 'package:mml_admin/models/federation/audit_sort_field.dart';
 import 'package:mml_admin/models/federation/audit_status.dart';
 import 'package:mml_admin/models/federation/sync_direction.dart';
 import 'package:mml_admin/models/federation/transfer_progress.dart';
+import 'package:mml_admin/models/federation/audit_filter.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/select_option.dart';
 import 'package:mml_admin/view_models/sync/audit.dart';
@@ -325,11 +326,17 @@ class _AuditTableState extends State<AuditTable> {
         width: 150,
         sortField: AuditSortField.status,
         filterActive: filter.statuses.isNotEmpty,
+        filterInverted: filter.isInverted(AuditFilter.status),
         onFilter: () async {
-          var values = await _selectValues(context, filter.statuses, [
-            for (var status in AuditStatus.values)
-              SelectOption(status, AuditEntry.statusText(status, locales)),
-          ]);
+          var values = await _selectValues(
+            context,
+            AuditFilter.status,
+            filter.statuses,
+            [
+              for (var status in AuditStatus.values)
+                SelectOption(status, AuditEntry.statusText(status, locales)),
+            ],
+          );
           if (values != null) {
             filter.statuses = values.cast<int>();
           }
@@ -359,17 +366,23 @@ class _AuditTableState extends State<AuditTable> {
         width: 150,
         sortField: AuditSortField.direction,
         filterActive: filter.directions.isNotEmpty,
+        filterInverted: filter.isInverted(AuditFilter.direction),
         onFilter: () async {
-          var values = await _selectValues(context, filter.directions, [
-            for (var direction in [
-              SyncDirection.incoming,
-              SyncDirection.outgoing,
-            ])
-              SelectOption(
-                direction,
-                AuditEntry.directionText(direction, locales),
-              ),
-          ]);
+          var values = await _selectValues(
+            context,
+            AuditFilter.direction,
+            filter.directions,
+            [
+              for (var direction in [
+                SyncDirection.incoming,
+                SyncDirection.outgoing,
+              ])
+                SelectOption(
+                  direction,
+                  AuditEntry.directionText(direction, locales),
+                ),
+            ],
+          );
           if (values != null) {
             filter.directions = values.cast<int>();
           }
@@ -385,11 +398,13 @@ class _AuditTableState extends State<AuditTable> {
         width: 240,
         sortField: AuditSortField.action,
         filterActive: filter.actions.isNotEmpty,
+        filterInverted: filter.isInverted(AuditFilter.action),
         onFilter: () async {
-          var values = await _selectValues(context, filter.actions, [
-            for (var action in AuditAction.values)
-              SelectOption(action, AuditEntry.actionText(action, locales)),
-          ]);
+          var values =
+              await _selectValues(context, AuditFilter.action, filter.actions, [
+                for (var action in AuditAction.values)
+                  SelectOption(action, AuditEntry.actionText(action, locales)),
+              ]);
           if (values != null) {
             filter.actions = values.cast<int>();
           }
@@ -402,10 +417,17 @@ class _AuditTableState extends State<AuditTable> {
         width: 180,
         sortField: AuditSortField.instance,
         filterActive: filter.instances.isNotEmpty,
+        filterInverted: filter.isInverted(AuditFilter.instance),
         onFilter: () async {
-          var values = await _selectValues(context, filter.instances, [
-            for (var instance in vm.instances) SelectOption(instance, instance),
-          ]);
+          var values = await _selectValues(
+            context,
+            AuditFilter.instance,
+            filter.instances,
+            [
+              for (var instance in vm.instances)
+                SelectOption(instance, instance),
+            ],
+          );
           if (values != null) {
             filter.instances = values.cast<String>();
           }
@@ -475,7 +497,9 @@ class _AuditTableState extends State<AuditTable> {
         if (column.onFilter != null)
           _iconButton(
             icon: Icon(
-              Symbols.filter_alt,
+              column.filterActive && column.filterInverted
+                  ? Symbols.filter_alt_off
+                  : Symbols.filter_alt,
               fill: column.filterActive ? 1 : 0,
               color: column.filterActive ? theme.colorScheme.primary : null,
             ),
@@ -608,12 +632,14 @@ class _AuditTableState extends State<AuditTable> {
     );
   }
 
+  // selects the values of the column filter [name] and whether they are excluded
   Future<List<dynamic>?> _selectValues(
     BuildContext context,
+    String name,
     Set<dynamic> selected,
     List<SelectOption> options,
-  ) {
-    return showDialog<List<dynamic>>(
+  ) async {
+    final result = await showDialog<(List<dynamic>, bool)>(
       barrierDismissible: false,
       context: context,
       builder: (context) => AsyncSelectListDialog(
@@ -625,8 +651,15 @@ class _AuditTableState extends State<AuditTable> {
           return ModelList(items, 0, items.length);
         },
         initialSelected: selected.toList(),
+        initialExcluded: vm.filter.isInverted(name),
       ),
     );
+    if (result == null) {
+      return null;
+    }
+
+    vm.filter.setInverted(name, result.$2);
+    return result.$1;
   }
 
   static Widget _text(String text) {
@@ -689,6 +722,7 @@ class _AuditColumn {
   final bool numeric;
   final String? sortField;
   final bool filterActive;
+  final bool filterInverted;
   final VoidCallback? onFilter;
   final VoidCallback? onClearFilter;
   final Widget Function(AuditEntry entry) content;
@@ -700,6 +734,7 @@ class _AuditColumn {
     this.numeric = false,
     this.sortField,
     this.filterActive = false,
+    this.filterInverted = false,
     this.onFilter,
     this.onClearFilter,
   });

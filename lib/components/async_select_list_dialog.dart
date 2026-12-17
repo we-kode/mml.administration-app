@@ -33,6 +33,11 @@ class AsyncSelectListDialog extends StatefulWidget {
   /// Loads initial data. If set the initialSelected field will be ignored.
   final LoadInitialDataFunction? loadInitial;
 
+  /// Whether the selected values are initially excluded. If set, the dialog
+  /// offers to exclude the selected values and returns the selected values
+  /// and whether they are excluded as record `(List<dynamic>, bool)`.
+  final bool? initialExcluded;
+
   /// Initializes the list view.
   const AsyncSelectListDialog({
     super.key,
@@ -40,6 +45,7 @@ class AsyncSelectListDialog extends StatefulWidget {
     required this.initialSelected,
     this.threeState = false,
     this.loadInitial,
+    this.initialExcluded,
   });
 
   @override
@@ -67,8 +73,12 @@ class _AsyncSelectListDialogState extends State<AsyncSelectListDialog> {
   /// Identifiers of the initial selected items in the list.
   List<dynamic> _initialSelectedValues = [];
 
+  /// Whether the selected items are excluded.
+  bool _excluded = false;
+
   @override
   void initState() {
+    _excluded = widget.initialExcluded ?? false;
     if (widget.threeState && widget.loadInitial == null) {
       throw Exception("If threeState is set provide ladInitialFunction");
     }
@@ -185,7 +195,21 @@ class _AsyncSelectListDialogState extends State<AsyncSelectListDialog> {
               TextField(
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context)!.filter,
-                  icon: const Icon(Symbols.filter_list_alt),
+                  suffixIcon: widget.initialExcluded == null
+                      ? const Icon(Symbols.filter_list_alt)
+                      : IconButton(
+                          isSelected: _excluded,
+                          icon: const Icon(Symbols.filter_list_alt),
+                          selectedIcon: Icon(
+                            Symbols.filter_alt_off,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          tooltip: AppLocalizations.of(
+                            context,
+                          )!.excludeSelectionDescription,
+                          onPressed: () =>
+                              setState(() => _excluded = !_excluded),
+                        ),
                 ),
                 onChanged: (String filterText) {
                   setState(() {
@@ -276,6 +300,8 @@ class _AsyncSelectListDialogState extends State<AsyncSelectListDialog> {
     var locales = AppLocalizations.of(context)!;
     var result = widget.threeState
         ? [_initialSelectedValues, _selectedValues]
+        : widget.initialExcluded != null
+        ? (_selectedValues, _excluded)
         : _selectedValues;
     return [
       TextButton(

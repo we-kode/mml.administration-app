@@ -718,5 +718,7 @@
   "aiParallelProcessing": "Transcribe and prepare in parallel",
   "aiParallelProcessingInfo": "Transcribes one record while another one is prepared. Only switch it on if transcription and chat model do not share one GPU, e.g. on separate servers or with a cloud provider. Otherwise they slow each other down.",
   "aiStagedProcessing": "Process step by step",
-  "aiStagedProcessingInfo": "Transcribes all waiting records first, then prepares them, then creates titles and search index. Useful if a local server cannot keep the models in memory at once and would otherwise reload them for every record. The first results come later."
+  "aiStagedProcessingInfo": "Transcribes all waiting records first, then prepares them, then creates titles and search index. Useful if a local server cannot keep the models in memory at once and would otherwise reload them for every record. The first results come later.",
+  "excludeSelectionDescription": "Invert: show entries matching none of the selected values",
+  "excludedTag": "Not {label}"
 }

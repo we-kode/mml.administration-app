@@ -43,8 +43,14 @@ class RecordTagFilterViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Updates the tag filter [identifier] with the [selectedValues].
-  Future updateFilter(String identifier, dynamic selectedValues) async {
+  /// Updates the tag filter [identifier] with the [selectedValues]. Records
+  /// matching none of the values are loaded, if [inverted] is set.
+  Future updateFilter(
+    String identifier,
+    dynamic selectedValues, {
+    bool inverted = false,
+  }) async {
+    tagFilter.setInverted(identifier, inverted);
     tagFilter[identifier] = selectedValues;
     if (identifier == ID3TagFilters.folderView) {
       await _storage.set(
