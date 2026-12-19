@@ -92,6 +92,7 @@ class _ChipChoicesState extends State<ChipChoices> {
                     ? Theme.of(context).colorScheme.primaryContainer
                     : Theme.of(context).colorScheme.outline,
               ),
+              avatar: _items[index]!.getPrefixIcon(context),
               label: Text(_items[index]!.getDisplayDescription()),
               labelStyle: _isActive(_items[index]!)
                   ? TextStyle(

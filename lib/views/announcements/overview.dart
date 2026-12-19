@@ -36,7 +36,10 @@ class AnnouncementsScreen extends StatelessWidget {
             }
 
             return AsyncListView(
-              deleteItems: <T>(List<T> items) => vm.delete(context, items),
+              deleteItems: vm.canDelete
+                  ? <T>(List<T> items) => vm.delete(context, items)
+                  : null,
+              showAddButton: vm.canCreate,
               addItem: () async =>
                   await showDialog<bool>(
                     barrierDismissible: false,
@@ -45,19 +48,21 @@ class AnnouncementsScreen extends StatelessWidget {
                         const AnnouncementEditDialog(id: null),
                   ) ??
                   false,
-              editItem: (ModelBase item, Subfilter? subfilter) async =>
-                  await showDialog<bool>(
-                    barrierDismissible: false,
-                    context: context,
-                    builder: (context) => AnnouncementEditDialog(
-                      id: (item as Announcement).notificationId,
-                    ),
-                  ) ??
-                  false,
+              editItem: !vm.canEdit
+                  ? null
+                  : (ModelBase item, Subfilter? subfilter) async =>
+                        await showDialog<bool>(
+                          barrierDismissible: false,
+                          context: context,
+                          builder: (context) => AnnouncementEditDialog(
+                            id: (item as Announcement).notificationId,
+                          ),
+                        ) ??
+                        false,
               loadData: vm.load,
               availableTags: vm.groups,
               onChangedAvailableTags: vm.groupsChanged,
-              enableFastActionSwitch: true,
+              enableFastActionSwitch: vm.canAssignGroups,
             );
           },
         );

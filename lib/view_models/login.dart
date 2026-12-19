@@ -6,11 +6,14 @@ import 'package:mml_admin/route_arguments/change_password.dart';
 import 'package:mml_admin/services/secure_storage.dart';
 import 'package:mml_admin/services/user.dart';
 import 'package:mml_admin/models/user.dart';
+import 'package:mml_admin/services/admin_settings.dart';
 import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/view_models/change_password.dart';
 
 /// View model of the login screen.
 class LoginViewModel extends ChangeNotifier {
+  final RouterService _routerService = RouterService.getInstance();
+
   /// Key of the app persisted in the secure storage.
   late String? _persistedAppKey;
 
@@ -123,23 +126,32 @@ class LoginViewModel extends ChangeNotifier {
 
         // Redirect to changepassword screen, if login was successfull.
         if (user != null) {
-          RouterService.getInstance().navigatorKey.currentState!.pop();
+          await AdminSettingsService.getInstance().load();
+          _routerService.navigatorKey.currentState!.pop();
           await afterLogin(user);
         }
       } catch (e) {
         // Catch all errors and do nothing, since handled by api service!
-        RouterService.getInstance().navigatorKey.currentState!.pop();
+        _routerService.navigatorKey.currentState!.pop();
       }
     }
   }
 
-  /// Redirects the logged in [user] to the [ChangePasswordScreen].
+  /// Whether the logged in user was redirected already.
+  bool _redirected = false;
+
+  /// Redirects the logged in [user] to the [ChangePasswordScreen]. Further
+  /// calls, e.g. after a rebuild of the login screen, are ignored.
   Future afterLogin(User user) async {
-    await RouterService.getInstance().navigatorKey.currentState!
-        .pushReplacementNamed(
-          ChangePasswordViewModel.route,
-          arguments: ChangePasswordArguments(user),
-        );
+    if (_redirected) {
+      return;
+    }
+
+    _redirected = true;
+    await _routerService.navigatorKey.currentState!.pushReplacementNamed(
+      ChangePasswordViewModel.route,
+      arguments: ChangePasswordArguments(user),
+    );
   }
 
   /// Validates the given [username] and returns an error message or null if

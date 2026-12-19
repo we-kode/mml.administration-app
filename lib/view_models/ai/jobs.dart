@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/services/permission.dart';
+import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/ai_job_filter.dart';
 import 'package:mml_admin/models/model_list.dart';
@@ -12,6 +14,11 @@ import 'package:mml_admin/view_models/ai/job_item.dart';
 class AiJobsViewModel extends ChangeNotifier {
   /// Interval in which the jobs are loaded again.
   static const Duration refreshInterval = Duration(seconds: 3);
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether records can be processed again.
+  bool get canReprocess => _permissions.can([Permissions.aiJobsReprocess]);
 
   final AiService _service;
 
@@ -56,8 +63,12 @@ class AiJobsViewModel extends ChangeNotifier {
         for (var job in jobs)
           AiJobItem(
             job,
-            onRetry: () => retry(job.recordId),
-            onCancel: () => cancel(job.recordId),
+            onRetry: _permissions.can([Permissions.aiJobsStart])
+                ? () => retry(job.recordId)
+                : null,
+            onCancel: _permissions.can([Permissions.aiJobsCancel])
+                ? () => cancel(job.recordId)
+                : null,
           ),
       ],
       offset ?? 0,

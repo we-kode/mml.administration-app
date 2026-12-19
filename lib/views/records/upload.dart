@@ -94,6 +94,7 @@ class RecordUploadDialog extends StatelessWidget {
                       verticalSpacer,
                       ChipChoices(
                         loadData: vm.getGroups,
+                        isEditable: vm.canAssignGroups,
                         initialSelectedItems: vm.selectedGroups,
                         onSelectionChanged: (selectableItems) =>
                             vm.selectedGroups = selectableItems

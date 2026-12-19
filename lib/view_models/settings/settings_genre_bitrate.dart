@@ -5,6 +5,8 @@ import 'package:mml_admin/services/record.dart';
 import 'package:mml_admin/services/router.dart';
 
 class SettingsGenreBitrateViewModel extends ChangeNotifier {
+  final RouterService _routerService = RouterService.getInstance();
+
   /// [RecordService] used to load data of the record settings.
   final RecordService _recordService = RecordService.getInstance();
 
@@ -63,7 +65,7 @@ class SettingsGenreBitrateViewModel extends ChangeNotifier {
     } catch (e) {
       // Catch all errors and do nothing, since handled by api service!
     } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
 
       if (shouldClose) {
         nav.pop(true);
@@ -75,7 +77,7 @@ class SettingsGenreBitrateViewModel extends ChangeNotifier {
   void abort() async {
     var nav = Navigator.of(_context);
     showProgressIndicator();
-    RouterService.getInstance().navigatorKey.currentState!.pop();
+    _routerService.navigatorKey.currentState!.pop();
     nav.pop(false);
   }
 }

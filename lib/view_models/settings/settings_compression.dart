@@ -9,6 +9,8 @@ import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 
 class SettingsCompressionViewModel extends ChangeNotifier {
+  final RouterService _routerService = RouterService.getInstance();
+
   /// [RecordService] used to load data of the record settings.
   final RecordService _recordService = RecordService.getInstance();
 
@@ -69,7 +71,7 @@ class SettingsCompressionViewModel extends ChangeNotifier {
     showProgressIndicator();
 
     if (!uploadSettingsKey.currentState!.validate()) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
       return;
     }
 
@@ -87,7 +89,7 @@ class SettingsCompressionViewModel extends ChangeNotifier {
         uploadSettingsKey.currentState!.validate();
       }
     } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
     }
 
     nav.pop(false);
@@ -108,7 +110,7 @@ class SettingsCompressionViewModel extends ChangeNotifier {
   void abort() async {
     var nav = Navigator.of(_context);
     showProgressIndicator();
-    RouterService.getInstance().navigatorKey.currentState!.pop();
+    _routerService.navigatorKey.currentState!.pop();
     nav.pop(false);
   }
 }

@@ -28,13 +28,18 @@ class RulesView extends StatelessWidget {
           subfilter: SyncSectionSubfilterView(chips: sectionChips),
           loadData: ({filter, offset, take, subfilter}) =>
               vm.load(context, filter: filter, offset: offset, take: take),
-          deleteItems: <T>(List<T> items) => vm.delete(context, items),
+          deleteItems: vm.canDelete
+              ? <T>(List<T> items) => vm.delete(context, items)
+              : null,
+          showAddButton: vm.canCreate,
           addItem: () =>
               _edit(context, Rule(direction: SyncDirection.outgoing)),
-          editItem: (ModelBase item, Subfilter? subfilter) => _edit(
-            context,
-            Rule.fromJson((item as RuleListItem).rule.toJson()),
-          ),
+          editItem: !vm.canEdit
+              ? null
+              : (ModelBase item, Subfilter? subfilter) => _edit(
+                  context,
+                  Rule.fromJson((item as RuleListItem).rule.toJson()),
+                ),
         );
       },
     );

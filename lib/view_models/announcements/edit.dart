@@ -9,12 +9,17 @@ import 'package:mml_admin/models/client.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/services/announcements.dart';
 import 'package:mml_admin/services/clients.dart';
+import 'package:mml_admin/services/permission.dart';
+import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/router.dart';
 
 /// View model of the dialog to create or edit an announcement.
 class AnnouncementEditViewModel extends ChangeNotifier {
+  final MessengerService _messengerService = MessengerService.getInstance();
+  final RouterService _routerService = RouterService.getInstance();
+
   /// [AnnouncementService] used to load and store the announcement.
   final AnnouncementService _service = AnnouncementService.getInstance();
 
@@ -40,6 +45,22 @@ class AnnouncementEditViewModel extends ChangeNotifier {
   bool get hasPeriod =>
       announcement.validFrom != null || announcement.validTo != null;
 
+  /// Whether the admin may change the content of the announcement.
+  bool get canEdit => _can(
+    announcement.notificationId == null
+        ? Permissions.announcementsCreate
+        : Permissions.announcementsEdit,
+  );
+
+  /// Whether the admin may change the groups the announcement is shown to.
+  bool get canAssign => _can(Permissions.announcementsAssignGroups);
+
+  /// Whether the admin may select single clients, which needs their list.
+  bool get canSelectClients => canAssign && _can(Permissions.clientsView);
+
+  bool _can(String permission) =>
+      PermissionService.getInstance().can([permission]);
+
   /// Loads the announcement with the given [id] or creates a new one.
   Future<bool> init(BuildContext context, String? id) async {
     locales = AppLocalizations.of(context)!;
@@ -53,7 +74,7 @@ class AnnouncementEditViewModel extends ChangeNotifier {
       announcement = id == null
           ? Announcement()
           : await _service.getAnnouncement(id);
-      if (announcement.clientIds.isNotEmpty) {
+      if (announcement.clientIds.isNotEmpty && _can(Permissions.clientsView)) {
         await _loadAllClients();
       }
       loadedSuccessfully = true;
@@ -61,8 +82,7 @@ class AnnouncementEditViewModel extends ChangeNotifier {
       return true;
     } catch (e) {
       if (e is DioException && e.response?.statusCode == HttpStatus.notFound) {
-        var messenger = MessengerService.getInstance();
-        messenger.showMessage(messenger.notFound);
+        _messengerService.showMessage(_messengerService.notFound);
       }
 
       if (context.mounted) Navigator.pop(context, true);
@@ -171,7 +191,7 @@ class AnnouncementEditViewModel extends ChangeNotifier {
     if (!loadedSuccessfully ||
         !formKey.currentState!.validate() ||
         validatePeriod() != null) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
       return;
     }
 
@@ -183,12 +203,11 @@ class AnnouncementEditViewModel extends ChangeNotifier {
       shouldClose = true;
     } on DioException catch (e) {
       if (e.response?.statusCode == HttpStatus.notFound) {
-        var messenger = MessengerService.getInstance();
-        messenger.showMessage(messenger.notFound);
+        _messengerService.showMessage(_messengerService.notFound);
         shouldClose = true;
       }
     } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
 
       if (shouldClose) {
         nav.pop(true);

@@ -2543,4 +2543,165 @@ class AppLocalizationsDe extends AppLocalizations {
   String excludedTag(String label) {
     return 'Nicht $label';
   }
+
+  @override
+  String get roles => 'Rollen';
+
+  @override
+  String get role => 'Rolle';
+
+  @override
+  String get fullAccess => 'Vollzugriff';
+
+  @override
+  String get fullAccessHint =>
+      'Erlaubt alles, auch Funktionen künftiger Versionen.';
+
+  @override
+  String permissionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Berechtigungen',
+      one: '1 Berechtigung',
+      zero: 'Keine Berechtigungen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editRole => 'Rolle bearbeiten';
+
+  @override
+  String get createRole => 'Rolle anlegen';
+
+  @override
+  String get roleName => 'Name der Rolle';
+
+  @override
+  String get invalidRoleName => 'Bitte einen Namen angeben.';
+
+  @override
+  String get permissionAreaTranscripts => 'Transkripte';
+
+  @override
+  String get permissionAreaShareRules => 'Freigaberegeln';
+
+  @override
+  String get permissionAreaFederationPeers => 'Synchronisation – Instanzen';
+
+  @override
+  String get permissionAreaFederationInvitations =>
+      'Synchronisation – Einladungen';
+
+  @override
+  String get permissionAreaFederationRules => 'Synchronisation – Regeln';
+
+  @override
+  String get permissionAreaFederationAudit => 'Synchronisation – Protokoll';
+
+  @override
+  String get permissionAreaAiJobs => 'KI – Aufträge';
+
+  @override
+  String get permissionAreaAiTemplates => 'KI – Vorlagen';
+
+  @override
+  String get permissionAreaAiGenres => 'KI – Genres';
+
+  @override
+  String get permissionAreaSettings => 'Globale Einstellungen ändern';
+
+  @override
+  String get permissionView => 'Ansehen';
+
+  @override
+  String get permissionCreate => 'Anlegen';
+
+  @override
+  String get permissionEdit => 'Bearbeiten';
+
+  @override
+  String get permissionDelete => 'Löschen';
+
+  @override
+  String get permissionUpload => 'Hochladen';
+
+  @override
+  String get permissionAssignGroups => 'Gruppen zuordnen';
+
+  @override
+  String get permissionLock => 'Sperren';
+
+  @override
+  String get permissionSync => 'Synchronisieren';
+
+  @override
+  String get permissionExport => 'Exportieren';
+
+  @override
+  String get permissionRegister => 'Registrieren';
+
+  @override
+  String get permissionStatistics => 'Statistiken ansehen';
+
+  @override
+  String get permissionControl => 'Starten und stoppen';
+
+  @override
+  String get permissionCredentials => 'Zugangsdaten verwalten';
+
+  @override
+  String get permissionApprove => 'Anfragen bestätigen oder ablehnen';
+
+  @override
+  String get permissionUnlink => 'Verbindung trennen';
+
+  @override
+  String get permissionAddress => 'Adresse ändern';
+
+  @override
+  String get permissionStart => 'Starten';
+
+  @override
+  String get permissionCancel => 'Abbrechen';
+
+  @override
+  String get permissionReprocess => 'Neu verarbeiten';
+
+  @override
+  String get permissionAssignRoles => 'Rollen zuordnen';
+
+  @override
+  String get permissionSettingsCompression => 'Komprimierung';
+
+  @override
+  String get permissionSettingsAi => 'KI';
+
+  @override
+  String get permissionSettingsStorage => 'Speicher';
+
+  @override
+  String get errorSelfDelete => 'Das eigene Konto kann nicht gelöscht werden.';
+
+  @override
+  String get errorOwnRoles =>
+      'Die eigenen Rollen kann nur ein anderer Admin ändern.';
+
+  @override
+  String get errorLastSuperadmin =>
+      'Es muss immer mindestens einen Superadmin geben.';
+
+  @override
+  String get errorSuperadminRequired =>
+      'Nur ein Superadmin darf Vollzugriff vergeben oder Admins und Rollen mit Vollzugriff ändern.';
+
+  @override
+  String get errorRoleProtected =>
+      'Die Superadmin-Rolle kann weder geändert noch gelöscht werden.';
+
+  @override
+  String permissionRequires(String permissions) {
+    return 'Benötigt: $permissions';
+  }
 }

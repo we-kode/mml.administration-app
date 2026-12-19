@@ -1,5 +1,6 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/view_models/ai/ai.dart';
 import 'package:mml_admin/components/horizontal_spacer.dart';
 import 'package:mml_admin/components/select_chip.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
@@ -21,11 +22,15 @@ class AiSectionChips extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _chip(AiSection.genres, locales.aiGenres, Symbols.genres),
-        horizontalSpacer,
-        _chip(AiSection.jobs, locales.aiJobs, Symbols.pending_actions),
-        horizontalSpacer,
-        _chip(AiSection.templates, locales.aiTemplates, Symbols.description),
+        for (var (value, label, icon) in [
+          (AiSection.genres, locales.aiGenres, Symbols.genres),
+          (AiSection.jobs, locales.aiJobs, Symbols.pending_actions),
+          (AiSection.templates, locales.aiTemplates, Symbols.description),
+        ])
+          if (AiViewModel.allowedSections.contains(value)) ...[
+            _chip(value, label, icon),
+            horizontalSpacer,
+          ],
       ],
     );
   }

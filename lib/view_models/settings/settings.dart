@@ -7,6 +7,7 @@ import 'package:mml_admin/route_arguments/change_password.dart';
 import 'package:mml_admin/services/appearance.dart';
 import 'package:mml_admin/services/federation.dart';
 import 'package:mml_admin/services/messenger.dart';
+import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/services/share.dart';
 import 'package:mml_admin/services/statistics.dart';
@@ -14,12 +15,50 @@ import 'package:mml_admin/services/storage.dart';
 import 'package:mml_admin/services/sync.dart';
 import 'package:mml_admin/services/user.dart';
 import 'package:mml_admin/types/color_palette.dart';
+import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/view_models/change_password.dart';
 
 /// View model for the settings screen.
 class SettingsViewModel extends ChangeNotifier {
   /// Route for the settings screen.
   static String route = '/settings';
+
+  final FederationService _federationService = FederationService.getInstance();
+  final StorageService _storageService = StorageService.getInstance();
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether the connection settings for devices are shown.
+  bool get canShowConnection => _permissions.can([Permissions.clientsRegister]);
+
+  /// Whether the compression can be changed.
+  bool get canChangeCompression =>
+      _permissions.can([Permissions.settingsCompression]);
+
+  /// Whether the upload validation can be changed.
+  bool get canChangeUploadValidation =>
+      _permissions.can([Permissions.settingsUploadValidation]);
+
+  /// Whether records can be shared.
+  bool get canShare => _permissions.can([Permissions.shareCreate]);
+
+  /// Whether the share settings can be changed.
+  bool get canChangeShareSettings =>
+      _permissions.can([Permissions.settingsShare]);
+
+  /// Whether the federation settings can be changed.
+  bool get canChangeFederation =>
+      _permissions.can([Permissions.settingsFederation]);
+
+  /// Whether the AI settings can be changed.
+  bool get canChangeAi => _permissions.can([Permissions.settingsAi]);
+
+  /// Whether the statistics settings can be changed.
+  bool get canChangeStatistics =>
+      _permissions.can([Permissions.settingsStatistics]);
+
+  /// Whether the storage settings can be changed.
+  bool get canChangeStorage => _permissions.can([Permissions.settingsStorage]);
 
   /// [UserService] used to load data of the current user.
   final UserService _userService = UserService.getInstance();
@@ -66,9 +105,10 @@ class SettingsViewModel extends ChangeNotifier {
         user = await _userService.getUserInfo();
         isShareSupported = await ShareService.getInstance().isSupported();
         instance = await SyncService.getInstance().get();
-        auditRetentionDays = await FederationService.getInstance()
-            .getAuditRetention();
-        await StorageService.getInstance().refresh();
+        auditRetentionDays = await _federationService.getAuditRetention();
+        if (_permissions.can([Permissions.settingsStorage])) {
+          await _storageService.refresh();
+        }
       } catch (e) {
         // Catch all errors and do nothing, since handled by api service!
       }
@@ -140,7 +180,7 @@ class SettingsViewModel extends ChangeNotifier {
   /// Sets the days the audit log of the synchronization is kept to [days].
   Future<void> updateAuditRetention(int days) async {
     try {
-      await FederationService.getInstance().setAuditRetention(days);
+      await _federationService.setAuditRetention(days);
       auditRetentionDays = days;
     } catch (e) {
       // Catch all errors and do nothing, since handled by api service!
@@ -151,7 +191,7 @@ class SettingsViewModel extends ChangeNotifier {
   /// Sets the storage usage in [percent] from which the admin is warned.
   Future<void> updateStorageThreshold(int percent) async {
     try {
-      await StorageService.getInstance().setThreshold(percent);
+      await _storageService.setThreshold(percent);
     } catch (e) {
       // Catch all errors and do nothing, since handled by api service!
     }

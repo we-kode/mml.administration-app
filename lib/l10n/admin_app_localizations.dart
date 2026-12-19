@@ -4421,6 +4421,294 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Nicht {label}'**
   String excludedTag(String label);
+
+  /// No description provided for @roles.
+  ///
+  /// In de, this message translates to:
+  /// **'Rollen'**
+  String get roles;
+
+  /// No description provided for @role.
+  ///
+  /// In de, this message translates to:
+  /// **'Rolle'**
+  String get role;
+
+  /// No description provided for @fullAccess.
+  ///
+  /// In de, this message translates to:
+  /// **'Vollzugriff'**
+  String get fullAccess;
+
+  /// No description provided for @fullAccessHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Erlaubt alles, auch Funktionen künftiger Versionen.'**
+  String get fullAccessHint;
+
+  /// No description provided for @permissionCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Keine Berechtigungen} =1{1 Berechtigung} other{{count} Berechtigungen}}'**
+  String permissionCount(int count);
+
+  /// No description provided for @editRole.
+  ///
+  /// In de, this message translates to:
+  /// **'Rolle bearbeiten'**
+  String get editRole;
+
+  /// No description provided for @createRole.
+  ///
+  /// In de, this message translates to:
+  /// **'Rolle anlegen'**
+  String get createRole;
+
+  /// No description provided for @roleName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name der Rolle'**
+  String get roleName;
+
+  /// No description provided for @invalidRoleName.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen Namen angeben.'**
+  String get invalidRoleName;
+
+  /// No description provided for @permissionAreaTranscripts.
+  ///
+  /// In de, this message translates to:
+  /// **'Transkripte'**
+  String get permissionAreaTranscripts;
+
+  /// No description provided for @permissionAreaShareRules.
+  ///
+  /// In de, this message translates to:
+  /// **'Freigaberegeln'**
+  String get permissionAreaShareRules;
+
+  /// No description provided for @permissionAreaFederationPeers.
+  ///
+  /// In de, this message translates to:
+  /// **'Synchronisation – Instanzen'**
+  String get permissionAreaFederationPeers;
+
+  /// No description provided for @permissionAreaFederationInvitations.
+  ///
+  /// In de, this message translates to:
+  /// **'Synchronisation – Einladungen'**
+  String get permissionAreaFederationInvitations;
+
+  /// No description provided for @permissionAreaFederationRules.
+  ///
+  /// In de, this message translates to:
+  /// **'Synchronisation – Regeln'**
+  String get permissionAreaFederationRules;
+
+  /// No description provided for @permissionAreaFederationAudit.
+  ///
+  /// In de, this message translates to:
+  /// **'Synchronisation – Protokoll'**
+  String get permissionAreaFederationAudit;
+
+  /// No description provided for @permissionAreaAiJobs.
+  ///
+  /// In de, this message translates to:
+  /// **'KI – Aufträge'**
+  String get permissionAreaAiJobs;
+
+  /// No description provided for @permissionAreaAiTemplates.
+  ///
+  /// In de, this message translates to:
+  /// **'KI – Vorlagen'**
+  String get permissionAreaAiTemplates;
+
+  /// No description provided for @permissionAreaAiGenres.
+  ///
+  /// In de, this message translates to:
+  /// **'KI – Genres'**
+  String get permissionAreaAiGenres;
+
+  /// No description provided for @permissionAreaSettings.
+  ///
+  /// In de, this message translates to:
+  /// **'Globale Einstellungen ändern'**
+  String get permissionAreaSettings;
+
+  /// No description provided for @permissionView.
+  ///
+  /// In de, this message translates to:
+  /// **'Ansehen'**
+  String get permissionView;
+
+  /// No description provided for @permissionCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Anlegen'**
+  String get permissionCreate;
+
+  /// No description provided for @permissionEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Bearbeiten'**
+  String get permissionEdit;
+
+  /// No description provided for @permissionDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Löschen'**
+  String get permissionDelete;
+
+  /// No description provided for @permissionUpload.
+  ///
+  /// In de, this message translates to:
+  /// **'Hochladen'**
+  String get permissionUpload;
+
+  /// No description provided for @permissionAssignGroups.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppen zuordnen'**
+  String get permissionAssignGroups;
+
+  /// No description provided for @permissionLock.
+  ///
+  /// In de, this message translates to:
+  /// **'Sperren'**
+  String get permissionLock;
+
+  /// No description provided for @permissionSync.
+  ///
+  /// In de, this message translates to:
+  /// **'Synchronisieren'**
+  String get permissionSync;
+
+  /// No description provided for @permissionExport.
+  ///
+  /// In de, this message translates to:
+  /// **'Exportieren'**
+  String get permissionExport;
+
+  /// No description provided for @permissionRegister.
+  ///
+  /// In de, this message translates to:
+  /// **'Registrieren'**
+  String get permissionRegister;
+
+  /// No description provided for @permissionStatistics.
+  ///
+  /// In de, this message translates to:
+  /// **'Statistiken ansehen'**
+  String get permissionStatistics;
+
+  /// No description provided for @permissionControl.
+  ///
+  /// In de, this message translates to:
+  /// **'Starten und stoppen'**
+  String get permissionControl;
+
+  /// No description provided for @permissionCredentials.
+  ///
+  /// In de, this message translates to:
+  /// **'Zugangsdaten verwalten'**
+  String get permissionCredentials;
+
+  /// No description provided for @permissionApprove.
+  ///
+  /// In de, this message translates to:
+  /// **'Anfragen bestätigen oder ablehnen'**
+  String get permissionApprove;
+
+  /// No description provided for @permissionUnlink.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbindung trennen'**
+  String get permissionUnlink;
+
+  /// No description provided for @permissionAddress.
+  ///
+  /// In de, this message translates to:
+  /// **'Adresse ändern'**
+  String get permissionAddress;
+
+  /// No description provided for @permissionStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Starten'**
+  String get permissionStart;
+
+  /// No description provided for @permissionCancel.
+  ///
+  /// In de, this message translates to:
+  /// **'Abbrechen'**
+  String get permissionCancel;
+
+  /// No description provided for @permissionReprocess.
+  ///
+  /// In de, this message translates to:
+  /// **'Neu verarbeiten'**
+  String get permissionReprocess;
+
+  /// No description provided for @permissionAssignRoles.
+  ///
+  /// In de, this message translates to:
+  /// **'Rollen zuordnen'**
+  String get permissionAssignRoles;
+
+  /// No description provided for @permissionSettingsCompression.
+  ///
+  /// In de, this message translates to:
+  /// **'Komprimierung'**
+  String get permissionSettingsCompression;
+
+  /// No description provided for @permissionSettingsAi.
+  ///
+  /// In de, this message translates to:
+  /// **'KI'**
+  String get permissionSettingsAi;
+
+  /// No description provided for @permissionSettingsStorage.
+  ///
+  /// In de, this message translates to:
+  /// **'Speicher'**
+  String get permissionSettingsStorage;
+
+  /// No description provided for @errorSelfDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Das eigene Konto kann nicht gelöscht werden.'**
+  String get errorSelfDelete;
+
+  /// No description provided for @errorOwnRoles.
+  ///
+  /// In de, this message translates to:
+  /// **'Die eigenen Rollen kann nur ein anderer Admin ändern.'**
+  String get errorOwnRoles;
+
+  /// No description provided for @errorLastSuperadmin.
+  ///
+  /// In de, this message translates to:
+  /// **'Es muss immer mindestens einen Superadmin geben.'**
+  String get errorLastSuperadmin;
+
+  /// No description provided for @errorSuperadminRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur ein Superadmin darf Vollzugriff vergeben oder Admins und Rollen mit Vollzugriff ändern.'**
+  String get errorSuperadminRequired;
+
+  /// No description provided for @errorRoleProtected.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Superadmin-Rolle kann weder geändert noch gelöscht werden.'**
+  String get errorRoleProtected;
+
+  /// No description provided for @permissionRequires.
+  ///
+  /// In de, this message translates to:
+  /// **'Benötigt: {permissions}'**
+  String permissionRequires(String permissions);
 }
 
 class _AppLocalizationsDelegate

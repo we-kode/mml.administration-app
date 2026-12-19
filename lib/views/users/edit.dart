@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/chip_choices.dart';
 import 'package:mml_admin/components/vertical_spacer.dart';
+import 'package:mml_admin/models/role.dart';
 import 'package:mml_admin/view_models/users/edit.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
@@ -55,6 +57,7 @@ class UsersEditDialog extends StatelessWidget {
           TextFormField(
             onFieldSubmitted: (_) => vm.saveUser(),
             initialValue: vm.user.name,
+            enabled: vm.canEditUser,
             decoration: InputDecoration(
               labelText: vm.locales.username,
               errorMaxLines: 5,
@@ -75,6 +78,7 @@ class UsersEditDialog extends StatelessWidget {
             builder: (context, value, child) {
               return TextFormField(
                 onFieldSubmitted: (_) => vm.saveUser(),
+                enabled: vm.canEditUser,
                 obscureText: true,
                 decoration: InputDecoration(
                   labelText: vm.passwordLabel,
@@ -93,6 +97,21 @@ class UsersEditDialog extends StatelessWidget {
               );
             },
           ),
+          if (vm.rolesSupported) ...[
+            verticalSpacer,
+            Text(
+              vm.locales.roles,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            verticalSpacer,
+            ChipChoices(
+              loadData: vm.getRoles,
+              initialSelectedItems: vm.user.roles ?? [],
+              isEditable: vm.canAssignRoles,
+              onSelectionChanged: (selectedItems) =>
+                  vm.setRoles(selectedItems.map((e) => e as Role).toList()),
+            ),
+          ],
         ],
       ),
     );
@@ -120,7 +139,9 @@ class UsersEditDialog extends StatelessWidget {
       Consumer<UsersEditDialogViewModel>(
         builder: (context, value, child) {
           return TextButton(
-            onPressed: value.userLoadedSuccessfully ? vm.saveUser : null,
+            onPressed: value.userLoadedSuccessfully && value.canSave
+                ? vm.saveUser
+                : null,
             child: Text(locales.save),
           );
         },

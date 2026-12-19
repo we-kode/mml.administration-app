@@ -2537,4 +2537,166 @@ class AppLocalizationsUk extends AppLocalizations {
   String excludedTag(String label) {
     return 'Не $label';
   }
+
+  @override
+  String get roles => 'Ролі';
+
+  @override
+  String get role => 'Роль';
+
+  @override
+  String get fullAccess => 'Повний доступ';
+
+  @override
+  String get fullAccessHint =>
+      'Дозволяє все, зокрема функції майбутніх версій.';
+
+  @override
+  String permissionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count прав',
+      many: '$count прав',
+      few: '$count права',
+      one: '1 право',
+      zero: 'Немає прав',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editRole => 'Змінити роль';
+
+  @override
+  String get createRole => 'Створити роль';
+
+  @override
+  String get roleName => 'Назва ролі';
+
+  @override
+  String get invalidRoleName => 'Будь ласка, вкажіть назву.';
+
+  @override
+  String get permissionAreaTranscripts => 'Транскрипти';
+
+  @override
+  String get permissionAreaShareRules => 'Правила спільного доступу';
+
+  @override
+  String get permissionAreaFederationPeers => 'Синхронізація – екземпляри';
+
+  @override
+  String get permissionAreaFederationInvitations =>
+      'Синхронізація – запрошення';
+
+  @override
+  String get permissionAreaFederationRules => 'Синхронізація – правила';
+
+  @override
+  String get permissionAreaFederationAudit => 'Синхронізація – журнал';
+
+  @override
+  String get permissionAreaAiJobs => 'ШІ – завдання';
+
+  @override
+  String get permissionAreaAiTemplates => 'ШІ – шаблони';
+
+  @override
+  String get permissionAreaAiGenres => 'ШІ – жанри';
+
+  @override
+  String get permissionAreaSettings => 'Зміна глобальних налаштувань';
+
+  @override
+  String get permissionView => 'Перегляд';
+
+  @override
+  String get permissionCreate => 'Створення';
+
+  @override
+  String get permissionEdit => 'Редагування';
+
+  @override
+  String get permissionDelete => 'Видалення';
+
+  @override
+  String get permissionUpload => 'Завантаження';
+
+  @override
+  String get permissionAssignGroups => 'Призначення груп';
+
+  @override
+  String get permissionLock => 'Блокування';
+
+  @override
+  String get permissionSync => 'Синхронізація';
+
+  @override
+  String get permissionExport => 'Експорт';
+
+  @override
+  String get permissionRegister => 'Реєстрація';
+
+  @override
+  String get permissionStatistics => 'Перегляд статистики';
+
+  @override
+  String get permissionControl => 'Запуск і зупинка';
+
+  @override
+  String get permissionCredentials => 'Керування обліковими даними';
+
+  @override
+  String get permissionApprove => 'Підтвердження або відхилення запитів';
+
+  @override
+  String get permissionUnlink => 'Розірвання зв\'язку';
+
+  @override
+  String get permissionAddress => 'Зміна адреси';
+
+  @override
+  String get permissionStart => 'Запуск';
+
+  @override
+  String get permissionCancel => 'Скасування';
+
+  @override
+  String get permissionReprocess => 'Повторна обробка';
+
+  @override
+  String get permissionAssignRoles => 'Призначення ролей';
+
+  @override
+  String get permissionSettingsCompression => 'Стиснення';
+
+  @override
+  String get permissionSettingsAi => 'ШІ';
+
+  @override
+  String get permissionSettingsStorage => 'Сховище';
+
+  @override
+  String get errorSelfDelete => 'Неможливо видалити власний обліковий запис.';
+
+  @override
+  String get errorOwnRoles => 'Власні ролі може змінити лише інший адмін.';
+
+  @override
+  String get errorLastSuperadmin =>
+      'Завжди має бути щонайменше один суперадмін.';
+
+  @override
+  String get errorSuperadminRequired =>
+      'Лише суперадмін може надавати повний доступ або змінювати адмінів і ролі з повним доступом.';
+
+  @override
+  String get errorRoleProtected =>
+      'Роль суперадміна не можна змінити або видалити.';
+
+  @override
+  String permissionRequires(String permissions) {
+    return 'Потрібно: $permissions';
+  }
 }

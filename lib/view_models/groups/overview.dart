@@ -4,12 +4,27 @@ import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/components/delete_dialog.dart';
 import 'package:mml_admin/components/progress_indicator.dart';
+import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/types/permissions.dart';
 
 /// View model for the client groups overview screen.
 class GroupsOverviewViewModel extends ChangeNotifier {
   /// Route for the client groups overview screen.
   static String route = '/groups';
+
+  final RouterService _routerService = RouterService.getInstance();
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether groups can be created.
+  bool get canCreate => _permissions.can([Permissions.groupsCreate]);
+
+  /// Whether groups can be changed.
+  bool get canEdit => _permissions.can([Permissions.groupsEdit]);
+
+  /// Whether groups can be deleted.
+  bool get canDelete => _permissions.can([Permissions.groupsDelete]);
 
   /// [GroupService] used to load data for the groups overview screen.
   final GroupService _groupService = GroupService.getInstance();
@@ -41,9 +56,9 @@ class GroupsOverviewViewModel extends ChangeNotifier {
               .map<String>((ModelBase e) => (e as Group).getIdentifier())
               .toList(),
         );
-        RouterService.getInstance().navigatorKey.currentState!.pop();
+        _routerService.navigatorKey.currentState!.pop();
       } catch (e) {
-        RouterService.getInstance().navigatorKey.currentState!.pop();
+        _routerService.navigatorKey.currentState!.pop();
         // Do not reload list on error!
         return false;
       }

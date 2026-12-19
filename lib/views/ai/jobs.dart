@@ -35,11 +35,12 @@ class AiJobsView extends StatelessWidget {
           refresh: vm.refresh,
           showAddButton: false,
           actions: [
-            IconButton(
-              onPressed: () => vm.backfill(locales),
-              icon: const Icon(Symbols.playlist_add),
-              tooltip: locales.aiBackfill,
-            ),
+            if (vm.canReprocess)
+              IconButton(
+                onPressed: () => vm.backfill(locales),
+                icon: const Icon(Symbols.playlist_add),
+                tooltip: locales.aiBackfill,
+              ),
           ],
           loadData: vm.load,
           deleteItems: <T>(List<T> items) async => false,

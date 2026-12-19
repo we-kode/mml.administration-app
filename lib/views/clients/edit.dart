@@ -55,6 +55,7 @@ class ClientEditDialog extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TextFormField(
+            enabled: vm.canEdit,
             onFieldSubmitted: (_) => vm.saveClient(),
             initialValue: vm.client.displayName,
             decoration: InputDecoration(
@@ -74,6 +75,7 @@ class ClientEditDialog extends StatelessWidget {
           ),
           verticalSpacer,
           TextFormField(
+            enabled: vm.canEdit,
             onFieldSubmitted: (_) => vm.saveClient(),
             initialValue: vm.client.deviceIdentifier,
             decoration: InputDecoration(
@@ -97,6 +99,7 @@ class ClientEditDialog extends StatelessWidget {
           ChipChoices(
             loadData: vm.getGroups,
             initialSelectedItems: vm.client.groups,
+            isEditable: vm.canAssignGroups,
             onSelectionChanged: (selectableItems) => vm.client.groups =
                 selectableItems.map((e) => e as Group).toList(),
           ),

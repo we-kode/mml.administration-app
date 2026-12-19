@@ -7,15 +7,32 @@ import 'package:mml_admin/models/federation/rule.dart';
 import 'package:mml_admin/models/federation/sync_direction.dart';
 import 'package:mml_admin/services/federation.dart';
 import 'package:mml_admin/services/messenger.dart';
+import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/view_models/sync/overview.dart';
 import 'package:mml_admin/views/sync/unlink.dart';
 
 /// View model of the dialog showing a partner and the rules which apply to
 /// it.
 class PeerViewModel extends ChangeNotifier {
+  final MessengerService _messengerService = MessengerService.getInstance();
+  final RouterService _routerService = RouterService.getInstance();
+
   /// [FederationService] used to change the partner.
   final FederationService _service = FederationService.getInstance();
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether the address of the partner can be changed.
+  bool get canChangeAddress =>
+      _permissions.can([Permissions.federationPeersAddress]);
+
+  /// Whether the request of the partner can be answered.
+  bool get canApprove => _permissions.can([Permissions.federationPeersApprove]);
+
+  /// Whether the partner can be unlinked.
+  bool get canUnlink => _permissions.can([Permissions.federationPeersUnlink]);
 
   /// The shown partner.
   final Peer peer;
@@ -69,13 +86,13 @@ class PeerViewModel extends ChangeNotifier {
     showProgressIndicator();
     try {
       await _service.approve(peer.peerId);
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
       nav.pop(true);
     } on FederationException catch (e) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
       _showError(e);
     } catch (_) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
     }
   }
 
@@ -104,16 +121,16 @@ class PeerViewModel extends ChangeNotifier {
     showProgressIndicator();
     try {
       var changed = await _service.changeAddress(peer.peerId, baseUrl);
-      RouterService.getInstance().navigatorKey.currentState!.pop();
-      MessengerService.getInstance().showMessage(
+      _routerService.navigatorKey.currentState!.pop();
+      _messengerService.showMessage(
         locales.addressChanged(changed.instance, changed.baseUrl),
       );
       nav.pop(true);
     } on FederationException catch (e) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
       _showError(e);
     } catch (_) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
     }
   }
 
@@ -126,6 +143,6 @@ class PeerViewModel extends ChangeNotifier {
   }
 
   void _showError(FederationException e) {
-    MessengerService.getInstance().showMessage(e.message(locales));
+    _messengerService.showMessage(e.message(locales));
   }
 }

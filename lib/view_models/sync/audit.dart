@@ -9,13 +9,20 @@ import 'package:mml_admin/models/federation/audit_entry.dart';
 import 'package:mml_admin/models/federation/audit_filter.dart';
 import 'package:mml_admin/services/federation.dart';
 import 'package:mml_admin/services/federation_events.dart';
+import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/types/permissions.dart';
 
 /// View model of the federation audit log table. The entries are loaded page
 /// by page; the selection is kept while paging, filtering and sorting.
 class AuditViewModel extends ChangeNotifier {
   /// [FederationService] used to manage the audit log.
   final FederationService _service;
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether entries can be deleted.
+  bool get canDelete => _permissions.can([Permissions.federationAuditDelete]);
 
   /// The column filters and the sort order of the audit log.
   final AuditFilter filter = AuditFilter();

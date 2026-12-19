@@ -4,6 +4,8 @@ import 'package:mml_admin/models/ai/ai_genre_setting.dart';
 import 'package:mml_admin/models/ai/ai_prompt_template.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/services/ai.dart';
+import 'package:mml_admin/services/permission.dart';
+import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/view_models/ai/genre_item.dart';
 import 'package:mml_admin/views/ai/genre_dialog.dart';
 
@@ -11,6 +13,11 @@ import 'package:mml_admin/views/ai/genre_dialog.dart';
 /// and prepared.
 class AiGenresViewModel extends ChangeNotifier {
   final AiService _service;
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether the settings of a genre can be changed.
+  bool get canEdit => _permissions.can([Permissions.aiGenresEdit]);
 
   /// Notifies when the genres should be loaded again.
   final ValueNotifier<int> refresh = ValueNotifier(0);

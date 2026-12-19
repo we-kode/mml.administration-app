@@ -15,11 +15,13 @@ import 'package:mml_admin/services/ai.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/services/group.dart';
+import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/record.dart';
 import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/services/secure_storage.dart';
 import 'package:mml_admin/services/share.dart';
 import 'package:mml_admin/services/sync.dart';
+import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/view_models/records/share.dart';
 import 'package:mml_admin/view_models/sync/overview.dart';
 
@@ -27,6 +29,40 @@ import 'package:mml_admin/view_models/sync/overview.dart';
 class RecordsViewModel extends ChangeNotifier {
   /// Route for the records overview screen.
   static String route = '/records';
+
+  final RouterService _routerService = RouterService.getInstance();
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether records can be uploaded.
+  bool get canUpload => _permissions.can([Permissions.recordsUpload]);
+
+  /// Whether records can be opened.
+  bool get canEdit => _permissions.can([
+    Permissions.recordsEdit,
+    Permissions.recordsAssignGroups,
+    Permissions.recordsLock,
+    Permissions.transcriptsView,
+  ]);
+
+  /// Whether records can be deleted.
+  bool get canDelete => _permissions.can([Permissions.recordsDelete]);
+
+  /// Whether groups can be assigned.
+  bool get canAssignGroups =>
+      _permissions.can([Permissions.recordsAssignGroups]);
+
+  /// Whether records can be locked.
+  bool get canLock => _permissions.can([Permissions.recordsLock]);
+
+  /// Whether records can be synchronized.
+  bool get canSync => _permissions.can([Permissions.recordsSync]);
+
+  /// Whether records can be shared.
+  bool get canShare => _permissions.can([Permissions.shareCreate]);
+
+  /// Whether records can be processed again by the AI.
+  bool get canReprocess => _permissions.can([Permissions.aiJobsReprocess]);
 
   /// [RecordService] used to load data for the records uplaod dialog.
   final RecordService _service = RecordService.getInstance();
@@ -129,9 +165,9 @@ class RecordsViewModel extends ChangeNotifier {
             items.map<RecordFolder>((T e) => (e as RecordFolder)).toList(),
           );
         }
-        RouterService.getInstance().navigatorKey.currentState!.pop();
+        _routerService.navigatorKey.currentState!.pop();
       } catch (e) {
-        RouterService.getInstance().navigatorKey.currentState!.pop();
+        _routerService.navigatorKey.currentState!.pop();
         // Do not reload list on error!
         return false;
       }

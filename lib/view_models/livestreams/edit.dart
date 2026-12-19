@@ -4,6 +4,8 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/services/permission.dart';
+import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/components/progress_indicator.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/livestreams/audio_device.dart';
@@ -25,6 +27,9 @@ import 'package:mml_admin/types/livestream_source_type.dart';
 /// View model of the dialog, which creates or edits a livestream with its
 /// source.
 class LivestreamEditDialogViewModel extends ChangeNotifier {
+  final PermissionService _permissions = PermissionService.getInstance();
+  final RouterService _routerService = RouterService.getInstance();
+
   final LivestreamService _service;
   final GroupService _groupService = GroupService.getInstance();
   final List<StreamSubscription> _subscriptions = [];
@@ -113,6 +118,20 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
 
   /// Whether the livestream exists already on the server.
   bool get exists => stream.recordId != null;
+
+  /// Whether the admin may change title and source of the livestream.
+  bool get canEditSource => _permissions.can([
+    exists ? Permissions.livestreamsEdit : Permissions.livestreamsCreate,
+  ]);
+
+  /// Whether the admin may change the groups of the livestream, which are
+  /// saved together with its source.
+  bool get canAssignGroups =>
+      canEditSource && _permissions.can([Permissions.livestreamsAssignGroups]);
+
+  /// Whether the admin may manage the push credentials of the livestream.
+  bool get canManageCredentials =>
+      _permissions.can([Permissions.livestreamsCredentials]);
 
   /// Type of the source.
   LivestreamSourceType get type => stream.sourceType!;
@@ -594,7 +613,7 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
     showProgressIndicator();
 
     if (!loadedSuccessfully || !formKey.currentState!.validate()) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
       return;
     }
 
@@ -635,7 +654,7 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
         }
       }
     } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
 
       if (shouldClose) {
         nav.pop(true);

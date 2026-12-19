@@ -14,6 +14,8 @@ class ChangePasswordViewModel extends ChangeNotifier {
   /// Route of the change password screen.
   static String route = '/change_password';
 
+  final RouterService _routerService = RouterService.getInstance();
+
   /// [UserService] used to load data of the current user.
   final UserService _userService = UserService.getInstance();
 
@@ -53,6 +55,9 @@ class ChangePasswordViewModel extends ChangeNotifier {
   /// The validation of right entered new password.
   String? newConfirmPassword;
 
+  /// Whether the confirmed admin was redirected to the main page already.
+  bool _redirected = false;
+
   /// Initialize the change password view model.
   Future<bool> init(BuildContext context) async {
     return Future<bool>.microtask(() async {
@@ -70,8 +75,15 @@ class ChangePasswordViewModel extends ChangeNotifier {
 
       // Redirect to main page, if the logged in user is confirmed.
       if (user.isConfirmed == true && !args.isManualTriggered) {
-        RouterService.getInstance().navigatorKey.currentState!
-            .pushReplacementNamed(MainViewModel.route, arguments: user);
+        // The screen is rebuilt while it is left, which must not open a second
+        // main page.
+        if (!_redirected) {
+          _redirected = true;
+          _routerService.navigatorKey.currentState!.pushReplacementNamed(
+            MainViewModel.route,
+            arguments: user,
+          );
+        }
         return false;
       }
 
@@ -152,10 +164,10 @@ class ChangePasswordViewModel extends ChangeNotifier {
           newPassword: newPassword,
         ),
       );
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
       await afterConfirmation();
     } on DioException catch (e) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
       var errData = e.response!;
       if (errData.data is String && errData.data == 'USER_UPDATE_FAILED') {
         _messenger.showMessage(locales.updatePasswordFailed);
@@ -185,12 +197,13 @@ class ChangePasswordViewModel extends ChangeNotifier {
 
   /// Redirects to the [MainScreen].
   Future afterConfirmation() async {
-    await RouterService.getInstance().navigatorKey.currentState!
-        .pushReplacementNamed(MainViewModel.route);
+    await _routerService.navigatorKey.currentState!.pushReplacementNamed(
+      MainViewModel.route,
+    );
   }
 
   /// Returns to calling screen.
   void cancel() {
-    RouterService.getInstance().navigatorKey.currentState!.pop();
+    _routerService.navigatorKey.currentState!.pop();
   }
 }

@@ -7,7 +7,9 @@ import 'package:mml_admin/models/federation/sync_direction.dart';
 import 'package:mml_admin/models/model_base.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/services/federation.dart';
+import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/types/permissions.dart';
 
 /// A rule shown in the list of rules.
 class RuleListItem extends ModelBase {
@@ -60,6 +62,17 @@ class RuleListItem extends ModelBase {
 class RulesViewModel extends ChangeNotifier {
   /// [FederationService] used to manage the rules.
   final FederationService _service = FederationService.getInstance();
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether rules can be created.
+  bool get canCreate => _permissions.can([Permissions.federationRulesCreate]);
+
+  /// Whether rules can be changed.
+  bool get canEdit => _permissions.can([Permissions.federationRulesEdit]);
+
+  /// Whether rules can be deleted.
+  bool get canDelete => _permissions.can([Permissions.federationRulesDelete]);
 
   /// Loads the rules whose description contains the passed [filter].
   Future<ModelList> load(

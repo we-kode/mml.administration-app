@@ -8,13 +8,29 @@ import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/transcript.dart';
 import 'package:mml_admin/services/ai.dart';
 import 'package:mml_admin/services/messenger.dart';
+import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/services/transcript_export.dart';
+import 'package:mml_admin/types/permissions.dart';
 
 /// View model of the dialog, in which an admin reads and edits the transcript
 /// of a record.
 class TranscriptViewModel extends ChangeNotifier {
+  final MessengerService _messengerService = MessengerService.getInstance();
+  final RouterService _routerService = RouterService.getInstance();
+
   final AiService _service;
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether the transcript can be changed.
+  bool get canEdit => _permissions.can([Permissions.transcriptsEdit]);
+
+  /// Whether the transcript can be exported.
+  bool get canExport => _permissions.can([Permissions.transcriptsExport]);
+
+  /// Whether the record can be processed again.
+  bool get canReprocess => _permissions.can([Permissions.aiJobsReprocess]);
 
   /// The record of the transcript.
   final String recordId;
@@ -72,7 +88,7 @@ class TranscriptViewModel extends ChangeNotifier {
     } catch (_) {
       // Errors are shown by the api service.
     } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
     }
   }
 
@@ -80,7 +96,6 @@ class TranscriptViewModel extends ChangeNotifier {
   /// the record with the [title] as formatted PDF to a file the admin selects.
   Future<void> exportPdf(String title) async {
     var text = prepared.text.trim().isEmpty ? raw.text : prepared.text;
-    var messenger = MessengerService.getInstance();
     showProgressIndicator();
     Uint8List? bytes;
     try {
@@ -90,9 +105,11 @@ class TranscriptViewModel extends ChangeNotifier {
         lightColorScheme,
       );
     } catch (e) {
-      messenger.showMessage(messenger.unexpectedError(e.toString()));
+      _messengerService.showMessage(
+        _messengerService.unexpectedError(e.toString()),
+      );
     } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
     }
 
     if (bytes == null) {
@@ -111,7 +128,7 @@ class TranscriptViewModel extends ChangeNotifier {
     }
 
     await XFile.fromData(bytes).saveTo(location.path);
-    messenger.showMessage(locales.transcriptExported);
+    _messengerService.showMessage(locales.transcriptExported);
   }
 
   /// Processes the record again. A transcript changed by an admin is only
@@ -143,9 +160,7 @@ class TranscriptViewModel extends ChangeNotifier {
 
     try {
       await _service.reprocess([recordId], force: edited);
-      MessengerService.getInstance().showMessage(
-        locales.transcriptReprocessStarted,
-      );
+      _messengerService.showMessage(locales.transcriptReprocessStarted);
       nav.pop();
     } catch (_) {
       // Errors are shown by the api service.

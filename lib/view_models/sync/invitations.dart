@@ -7,12 +7,26 @@ import 'package:mml_admin/models/federation/invitation.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/services/federation.dart';
 import 'package:mml_admin/services/messenger.dart';
+import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/types/permissions.dart';
 
 /// View model of the list of open invitations.
 class InvitationsViewModel extends ChangeNotifier {
+  final RouterService _routerService = RouterService.getInstance();
+
   /// [FederationService] used to manage the invitations.
   final FederationService _service = FederationService.getInstance();
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether invitations can be created.
+  bool get canCreate =>
+      _permissions.can([Permissions.federationInvitationsCreate]);
+
+  /// Whether invitations can be deleted.
+  bool get canDelete =>
+      _permissions.can([Permissions.federationInvitationsDelete]);
 
   /// Loads the open invitations.
   Future<ModelList> load({
@@ -31,13 +45,13 @@ class InvitationsViewModel extends ChangeNotifier {
     showProgressIndicator();
     try {
       var invitation = await _service.createInvitation(validityHours);
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
       return invitation;
     } on FederationException catch (e) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
       MessengerService.getInstance().showMessage(e.message(locales));
     } catch (_) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
     }
 
     return null;
@@ -60,7 +74,7 @@ class InvitationsViewModel extends ChangeNotifier {
       // Do not reload list on error!
       return false;
     } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
     }
   }
 }

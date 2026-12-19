@@ -2,10 +2,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_admin/components/select_chip.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/models/admin_permissions.dart';
+import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/view_models/sync/overview.dart';
 import 'package:mml_admin/views/sync/section_chips.dart';
 
 void main() {
+  setUp(
+    () => PermissionService.getInstance().permissions.value =
+        AdminPermissions.all,
+  );
+
   testWidgets('selects exactly one section, invitations first', (tester) async {
     final section = ValueNotifier(SyncSection.invitations);
     final locales = lookupAppLocalizations(const Locale('en'));

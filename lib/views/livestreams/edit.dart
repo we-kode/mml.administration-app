@@ -188,6 +188,7 @@ class LivestreamEditDialog extends StatelessWidget {
           ChipChoices(
             loadData: vm.getGroups,
             initialSelectedItems: vm.stream.groups,
+            isEditable: vm.canAssignGroups,
             onSelectionChanged: (selectableItems) => vm.stream.groups =
                 selectableItems.map((e) => e as Group).toList(),
           ),
@@ -221,6 +222,7 @@ class LivestreamEditDialog extends StatelessWidget {
     }) => Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: TextFormField(
+        enabled: vm.canEditSource,
         initialValue: value,
         obscureText: obscure,
         decoration: InputDecoration(
@@ -512,7 +514,7 @@ class LivestreamEditDialog extends StatelessWidget {
         ],
         const Spacer(),
         OutlinedButton.icon(
-          onPressed: vm.busy ? null : vm.test,
+          onPressed: vm.busy || !vm.canEditSource ? null : vm.test,
           icon: vm.busy
               ? const SizedBox.square(
                   dimension: 16,
@@ -572,7 +574,9 @@ class LivestreamEditDialog extends StatelessWidget {
         spacing: 8,
         children: [
           FilledButton.tonal(
-            onPressed: vm.busy ? null : vm.createPushCredentials,
+            onPressed: vm.busy || !vm.canManageCredentials
+                ? null
+                : vm.createPushCredentials,
             child: Text(
               vm.stream.hasPushSecret
                   ? locales.livestreamPushRecreate
@@ -581,7 +585,9 @@ class LivestreamEditDialog extends StatelessWidget {
           ),
           if (vm.stream.hasPushSecret)
             TextButton(
-              onPressed: vm.busy ? null : vm.removePushCredentials,
+              onPressed: vm.busy || !vm.canManageCredentials
+                  ? null
+                  : vm.removePushCredentials,
               child: Text(locales.livestreamPushRemove),
             ),
         ],
@@ -754,7 +760,7 @@ class LivestreamEditDialog extends StatelessWidget {
           return Tooltip(
             message: locales.livestreamSaveKeepOpenHint,
             child: TextButton(
-              onPressed: value.loadedSuccessfully
+              onPressed: value.loadedSuccessfully && value.canEditSource
                   ? () => vm.save(close: false)
                   : null,
               child: Text(locales.livestreamSaveKeepOpen),
@@ -765,7 +771,9 @@ class LivestreamEditDialog extends StatelessWidget {
       Consumer<LivestreamEditDialogViewModel>(
         builder: (context, value, child) {
           return TextButton(
-            onPressed: value.loadedSuccessfully ? vm.save : null,
+            onPressed: value.loadedSuccessfully && value.canEditSource
+                ? vm.save
+                : null,
             child: Text(locales.save),
           );
         },

@@ -30,7 +30,10 @@ class InvitationsView extends StatelessWidget {
         return AsyncListView(
           subfilter: SyncSectionSubfilterView(chips: sectionChips),
           loadData: vm.load,
-          deleteItems: <T>(List<T> items) => vm.delete(context, items),
+          deleteItems: vm.canDelete
+              ? <T>(List<T> items) => vm.delete(context, items)
+              : null,
+          showAddButton: vm.canCreate,
           addItem: () async {
             return await showDialog<bool>(
                   barrierDismissible: false,

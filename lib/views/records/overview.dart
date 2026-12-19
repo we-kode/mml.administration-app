@@ -38,6 +38,7 @@ class RecordsScreen extends StatelessWidget {
               return const Center(child: CircularProgressIndicator());
             }
             return AsyncListView(
+              showAddButton: vm.canUpload,
               subfilter: RecordTagFilter(
                 isFolderView: vm.isFolderView,
                 isSyncSupported: vm.isSyncSupported,
@@ -98,7 +99,9 @@ class RecordsScreen extends StatelessWidget {
                   },
                 ),
               ],
-              deleteItems: <T>(List<T> items) => vm.delete(items, context),
+              deleteItems: vm.canDelete
+                  ? <T>(List<T> items) => vm.delete(items, context)
+                  : null,
               editItem: (ModelBase item, Subfilter? subfilter) async {
                 if (item is RecordFolder) {
                   vm.navigationState.path = item.getIdentifier();
@@ -113,6 +116,10 @@ class RecordsScreen extends StatelessWidget {
                     ),
                   );
                   return true;
+                }
+
+                if (!vm.canEdit) {
+                  return false;
                 }
 
                 return await showDialog(
@@ -148,48 +155,54 @@ class RecordsScreen extends StatelessWidget {
               availableTags: vm.groups,
               onChangedAvailableTags: (item, changedTags) =>
                   vm.groupsChanged(item, changedTags),
-              assignItems: <T>(List<T> items) async {
-                var selectedGroups = await showDialog(
-                  barrierDismissible: false,
-                  context: context,
-                  builder: (BuildContext context) {
-                    return AsyncSelectListDialog(
-                      loadData: ({filter, offset, take}) => vm.loadGroups(),
-                      initialSelected: const [],
-                      threeState: true,
-                      loadInitial: () => vm.loadAssignedGroups(items),
-                    );
-                  },
-                );
-                if (selectedGroups == null) {
-                  return false;
-                }
+              assignItems: !vm.canAssignGroups
+                  ? null
+                  : <T>(List<T> items) async {
+                      var selectedGroups = await showDialog(
+                        barrierDismissible: false,
+                        context: context,
+                        builder: (BuildContext context) {
+                          return AsyncSelectListDialog(
+                            loadData: ({filter, offset, take}) =>
+                                vm.loadGroups(),
+                            initialSelected: const [],
+                            threeState: true,
+                            loadInitial: () => vm.loadAssignedGroups(items),
+                          );
+                        },
+                      );
+                      if (selectedGroups == null) {
+                        return false;
+                      }
 
-                await vm.assignGroups(
-                  items,
-                  List<String>.from(selectedGroups[0]),
-                  List<String>.from(selectedGroups[1]),
-                );
-                return true;
-              },
-              shareItems: vm.isShareSupported
+                      await vm.assignGroups(
+                        items,
+                        List<String>.from(selectedGroups[0]),
+                        List<String>.from(selectedGroups[1]),
+                      );
+                      return true;
+                    },
+              shareItems: vm.isShareSupported && vm.canShare
                   ? <T>(List<T> items) => vm.share(items, context)
                   : null,
-              syncItems: vm.isSyncSupported
+              syncItems: vm.isSyncSupported && vm.canSync
                   ? <T>(List<T> items) => vm.synchronize(items, context)
                   : null,
-              revokeSyncItems: vm.isSyncSupported
+              revokeSyncItems: vm.isSyncSupported && vm.canSync
                   ? <T>(List<T> items) => vm.revokeSync(items, context)
                   : null,
               transcribeItems:
-                  AiService.getInstance().status.value?.enabled ?? false
+                  (AiService.getInstance().status.value?.enabled ?? false) &&
+                      vm.canReprocess
                   ? <T>(List<T> items) => vm.transcribe(items, context)
                   : null,
-              lockItems: <T>(List<T> items) async {
-                await vm.lockRecords(items);
-                return true;
-              },
-              enableFastActionSwitch: true,
+              lockItems: !vm.canLock
+                  ? null
+                  : <T>(List<T> items) async {
+                      await vm.lockRecords(items);
+                      return true;
+                    },
+              enableFastActionSwitch: vm.canAssignGroups,
             );
           },
         );

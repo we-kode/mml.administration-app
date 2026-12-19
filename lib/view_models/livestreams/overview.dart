@@ -9,13 +9,36 @@ import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/services/livestreams/livestream_hub.dart';
 import 'package:mml_admin/services/livestreams/livestreams.dart';
+import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/types/permissions.dart';
 
 /// View model of the livestream overview, which keeps the livestream hub
 /// connected while it is shown.
 class LiveStreamsViewModel extends ChangeNotifier {
   /// Route for the records overview screen.
   static String route = '/livestreams';
+
+  final RouterService _routerService = RouterService.getInstance();
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether livestreams can be created.
+  bool get canCreate => _permissions.can([Permissions.livestreamsCreate]);
+
+  /// Whether livestreams can be opened.
+  bool get canEdit => _permissions.can([
+    Permissions.livestreamsEdit,
+    Permissions.livestreamsControl,
+    Permissions.livestreamsCredentials,
+  ]);
+
+  /// Whether livestreams can be deleted.
+  bool get canDelete => _permissions.can([Permissions.livestreamsDelete]);
+
+  /// Whether groups can be assigned.
+  bool get canAssignGroups =>
+      _permissions.can([Permissions.livestreamsAssignGroups]);
 
   /// [LivestreamService] used to load data for the livestream overview.
   final LivestreamService _service = LivestreamService.getInstance();
@@ -79,9 +102,9 @@ class LiveStreamsViewModel extends ChangeNotifier {
               .map<String>((T e) => (e as Livestream).getIdentifier())
               .toList(),
         );
-        RouterService.getInstance().navigatorKey.currentState!.pop();
+        _routerService.navigatorKey.currentState!.pop();
       } catch (e) {
-        RouterService.getInstance().navigatorKey.currentState!.pop();
+        _routerService.navigatorKey.currentState!.pop();
         // Do not reload list on error!
         return false;
       }
@@ -92,8 +115,14 @@ class LiveStreamsViewModel extends ChangeNotifier {
 
   /// Updates the groups of the [item].
   void groupsChanged(ModelBase item, List<ModelBase> changedGroups) async {
-    (item as Livestream).groups = changedGroups.map((e) => e as Group).toList();
-    _service.update(item);
+    var stream = item as Livestream;
+    var initialGroups = stream.groups.map((group) => group.id!).toList();
+    stream.groups = changedGroups.map((e) => e as Group).toList();
+    _service.assign(
+      [stream.recordId!],
+      initialGroups,
+      stream.groups.map((group) => group.id!).toList(),
+    );
   }
 
   /// Assigns groups to records.

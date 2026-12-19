@@ -1,5 +1,6 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:mml_admin/models/model_base.dart';
+import 'package:mml_admin/models/role.dart';
 
 part 'user.g.dart';
 
@@ -32,6 +33,11 @@ class User extends ModelBase {
   /// Only to be set if the users password should be changed.
   String? newPassword;
 
+  /// Roles assigned to the user. Sent as ids; null keeps the roles on the
+  /// server.
+  @JsonKey(toJson: _roleIds)
+  List<Role>? roles;
+
   /// Creates a new user instance with the given values.
   User({
     this.id,
@@ -40,6 +46,7 @@ class User extends ModelBase {
     this.password,
     this.oldPassword,
     this.newPassword,
+    this.roles,
     super.isDeletable,
   });
 
@@ -58,4 +65,12 @@ class User extends ModelBase {
   dynamic getIdentifier() {
     return id;
   }
+
+  @override
+  List<ModelBase>? getTags() {
+    return roles;
+  }
+
+  static List<int?>? _roleIds(List<Role>? roles) =>
+      roles?.map((role) => role.id).toList();
 }

@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mml_admin/models/admin_permissions.dart';
+import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/l10n/admin_app_localizations_en.dart';
 import 'package:mml_admin/models/ai/ai_genre_setting.dart';
 import 'package:mml_admin/models/ai/ai_settings.dart';
@@ -26,6 +28,7 @@ void main() {
       });
 
   setUp(() {
+    PermissionService.getInstance().permissions.value = AdminPermissions.all;
     requests = [];
     answers = {};
   });
@@ -167,9 +170,9 @@ void main() {
     test('retries and cancels from the item and reloads', () async {
       var jobs = (await vm.load()).whereType<AiJobItem>().toList();
 
-      jobs.first.onRetry();
+      jobs.first.onRetry!();
       await pumpEventQueue();
-      jobs.last.onCancel();
+      jobs.last.onCancel!();
       await pumpEventQueue();
 
       expect(requests[requests.length - 2].$1, '/media/ai/jobs/r1/retry');

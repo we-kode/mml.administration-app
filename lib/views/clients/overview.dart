@@ -32,13 +32,15 @@ class ClientsScreen extends StatelessWidget {
             return Consumer<ClientsViewModel>(
               builder: (context, vm, child) {
                 return AsyncListView(
+                  showAddButton: vm.canRegister,
                   subfilter: ClientTagFilterView(
                     clients: vm.clientCount,
                     tagFilter: vm.tagFilter,
                     onlineSupported: vm.onlineSupported,
                   ),
-                  deleteItems: <T>(List<T> items) =>
-                      vm.deleteClients(items, context),
+                  deleteItems: vm.canDelete
+                      ? <T>(List<T> items) => vm.deleteClients(items, context)
+                      : null,
                   addItem: () async {
                     return await showDialog(
                       barrierDismissible: false,
@@ -48,51 +50,56 @@ class ClientsScreen extends StatelessWidget {
                       },
                     );
                   },
-                  editItem: (ModelBase client, Subfilter? subfilter) async {
-                    return await showDialog(
-                      barrierDismissible: false,
-                      context: context,
-                      builder: (BuildContext context) {
-                        return ClientEditDialog(
-                          clientId: (client as Client).clientId,
-                        );
-                      },
-                    );
-                  },
+                  editItem: !vm.canEdit
+                      ? null
+                      : (ModelBase client, Subfilter? subfilter) async {
+                          return await showDialog(
+                            barrierDismissible: false,
+                            context: context,
+                            builder: (BuildContext context) {
+                              return ClientEditDialog(
+                                clientId: (client as Client).clientId,
+                              );
+                            },
+                          );
+                        },
                   loadData: vm.loadClients,
                   availableTags: vm.groups,
                   onChangedAvailableTags: (item, changedTags) =>
                       vm.groupsChanged(item, changedTags),
-                  assignItems: <T>(List<T> clients) async {
-                    var result = await showDialog(
-                      barrierDismissible: false,
-                      context: context,
-                      builder: (BuildContext context) {
-                        return AsyncSelectListDialog(
-                          loadData: ({filter, offset, take}) => vm.loadGroups(),
-                          threeState: true,
-                          loadInitial: () => vm.loadAssignedGroups(
-                            clients
-                                .map((e) => (e as Client).clientId!)
-                                .toList(),
-                          ),
-                          initialSelected: const [],
-                        );
-                      },
-                    );
+                  assignItems: !vm.canAssignGroups
+                      ? null
+                      : <T>(List<T> clients) async {
+                          var result = await showDialog(
+                            barrierDismissible: false,
+                            context: context,
+                            builder: (BuildContext context) {
+                              return AsyncSelectListDialog(
+                                loadData: ({filter, offset, take}) =>
+                                    vm.loadGroups(),
+                                threeState: true,
+                                loadInitial: () => vm.loadAssignedGroups(
+                                  clients
+                                      .map((e) => (e as Client).clientId!)
+                                      .toList(),
+                                ),
+                                initialSelected: const [],
+                              );
+                            },
+                          );
 
-                    if (result == null) {
-                      return false;
-                    }
+                          if (result == null) {
+                            return false;
+                          }
 
-                    await vm.assignGroups(
-                      clients,
-                      List<String>.from(result[0]),
-                      List<String>.from(result[1]),
-                    );
-                    return true;
-                  },
-                  enableFastActionSwitch: true,
+                          await vm.assignGroups(
+                            clients,
+                            List<String>.from(result[0]),
+                            List<String>.from(result[1]),
+                          );
+                          return true;
+                        },
+                  enableFastActionSwitch: vm.canAssignGroups,
                 );
               },
             );

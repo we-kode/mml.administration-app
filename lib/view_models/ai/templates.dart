@@ -4,12 +4,25 @@ import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/ai_prompt_template.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/services/ai.dart';
+import 'package:mml_admin/services/permission.dart';
+import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/view_models/ai/template_item.dart';
 import 'package:mml_admin/views/ai/prompt_dialog.dart';
 
 /// View model of the list of prompt templates.
 class AiTemplatesViewModel extends ChangeNotifier {
   final AiService _service;
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether templates can be created.
+  bool get canCreate => _permissions.can([Permissions.aiTemplatesCreate]);
+
+  /// Whether templates can be changed.
+  bool get canEdit => _permissions.can([Permissions.aiTemplatesEdit]);
+
+  /// Whether templates can be deleted.
+  bool get canDelete => _permissions.can([Permissions.aiTemplatesDelete]);
 
   /// Initializes the view model with the [service] to use.
   AiTemplatesViewModel({AiService? service})

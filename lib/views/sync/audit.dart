@@ -117,11 +117,12 @@ class AuditView extends StatelessWidget {
                   label: Text(locales.auditSelectionClear),
                   onPressed: vm.clearSelection,
                 ),
-                TextButton.icon(
-                  icon: const Icon(Symbols.delete),
-                  label: Text(locales.auditDeleteSelected),
-                  onPressed: () => vm.deleteSelected(context),
-                ),
+                if (vm.canDelete)
+                  TextButton.icon(
+                    icon: const Icon(Symbols.delete),
+                    label: Text(locales.auditDeleteSelected),
+                    onPressed: () => vm.deleteSelected(context),
+                  ),
               ],
             ],
           ),

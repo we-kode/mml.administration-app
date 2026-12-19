@@ -2539,4 +2539,166 @@ class AppLocalizationsRu extends AppLocalizations {
   String excludedTag(String label) {
     return 'Не $label';
   }
+
+  @override
+  String get roles => 'Роли';
+
+  @override
+  String get role => 'Роль';
+
+  @override
+  String get fullAccess => 'Полный доступ';
+
+  @override
+  String get fullAccessHint => 'Разрешает всё, включая функции будущих версий.';
+
+  @override
+  String permissionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count прав',
+      many: '$count прав',
+      few: '$count права',
+      one: '1 право',
+      zero: 'Нет прав',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editRole => 'Изменить роль';
+
+  @override
+  String get createRole => 'Создать роль';
+
+  @override
+  String get roleName => 'Название роли';
+
+  @override
+  String get invalidRoleName => 'Пожалуйста, укажите название.';
+
+  @override
+  String get permissionAreaTranscripts => 'Транскрипты';
+
+  @override
+  String get permissionAreaShareRules => 'Правила общего доступа';
+
+  @override
+  String get permissionAreaFederationPeers => 'Синхронизация – экземпляры';
+
+  @override
+  String get permissionAreaFederationInvitations =>
+      'Синхронизация – приглашения';
+
+  @override
+  String get permissionAreaFederationRules => 'Синхронизация – правила';
+
+  @override
+  String get permissionAreaFederationAudit => 'Синхронизация – журнал';
+
+  @override
+  String get permissionAreaAiJobs => 'ИИ – задания';
+
+  @override
+  String get permissionAreaAiTemplates => 'ИИ – шаблоны';
+
+  @override
+  String get permissionAreaAiGenres => 'ИИ – жанры';
+
+  @override
+  String get permissionAreaSettings => 'Изменение глобальных настроек';
+
+  @override
+  String get permissionView => 'Просмотр';
+
+  @override
+  String get permissionCreate => 'Создание';
+
+  @override
+  String get permissionEdit => 'Изменение';
+
+  @override
+  String get permissionDelete => 'Удаление';
+
+  @override
+  String get permissionUpload => 'Загрузка';
+
+  @override
+  String get permissionAssignGroups => 'Назначение групп';
+
+  @override
+  String get permissionLock => 'Блокировка';
+
+  @override
+  String get permissionSync => 'Синхронизация';
+
+  @override
+  String get permissionExport => 'Экспорт';
+
+  @override
+  String get permissionRegister => 'Регистрация';
+
+  @override
+  String get permissionStatistics => 'Просмотр статистики';
+
+  @override
+  String get permissionControl => 'Запуск и остановка';
+
+  @override
+  String get permissionCredentials => 'Управление учётными данными';
+
+  @override
+  String get permissionApprove => 'Подтверждение или отклонение запросов';
+
+  @override
+  String get permissionUnlink => 'Разрыв связи';
+
+  @override
+  String get permissionAddress => 'Изменение адреса';
+
+  @override
+  String get permissionStart => 'Запуск';
+
+  @override
+  String get permissionCancel => 'Отмена';
+
+  @override
+  String get permissionReprocess => 'Повторная обработка';
+
+  @override
+  String get permissionAssignRoles => 'Назначение ролей';
+
+  @override
+  String get permissionSettingsCompression => 'Сжатие';
+
+  @override
+  String get permissionSettingsAi => 'ИИ';
+
+  @override
+  String get permissionSettingsStorage => 'Хранилище';
+
+  @override
+  String get errorSelfDelete => 'Нельзя удалить собственную учётную запись.';
+
+  @override
+  String get errorOwnRoles =>
+      'Собственные роли может изменить только другой админ.';
+
+  @override
+  String get errorLastSuperadmin =>
+      'Всегда должен быть хотя бы один суперадмин.';
+
+  @override
+  String get errorSuperadminRequired =>
+      'Только суперадмин может предоставлять полный доступ или изменять админов и роли с полным доступом.';
+
+  @override
+  String get errorRoleProtected =>
+      'Роль суперадмина нельзя изменить или удалить.';
+
+  @override
+  String permissionRequires(String permissions) {
+    return 'Требуется: $permissions';
+  }
 }

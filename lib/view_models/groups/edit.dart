@@ -11,6 +11,9 @@ import 'package:mml_admin/services/router.dart';
 
 /// View model for the group edit and create dialog.
 class GroupEditDialogViewModel extends ChangeNotifier {
+  final MessengerService _messengerService = MessengerService.getInstance();
+  final RouterService _routerService = RouterService.getInstance();
+
   /// [GroupService] used to load data for the group edit and create dialog.
   final GroupService _groupService = GroupService.getInstance();
 
@@ -59,9 +62,7 @@ class GroupEditDialogViewModel extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       if (e is DioException && e.response?.statusCode == HttpStatus.notFound) {
-        var messenger = MessengerService.getInstance();
-
-        messenger.showMessage(messenger.notFound);
+        _messengerService.showMessage(_messengerService.notFound);
       }
 
       if (context.mounted) Navigator.pop(context, true);
@@ -101,7 +102,7 @@ class GroupEditDialogViewModel extends ChangeNotifier {
     showProgressIndicator();
 
     if (!groupLoadedSuccessfully || !formKey.currentState!.validate()) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
       return;
     }
 
@@ -118,8 +119,7 @@ class GroupEditDialogViewModel extends ChangeNotifier {
       var statusCode = e.response?.statusCode;
 
       if (statusCode == HttpStatus.notFound) {
-        var messenger = MessengerService.getInstance();
-        messenger.showMessage(messenger.notFound);
+        _messengerService.showMessage(_messengerService.notFound);
         shouldClose = true;
       } else if (statusCode == HttpStatus.badRequest) {
         errors = ((e.response!.data as Map)['errors'] as Map).map((key, value) {
@@ -129,7 +129,7 @@ class GroupEditDialogViewModel extends ChangeNotifier {
         formKey.currentState!.validate();
       }
     } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
 
       if (shouldClose) {
         nav.pop(true);
