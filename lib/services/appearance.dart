@@ -58,6 +58,13 @@ class AppearanceService extends ChangeNotifier {
     await _loadSystemColors();
   }
 
+  /// Loads the stored choices again, e.g. after the personal settings were
+  /// loaded from the server.
+  Future<void> reload() async {
+    await _loadChoices();
+    notifyListeners();
+  }
+
   Future<void> _loadChoices() async {
     final mode = await _store.get(SecureStorageService.themeModeStorageKey);
     themeMode = ThemeMode.values.firstWhere(

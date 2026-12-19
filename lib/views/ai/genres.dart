@@ -33,8 +33,10 @@ class AiGenresView extends StatelessWidget {
           loadData: ({filter, offset, take, subfilter}) =>
               vm.load(locales, filter: filter, offset: offset, take: take),
           deleteItems: <T>(List<T> items) async => false,
-          editItem: (ModelBase item, Subfilter? subfilter) =>
-              vm.edit(context, (item as AiGenreItem).setting),
+          editItem: !vm.canEdit
+              ? null
+              : (ModelBase item, Subfilter? subfilter) =>
+                    vm.edit(context, (item as AiGenreItem).setting),
         );
       },
     );

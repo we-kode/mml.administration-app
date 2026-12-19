@@ -2529,4 +2529,164 @@ class AppLocalizationsEn extends AppLocalizations {
   String excludedTag(String label) {
     return 'Not $label';
   }
+
+  @override
+  String get roles => 'Roles';
+
+  @override
+  String get role => 'Role';
+
+  @override
+  String get fullAccess => 'Full access';
+
+  @override
+  String get fullAccessHint =>
+      'Allows everything, including features of future versions.';
+
+  @override
+  String permissionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count permissions',
+      one: '1 permission',
+      zero: 'No permissions',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editRole => 'Edit role';
+
+  @override
+  String get createRole => 'Create role';
+
+  @override
+  String get roleName => 'Name of the role';
+
+  @override
+  String get invalidRoleName => 'Please enter a name.';
+
+  @override
+  String get permissionAreaTranscripts => 'Transcripts';
+
+  @override
+  String get permissionAreaShareRules => 'Share rules';
+
+  @override
+  String get permissionAreaFederationPeers => 'Synchronization – instances';
+
+  @override
+  String get permissionAreaFederationInvitations =>
+      'Synchronization – invitations';
+
+  @override
+  String get permissionAreaFederationRules => 'Synchronization – rules';
+
+  @override
+  String get permissionAreaFederationAudit => 'Synchronization – audit log';
+
+  @override
+  String get permissionAreaAiJobs => 'AI – jobs';
+
+  @override
+  String get permissionAreaAiTemplates => 'AI – templates';
+
+  @override
+  String get permissionAreaAiGenres => 'AI – genres';
+
+  @override
+  String get permissionAreaSettings => 'Change global settings';
+
+  @override
+  String get permissionView => 'View';
+
+  @override
+  String get permissionCreate => 'Create';
+
+  @override
+  String get permissionEdit => 'Edit';
+
+  @override
+  String get permissionDelete => 'Delete';
+
+  @override
+  String get permissionUpload => 'Upload';
+
+  @override
+  String get permissionAssignGroups => 'Assign groups';
+
+  @override
+  String get permissionLock => 'Lock';
+
+  @override
+  String get permissionSync => 'Synchronize';
+
+  @override
+  String get permissionExport => 'Export';
+
+  @override
+  String get permissionRegister => 'Register';
+
+  @override
+  String get permissionStatistics => 'View statistics';
+
+  @override
+  String get permissionControl => 'Start and stop';
+
+  @override
+  String get permissionCredentials => 'Manage credentials';
+
+  @override
+  String get permissionApprove => 'Approve or reject requests';
+
+  @override
+  String get permissionUnlink => 'Unlink';
+
+  @override
+  String get permissionAddress => 'Change address';
+
+  @override
+  String get permissionStart => 'Start';
+
+  @override
+  String get permissionCancel => 'Cancel';
+
+  @override
+  String get permissionReprocess => 'Process again';
+
+  @override
+  String get permissionAssignRoles => 'Assign roles';
+
+  @override
+  String get permissionSettingsCompression => 'Compression';
+
+  @override
+  String get permissionSettingsAi => 'AI';
+
+  @override
+  String get permissionSettingsStorage => 'Storage';
+
+  @override
+  String get errorSelfDelete => 'You cannot delete your own account.';
+
+  @override
+  String get errorOwnRoles => 'Only another admin can change your own roles.';
+
+  @override
+  String get errorLastSuperadmin =>
+      'There must always be at least one superadmin.';
+
+  @override
+  String get errorSuperadminRequired =>
+      'Only a superadmin may grant full access or change admins and roles with full access.';
+
+  @override
+  String get errorRoleProtected =>
+      'The superadmin role can neither be changed nor deleted.';
+
+  @override
+  String permissionRequires(String permissions) {
+    return 'Requires: $permissions';
+  }
 }

@@ -11,11 +11,11 @@ class AiJobItem extends ModelBase {
   /// The shown job.
   final AiJob job;
 
-  /// Called when the failed job is started again.
-  final VoidCallback onRetry;
+  /// Called when the failed job is started again. Null hides the action.
+  final VoidCallback? onRetry;
 
-  /// Called when the job is cancelled.
-  final VoidCallback onCancel;
+  /// Called when the job is cancelled. Null hides the action.
+  final VoidCallback? onCancel;
 
   /// Initializes the item.
   AiJobItem(this.job, {required this.onRetry, required this.onCancel})
@@ -87,19 +87,20 @@ class AiJobItem extends ModelBase {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (job.failed)
+        if (job.failed && onRetry != null)
           IconButton(
             visualDensity: density,
             onPressed: onRetry,
             icon: const Icon(Symbols.replay),
             tooltip: locales.aiRetry,
           ),
-        IconButton(
-          visualDensity: density,
-          onPressed: onCancel,
-          icon: const Icon(Symbols.cancel),
-          tooltip: locales.aiCancelJob,
-        ),
+        if (onCancel != null)
+          IconButton(
+            visualDensity: density,
+            onPressed: onCancel,
+            icon: const Icon(Symbols.cancel),
+            tooltip: locales.aiCancelJob,
+          ),
       ],
     );
   }

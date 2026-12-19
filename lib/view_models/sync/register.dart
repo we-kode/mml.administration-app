@@ -8,6 +8,8 @@ import 'package:mml_admin/services/router.dart';
 
 /// View model of the dialog to request the registration at a partner.
 class PeerRegisterViewModel extends ChangeNotifier {
+  final RouterService _routerService = RouterService.getInstance();
+
   /// Pattern of a valid invitation code.
   static final RegExp _codePattern = RegExp(
     r'^[0-9A-Za-z]{5}(-?[0-9A-Za-z]{5}){3}$',
@@ -52,13 +54,13 @@ class PeerRegisterViewModel extends ChangeNotifier {
         baseUrl.trim(),
         invitationCode.trim().toUpperCase(),
       );
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
       nav.pop(true);
     } on FederationException catch (e) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
       MessengerService.getInstance().showMessage(e.message(locales));
     } catch (_) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
     }
   }
 }

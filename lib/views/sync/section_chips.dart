@@ -23,13 +23,16 @@ class SyncSectionChips extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _chip(SyncSection.invitations, locales.invitations, Symbols.key),
-        horizontalSpacer,
-        _chip(SyncSection.peers, locales.peers, Symbols.hub),
-        horizontalSpacer,
-        _chip(SyncSection.rules, locales.rules, Symbols.rule),
-        horizontalSpacer,
-        _chip(SyncSection.audit, locales.audit, Symbols.history),
+        for (var (value, label, icon) in [
+          (SyncSection.invitations, locales.invitations, Symbols.key),
+          (SyncSection.peers, locales.peers, Symbols.hub),
+          (SyncSection.rules, locales.rules, Symbols.rule),
+          (SyncSection.audit, locales.audit, Symbols.history),
+        ])
+          if (SyncOverviewViewModel.allowedSections.contains(value)) ...[
+            _chip(value, label, icon),
+            horizontalSpacer,
+          ],
       ],
     );
   }

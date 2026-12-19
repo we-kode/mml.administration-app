@@ -7,6 +7,8 @@ import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/types/record_validation_state.dart';
 
 class SettingsUploadValidationViewModel extends ChangeNotifier {
+  final RouterService _routerService = RouterService.getInstance();
+
   /// Global key of the upload settings form.
   ///
   /// Is used to call validate and save on the form.
@@ -84,7 +86,7 @@ class SettingsUploadValidationViewModel extends ChangeNotifier {
     } catch (e) {
       // Catch all errors and do nothing, since handled by api service!
     } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
 
       if (shouldClose) {
         nav.pop(true);
@@ -96,7 +98,7 @@ class SettingsUploadValidationViewModel extends ChangeNotifier {
   void abort() async {
     var nav = Navigator.of(_context);
     showProgressIndicator();
-    RouterService.getInstance().navigatorKey.currentState!.pop();
+    _routerService.navigatorKey.currentState!.pop();
     nav.pop(false);
   }
 }

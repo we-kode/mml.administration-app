@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Service that handles data of the secure storage for the app.
@@ -64,6 +65,23 @@ class SecureStorageService {
   /// Key under which the language chosen by the user is stored.
   static const String languageStorageKey = 'language';
 
+  /// Keys of the personal settings of the admin, which are stored on the
+  /// server, too.
+  static const List<String> personalSettingKeys = [
+    themeModeStorageKey,
+    colorPaletteStorageKey,
+    languageStorageKey,
+    folderViewStorageKey,
+    cacheDurationStorageKey,
+    shareValidForHoursStorageKey,
+    shareSingleUseStorageKey,
+    shareAllowListeningStorageKey,
+    shareUseDefaultsStorageKey,
+  ];
+
+  /// Called after a personal setting of [personalSettingKeys] was changed.
+  static VoidCallback? onPersonalSettingChanged;
+
   /// Private constructor of the service.
   SecureStorageService._();
 
@@ -89,7 +107,10 @@ class SecureStorageService {
 
   /// Stores the [value] under the given [key].
   Future<void> set(String key, String? value) async {
-    return await _storage.write(key: namespaced(key), value: value);
+    await _storage.write(key: namespaced(key), value: value);
+    if (personalSettingKeys.contains(key)) {
+      onPersonalSettingChanged?.call();
+    }
   }
 
   /// Deletes the value under the given [key] from the secure storage.

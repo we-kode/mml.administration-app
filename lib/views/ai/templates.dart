@@ -26,10 +26,15 @@ class AiTemplatesView extends StatelessWidget {
         return AsyncListView(
           subfilter: AiSectionSubfilterView(chips: sectionChips),
           loadData: vm.load,
-          deleteItems: <T>(List<T> items) => vm.delete(context, items),
+          deleteItems: vm.canDelete
+              ? <T>(List<T> items) => vm.delete(context, items)
+              : null,
+          showAddButton: vm.canCreate,
           addItem: () => vm.edit(context),
-          editItem: (ModelBase item, Subfilter? subfilter) =>
-              vm.edit(context, (item as AiTemplateItem).template),
+          editItem: !vm.canEdit
+              ? null
+              : (ModelBase item, Subfilter? subfilter) =>
+                    vm.edit(context, (item as AiTemplateItem).template),
         );
       },
     );

@@ -4,7 +4,16 @@ import 'package:mml_admin/components/floating_extended_chip_update.dart';
 import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/view_models/app_update.dart';
 import 'package:mml_admin/view_models/main.dart';
-import 'package:mml_admin/view_models/records/overview.dart';
+import 'package:mml_admin/view_models/ai/ai.dart';
+import 'package:mml_admin/view_models/announcements/overview.dart';
+import 'package:mml_admin/view_models/clients/overview.dart';
+import 'package:mml_admin/view_models/groups/overview.dart';
+import 'package:mml_admin/view_models/livestreams/overview.dart';
+import 'package:mml_admin/view_models/roles/overview.dart';
+import 'package:mml_admin/view_models/share_rules/overview.dart';
+import 'package:mml_admin/view_models/statistics/statistics.dart';
+import 'package:mml_admin/view_models/sync/overview.dart';
+import 'package:mml_admin/view_models/users/overview.dart';
 import 'package:mml_admin/view_models/settings/settings.dart';
 import 'package:provider/provider.dart';
 
@@ -63,40 +72,8 @@ class MainScreen extends StatelessWidget {
                             },
                             labelType: NavigationRailLabelType.all,
                             destinations: [
-                              _navItem(Symbols.music_note, vm.locales.records),
-                              _navItem(Symbols.sensors, vm.locales.livestreams),
-                              _navItem(
-                                Symbols.phone_android_rounded,
-                                vm.locales.devices,
-                              ),
-                              _navItem(Symbols.vibration, vm.locales.groups),
-                              _navItem(Symbols.person, vm.locales.adminUsers),
-                              NavigationRailDestination(
-                                icon: ValueListenableBuilder<bool>(
-                                  valueListenable: vm.syncUpdateAvailable,
-                                  builder: (context, updatesAvailable, child) {
-                                    return Badge(
-                                      isLabelVisible: updatesAvailable,
-                                      smallSize: 8,
-                                      child: Icon(Symbols.graph_7),
-                                    );
-                                  },
-                                ),
-                                label: Text(vm.locales.sync),
-                              ),
-                              _navItem(Symbols.share, vm.locales.share),
-                              _navItem(
-                                Symbols.campaign,
-                                vm.locales.announcements,
-                              ),
-                              if (vm.isAiShown)
-                                _navItem(
-                                  Symbols.auto_awesome,
-                                  vm.locales.aiNavigation,
-                                ),
-                              if (vm.statistics != null)
-                                _statisticsItem(vm, vm.statistics!.enabled),
-                              _navItem(Symbols.settings, vm.locales.settings),
+                              for (var route in vm.routes)
+                                _destination(vm, route),
                             ],
                           );
                         },
@@ -115,7 +92,7 @@ class MainScreen extends StatelessWidget {
                   ),
                   Expanded(
                     child: Navigator(
-                      initialRoute: RecordsViewModel.route,
+                      initialRoute: vm.routes.first,
                       onGenerateRoute: (settings) {
                         return RouterService.getInstance().nestedRoutes[settings
                             .name];
@@ -129,6 +106,69 @@ class MainScreen extends StatelessWidget {
         },
       ),
     );
+  }
+
+  /// Returns the navigation destination of the page with the given [route].
+  NavigationRailDestination _destination(MainViewModel vm, String route) {
+    if (route == SyncOverviewViewModel.route) {
+      return NavigationRailDestination(
+        icon: ValueListenableBuilder<bool>(
+          valueListenable: vm.syncUpdateAvailable,
+          builder: (context, updatesAvailable, child) {
+            return Badge(
+              isLabelVisible: updatesAvailable,
+              smallSize: 8,
+              child: Icon(Symbols.graph_7),
+            );
+          },
+        ),
+        label: Text(vm.locales.sync),
+      );
+    }
+
+    if (route == StatisticsViewModel.route) {
+      return _statisticsItem(vm, vm.statistics!.enabled);
+    }
+
+    return switch (route) {
+      _ when route == LiveStreamsViewModel.route => _navItem(
+        Symbols.sensors,
+        vm.locales.livestreams,
+      ),
+      _ when route == ClientsViewModel.route => _navItem(
+        Symbols.phone_android_rounded,
+        vm.locales.devices,
+      ),
+      _ when route == GroupsOverviewViewModel.route => _navItem(
+        Symbols.vibration,
+        vm.locales.groups,
+      ),
+      _ when route == UsersOverviewViewModel.route => _navItem(
+        Symbols.person,
+        vm.locales.adminUsers,
+      ),
+      _ when route == RolesOverviewViewModel.route => _navItem(
+        Symbols.groups,
+        vm.locales.roles,
+      ),
+      _ when route == ShareRulesViewModel.route => _navItem(
+        Symbols.share,
+        vm.locales.share,
+      ),
+      _ when route == AnnouncementsViewModel.route => _navItem(
+        Symbols.campaign,
+        vm.locales.announcements,
+      ),
+      _ when route == AiViewModel.route => _navItem(
+        Symbols.auto_awesome,
+        vm.locales.aiNavigation,
+      ),
+      _ when route == SettingsViewModel.route => _navItem(
+        Symbols.settings,
+        vm.locales.settings,
+      ),
+      _ => _navItem(Symbols.music_note, vm.locales.records),
+    };
   }
 
   /// Returns the destination of the statistics, which is disabled with a hint,

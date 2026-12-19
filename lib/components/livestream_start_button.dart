@@ -1,5 +1,7 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/services/permission.dart';
+import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/services/livestreams/livestreams.dart';
 import 'package:mml_admin/types/livestream_state.dart';
@@ -51,6 +53,12 @@ class _LivestreamStartButtonState extends State<LivestreamStartButton> {
 
   @override
   Widget build(BuildContext context) {
+    if (!PermissionService.getInstance().can([
+      Permissions.livestreamsControl,
+    ])) {
+      return const SizedBox.shrink();
+    }
+
     final locales = AppLocalizations.of(context)!;
     final stopped = widget.state == LivestreamState.stopped;
     final label = stopped ? locales.livestreamStart : locales.livestreamStop;

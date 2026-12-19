@@ -9,12 +9,22 @@ import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/record_validation.dart';
 import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/services/messenger.dart';
+import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/record.dart';
+import 'package:mml_admin/types/permissions.dart';
 
 /// ViewModel of the uplaod dialog for records.
 class RecordsUploadDialogViewModel extends ChangeNotifier {
+  final MessengerService _messengerService = MessengerService.getInstance();
+
   /// Locales of the application.
   late AppLocalizations locales;
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether groups can be assigned.
+  bool get canAssignGroups =>
+      _permissions.can([Permissions.recordsAssignGroups]);
 
   /// [RecordService] used to load data for the records uplaod dialog.
   final RecordService _service;
@@ -170,13 +180,13 @@ class RecordsUploadDialogViewModel extends ChangeNotifier {
         uploadingFileName: List.from(["uploadValidFailed"]),
       });
       if (e.response?.statusCode == HttpStatus.requestEntityTooLarge) {
-        var messenger = MessengerService.getInstance();
-        messenger.showMessage(messenger.fileToLarge(uploadingFileName));
+        _messengerService.showMessage(
+          _messengerService.fileToLarge(uploadingFileName),
+        );
         return;
       }
 
       if (e.response?.statusCode == HttpStatus.badRequest) {
-        var messenger = MessengerService.getInstance();
         var uploadError = "";
         final errorData = e.response?.data;
         if (errorData is String) {
@@ -186,8 +196,8 @@ class RecordsUploadDialogViewModel extends ChangeNotifier {
             uploadError = locales.invalidFileNoContent;
           }
         }
-        messenger.showMessage(
-          messenger.uploadingFileFailed(uploadingFileName, uploadError),
+        _messengerService.showMessage(
+          _messengerService.uploadingFileFailed(uploadingFileName, uploadError),
         );
         return;
       }

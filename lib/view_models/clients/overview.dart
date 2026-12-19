@@ -10,12 +10,34 @@ import 'package:mml_admin/models/subfilter.dart';
 import 'package:mml_admin/services/client_status.dart';
 import 'package:mml_admin/services/clients.dart';
 import 'package:mml_admin/services/group.dart';
+import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/types/permissions.dart';
 
 /// View model for the app clients overview screen.
 class ClientsViewModel extends ChangeNotifier {
   /// Route for the app clients overview screen.
   static String route = '/clients';
+
+  final RouterService _routerService = RouterService.getInstance();
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether clients can be registered.
+  bool get canRegister => _permissions.can([Permissions.clientsRegister]);
+
+  /// Whether the names or the groups of clients can be changed.
+  bool get canEdit => _permissions.can([
+    Permissions.clientsEdit,
+    Permissions.clientsAssignGroups,
+  ]);
+
+  /// Whether clients can be deleted.
+  bool get canDelete => _permissions.can([Permissions.clientsDelete]);
+
+  /// Whether groups can be assigned.
+  bool get canAssignGroups =>
+      _permissions.can([Permissions.clientsAssignGroups]);
 
   /// [ClientService] used to load data for the client overview screen.
   final ClientService _service = ClientService.getInstance();
@@ -81,9 +103,9 @@ class ClientsViewModel extends ChangeNotifier {
         await _service.deleteClients(
           clients.map<String>((T e) => (e as Client).getIdentifier()).toList(),
         );
-        RouterService.getInstance().navigatorKey.currentState!.pop();
+        _routerService.navigatorKey.currentState!.pop();
       } catch (e) {
-        RouterService.getInstance().navigatorKey.currentState!.pop();
+        _routerService.navigatorKey.currentState!.pop();
         // Do not reload list on error!
         return false;
       }

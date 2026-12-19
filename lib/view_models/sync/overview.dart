@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/services/permission.dart';
+import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/components/progress_indicator.dart';
 import 'package:mml_admin/extensions/federation_error.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
@@ -36,6 +38,15 @@ class SyncOverviewViewModel extends ChangeNotifier {
   /// Route for the sync screen.
   static String route = '/sync';
 
+  static final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether partners can be registered.
+  bool get canRegister =>
+      _permissions.can([Permissions.federationPeersRegister]);
+
+  /// Whether partners can be unlinked.
+  bool get canUnlink => _permissions.can([Permissions.federationPeersUnlink]);
+
   /// Delay to collect partner events before the list is reloaded.
   static const Duration _peersReloadDelay = Duration(seconds: 2);
 
@@ -45,9 +56,23 @@ class SyncOverviewViewModel extends ChangeNotifier {
   /// [FederationService] used to load the partners.
   final FederationService _service = FederationService.getInstance();
 
-  /// The shown section, the invitations by default.
+  /// Permission needed to see each section.
+  static const Map<SyncSection, String> sectionPermissions = {
+    SyncSection.invitations: Permissions.federationInvitationsView,
+    SyncSection.peers: Permissions.federationPeersView,
+    SyncSection.rules: Permissions.federationRulesView,
+    SyncSection.audit: Permissions.federationAuditView,
+  };
+
+  /// The sections the admin may see.
+  static List<SyncSection> get allowedSections => [
+    for (var section in SyncSection.values)
+      if (_permissions.can([sectionPermissions[section]!])) section,
+  ];
+
+  /// The shown section, the first section the admin may see by default.
   final ValueNotifier<SyncSection> section = ValueNotifier(
-    SyncSection.invitations,
+    allowedSections.firstOrNull ?? SyncSection.invitations,
   );
 
   /// The running instance or null if the server does not support the

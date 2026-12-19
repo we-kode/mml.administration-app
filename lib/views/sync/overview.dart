@@ -88,7 +88,10 @@ class SyncOverviewScreen extends StatelessWidget {
     return AsyncListView(
       key: ValueKey(version),
       subfilter: SyncSectionSubfilterView(chips: chips),
-      deleteItems: <T>(List<T> items) => vm.unlink(context, items),
+      deleteItems: vm.canUnlink
+          ? <T>(List<T> items) => vm.unlink(context, items)
+          : null,
+      showAddButton: vm.canRegister,
       addItem: () async {
         return await showDialog(
               barrierDismissible: false,

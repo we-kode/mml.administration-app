@@ -23,6 +23,8 @@ class RecordEditDialog extends StatelessWidget {
   /// Initializes the instance.
   const RecordEditDialog({super.key, required this.recordId});
 
+  static final AiService _aiService = AiService.getInstance();
+
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<RecordEditViewModel>(
@@ -116,7 +118,7 @@ class RecordEditDialog extends StatelessWidget {
               ),
             TextFormField(
               onFieldSubmitted: (_) => vm.saveRecord(),
-              enabled: vm.isEditable,
+              enabled: vm.canEditMetadata,
               initialValue: vm.record.title,
               decoration: InputDecoration(
                 labelText: vm.locales.title,
@@ -134,7 +136,7 @@ class RecordEditDialog extends StatelessWidget {
             verticalSpacer,
             TextFormField(
               onFieldSubmitted: (_) => vm.saveRecord(),
-              enabled: vm.isEditable,
+              enabled: vm.canEditMetadata,
               initialValue: vm.record.artist,
               decoration: InputDecoration(
                 labelText: vm.locales.artist,
@@ -150,7 +152,7 @@ class RecordEditDialog extends StatelessWidget {
             verticalSpacer,
             TextFormField(
               onFieldSubmitted: (_) => vm.saveRecord(),
-              enabled: vm.isEditable,
+              enabled: vm.canEditMetadata,
               initialValue: vm.record.album,
               decoration: InputDecoration(
                 labelText: vm.locales.album,
@@ -166,7 +168,7 @@ class RecordEditDialog extends StatelessWidget {
             verticalSpacer,
             TextFormField(
               onFieldSubmitted: (_) => vm.saveRecord(),
-              enabled: vm.isEditable,
+              enabled: vm.canEditMetadata,
               initialValue: vm.record.genre,
               decoration: InputDecoration(
                 labelText: vm.locales.genre,
@@ -182,7 +184,7 @@ class RecordEditDialog extends StatelessWidget {
             verticalSpacer,
             TextFormField(
               onFieldSubmitted: (_) => vm.saveRecord(),
-              enabled: vm.isEditable,
+              enabled: vm.canEditMetadata,
               initialValue: vm.record.language,
               decoration: InputDecoration(
                 labelText: vm.locales.language,
@@ -202,7 +204,7 @@ class RecordEditDialog extends StatelessWidget {
                 builder: (context, vm, _) {
                   return Switch(
                     value: vm.record.locked ?? false,
-                    onChanged: (value) => vm.lock(),
+                    onChanged: vm.canLock ? (value) => vm.lock() : null,
                   );
                 },
               ),
@@ -216,6 +218,7 @@ class RecordEditDialog extends StatelessWidget {
             ChipChoices(
               loadData: vm.getGroups,
               initialSelectedItems: vm.record.groups,
+              isEditable: vm.canAssignGroups,
               onSelectionChanged: (selectableItems) => vm.record.groups =
                   selectableItems.map((e) => e as Group).toList(),
             ),
@@ -314,22 +317,24 @@ class RecordEditDialog extends StatelessWidget {
           ),
         )
         .toList();
-    var button = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (vm.sentTo.isNotEmpty)
-          IconButton(
-            onPressed: vm.revokeSync,
-            icon: const Icon(Symbols.sync_disabled),
-            tooltip: vm.locales.revokeSync,
-          ),
-        IconButton(
-          onPressed: vm.synchronize,
-          icon: const Icon(Symbols.sync),
-          tooltip: vm.locales.synchronize,
-        ),
-      ],
-    );
+    var button = !vm.canSync
+        ? const SizedBox.shrink()
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (vm.sentTo.isNotEmpty)
+                IconButton(
+                  onPressed: vm.revokeSync,
+                  icon: const Icon(Symbols.sync_disabled),
+                  tooltip: vm.locales.revokeSync,
+                ),
+              IconButton(
+                onPressed: vm.synchronize,
+                icon: const Icon(Symbols.sync),
+                tooltip: vm.locales.synchronize,
+              ),
+            ],
+          );
     var title = Text(vm.locales.syncState);
 
     if (sent.isEmpty &&
@@ -371,12 +376,12 @@ class RecordEditDialog extends StatelessWidget {
 
     return [
       ValueListenableBuilder<AiStatus?>(
-        valueListenable: AiService.getInstance().status,
+        valueListenable: _aiService.status,
         builder: (context, status, _) => status == null
             ? const SizedBox.shrink()
             : Consumer<RecordEditViewModel>(
                 builder: (context, value, child) => TextButton.icon(
-                  onPressed: value.loadedSuccessfully
+                  onPressed: value.loadedSuccessfully && value.canViewTranscript
                       ? () => showDialog(
                           context: context,
                           barrierDismissible: false,
@@ -392,7 +397,7 @@ class RecordEditDialog extends StatelessWidget {
               ),
       ),
       ValueListenableBuilder<AiStatus?>(
-        valueListenable: AiService.getInstance().status,
+        valueListenable: _aiService.status,
         builder: (context, status, _) => status == null
             ? const SizedBox.shrink()
             : Consumer<RecordEditViewModel>(
@@ -424,7 +429,9 @@ class RecordEditDialog extends StatelessWidget {
       Consumer<RecordEditViewModel>(
         builder: (context, value, child) {
           return TextButton(
-            onPressed: value.loadedSuccessfully ? vm.saveRecord : null,
+            onPressed: value.loadedSuccessfully && value.canSave
+                ? vm.saveRecord
+                : null,
             child: Text(locales.save),
           );
         },

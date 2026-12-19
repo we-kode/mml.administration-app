@@ -57,6 +57,7 @@ class AdminApp extends StatelessWidget {
   }
 
   Widget _buildApp(AppearanceService appearance) {
+    final router = RouterService.getInstance();
     return MaterialApp(
       debugShowCheckedModeBanner: false,
 
@@ -75,9 +76,16 @@ class AdminApp extends StatelessWidget {
       locale: appearance.language.locale,
 
       // Configure the main navigator of the app.
-      navigatorKey: RouterService.getInstance().navigatorKey,
-      initialRoute: RouterService.getInstance().initialRoute,
-      routes: RouterService.getInstance().routes,
+      navigatorKey: router.navigatorKey,
+      initialRoute: router.initialRoute,
+      routes: router.routes,
+      // By default Flutter also opens the main view below the login.
+      onGenerateInitialRoutes: (name) => [
+        MaterialPageRoute<void>(
+          settings: RouteSettings(name: name),
+          builder: router.routes[name]!,
+        ),
+      ],
 
       // Configure the localizations of the app.
       localizationsDelegates: const [

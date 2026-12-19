@@ -41,65 +41,70 @@ class SettingsShareScreen extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          locales.shareAdminLinks,
-                          style: textTheme.titleSmall,
-                        ),
-                        verticalSpacer,
-                        ShareOptionsFields(options: vm.options),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(locales.shareUseAsDefault),
-                          value: vm.useDefaults,
-                          onChanged: vm.useDefaultsChanged,
-                        ),
-                        verticalSpacer,
-                        Text(
-                          locales.shareClientLinks,
-                          style: textTheme.titleSmall,
-                        ),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: InfoTitle(
-                            title: locales.shareUserSettingsAllowed,
-                            info: locales.shareUserSettingsInfo,
+                        if (vm.canSetDefaults) ...[
+                          Text(
+                            locales.shareAdminLinks,
+                            style: textTheme.titleSmall,
                           ),
-                          value: vm.serverSettings.userSettingsAllowed,
-                          onChanged: vm.userSettingsAllowedChanged,
-                        ),
-                        if (!vm.serverSettings.userSettingsAllowed)
-                          ShareOptionsFields(
-                            options: vm.serverSettings.userOptions,
+                          verticalSpacer,
+                          ShareOptionsFields(options: vm.options),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(locales.shareUseAsDefault),
+                            value: vm.useDefaults,
+                            onChanged: vm.useDefaultsChanged,
                           ),
-                        verticalSpacer,
-                        InfoTitle(
-                          title: locales.shareSearchLinks,
-                          info: locales.shareSearchLinksInfo,
-                          style: textTheme.titleSmall,
-                        ),
-                        DropdownButtonFormField<int>(
-                          initialValue:
-                              ShareSettings.searchLinkRetentionChoices.contains(
-                                vm.serverSettings.searchLinkRetentionDays,
-                              )
-                              ? vm.serverSettings.searchLinkRetentionDays
-                              : ShareSettings.defaultSearchLinkRetentionDays,
-                          decoration: InputDecoration(
-                            labelText: locales.shareSearchLinkRetention,
+                          verticalSpacer,
+                        ],
+                        if (vm.canChangeServerSettings) ...[
+                          Text(
+                            locales.shareClientLinks,
+                            style: textTheme.titleSmall,
                           ),
-                          items: [
-                            for (var days
-                                in ShareSettings.searchLinkRetentionChoices)
-                              DropdownMenuItem(
-                                value: days,
-                                child: Text(locales.durationDays(days)),
-                              ),
-                          ],
-                          onChanged: (days) =>
-                              vm.serverSettings.searchLinkRetentionDays =
-                                  days ??
-                                  vm.serverSettings.searchLinkRetentionDays,
-                        ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: InfoTitle(
+                              title: locales.shareUserSettingsAllowed,
+                              info: locales.shareUserSettingsInfo,
+                            ),
+                            value: vm.serverSettings.userSettingsAllowed,
+                            onChanged: vm.userSettingsAllowedChanged,
+                          ),
+                          if (!vm.serverSettings.userSettingsAllowed)
+                            ShareOptionsFields(
+                              options: vm.serverSettings.userOptions,
+                            ),
+                          verticalSpacer,
+                          InfoTitle(
+                            title: locales.shareSearchLinks,
+                            info: locales.shareSearchLinksInfo,
+                            style: textTheme.titleSmall,
+                          ),
+                          DropdownButtonFormField<int>(
+                            initialValue:
+                                ShareSettings.searchLinkRetentionChoices
+                                    .contains(
+                                      vm.serverSettings.searchLinkRetentionDays,
+                                    )
+                                ? vm.serverSettings.searchLinkRetentionDays
+                                : ShareSettings.defaultSearchLinkRetentionDays,
+                            decoration: InputDecoration(
+                              labelText: locales.shareSearchLinkRetention,
+                            ),
+                            items: [
+                              for (var days
+                                  in ShareSettings.searchLinkRetentionChoices)
+                                DropdownMenuItem(
+                                  value: days,
+                                  child: Text(locales.durationDays(days)),
+                                ),
+                            ],
+                            onChanged: (days) =>
+                                vm.serverSettings.searchLinkRetentionDays =
+                                    days ??
+                                    vm.serverSettings.searchLinkRetentionDays,
+                          ),
+                        ],
                       ],
                     ),
                   ),

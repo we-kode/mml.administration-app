@@ -14,6 +14,8 @@ import 'package:mml_admin/services/router.dart';
 
 /// View model of the dialog to create or change a rule.
 class RuleEditViewModel extends ChangeNotifier {
+  final RouterService _routerService = RouterService.getInstance();
+
   /// [FederationService] used to save the rule.
   final FederationService _service = FederationService.getInstance();
 
@@ -79,13 +81,13 @@ class RuleEditViewModel extends ChangeNotifier {
     showProgressIndicator();
     try {
       await _service.saveRule(rule);
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
       nav.pop(true);
     } on FederationException catch (e) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
       MessengerService.getInstance().showMessage(e.message(locales));
     } catch (_) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
     }
   }
 }

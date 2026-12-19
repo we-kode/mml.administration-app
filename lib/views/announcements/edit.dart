@@ -57,7 +57,11 @@ class AnnouncementEditDialog extends StatelessWidget {
             ),
             Consumer<AnnouncementEditViewModel>(
               builder: (context, value, _) => TextButton(
-                onPressed: value.loadedSuccessfully ? vm.save : null,
+                onPressed:
+                    value.loadedSuccessfully &&
+                        (value.canEdit || value.canAssign)
+                    ? vm.save
+                    : null,
                 child: Text(locales.save),
               ),
             ),
@@ -76,6 +80,7 @@ class AnnouncementEditDialog extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TextFormField(
+            enabled: vm.canEdit,
             initialValue: announcement.title,
             maxLength: 200,
             decoration: InputDecoration(labelText: vm.locales.title),
@@ -84,6 +89,7 @@ class AnnouncementEditDialog extends StatelessWidget {
             validator: vm.validateTitle,
           ),
           TextFormField(
+            enabled: vm.canEdit,
             initialValue: announcement.message,
             minLines: 3,
             maxLines: null,
@@ -93,61 +99,66 @@ class AnnouncementEditDialog extends StatelessWidget {
             validator: vm.validateMessage,
           ),
           Consumer<AnnouncementEditViewModel>(
-            builder: (context, vm, _) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                DropdownButtonFormField<int>(
-                  initialValue: vm.announcement.severity,
-                  decoration: InputDecoration(labelText: vm.locales.severity),
-                  items: [
-                    for (var severity in AnnouncementSeverity.values)
-                      DropdownMenuItem(
-                        value: severity,
-                        child: Row(
-                          children: [
-                            Icon(AnnouncementSeverity.icon(severity)),
-                            const SizedBox(width: 8),
-                            Text(
-                              AnnouncementSeverity.text(severity, vm.locales),
-                            ),
-                          ],
+            builder: (context, vm, _) => IgnorePointer(
+              ignoring: !vm.canEdit,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DropdownButtonFormField<int>(
+                    initialValue: vm.announcement.severity,
+                    decoration: InputDecoration(labelText: vm.locales.severity),
+                    items: [
+                      for (var severity in AnnouncementSeverity.values)
+                        DropdownMenuItem(
+                          value: severity,
+                          child: Row(
+                            children: [
+                              Icon(AnnouncementSeverity.icon(severity)),
+                              const SizedBox(width: 8),
+                              Text(
+                                AnnouncementSeverity.text(severity, vm.locales),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                    onChanged: vm.canEdit
+                        ? (value) => vm.setSeverity(value!)
+                        : null,
+                  ),
+                  verticalSpacer,
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(vm.locales.limitPeriod),
+                    subtitle: Text(
+                      vm.hasPeriod
+                          ? vm.locales.limitPeriodInfo
+                          : vm.locales.validUntilDeleted,
+                    ),
+                    value: vm.hasPeriod,
+                    onChanged: vm.canEdit ? vm.setHasPeriod : null,
+                  ),
+                  if (vm.hasPeriod) ...[
+                    DateTimeField(
+                      label: vm.locales.validFrom,
+                      value: vm.announcement.validFrom,
+                      onChanged: vm.setValidFrom,
+                    ),
+                    DateTimeField(
+                      label: vm.locales.validTo,
+                      value: vm.announcement.validTo,
+                      onChanged: vm.setValidTo,
+                    ),
+                    if (vm.validatePeriod() != null)
+                      Text(
+                        vm.validatePeriod()!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
                         ),
                       ),
                   ],
-                  onChanged: (value) => vm.setSeverity(value!),
-                ),
-                verticalSpacer,
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(vm.locales.limitPeriod),
-                  subtitle: Text(
-                    vm.hasPeriod
-                        ? vm.locales.limitPeriodInfo
-                        : vm.locales.validUntilDeleted,
-                  ),
-                  value: vm.hasPeriod,
-                  onChanged: vm.setHasPeriod,
-                ),
-                if (vm.hasPeriod) ...[
-                  DateTimeField(
-                    label: vm.locales.validFrom,
-                    value: vm.announcement.validFrom,
-                    onChanged: vm.setValidFrom,
-                  ),
-                  DateTimeField(
-                    label: vm.locales.validTo,
-                    value: vm.announcement.validTo,
-                    onChanged: vm.setValidTo,
-                  ),
-                  if (vm.validatePeriod() != null)
-                    Text(
-                      vm.validatePeriod()!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
                 ],
-              ],
+              ),
             ),
           ),
           verticalSpacer,
@@ -159,6 +170,7 @@ class AnnouncementEditDialog extends StatelessWidget {
           Text(vm.locales.groups, style: Theme.of(context).textTheme.bodySmall),
           ChipChoices(
             loadData: vm.getGroups,
+            isEditable: vm.canAssign,
             initialSelectedItems: announcement.groups,
             onSelectionChanged: (items) =>
                 announcement.groups = items.map((e) => e as Group).toList(),
@@ -175,6 +187,7 @@ class AnnouncementEditDialog extends StatelessWidget {
               title: Text(
                 vm.selectedClientNames ?? vm.locales.noDevicesSelected,
               ),
+              enabled: vm.canSelectClients,
               trailing: const Icon(Symbols.edit),
               onTap: () async {
                 var selected = await showDialog(

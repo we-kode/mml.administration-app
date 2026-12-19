@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:mml_admin/extensions/multipartfile.dart';
 import 'package:mml_admin/services/appearance.dart';
 import 'package:mml_admin/services/messenger.dart';
+import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/secure_storage.dart';
 import 'package:mml_admin/services/user.dart';
 
@@ -162,7 +163,13 @@ class ApiService {
               _messenger.showMessage(_messenger.incorrectCredentials);
               return handler.reject(e);
             } else if (statusCode == HttpStatus.forbidden) {
-              _messenger.showMessage(_messenger.forbidden);
+              // The specific widget explains this reason.
+              if (e.response!.data != 'SUPERADMIN_REQUIRED') {
+                _messenger.showMessage(_messenger.forbidden);
+              }
+              // The permissions may have been revoked, so the app hides the
+              // functions the admin may not use anymore.
+              PermissionService.getInstance().load();
               return handler.reject(e);
             } else if (statusCode != null &&
                 statusCode >= HttpStatus.badRequest &&

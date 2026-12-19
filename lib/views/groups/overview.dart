@@ -21,7 +21,10 @@ class GroupsOverviewScreen extends StatelessWidget {
         var vm = Provider.of<GroupsOverviewViewModel>(context, listen: false);
 
         return AsyncListView(
-          deleteItems: <T>(List<T> items) => vm.deleteGroups(context, items),
+          deleteItems: vm.canDelete
+              ? <T>(List<T> items) => vm.deleteGroups(context, items)
+              : null,
+          showAddButton: vm.canCreate,
           addItem: () async {
             return await showDialog(
               barrierDismissible: false,
@@ -31,15 +34,17 @@ class GroupsOverviewScreen extends StatelessWidget {
               },
             );
           },
-          editItem: (ModelBase group, Subfilter? subfilter) async {
-            return await showDialog(
-              barrierDismissible: false,
-              context: context,
-              builder: (BuildContext context) {
-                return GroupEditDialog(groupId: (group as Group).id);
-              },
-            );
-          },
+          editItem: !vm.canEdit
+              ? null
+              : (ModelBase group, Subfilter? subfilter) async {
+                  return await showDialog(
+                    barrierDismissible: false,
+                    context: context,
+                    builder: (BuildContext context) {
+                      return GroupEditDialog(groupId: (group as Group).id);
+                    },
+                  );
+                },
           loadData: vm.loadGroups,
         );
       },

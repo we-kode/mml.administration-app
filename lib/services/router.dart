@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/view_models/ai/ai.dart';
 import 'package:mml_admin/views/ai/ai.dart';
 import 'package:mml_admin/view_models/announcements/overview.dart';
@@ -9,6 +10,7 @@ import 'package:mml_admin/view_models/livestreams/overview.dart';
 import 'package:mml_admin/view_models/login.dart';
 import 'package:mml_admin/view_models/main.dart';
 import 'package:mml_admin/view_models/records/overview.dart';
+import 'package:mml_admin/view_models/roles/overview.dart';
 import 'package:mml_admin/view_models/settings/settings.dart';
 import 'package:mml_admin/view_models/share_rules/overview.dart';
 import 'package:mml_admin/view_models/statistics/statistics.dart';
@@ -22,6 +24,7 @@ import 'package:mml_admin/views/livestreams/overview.dart';
 import 'package:mml_admin/views/login.dart';
 import 'package:mml_admin/views/main.dart';
 import 'package:mml_admin/views/records/overview.dart';
+import 'package:mml_admin/views/roles/overview.dart';
 import 'package:mml_admin/views/settings/settings.dart';
 import 'package:mml_admin/views/share_rules/overview.dart';
 import 'package:mml_admin/views/statistics/statistics.dart';
@@ -84,6 +87,11 @@ class RouterService {
             const UsersOverviewScreen(),
         transitionDuration: const Duration(seconds: 0),
       ),
+      RolesOverviewViewModel.route: PageRouteBuilder(
+        pageBuilder: (context, animation1, animation2) =>
+            const RolesOverviewScreen(),
+        transitionDuration: const Duration(seconds: 0),
+      ),
       SyncOverviewViewModel.route: PageRouteBuilder(
         pageBuilder: (context, animation1, animation2) =>
             const SyncOverviewScreen(),
@@ -115,4 +123,29 @@ class RouterService {
       ),
     };
   }
+
+  /// Permissions of which at least one is needed to show a page. Pages not
+  /// listed are shown to every admin.
+  final Map<String, List<String>> routePermissions = {
+    RecordsViewModel.route: [Permissions.recordsView],
+    LiveStreamsViewModel.route: [Permissions.livestreamsView],
+    ClientsViewModel.route: [Permissions.clientsView],
+    GroupsOverviewViewModel.route: [Permissions.groupsView],
+    UsersOverviewViewModel.route: [Permissions.adminsView],
+    RolesOverviewViewModel.route: [Permissions.rolesView],
+    SyncOverviewViewModel.route: [
+      Permissions.federationPeersView,
+      Permissions.federationInvitationsView,
+      Permissions.federationRulesView,
+      Permissions.federationAuditView,
+    ],
+    ShareRulesViewModel.route: [Permissions.shareRulesView],
+    AnnouncementsViewModel.route: [Permissions.announcementsView],
+    AiViewModel.route: [
+      Permissions.aiJobsView,
+      Permissions.aiTemplatesView,
+      Permissions.aiGenresView,
+    ],
+    StatisticsViewModel.route: [Permissions.statisticsView],
+  };
 }

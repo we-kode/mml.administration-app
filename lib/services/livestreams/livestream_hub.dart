@@ -10,6 +10,8 @@ import 'package:signalr_pure/signalr_pure.dart' hide Stream;
 /// Keeps the state, listeners, diagnostics and loudness of livestreams up to
 /// date with the changes sent by the server, while a view retains it.
 class LivestreamHubService {
+  final UserService _userService = UserService.getInstance();
+
   static final LivestreamHubService _instance = LivestreamHubService._();
 
   /// Delay before a lost connection is established again.
@@ -103,7 +105,7 @@ class LivestreamHubService {
     final appKey = await _secureStore.get(
       SecureStorageService.appKeyStorageKey,
     );
-    final token = await UserService.getInstance().validAccessToken();
+    final token = await _userService.validAccessToken();
     if (session != _session) {
       return;
     }
@@ -174,7 +176,7 @@ class LivestreamHubService {
 
       if (e.statusCode == 401 && !refreshed) {
         try {
-          await UserService.getInstance().refreshToken();
+          await _userService.refreshToken();
         } catch (_) {
           _scheduleReconnect(rejectedDelay);
           return;
@@ -208,7 +210,7 @@ class LivestreamHubService {
 
     _connection = null;
     try {
-      await UserService.getInstance().refreshToken();
+      await _userService.refreshToken();
     } catch (_) {
       _scheduleReconnect();
       return;

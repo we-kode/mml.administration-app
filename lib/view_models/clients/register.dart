@@ -19,6 +19,9 @@ import 'package:signalr_pure/signalr_pure.dart';
 
 /// View model for the register client dialog.
 class ClientsRegisterViewModel extends ChangeNotifier {
+  final MessengerService _messengerService = MessengerService.getInstance();
+  final RouterService _routerService = RouterService.getInstance();
+
   /// [ClientService] used to load data for the client registration dialog.
   final ClientService _service;
 
@@ -65,13 +68,13 @@ class ClientsRegisterViewModel extends ChangeNotifier {
       onRegistered: (clientId) => registerClient(clientId),
     );
 
-    final messenger = MessengerService.getInstance();
-
     try {
       await _socket!.connect();
     } on HttpException catch (e) {
       if (e.statusCode != HttpStatus.unauthorized) {
-        messenger.showMessage(messenger.unexpectedError(e.message));
+        _messengerService.showMessage(
+          _messengerService.unexpectedError(e.message),
+        );
         if (context.mounted) Navigator.of(_context).pop(false);
         return false;
       }
@@ -91,9 +94,8 @@ class ClientsRegisterViewModel extends ChangeNotifier {
 
   // on errors close Dialog
   void _closeOnError() {
-    final messenger = MessengerService.getInstance();
-    messenger.showMessage(
-      messenger.unexpectedError(locales.retrieveTokenFailed),
+    _messengerService.showMessage(
+      _messengerService.unexpectedError(locales.retrieveTokenFailed),
     );
     Navigator.of(_context).pop(false);
   }
@@ -105,7 +107,7 @@ class ClientsRegisterViewModel extends ChangeNotifier {
     showProgressIndicator();
 
     if (client == null || !formKey.currentState!.validate()) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
       return;
     }
 
@@ -120,12 +122,11 @@ class ClientsRegisterViewModel extends ChangeNotifier {
       var statusCode = e.response?.statusCode;
 
       if (statusCode == HttpStatus.notFound) {
-        var messenger = MessengerService.getInstance();
-        messenger.showMessage(messenger.notFound);
+        _messengerService.showMessage(_messengerService.notFound);
         shouldClose = true;
       }
     } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
 
       if (shouldClose) {
         nav.pop(true);
@@ -143,7 +144,7 @@ class ClientsRegisterViewModel extends ChangeNotifier {
     var nav = Navigator.of(_context);
     showProgressIndicator();
     await _socket?.close();
-    RouterService.getInstance().navigatorKey.currentState!.pop();
+    _routerService.navigatorKey.currentState!.pop();
     nav.pop(false);
   }
 
@@ -183,8 +184,7 @@ class ClientsRegisterViewModel extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       if (e is DioException && e.response?.statusCode == HttpStatus.notFound) {
-        var messenger = MessengerService.getInstance();
-        messenger.showMessage(messenger.notFound);
+        _messengerService.showMessage(_messengerService.notFound);
       }
       _state = RegistrationState.error;
       notifyListeners();
@@ -248,9 +248,9 @@ class ClientsRegisterViewModel extends ChangeNotifier {
               .toList(),
         );
         removeSimilarClient(index);
-        RouterService.getInstance().navigatorKey.currentState!.pop();
+        _routerService.navigatorKey.currentState!.pop();
       } catch (e) {
-        RouterService.getInstance().navigatorKey.currentState!.pop();
+        _routerService.navigatorKey.currentState!.pop();
         // Do not reload list on error!
         return false;
       }
@@ -273,10 +273,10 @@ class ClientsRegisterViewModel extends ChangeNotifier {
       );
       this.client!.groups = client.groups;
       removeSimilarClient(index);
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
     } catch (e) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
-      MessengerService.getInstance().showMessage(locales.assignFailed);
+      _routerService.navigatorKey.currentState!.pop();
+      _messengerService.showMessage(locales.assignFailed);
       return false;
     }
 
@@ -303,12 +303,10 @@ class ClientsRegisterViewModel extends ChangeNotifier {
         );
         this.client!.groups = client.groups;
         removeSimilarClient(index);
-        RouterService.getInstance().navigatorKey.currentState!.pop();
+        _routerService.navigatorKey.currentState!.pop();
       } catch (e) {
-        RouterService.getInstance().navigatorKey.currentState!.pop();
-        MessengerService.getInstance().showMessage(
-          locales.favoritesTransferFailed,
-        );
+        _routerService.navigatorKey.currentState!.pop();
+        _messengerService.showMessage(locales.favoritesTransferFailed);
         // Do not reload list on error!
         return false;
       }

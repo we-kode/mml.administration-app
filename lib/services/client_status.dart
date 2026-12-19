@@ -10,6 +10,8 @@ import 'package:signalr_pure/signalr_pure.dart' hide Stream;
 /// changes sent by the server over a socket connection while an admin is
 /// logged in.
 class ClientStatusService {
+  final UserService _userService = UserService.getInstance();
+
   /// Instance of the client status service.
   static final ClientStatusService _instance = ClientStatusService._();
 
@@ -68,7 +70,7 @@ class ClientStatusService {
     final appKey = await _secureStore.get(
       SecureStorageService.appKeyStorageKey,
     );
-    final accessToken = await UserService.getInstance().validAccessToken();
+    final accessToken = await _userService.validAccessToken();
 
     final connection =
         (HubConnectionBuilder()
@@ -105,7 +107,7 @@ class ClientStatusService {
       if (e.statusCode == 401 && !refreshed) {
         _connection = null;
         try {
-          await UserService.getInstance().refreshToken();
+          await _userService.refreshToken();
         } catch (_) {
           _scheduleReconnect();
           return;
@@ -148,7 +150,7 @@ class ClientStatusService {
 
     _connection = null;
     try {
-      await UserService.getInstance().refreshToken();
+      await _userService.refreshToken();
     } catch (_) {
       _scheduleReconnect();
       return;

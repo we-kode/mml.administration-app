@@ -74,17 +74,18 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     title: Text('${vm.locales.actualUser}: ${vm.user!.name!}'),
                   ),
-                  ListTile(
-                    leading: const Icon(Symbols.qr_code_2),
-                    title: Text(vm.locales.actualConnectionSettings),
-                    onTap: () => showDialog(
-                      barrierDismissible: false,
-                      context: context,
-                      builder: (BuildContext context) {
-                        return const SettingsConnectionScreen();
-                      },
+                  if (vm.canShowConnection)
+                    ListTile(
+                      leading: const Icon(Symbols.qr_code_2),
+                      title: Text(vm.locales.actualConnectionSettings),
+                      onTap: () => showDialog(
+                        barrierDismissible: false,
+                        context: context,
+                        builder: (BuildContext context) {
+                          return const SettingsConnectionScreen();
+                        },
+                      ),
                     ),
-                  ),
                   ListTile(
                     leading: const Icon(Symbols.devices),
                     title: Text(vm.locales.sessions),
@@ -178,50 +179,61 @@ class SettingsScreen extends StatelessWidget {
                     ),
                   ),
                   const Divider(),
-                  verticalSpacer,
-                  ListTile(
-                    dense: true,
-                    visualDensity: const VisualDensity(vertical: -4),
-                    title: Text(
-                      vm.locales.uploadSettings,
-                      style: Theme.of(context).textTheme.titleSmall,
+                  if (vm.canChangeCompression ||
+                      vm.canChangeUploadValidation) ...[
+                    verticalSpacer,
+                    ListTile(
+                      dense: true,
+                      visualDensity: const VisualDensity(vertical: -4),
+                      title: Text(
+                        vm.locales.uploadSettings,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
                     ),
-                  ),
-                  ListTile(
-                    leading: const Icon(Symbols.data_thresholding, fill: 1),
-                    title: Text('${vm.locales.defaults} ${vm.locales.bitrate}'),
-                    onTap: () => showDialog(
-                      barrierDismissible: false,
-                      context: context,
-                      builder: (BuildContext context) {
-                        return const SettingsCompressionScreen();
-                      },
-                    ),
-                  ),
-                  ListTile(
-                    leading: const Icon(Symbols.data_thresholding),
-                    title: Text('${vm.locales.genre} ${vm.locales.bitrates}'),
-                    onTap: () => showDialog(
-                      barrierDismissible: false,
-                      context: context,
-                      builder: (BuildContext context) {
-                        return const SettingsGenreBitrate();
-                      },
-                    ),
-                  ),
-                  ListTile(
-                    leading: const Icon(Symbols.rule),
-                    title: Text(vm.locales.uploadValidation),
-                    onTap: () => showDialog(
-                      barrierDismissible: false,
-                      context: context,
-                      builder: (BuildContext context) {
-                        return const SettingsUploadValidationScreen();
-                      },
-                    ),
-                  ),
-                  const Divider(),
-                  if (vm.isShareSupported) ...[
+                    if (vm.canChangeCompression)
+                      ListTile(
+                        leading: const Icon(Symbols.data_thresholding, fill: 1),
+                        title: Text(
+                          '${vm.locales.defaults} ${vm.locales.bitrate}',
+                        ),
+                        onTap: () => showDialog(
+                          barrierDismissible: false,
+                          context: context,
+                          builder: (BuildContext context) {
+                            return const SettingsCompressionScreen();
+                          },
+                        ),
+                      ),
+                    if (vm.canChangeCompression)
+                      ListTile(
+                        leading: const Icon(Symbols.data_thresholding),
+                        title: Text(
+                          '${vm.locales.genre} ${vm.locales.bitrates}',
+                        ),
+                        onTap: () => showDialog(
+                          barrierDismissible: false,
+                          context: context,
+                          builder: (BuildContext context) {
+                            return const SettingsGenreBitrate();
+                          },
+                        ),
+                      ),
+                    if (vm.canChangeUploadValidation)
+                      ListTile(
+                        leading: const Icon(Symbols.rule),
+                        title: Text(vm.locales.uploadValidation),
+                        onTap: () => showDialog(
+                          barrierDismissible: false,
+                          context: context,
+                          builder: (BuildContext context) {
+                            return const SettingsUploadValidationScreen();
+                          },
+                        ),
+                      ),
+                    const Divider(),
+                  ],
+                  if (vm.isShareSupported &&
+                      (vm.canShare || vm.canChangeShareSettings)) ...[
                     verticalSpacer,
                     ListTile(
                       dense: true,
@@ -242,17 +254,18 @@ class SettingsScreen extends StatelessWidget {
                         },
                       ),
                     ),
-                    ListTile(
-                      leading: const Icon(Symbols.link),
-                      title: Text(vm.locales.shareMyLinks),
-                      onTap: () => showDialog(
-                        barrierDismissible: false,
-                        context: context,
-                        builder: (BuildContext context) {
-                          return const ShareLinksScreen();
-                        },
+                    if (vm.canShare)
+                      ListTile(
+                        leading: const Icon(Symbols.link),
+                        title: Text(vm.locales.shareMyLinks),
+                        onTap: () => showDialog(
+                          barrierDismissible: false,
+                          context: context,
+                          builder: (BuildContext context) {
+                            return const ShareLinksScreen();
+                          },
+                        ),
                       ),
-                    ),
                     const Divider(),
                   ],
                   if (vm.instance != null) ...[
@@ -279,6 +292,7 @@ class SettingsScreen extends StatelessWidget {
                               label: _retentionLabel(vm.locales, days),
                             ),
                         ],
+                        enabled: vm.canChangeFederation,
                         initialSelection: vm.auditRetentionDays,
                         onSelected: (value) {
                           if (value != null) {
@@ -293,19 +307,22 @@ class SettingsScreen extends StatelessWidget {
                   ],
                   ValueListenableBuilder<AiStatus?>(
                     valueListenable: AiService.getInstance().status,
-                    builder: (context, status, _) => status == null
+                    builder: (context, status, _) =>
+                        status == null || !vm.canChangeAi
                         ? const SizedBox.shrink()
                         : _aiSection(context, vm),
                   ),
                   ValueListenableBuilder<StatisticsStatus?>(
                     valueListenable: StatisticsService.getInstance().status,
-                    builder: (context, status, _) => status == null
+                    builder: (context, status, _) =>
+                        status == null || !vm.canChangeStatistics
                         ? const SizedBox.shrink()
                         : _statisticsSection(context, vm, status),
                   ),
                   ValueListenableBuilder<StorageStatus?>(
                     valueListenable: StorageService.getInstance().status,
-                    builder: (context, status, _) => status == null
+                    builder: (context, status, _) =>
+                        status == null || !vm.canChangeStorage
                         ? const SizedBox.shrink()
                         : _storageSection(context, vm, status),
                   ),

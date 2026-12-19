@@ -11,12 +11,32 @@ import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/subfilter.dart';
 import 'package:mml_admin/services/announcements.dart';
 import 'package:mml_admin/services/group.dart';
+import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/types/permissions.dart';
 
 /// View model of the announcements overview screen.
 class AnnouncementsViewModel extends ChangeNotifier {
   /// Route of the announcements overview screen.
   static String route = '/announcements';
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether announcements can be created.
+  bool get canCreate => _permissions.can([Permissions.announcementsCreate]);
+
+  /// Whether the content or the groups of announcements can be changed.
+  bool get canEdit => _permissions.can([
+    Permissions.announcementsEdit,
+    Permissions.announcementsAssignGroups,
+  ]);
+
+  /// Whether announcements can be deleted.
+  bool get canDelete => _permissions.can([Permissions.announcementsDelete]);
+
+  /// Whether groups can be assigned.
+  bool get canAssignGroups =>
+      _permissions.can([Permissions.announcementsAssignGroups]);
 
   /// [AnnouncementService] used to load the announcements.
   final AnnouncementService _service;

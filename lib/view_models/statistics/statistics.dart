@@ -19,6 +19,8 @@ import 'package:mml_admin/models/statistics/statistics_top_item.dart';
 import 'package:mml_admin/models/statistics/statistics_trends.dart';
 import 'package:mml_admin/services/client_status.dart';
 import 'package:mml_admin/services/clients.dart';
+import 'package:mml_admin/services/permission.dart';
+import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/services/statistics.dart';
 import 'package:mml_admin/types/genre_bucket.dart';
 import 'package:mml_admin/types/heatmap_layout.dart';
@@ -30,6 +32,11 @@ import 'package:mml_admin/types/statistics_range.dart';
 class StatisticsViewModel extends ChangeNotifier {
   /// Route of the statistics screen.
   static String route = '/statistics';
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether the statistics can be exported.
+  bool get canExport => _permissions.can([Permissions.statisticsExport]);
 
   /// Number of unplayed records loaded at once.
   static const int unplayedChunk = 20;
@@ -316,9 +323,12 @@ class StatisticsViewModel extends ChangeNotifier {
         _service.discovered(period),
         _service.genres(period),
         _service.livestreams(period),
-        _service
-            .clients(period)
-            .then<ClientStatistics?>((c) => c, onError: (_) => null),
+        if (_permissions.can([Permissions.clientsStatistics]))
+          _service
+              .clients(period)
+              .then<ClientStatistics?>((c) => c, onError: (_) => null)
+        else
+          Future<ClientStatistics?>.value(),
       ]);
       if (session != _session) {
         return;

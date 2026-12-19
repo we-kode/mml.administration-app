@@ -15,7 +15,9 @@ import 'package:mml_admin/services/federation.dart';
 import 'package:mml_admin/services/federation_events.dart';
 import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/services/messenger.dart';
+import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/record.dart';
+import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/services/sync.dart';
 import 'package:mml_admin/view_models/records/overview.dart';
@@ -23,6 +25,10 @@ import 'package:mml_admin/view_models/sync/overview.dart';
 
 /// View model for the edit record screen.
 class RecordEditViewModel extends ChangeNotifier {
+  final FederationService _federationService = FederationService.getInstance();
+  final MessengerService _messengerService = MessengerService.getInstance();
+  final RouterService _routerService = RouterService.getInstance();
+
   /// [Recordservice] used to load data for the record editing screen.
   final RecordService _service = RecordService.getInstance();
 
@@ -57,6 +63,28 @@ class RecordEditViewModel extends ChangeNotifier {
   /// Returns whether the record is editable or not.
   bool get isEditable => record.isLegacy || instance == record.ownerInstance;
 
+  /// Whether the metadata and the cover may be changed by the admin.
+  bool get canEditMetadata =>
+      isEditable && _permissions.can([Permissions.recordsEdit]);
+
+  /// Whether the admin may lock the record.
+  bool get canLock => _permissions.can([Permissions.recordsLock]);
+
+  /// Whether the admin may change the groups of the record.
+  bool get canAssignGroups =>
+      _permissions.can([Permissions.recordsAssignGroups]);
+
+  /// Whether the admin may synchronize the record with partner instances.
+  bool get canSync => _permissions.can([Permissions.recordsSync]);
+
+  /// Whether the admin may open the transcript.
+  bool get canViewTranscript => _permissions.can([Permissions.transcriptsView]);
+
+  /// Whether the admin may save changes of the record.
+  bool get canSave => canEditMetadata || canLock || canAssignGroups;
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
   /// Returns whether the server supports the synchronization.
   bool get isSyncSupported => instance != null;
 
@@ -67,7 +95,7 @@ class RecordEditViewModel extends ChangeNotifier {
   bool coverRemoved = false;
 
   /// Returns whether the cover of the record can be changed.
-  bool get canChangeCover => isEditable && !record.isLegacy;
+  bool get canChangeCover => canEditMetadata && !record.isLegacy;
 
   /// Returns whether the record has a cover after saving.
   bool get hasCover =>
@@ -83,7 +111,7 @@ class RecordEditViewModel extends ChangeNotifier {
       record = await _service.getRecord(recordId!);
       if (isSyncSupported) {
         try {
-          sync = await FederationService.getInstance().getRecordSync(recordId);
+          sync = await _federationService.getRecordSync(recordId);
           _events ??= FederationEventService.getInstance().events.listen(
             _updateProgress,
           );
@@ -96,9 +124,7 @@ class RecordEditViewModel extends ChangeNotifier {
       return true;
     } catch (e) {
       if (e is DioException && e.response?.statusCode == HttpStatus.notFound) {
-        var messenger = MessengerService.getInstance();
-
-        messenger.showMessage(messenger.notFound);
+        _messengerService.showMessage(_messengerService.notFound);
       }
 
       if (context.mounted) Navigator.pop(context, true);
@@ -119,7 +145,7 @@ class RecordEditViewModel extends ChangeNotifier {
     showProgressIndicator();
 
     if (!loadedSuccessfully || !formKey.currentState!.validate()) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
       return;
     }
 
@@ -138,14 +164,13 @@ class RecordEditViewModel extends ChangeNotifier {
       var statusCode = e.response?.statusCode;
 
       if (statusCode == HttpStatus.badRequest) {
-        MessengerService.getInstance().showMessage(locales.invalidCover);
+        _messengerService.showMessage(locales.invalidCover);
       } else if (statusCode == HttpStatus.notFound) {
-        var messenger = MessengerService.getInstance();
-        messenger.showMessage(messenger.notFound);
+        _messengerService.showMessage(_messengerService.notFound);
         shouldClose = true;
       }
     } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
 
       if (shouldClose) {
         nav.pop(true);
@@ -222,9 +247,7 @@ class RecordEditViewModel extends ChangeNotifier {
 
   Future<void> _reloadSync() async {
     try {
-      sync = await FederationService.getInstance().getRecordSync(
-        record.recordId!,
-      );
+      sync = await _federationService.getRecordSync(record.recordId!);
       notifyListeners();
     } catch (_) {
       // The shown details are kept.

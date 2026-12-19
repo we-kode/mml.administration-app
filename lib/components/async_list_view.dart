@@ -73,6 +73,9 @@ typedef AddFunction = Future<bool> Function();
 typedef AvailableTagsChangedFunction =
     void Function(ModelBase item, List<ModelBase> changedTags);
 
+/// Function that returns whether the tags of [item] can be changed.
+typedef TagsEditableFunction = bool Function(ModelBase item);
+
 /// List that supports async loading of data, when necessary in chunks.
 class AsyncListView extends StatefulWidget {
   /// Function to load data with the passed [filter], starting from [offset] and
@@ -84,8 +87,8 @@ class AsyncListView extends StatefulWidget {
   /// This function should return a [Future], that either resolves with true
   /// after successful deletion or false on cancel.
   /// The list will reload the data starting from beginning, if true will be
-  /// returned.
-  final DeleteFunction deleteItems;
+  /// returned. Null hides the delete action.
+  final DeleteFunction? deleteItems;
 
   /// Function that assigns the items with the passed [itemIdentifiers].
   ///
@@ -155,8 +158,8 @@ class AsyncListView extends StatefulWidget {
   /// This function should return a [Future], that either resolves with true
   /// after successful update or false on cancel.
   /// The list will reload the data starting from beginning, if true will be
-  /// returned.
-  final EditFunction editItem;
+  /// returned. Null disables opening the items.
+  final EditFunction? editItem;
 
   /// Subaction buttons which can be used to add multiple sub actions to the main add button
   final List<ActionButton>? subactions;
@@ -176,6 +179,10 @@ class AsyncListView extends StatefulWidget {
 
   /// Function called if selectable tags of [item] changed. If tags in [item] exists this function should not be null.
   final AvailableTagsChangedFunction? onChangedAvailableTags;
+
+  /// Function that returns whether the tags of an item can be changed with the
+  /// fast actions. Null allows it for all items.
+  final TagsEditableFunction? canEditTags;
 
   /// Indicates whether to enable fast action switch in header or not.
   final bool enableFastActionSwitch;
@@ -207,6 +214,7 @@ class AsyncListView extends StatefulWidget {
     this.moveUp,
     this.availableTags,
     this.onChangedAvailableTags,
+    this.canEditTags,
     this.enableFastActionSwitch = false,
     this.actions,
     this.refresh,
@@ -218,6 +226,8 @@ class AsyncListView extends StatefulWidget {
 
 /// State of the list view.
 class _AsyncListViewState extends State<AsyncListView> {
+  final RouterService _routerService = RouterService.getInstance();
+
   /// Indicates, whether the list is currently in multi select mode.
   bool _isInMultiSelectMode = false;
 
@@ -241,6 +251,9 @@ class _AsyncListViewState extends State<AsyncListView> {
   /// Fixed height of one row and of one group header.
   double? _rowExtent;
   double? _headerExtent;
+
+  /// Height of the tags of one row, which is the same for all rows.
+  double? _tagsExtent;
 
   /// Indicates, whether loaded rows, that were not measured yet, must be
   /// measured.
@@ -302,6 +315,7 @@ class _AsyncListViewState extends State<AsyncListView> {
     MediaQuery.textScalerOf(context);
     _needsMeasure = true;
     _remeasure = true;
+    _tagsExtent = null;
     _measured = Expando();
     _groups = Expando();
   }
@@ -400,6 +414,7 @@ class _AsyncListViewState extends State<AsyncListView> {
       _needsMeasure = true;
       if (_loader.isLoading) {
         _rowExtent = null;
+        _tagsExtent = null;
         _remeasure = true;
         _measured = Expando();
       }
@@ -602,46 +617,40 @@ class _AsyncListViewState extends State<AsyncListView> {
                         Symbols.assignment_add,
                         AppLocalizations.of(context)!.assignTo,
                       ),
-                    IconButton(
-                      onPressed: () {
-                        showProgressIndicator();
-                        widget
-                            .deleteItems(_selectedItems)
-                            .then((value) {
-                              if (!mounted) {
-                                return;
-                              }
+                    if (widget.deleteItems != null)
+                      IconButton(
+                        onPressed: () {
+                          showProgressIndicator();
+                          widget.deleteItems!(_selectedItems)
+                              .then((value) {
+                                if (!mounted) {
+                                  return;
+                                }
 
-                              RouterService.getInstance()
-                                  .navigatorKey
-                                  .currentState!
-                                  .pop();
+                                _routerService.navigatorKey.currentState!.pop();
 
-                              if (!value) {
-                                return;
-                              }
+                                if (!value) {
+                                  return;
+                                }
 
-                              setState(() {
-                                _isInMultiSelectMode = false;
-                                _selectedItems = [];
+                                setState(() {
+                                  _isInMultiSelectMode = false;
+                                  _selectedItems = [];
+                                });
+
+                                _reloadData();
+                              })
+                              .onError((error, stackTrace) {
+                                if (!mounted) {
+                                  return;
+                                }
+
+                                _routerService.navigatorKey.currentState!.pop();
                               });
-
-                              _reloadData();
-                            })
-                            .onError((error, stackTrace) {
-                              if (!mounted) {
-                                return;
-                              }
-
-                              RouterService.getInstance()
-                                  .navigatorKey
-                                  .currentState!
-                                  .pop();
-                            });
-                      },
-                      icon: const Icon(Symbols.delete),
-                      tooltip: AppLocalizations.of(context)!.remove,
-                    ),
+                        },
+                        icon: const Icon(Symbols.delete),
+                        tooltip: AppLocalizations.of(context)!.remove,
+                      ),
                   ],
                 ),
               ),
@@ -667,7 +676,7 @@ class _AsyncListViewState extends State<AsyncListView> {
                 return;
               }
 
-              RouterService.getInstance().navigatorKey.currentState!.pop();
+              _routerService.navigatorKey.currentState!.pop();
 
               if (!value) {
                 return;
@@ -685,7 +694,7 @@ class _AsyncListViewState extends State<AsyncListView> {
                 return;
               }
 
-              RouterService.getInstance().navigatorKey.currentState!.pop();
+              _routerService.navigatorKey.currentState!.pop();
             });
       },
       icon: Icon(icon),
@@ -717,13 +726,24 @@ class _AsyncListViewState extends State<AsyncListView> {
   }
 
   /// Creates the offstage widget measuring the loaded rows, that were not
-  /// measured yet, a loading row and a group header.
+  /// measured yet, a loading row and a group header. The tags are measured
+  /// once before, because building them for all rows blocks the app.
   Widget _createMeasureWidget() {
     final items = _items!;
     _measuring = [];
     for (var i = 0; i < items.length && _measuring.length < 150; i++) {
       if (items[i] != null && _measured[items[i]!] == null) {
         _measuring.add(i);
+      }
+    }
+
+    if (_tagsExtent == null) {
+      for (final i in _measuring) {
+        if (_getGroupTags(items[i]!) case var tags?) {
+          return Offstage(
+            child: MeasureSize(onHeight: _onTagsMeasured, child: tags),
+          );
+        }
       }
     }
 
@@ -741,13 +761,22 @@ class _AsyncListViewState extends State<AsyncListView> {
             child: Stack(
               children: [
                 _createLoadingTile(),
-                for (final i in _measuring) _createListTile(i),
+                for (final i in _measuring)
+                  _createListTile(i, isMeasured: true),
               ],
             ),
           ),
         ],
       ),
     );
+  }
+
+  /// Takes over the measured [height] of the tags, so the rows are measured
+  /// next.
+  void _onTagsMeasured(double height) {
+    if (mounted && _tagsExtent == null) {
+      setState(() => _tagsExtent = height);
+    }
   }
 
   /// Takes over the measured [height] of the rows. The row height only grows,
@@ -903,8 +932,9 @@ class _AsyncListViewState extends State<AsyncListView> {
     );
   }
 
-  /// Creates a tile widget for one list item at the given [index].
-  Widget _createListTile(int index) {
+  /// Creates a tile widget for one list item at the given [index]. Content of
+  /// known size is left out, if the tile [isMeasured] only.
+  Widget _createListTile(int index, {bool isMeasured = false}) {
     var item = _items![index];
 
     if (item == null) {
@@ -927,7 +957,7 @@ class _AsyncListViewState extends State<AsyncListView> {
                       color: Theme.of(
                         context,
                       ).colorScheme.surfaceContainerHighest,
-                      child: item.getAvatar(context),
+                      child: isMeasured ? null : item.getAvatar(context),
                     ),
                   ),
                   if (item.getSecureState(context) != null)
@@ -960,7 +990,14 @@ class _AsyncListViewState extends State<AsyncListView> {
             ],
           );
 
-    return _listTile(leadingTile, item, index);
+    return _listTile(
+      leadingTile,
+      item,
+      index,
+      isMeasured && item.getTags() != null
+          ? SizedBox(height: _tagsExtent)
+          : _getGroupTags(item),
+    );
   }
 
   /// Creates the group header showing the [group] of the [item].
@@ -1000,8 +1037,14 @@ class _AsyncListViewState extends State<AsyncListView> {
     widget.subfilter!.filter.replaceWith(filter);
   }
 
-  /// Creates a tile widget for one list [item] at the given [index].
-  ListTile _listTile(Widget? leadingTile, ModelBase item, int index) {
+  /// Creates a tile widget for one list [item] with its [tags] at the given
+  /// [index].
+  ListTile _listTile(
+    Widget? leadingTile,
+    ModelBase item,
+    int index,
+    Widget? tags,
+  ) {
     final trailingSubStyle = Theme.of(context).textTheme.bodyMedium;
     return ListTile(
       leading: leadingTile,
@@ -1052,7 +1095,7 @@ class _AsyncListViewState extends State<AsyncListView> {
                       softWrap: false,
                     ),
                   ),
-                _getGroupTags(item) ?? const SizedBox.shrink(),
+                ?tags,
               ],
             )
           : null,
@@ -1093,7 +1136,7 @@ class _AsyncListViewState extends State<AsyncListView> {
         if (_isInMultiSelectMode) {
           _onItemChecked(index);
         } else {
-          widget.editItem(item, widget.subfilter?.filter).then((value) {
+          widget.editItem?.call(item, widget.subfilter?.filter).then((value) {
             if (value) {
               _reloadData();
             }
@@ -1126,7 +1169,9 @@ class _AsyncListViewState extends State<AsyncListView> {
               initialSelectedItems: item.getTags()!,
               onSelectionChanged: (selectedItems) =>
                   widget.onChangedAvailableTags!(item, selectedItems),
-              isEditable: fastActionsEnabled,
+              isEditable:
+                  fastActionsEnabled &&
+                  (widget.canEditTags?.call(item) ?? true),
             ),
           )
         : null;

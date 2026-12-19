@@ -44,6 +44,8 @@ class FederationEvent {
 /// Service receiving the federation events of the server over a socket
 /// connection while an admin is logged in.
 class FederationEventService {
+  final UserService _userService = UserService.getInstance();
+
   /// Instance of the federation event service.
   static final FederationEventService _instance = FederationEventService._();
 
@@ -88,7 +90,7 @@ class FederationEventService {
     final appKey = await _secureStore.get(
       SecureStorageService.appKeyStorageKey,
     );
-    final accessToken = await UserService.getInstance().validAccessToken();
+    final accessToken = await _userService.validAccessToken();
 
     final builder = HubConnectionBuilder()
       ..url = 'https://$serverName/hub/federation'
@@ -136,7 +138,7 @@ class FederationEventService {
       if (e.statusCode == 401 && !refreshed) {
         _connection = null;
         try {
-          await UserService.getInstance().refreshToken();
+          await _userService.refreshToken();
         } catch (_) {
           _scheduleReconnect();
           return;
@@ -179,7 +181,7 @@ class FederationEventService {
 
     _connection = null;
     try {
-      await UserService.getInstance().refreshToken();
+      await _userService.refreshToken();
     } catch (_) {
       _scheduleReconnect();
       return;

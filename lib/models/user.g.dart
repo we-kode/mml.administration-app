@@ -13,6 +13,9 @@ User _$UserFromJson(Map<String, dynamic> json) => User(
   password: json['password'] as String?,
   oldPassword: json['oldPassword'] as String?,
   newPassword: json['newPassword'] as String?,
+  roles: (json['roles'] as List<dynamic>?)
+      ?.map((e) => Role.fromJson(e as Map<String, dynamic>))
+      .toList(),
   isDeletable: json['isDeletable'] as bool? ?? true,
 );
 
@@ -24,4 +27,5 @@ Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
   'password': ?instance.password,
   'oldPassword': ?instance.oldPassword,
   'newPassword': ?instance.newPassword,
+  'roles': ?User._roleIds(instance.roles),
 };

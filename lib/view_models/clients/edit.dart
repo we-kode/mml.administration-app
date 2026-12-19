@@ -10,12 +10,26 @@ import 'package:mml_admin/services/clients.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/services/messenger.dart';
+import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/types/permissions.dart';
 
 /// View model for the edit client screen.
 class ClientsEditViewModel extends ChangeNotifier {
+  final MessengerService _messengerService = MessengerService.getInstance();
+  final RouterService _routerService = RouterService.getInstance();
+
   /// [ClientService] used to load data for the client editing screen.
   final ClientService _service = ClientService.getInstance();
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether the names of the client can be changed.
+  bool get canEdit => _permissions.can([Permissions.clientsEdit]);
+
+  /// Whether groups can be assigned.
+  bool get canAssignGroups =>
+      _permissions.can([Permissions.clientsAssignGroups]);
 
   /// [GroupService] used to load data for the groups of the client editing
   /// screen.
@@ -59,9 +73,7 @@ class ClientsEditViewModel extends ChangeNotifier {
       return true;
     } catch (e) {
       if (e is DioException && e.response?.statusCode == HttpStatus.notFound) {
-        var messenger = MessengerService.getInstance();
-
-        messenger.showMessage(messenger.notFound);
+        _messengerService.showMessage(_messengerService.notFound);
       }
 
       if (context.mounted) Navigator.pop(context, true);
@@ -107,7 +119,7 @@ class ClientsEditViewModel extends ChangeNotifier {
     showProgressIndicator();
 
     if (!clientLoadedSuccessfully || !formKey.currentState!.validate()) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
       return;
     }
 
@@ -122,8 +134,7 @@ class ClientsEditViewModel extends ChangeNotifier {
       var statusCode = e.response?.statusCode;
 
       if (statusCode == HttpStatus.notFound) {
-        var messenger = MessengerService.getInstance();
-        messenger.showMessage(messenger.notFound);
+        _messengerService.showMessage(_messengerService.notFound);
         shouldClose = true;
       } else if (statusCode == HttpStatus.badRequest) {
         errors = ((e.response!.data as Map)['errors'] as Map).map((key, value) {
@@ -133,7 +144,7 @@ class ClientsEditViewModel extends ChangeNotifier {
         formKey.currentState!.validate();
       }
     } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
 
       if (shouldClose) {
         nav.pop(true);

@@ -48,24 +48,27 @@ class TranscriptDialog extends StatelessWidget {
               ),
             ),
             actions: [
-              IconButton(
-                onPressed: () => vm.exportPdf(title),
-                icon: const Icon(Symbols.picture_as_pdf),
-                tooltip: locales.transcriptExportPdf,
-              ),
+              if (vm.canExport)
+                IconButton(
+                  onPressed: () => vm.exportPdf(title),
+                  icon: const Icon(Symbols.picture_as_pdf),
+                  tooltip: locales.transcriptExportPdf,
+                ),
               TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text(locales.cancel),
               ),
-              OutlinedButton.icon(
-                onPressed: () => vm.reprocess(context),
-                icon: const Icon(Symbols.autorenew),
-                label: Text(locales.transcriptReprocess),
-              ),
-              FilledButton(
-                onPressed: () => vm.save(context),
-                child: Text(locales.save),
-              ),
+              if (vm.canReprocess)
+                OutlinedButton.icon(
+                  onPressed: () => vm.reprocess(context),
+                  icon: const Icon(Symbols.autorenew),
+                  label: Text(locales.transcriptReprocess),
+                ),
+              if (vm.canEdit)
+                FilledButton(
+                  onPressed: () => vm.save(context),
+                  child: Text(locales.save),
+                ),
             ],
           ),
         );
@@ -117,7 +120,7 @@ class TranscriptDialog extends StatelessWidget {
             ),
             child: TabBarView(
               physics: const NeverScrollableScrollPhysics(),
-              children: [_editor(vm.prepared), _editor(vm.raw)],
+              children: [_editor(vm, vm.prepared), _editor(vm, vm.raw)],
             ),
           ),
         ),
@@ -125,9 +128,10 @@ class TranscriptDialog extends StatelessWidget {
     );
   }
 
-  Widget _editor(TextEditingController controller) {
+  Widget _editor(TranscriptViewModel vm, TextEditingController controller) {
     return TextField(
       controller: controller,
+      readOnly: !vm.canEdit,
       expands: true,
       maxLines: null,
       minLines: null,

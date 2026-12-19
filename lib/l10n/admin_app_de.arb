@@ -1267,5 +1267,67 @@
         "type": "String"
       }
     }
+  },
+  "roles": "Rollen",
+  "role": "Rolle",
+  "fullAccess": "Vollzugriff",
+  "fullAccessHint": "Erlaubt alles, auch Funktionen künftiger Versionen.",
+  "permissionCount": "{count, plural, =0{Keine Berechtigungen} =1{1 Berechtigung} other{{count} Berechtigungen}}",
+  "@permissionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editRole": "Rolle bearbeiten",
+  "createRole": "Rolle anlegen",
+  "roleName": "Name der Rolle",
+  "invalidRoleName": "Bitte einen Namen angeben.",
+  "permissionAreaTranscripts": "Transkripte",
+  "permissionAreaShareRules": "Freigaberegeln",
+  "permissionAreaFederationPeers": "Synchronisation – Instanzen",
+  "permissionAreaFederationInvitations": "Synchronisation – Einladungen",
+  "permissionAreaFederationRules": "Synchronisation – Regeln",
+  "permissionAreaFederationAudit": "Synchronisation – Protokoll",
+  "permissionAreaAiJobs": "KI – Aufträge",
+  "permissionAreaAiTemplates": "KI – Vorlagen",
+  "permissionAreaAiGenres": "KI – Genres",
+  "permissionAreaSettings": "Globale Einstellungen ändern",
+  "permissionView": "Ansehen",
+  "permissionCreate": "Anlegen",
+  "permissionEdit": "Bearbeiten",
+  "permissionDelete": "Löschen",
+  "permissionUpload": "Hochladen",
+  "permissionAssignGroups": "Gruppen zuordnen",
+  "permissionLock": "Sperren",
+  "permissionSync": "Synchronisieren",
+  "permissionExport": "Exportieren",
+  "permissionRegister": "Registrieren",
+  "permissionStatistics": "Statistiken ansehen",
+  "permissionControl": "Starten und stoppen",
+  "permissionCredentials": "Zugangsdaten verwalten",
+  "permissionApprove": "Anfragen bestätigen oder ablehnen",
+  "permissionUnlink": "Verbindung trennen",
+  "permissionAddress": "Adresse ändern",
+  "permissionStart": "Starten",
+  "permissionCancel": "Abbrechen",
+  "permissionReprocess": "Neu verarbeiten",
+  "permissionAssignRoles": "Rollen zuordnen",
+  "permissionSettingsCompression": "Komprimierung",
+  "permissionSettingsAi": "KI",
+  "permissionSettingsStorage": "Speicher",
+  "errorSelfDelete": "Das eigene Konto kann nicht gelöscht werden.",
+  "errorOwnRoles": "Die eigenen Rollen kann nur ein anderer Admin ändern.",
+  "errorLastSuperadmin": "Es muss immer mindestens einen Superadmin geben.",
+  "errorSuperadminRequired": "Nur ein Superadmin darf Vollzugriff vergeben oder Admins und Rollen mit Vollzugriff ändern.",
+  "errorRoleProtected": "Die Superadmin-Rolle kann weder geändert noch gelöscht werden.",
+  "permissionRequires": "Benötigt: {permissions}",
+  "@permissionRequires": {
+    "placeholders": {
+      "permissions": {
+        "type": "String"
+      }
+    }
   }
 }

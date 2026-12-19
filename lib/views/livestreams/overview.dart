@@ -41,7 +41,10 @@ class LiveStreamsScreen extends StatelessWidget {
               );
             }
             return AsyncListView(
-              deleteItems: <T>(List<T> items) => vm.delete(context, items),
+              showAddButton: vm.canCreate,
+              deleteItems: vm.canDelete
+                  ? <T>(List<T> items) => vm.delete(context, items)
+                  : null,
               addItem: () async {
                 return await showDialog(
                   barrierDismissible: false,
@@ -51,48 +54,55 @@ class LiveStreamsScreen extends StatelessWidget {
                   },
                 );
               },
-              editItem: (ModelBase stream, Subfilter? subfilter) async {
-                return await showDialog(
-                  barrierDismissible: false,
-                  context: context,
-                  builder: (BuildContext context) {
-                    return LivestreamEditDialog(
-                      id: (stream as Livestream).recordId,
-                    );
-                  },
-                );
-              },
+              editItem: !vm.canEdit
+                  ? null
+                  : (ModelBase stream, Subfilter? subfilter) async {
+                      return await showDialog(
+                        barrierDismissible: false,
+                        context: context,
+                        builder: (BuildContext context) {
+                          return LivestreamEditDialog(
+                            id: (stream as Livestream).recordId,
+                          );
+                        },
+                      );
+                    },
               loadData: vm.load,
               availableTags: vm.groups,
               onChangedAvailableTags: (item, changedTags) =>
                   vm.groupsChanged(item, changedTags),
-              assignItems: <T>(List<T> items) async {
-                var selectedGroups = await showDialog(
-                  barrierDismissible: false,
-                  context: context,
-                  builder: (BuildContext context) {
-                    return AsyncSelectListDialog(
-                      loadData: ({filter, offset, take}) => vm.loadGroups(),
-                      initialSelected: const [],
-                      threeState: true,
-                      loadInitial: () => vm.loadAssignedGroups(
-                        items.map((e) => (e as Livestream).recordId!).toList(),
-                      ),
-                    );
-                  },
-                );
-                if (selectedGroups == null) {
-                  return false;
-                }
+              assignItems: !vm.canAssignGroups
+                  ? null
+                  : <T>(List<T> items) async {
+                      var selectedGroups = await showDialog(
+                        barrierDismissible: false,
+                        context: context,
+                        builder: (BuildContext context) {
+                          return AsyncSelectListDialog(
+                            loadData: ({filter, offset, take}) =>
+                                vm.loadGroups(),
+                            initialSelected: const [],
+                            threeState: true,
+                            loadInitial: () => vm.loadAssignedGroups(
+                              items
+                                  .map((e) => (e as Livestream).recordId!)
+                                  .toList(),
+                            ),
+                          );
+                        },
+                      );
+                      if (selectedGroups == null) {
+                        return false;
+                      }
 
-                await vm.assignGroups(
-                  items,
-                  List<String>.from(selectedGroups[0]),
-                  List<String>.from(selectedGroups[1]),
-                );
-                return true;
-              },
-              enableFastActionSwitch: true,
+                      await vm.assignGroups(
+                        items,
+                        List<String>.from(selectedGroups[0]),
+                        List<String>.from(selectedGroups[1]),
+                      );
+                      return true;
+                    },
+              enableFastActionSwitch: vm.canAssignGroups,
             );
           },
         );

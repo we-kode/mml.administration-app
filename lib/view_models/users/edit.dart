@@ -3,7 +3,13 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/progress_indicator.dart';
+import 'package:mml_admin/extensions/permission_labels.dart';
+import 'package:mml_admin/models/model_list.dart';
+import 'package:mml_admin/models/role.dart';
 import 'package:mml_admin/models/user.dart';
+import 'package:mml_admin/services/permission.dart';
+import 'package:mml_admin/services/role.dart';
+import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/user.dart';
@@ -11,6 +17,10 @@ import 'package:mml_admin/services/router.dart';
 
 /// ViewModel of the create/edit dialog for users.
 class UsersEditDialogViewModel extends ChangeNotifier {
+  final MessengerService _messengerService = MessengerService.getInstance();
+  final PermissionService _permissions = PermissionService.getInstance();
+  final RouterService _routerService = RouterService.getInstance();
+
   /// [UserService] that handles the requests to the server.
   final UserService _userService = UserService.getInstance();
 
@@ -34,6 +44,30 @@ class UsersEditDialogViewModel extends ChangeNotifier {
 
   /// Flag that indicates whether the user is successful loaded.
   bool userLoadedSuccessfully = false;
+
+  /// Whether name and password may be changed.
+  bool get canEditUser => _permissions.can([
+    user.id == null ? Permissions.adminsCreate : Permissions.adminsEdit,
+  ]);
+
+  /// Whether the roles of the admin may be changed.
+  bool get canAssignRoles => _permissions.can([Permissions.adminsAssignRoles]);
+
+  /// Whether the server supports roles.
+  bool get rolesSupported => _permissions.rolesSupported;
+
+  /// Whether the admin may save changes in the dialog.
+  bool get canSave => canEditUser || canAssignRoles;
+
+  /// Loads the roles that can be assigned.
+  Future<ModelList> getRoles() {
+    return RoleService.getInstance().getRoles(null, 0, -1);
+  }
+
+  /// Sets the selected [roles] of the admin.
+  void setRoles(List<Role> roles) {
+    user.roles = roles;
+  }
 
   /// Map of errors from the server.
   Map<String, List<String>> errors = {};
@@ -59,9 +93,7 @@ class UsersEditDialogViewModel extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       if (e is DioException && e.response?.statusCode == HttpStatus.notFound) {
-        var messenger = MessengerService.getInstance();
-
-        messenger.showMessage(messenger.notFound);
+        _messengerService.showMessage(_messengerService.notFound);
       }
 
       if (context.mounted) Navigator.pop(context, true);
@@ -115,7 +147,7 @@ class UsersEditDialogViewModel extends ChangeNotifier {
     showProgressIndicator();
 
     if (!userLoadedSuccessfully || !formKey.currentState!.validate()) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
       return;
     }
 
@@ -132,18 +164,23 @@ class UsersEditDialogViewModel extends ChangeNotifier {
       var statusCode = e.response?.statusCode;
 
       if (statusCode == HttpStatus.notFound) {
-        var messenger = MessengerService.getInstance();
-        messenger.showMessage(messenger.notFound);
+        _messengerService.showMessage(_messengerService.notFound);
         shouldClose = true;
-      } else if (statusCode == HttpStatus.badRequest) {
+      } else if (statusCode == HttpStatus.badRequest &&
+          e.response!.data is Map) {
         errors = ((e.response!.data as Map)['errors'] as Map).map((key, value) {
           return MapEntry(key.toString(), List<String>.from(value));
         });
 
         formKey.currentState!.validate();
+      } else {
+        var message = locales.adminChangeError(e.response?.data);
+        if (message != null) {
+          _messengerService.showMessage(message);
+        }
       }
     } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+      _routerService.navigatorKey.currentState!.pop();
 
       if (shouldClose) {
         nav.pop(true);

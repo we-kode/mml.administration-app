@@ -7,14 +7,27 @@ import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/share_rule.dart';
 import 'package:mml_admin/models/subfilter.dart';
 import 'package:mml_admin/services/group.dart';
+import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/services/share.dart';
+import 'package:mml_admin/types/permissions.dart';
 
 /// View model of the overview of the rules, which allow clients to share
 /// records.
 class ShareRulesViewModel extends ChangeNotifier {
   /// Route of the share rules overview screen.
   static String route = '/shareRules';
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether rules can be created.
+  bool get canCreate => _permissions.can([Permissions.shareRulesCreate]);
+
+  /// Whether rules can be changed.
+  bool get canEdit => _permissions.can([Permissions.shareRulesEdit]);
+
+  /// Whether rules can be deleted.
+  bool get canDelete => _permissions.can([Permissions.shareRulesDelete]);
 
   /// [ShareService] used to load and save the rules.
   final ShareService _service = ShareService.getInstance();

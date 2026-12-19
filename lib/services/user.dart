@@ -7,6 +7,7 @@ import 'package:mml_admin/models/session.dart';
 import 'package:mml_admin/models/user.dart';
 import 'package:mml_admin/services/api.dart';
 import 'package:mml_admin/services/messenger.dart';
+import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/services/secure_storage.dart';
 import 'package:mml_admin/view_models/login.dart';
@@ -288,14 +289,15 @@ class UserService {
       // Store the tokens on successfull request.
       if (response.statusCode == HttpStatus.ok) {
         await _storeTokens(response.data);
+        PermissionService.getInstance().load();
       } else {
         _messenger.showMessage(_messenger.relogin);
-        await UserService.getInstance().logout();
+        await logout();
       }
     } catch (e) {
       // Logout on errors.
       _messenger.showMessage(_messenger.relogin);
-      await UserService.getInstance().logout();
+      await logout();
     }
   }
 }

@@ -36,6 +36,9 @@ class StatisticsScreen extends StatelessWidget {
   /// Initializes the screen.
   const StatisticsScreen({super.key});
 
+  static final MessengerService _messengerService =
+      MessengerService.getInstance();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -99,7 +102,7 @@ class StatisticsScreen extends StatelessWidget {
             builder: (buttonContext) => IconButton(
               icon: const Icon(Symbols.download),
               tooltip: locales.export,
-              onPressed: vm.summary == null
+              onPressed: vm.summary == null || !vm.canExport
                   ? null
                   : () => _showExportMenu(buttonContext, vm),
             ),
@@ -643,8 +646,9 @@ class StatisticsScreen extends StatelessWidget {
     } on DioException {
       // Errors of the requests are shown by the api service.
     } catch (e) {
-      var messenger = MessengerService.getInstance();
-      messenger.showMessage(messenger.unexpectedError(e.toString()));
+      _messengerService.showMessage(
+        _messengerService.unexpectedError(e.toString()),
+      );
     } finally {
       RouterService.getInstance().navigatorKey.currentState!.pop();
     }
@@ -664,6 +668,6 @@ class StatisticsScreen extends StatelessWidget {
     }
 
     await XFile.fromData(bytes).saveTo(location.path);
-    MessengerService.getInstance().showMessage(locales.exportSaved);
+    _messengerService.showMessage(locales.exportSaved);
   }
 }
