@@ -1,3 +1,5 @@
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 
 /// Translated names of admin permissions and their areas. Unknown permissions
@@ -6,6 +8,24 @@ extension PermissionLabels on AppLocalizations {
   /// Returns the area of the [permission], the part before its last dot.
   static String area(String permission) =>
       permission.substring(0, permission.lastIndexOf('.'));
+
+  /// Returns the icon of the permission [area].
+  static IconData areaIcon(String area) => switch (area) {
+    'records' => Symbols.music_note,
+    'transcripts' => Symbols.subject,
+    'share' || 'shareRules' => Symbols.share,
+    'groups' => Symbols.vibration,
+    'clients' => Symbols.phone_android_rounded,
+    'livestreams' => Symbols.sensors,
+    'announcements' => Symbols.campaign,
+    'statistics' => Symbols.monitoring,
+    'settings' => Symbols.settings,
+    'admins' => Symbols.person,
+    'roles' => Symbols.groups,
+    _ when area.startsWith('federation') => Symbols.sync,
+    _ when area.startsWith('ai') => Symbols.auto_awesome,
+    _ => Symbols.key,
+  };
 
   /// Returns the translated name of the permission [area].
   String permissionArea(String area) => switch (area) {

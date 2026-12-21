@@ -32,8 +32,8 @@ class RoleEditDialogViewModel extends ChangeNotifier {
   /// The role to be created or edited.
   late Role role;
 
-  /// All permissions that can be granted, grouped by their area in display
-  /// order.
+  /// All permissions that can be granted, grouped by their area sorted by the
+  /// translated area name.
   Map<String, List<String>> catalog = {};
 
   /// The permissions each permission requires, e.g. viewing for editing.
@@ -83,6 +83,26 @@ class RoleEditDialogViewModel extends ChangeNotifier {
             .putIfAbsent(PermissionLabels.area(permission), () => [])
             .add(permission);
       }
+
+      for (var permissions in catalog.values) {
+        var order = {for (var p in permissions) p: permissions.indexOf(p)};
+        int depth(String p) => (requirements[p] ?? const <String>[]).length;
+        permissions.sort((a, b) {
+          var byDepth = depth(a).compareTo(depth(b));
+          return byDepth != 0 ? byDepth : order[a]!.compareTo(order[b]!);
+        });
+      }
+
+      catalog = {
+        for (var area
+            in catalog.keys.toList()..sort(
+              (a, b) => locales
+                  .permissionArea(a)
+                  .toLowerCase()
+                  .compareTo(locales.permissionArea(b).toLowerCase()),
+            ))
+          area: catalog[area]!,
+      };
 
       role = roleId == null ? Role() : await _roleService.getRole(roleId);
       _hadFullAccess = role.isFullAccess;

@@ -113,7 +113,13 @@ class RoleEditDialog extends StatelessWidget {
             ? (_) => vm.setArea(area, vm.areaState(area) != true)
             : null,
       ),
-      title: Text(vm.locales.permissionArea(area)),
+      title: Row(
+        children: [
+          Icon(PermissionLabels.areaIcon(area), size: 20),
+          const SizedBox(width: 12),
+          Expanded(child: Text(vm.locales.permissionArea(area))),
+        ],
+      ),
       children: [
         for (var permission in vm.catalog[area]!)
           CheckboxListTile(
