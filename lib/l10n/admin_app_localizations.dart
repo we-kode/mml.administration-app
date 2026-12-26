@@ -3414,12 +3414,6 @@ abstract class AppLocalizations {
   /// **'Ø Hörer pro Tag'**
   String get kpiListeners;
 
-  /// No description provided for @kpiDistinctRecords.
-  ///
-  /// In de, this message translates to:
-  /// **'Verschiedene Aufnahmen'**
-  String get kpiDistinctRecords;
-
   /// No description provided for @kpiCoverage.
   ///
   /// In de, this message translates to:
@@ -3585,7 +3579,7 @@ abstract class AppLocalizations {
   /// No description provided for @heatmapCell.
   ///
   /// In de, this message translates to:
-  /// **'{plays} Wiedergaben · {time} · Ø {listeners} Hörer'**
+  /// **'Wiedergaben {plays} · Hördauer {time} · Ø {listeners} Hörer'**
   String heatmapCell(String plays, String time, String listeners);
 
   /// No description provided for @heatmapLivestreamCell.
@@ -3666,12 +3660,6 @@ abstract class AppLocalizations {
   /// **'Keine Veränderung zum Vorzeitraum.'**
   String get trendsNone;
 
-  /// No description provided for @trendPlays.
-  ///
-  /// In de, this message translates to:
-  /// **'{plays} statt {previous}'**
-  String trendPlays(String plays, String previous);
-
   /// No description provided for @discoveredTitle.
   ///
   /// In de, this message translates to:
@@ -3735,25 +3723,25 @@ abstract class AppLocalizations {
   /// No description provided for @kpiOnlineNowInfo.
   ///
   /// In de, this message translates to:
-  /// **'Geräte, die gerade mit dem Server verbunden sind, und wie viele davon gerade etwas abspielen.'**
+  /// **'Geräte, die gerade mit dem Server verbunden sind, und wie viele davon gerade etwas abspielen. Nur Geräte, die ihren Online-Status teilen, es können also mehr sein.'**
   String get kpiOnlineNowInfo;
 
   /// No description provided for @kpiPlaysInfo.
   ///
   /// In de, this message translates to:
-  /// **'Wie oft Aufnahmen mindestens 10 Sekunden lang gestreamt wurden. Offline-Playlists zählen nicht.'**
+  /// **'Veränderung der Wiedergaben von mindestens 10 Sekunden zum Vorzeitraum. Nur Geräte, die ihre Hörstatistik teilen, ohne Offline-Playlists.'**
   String get kpiPlaysInfo;
 
   /// No description provided for @kpiListeningTimeInfo.
   ///
   /// In de, this message translates to:
-  /// **'Gesamte Zeit, in der Aufnahmen gehört wurden.'**
+  /// **'Veränderung der Hördauer von Aufnahmen zum Vorzeitraum. Nur Geräte, die ihre Hörstatistik teilen.'**
   String get kpiListeningTimeInfo;
 
   /// No description provided for @kpiAveragePlayInfo.
   ///
   /// In de, this message translates to:
-  /// **'Durchschnittliche Hördauer einer Wiedergabe.'**
+  /// **'Durchschnittliche Hördauer einer Wiedergabe auf Geräten, die ihre Hörstatistik teilen.'**
   String get kpiAveragePlayInfo;
 
   /// No description provided for @kpiCompletedInfo.
@@ -3771,13 +3759,13 @@ abstract class AppLocalizations {
   /// No description provided for @kpiListenersInfo.
   ///
   /// In de, this message translates to:
-  /// **'Durchschnittliche Zahl verschiedener Geräte pro Tag, die etwas gehört haben, Aufnahmen und Livestreams zusammen. Ein Gerät zählt pro Tag einmal.'**
+  /// **'Durchschnittliche Zahl verschiedener Geräte pro Tag, die etwas gestreamt haben, Aufnahmen und Livestreams zusammen. Ein Gerät zählt pro Tag einmal. Der Server zählt sie selbst und vollständig.'**
   String get kpiListenersInfo;
 
   /// No description provided for @kpiDistinctRecordsInfo.
   ///
   /// In de, this message translates to:
-  /// **'Wie viele verschiedene Aufnahmen gehört wurden und welcher Anteil des Katalogs das ist.'**
+  /// **'Anteil des Katalogs, der gehört wurde. Nur Geräte, die ihre Hörstatistik teilen, der wirkliche Anteil kann höher sein.'**
   String get kpiDistinctRecordsInfo;
 
   /// No description provided for @kpiLivestreamTimeInfo.
@@ -3795,7 +3783,7 @@ abstract class AppLocalizations {
   /// No description provided for @kpiDiscoveredInfo.
   ///
   /// In de, this message translates to:
-  /// **'Aufnahmen, die in diesem Zeitraum zum ersten Mal gehört wurden, seit es Statistik gibt.'**
+  /// **'Anteil der gehörten Aufnahmen, die in diesem Zeitraum zum ersten Mal gehört wurden, seit es Statistik gibt. Nur Geräte, die ihre Hörstatistik teilen.'**
   String get kpiDiscoveredInfo;
 
   /// No description provided for @livestreamServerTooOld.
@@ -5717,6 +5705,36 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Android'**
   String get platformAndroid;
+
+  /// No description provided for @kpiDiscoveredNote.
+  ///
+  /// In de, this message translates to:
+  /// **'der gehörten Aufnahmen'**
+  String get kpiDiscoveredNote;
+
+  /// No description provided for @trendNew.
+  ///
+  /// In de, this message translates to:
+  /// **'neu'**
+  String get trendNew;
+
+  /// No description provided for @unplayedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne gemeldete Wiedergabe. Geräte, die ihre Hörstatistik nicht teilen, können sie trotzdem gehört haben.'**
+  String get unplayedHint;
+
+  /// No description provided for @statisticsShared.
+  ///
+  /// In de, this message translates to:
+  /// **'Wiedergaben, Hördauer und Ranglisten stammen nur von Geräten, die ihre Hörstatistik teilen (zurzeit {share}). Sie stehen deshalb als Anteile da, 100 % ist der höchste Wert. Die Hörer zählt der Server vollständig.'**
+  String statisticsShared(String share);
+
+  /// No description provided for @statisticsSharedUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Wiedergaben, Hördauer und Ranglisten stammen nur von Geräten, die ihre Hörstatistik teilen. Sie stehen deshalb als Anteile da, 100 % ist der höchste Wert. Die Hörer zählt der Server vollständig.'**
+  String get statisticsSharedUnknown;
 }
 
 class _AppLocalizationsDelegate

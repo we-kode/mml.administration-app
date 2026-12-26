@@ -44,6 +44,9 @@ class StatisticsReport {
   /// Usage of the livestreams.
   final List<StatisticsLivestreamUsage> livestreams;
 
+  /// Share of the devices, which report their plays, or null, if unknown.
+  final double? sharingShare;
+
   /// Initializes the report.
   StatisticsReport({
     required this.period,
@@ -57,6 +60,7 @@ class StatisticsReport {
     this.discovered = const [],
     StatisticsGenreTrend? genres,
     this.livestreams = const [],
+    this.sharingShare,
   }) : trends = trends ?? StatisticsTrends(),
        genres = genres ?? StatisticsGenreTrend();
 }

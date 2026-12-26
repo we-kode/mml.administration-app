@@ -15,7 +15,8 @@ import 'package:mml_admin/types/statistics_dimension.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
-/// Creates CSV and PDF reports of the listening statistics.
+/// Creates CSV and PDF reports of the listening statistics. Values, which only
+/// devices sharing their statistics report, are exported as shares.
 class StatisticsExport {
   /// System fonts with latin and cyrillic letters, which are embedded into the
   /// PDF if available. Otherwise the standard font without cyrillic letters is
@@ -52,8 +53,15 @@ class StatisticsExport {
     var l = _locales;
     var current = report.summary.current;
     var previous = report.summary.previous;
+    var (cellPlays, cellSeconds) = _highest([
+      for (var c in report.heatmap) (c.plays, c.listenedSeconds),
+    ]);
+    var (pointPlays, pointSeconds) = _highest([
+      for (var p in report.timeline) (p.plays, p.listenedSeconds),
+    ]);
     return [
       [l.statistics, report.period.label(l.localeName)],
+      [l.sharedHint(report.sharingShare)],
       [],
       ['', l.periodCustom, l.comparedToPrevious('').trim()],
       for (var (label, value, before) in _kpis(current, previous))
@@ -61,8 +69,7 @@ class StatisticsExport {
       for (var dimension in StatisticsDimension.values) ...[
         [],
         [l.dimension(dimension), l.kpiPlays, l.kpiListeningTime],
-        for (var item in report.tops[dimension]!)
-          [_name(item), '${item.plays}', l.duration(item.listenedSeconds)],
+        for (var item in report.tops[dimension]!) _topRow(item, current),
       ],
       for (var (title, items) in [
         (l.trendsRising, report.trends.rising),
@@ -71,15 +78,13 @@ class StatisticsExport {
         [],
         [
           '$title · ${l.dimension(report.trendDimension)}',
-          l.kpiPlays,
           l.comparedToPrevious('').trim(),
         ],
-        for (var item in items)
-          [_name(item), '${item.plays}', '${item.previousPlays}'],
+        for (var item in items) [_name(item), l.trend(item)],
       ],
       [],
-      [l.discoveredTitle, l.kpiPlays],
-      for (var item in report.discovered) [_name(item), '${item.plays}'],
+      [l.discoveredTitle, l.kpiPlays, l.kpiListeningTime],
+      for (var item in report.discovered) _topRow(item, current),
       [],
       [
         l.genreTrendTitle,
@@ -103,8 +108,8 @@ class StatisticsExport {
       for (var cell in report.heatmap)
         [
           l.heatmapCellName(report.layout, cell.row, cell.column),
-          '${cell.plays}',
-          l.duration(cell.listenedSeconds),
+          l.shareOf(cell.plays, cellPlays),
+          l.shareOf(cell.listenedSeconds, cellSeconds),
           l.listeners(cell.averageListeners),
           l.listeners(cell.averageLivestreamListeners),
         ],
@@ -126,8 +131,8 @@ class StatisticsExport {
           report.period.yearly
               ? '${point.date.year}'
               : point.date.toIso8601String().substring(0, 10),
-          '${point.plays}',
-          l.duration(point.listenedSeconds),
+          l.shareOf(point.plays, pointPlays),
+          l.shareOf(point.listenedSeconds, pointSeconds),
           l.listeners(point.activeListeners),
           l.listeners(point.livestreamListeners),
         ],
@@ -196,6 +201,10 @@ class StatisticsExport {
             l.statisticsPrivacy,
             style: pw.TextStyle(color: muted, fontSize: 8),
           ),
+          pw.Text(
+            l.sharedHint(report.sharingShare),
+            style: pw.TextStyle(color: muted, fontSize: 8),
+          ),
           pw.SizedBox(height: 12),
           table(
             ['', l.periodCustom, l.comparedToPrevious('').trim()],
@@ -230,7 +239,8 @@ class StatisticsExport {
                     textStyle: pw.TextStyle(fontSize: 6, color: muted),
                   ),
                   yAxis: pw.FixedAxis(
-                    [for (var i = 0; i <= 4; i++) (maxPlays * i / 4).ceil()],
+                    [for (var i = 0; i <= 4; i++) i / 4],
+                    format: (value) => l.percent(value.toDouble()),
                     divisions: true,
                     textStyle: pw.TextStyle(fontSize: 6, color: muted),
                   ),
@@ -244,7 +254,7 @@ class StatisticsExport {
                       for (var i = 0; i < points.length; i++)
                         pw.PointChartValue(
                           i.toDouble(),
-                          points[i].plays.toDouble(),
+                          points[i].plays / maxPlays,
                         ),
                     ],
                   ),
@@ -264,11 +274,7 @@ class StatisticsExport {
                 [l.topLists, l.kpiPlays, l.kpiListeningTime],
                 [
                   for (var item in report.tops[dimension]!)
-                    [
-                      _name(item),
-                      l.number(item.plays),
-                      l.duration(item.listenedSeconds),
-                    ],
+                    _topRow(item, report.summary.current),
                 ],
               ),
             ],
@@ -284,14 +290,9 @@ class StatisticsExport {
               ),
               pw.SizedBox(height: 6),
               table(
-                [l.trendsTitle, l.kpiPlays, l.comparedToPrevious('').trim()],
+                [l.trendsTitle, l.comparedToPrevious('').trim()],
                 [
-                  for (var item in items)
-                    [
-                      _name(item),
-                      l.number(item.plays),
-                      l.number(item.previousPlays),
-                    ],
+                  for (var item in items) [_name(item), l.trend(item)],
                 ],
               ),
             ],
@@ -303,11 +304,7 @@ class StatisticsExport {
               [l.discoveredTitle, l.kpiPlays, l.kpiListeningTime],
               [
                 for (var item in report.discovered)
-                  [
-                    _name(item),
-                    l.number(item.plays),
-                    l.duration(item.listenedSeconds),
-                  ],
+                  _topRow(item, report.summary.current),
               ],
             ),
           ],
@@ -327,14 +324,10 @@ class StatisticsExport {
             pw.Text(l.genreTrendTitle, style: const pw.TextStyle(fontSize: 12)),
             pw.SizedBox(height: 6),
             table(
-              [l.genres, l.kpiPlays, l.kpiTopTenShareNote],
+              [l.genres, l.kpiPlays],
               [
                 for (var genre in report.genres.genres)
-                  [
-                    genre.name,
-                    l.number(genre.plays.fold<int>(0, (a, b) => a + b)),
-                    l.percent(report.genres.totalShare(genre)),
-                  ],
+                  [genre.name, l.percent(report.genres.totalShare(genre))],
               ],
             ),
           ],
@@ -343,6 +336,19 @@ class StatisticsExport {
     );
     return document.save();
   }
+
+  // name, share of the plays and share of the listening time of the period
+  List<String> _topRow(StatisticsTopItem item, StatisticsKpis total) => [
+    _name(item),
+    _locales.shareOf(item.plays, total.plays),
+    _locales.shareOf(item.listenedSeconds, total.listenedSeconds),
+  ];
+
+  // highest plays and highest listening time of the values
+  static (int, int) _highest(List<(int, int)> values) => (
+    values.fold(0, (max, v) => v.$1 > max ? v.$1 : max),
+    values.fold(0, (max, v) => v.$2 > max ? v.$2 : max),
+  );
 
   List<String> _livestreamHeader() => [
     _locales.displayName,
@@ -376,14 +382,10 @@ class StatisticsExport {
     var l = _locales;
     String change(num now, num before) => l.change(now, before) ?? '–';
     return [
-      (
-        l.kpiPlays,
-        l.number(current.plays),
-        change(current.plays, previous.plays),
-      ),
+      (l.kpiPlays, '–', change(current.plays, previous.plays)),
       (
         l.kpiListeningTime,
-        l.duration(current.listenedSeconds),
+        '–',
         change(current.listenedSeconds, previous.listenedSeconds),
       ),
       (
@@ -413,17 +415,12 @@ class StatisticsExport {
       ),
       (
         l.discoveredTitle,
-        current.discoveredRecords == null
+        current.discoveredShare == null
             ? '–'
-            : l.number(current.discoveredRecords!),
-        current.discoveredRecords == null || previous.discoveredRecords == null
+            : l.percent(current.discoveredShare!),
+        current.discoveredShare == null || previous.discoveredShare == null
             ? '–'
-            : change(current.discoveredRecords!, previous.discoveredRecords!),
-      ),
-      (
-        l.kpiDistinctRecords,
-        l.number(current.distinctRecords),
-        change(current.distinctRecords, previous.distinctRecords),
+            : change(current.discoveredShare!, previous.discoveredShare!),
       ),
       (
         l.kpiCoverage,

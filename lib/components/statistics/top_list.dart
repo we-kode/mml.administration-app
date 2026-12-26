@@ -7,8 +7,8 @@ import 'package:mml_admin/types/statistics_metric.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 
 /// Ranked list with a bar per entry, whose length shows the [metric] relative
-/// to the first entry. Ranked by the skip rate, each entry also shows its
-/// skips and plays.
+/// to the first entry. Plays and listening time are named as share of the
+/// [total], since only a part of the devices reports them.
 class TopList extends StatelessWidget {
   /// The ranked entries.
   final List<StatisticsTopItem> items;
@@ -16,8 +16,16 @@ class TopList extends StatelessWidget {
   /// The metric the entries are ranked by.
   final StatisticsMetric metric;
 
+  /// Sum of the [metric] of all entries of the period.
+  final num total;
+
   /// Initializes the list.
-  const TopList({super.key, required this.items, required this.metric});
+  const TopList({
+    super.key,
+    required this.items,
+    required this.metric,
+    required this.total,
+  });
 
   num _value(StatisticsTopItem item) => switch (metric) {
     StatisticsMetric.time => item.listenedSeconds,
@@ -27,9 +35,9 @@ class TopList extends StatelessWidget {
 
   String _format(AppLocalizations locales, StatisticsTopItem item) =>
       switch (metric) {
-        StatisticsMetric.time => locales.duration(item.listenedSeconds),
+        StatisticsMetric.time => locales.shareOf(item.listenedSeconds, total),
         StatisticsMetric.skipRate => locales.percent(item.skipRate),
-        _ => locales.number(item.plays),
+        _ => locales.shareOf(item.plays, total),
       };
 
   @override
@@ -66,18 +74,12 @@ class TopList extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium,
                       ),
-                      if (item.detail != null ||
-                          item.variants > 1 ||
-                          metric == StatisticsMetric.skipRate)
+                      if (item.detail != null || item.variants > 1)
                         Text(
                           [
                             if (item.detail != null) item.detail!,
                             if (item.variants > 1)
                               locales.variantsCount(item.variants),
-                            if (metric == StatisticsMetric.skipRate)
-                              '${locales.number(item.skips)} / '
-                                  '${locales.number(item.plays)} '
-                                  '${locales.kpiPlays}',
                           ].join(' · '),
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(

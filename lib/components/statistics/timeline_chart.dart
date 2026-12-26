@@ -8,7 +8,9 @@ import 'package:mml_admin/models/statistics/statistics_period.dart';
 import 'package:mml_admin/models/statistics/statistics_timeline_point.dart';
 import 'package:mml_admin/types/statistics_metric.dart';
 
-/// Line chart of one metric per day or, in yearly periods, per year.
+/// Line chart of one metric per day or, in yearly periods, per year. Plays
+/// and listening time are shown relative to the highest value, since only a
+/// part of the devices reports them.
 class TimelineChart extends StatelessWidget {
   /// The shown period.
   final StatisticsPeriod period;
@@ -31,23 +33,16 @@ class TimelineChart extends StatelessWidget {
     this.height = 180,
   });
 
-  double _value(StatisticsTimelinePoint point) => switch (metric) {
-    StatisticsMetric.time => point.listenedSeconds / 3600,
+  bool get _relative =>
+      metric == StatisticsMetric.plays || metric == StatisticsMetric.time;
+
+  double _raw(StatisticsTimelinePoint point) => switch (metric) {
+    StatisticsMetric.time => point.listenedSeconds.toDouble(),
     StatisticsMetric.listeners => point.activeListeners.roundToDouble(),
     StatisticsMetric.livestreamListeners =>
       point.livestreamListeners.roundToDouble(),
     _ => point.plays.toDouble(),
   };
-
-  String _format(AppLocalizations locales, StatisticsTimelinePoint point) =>
-      switch (metric) {
-        StatisticsMetric.time => locales.duration(point.listenedSeconds),
-        StatisticsMetric.listeners => locales.listeners(point.activeListeners),
-        StatisticsMetric.livestreamListeners => locales.listeners(
-          point.livestreamListeners,
-        ),
-        _ => locales.number(point.plays),
-      };
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +50,12 @@ class TimelineChart extends StatelessWidget {
     var theme = Theme.of(context);
     var colors = theme.colorScheme;
     var data = points;
+    var max = data.map(_raw).fold<double>(0, (a, b) => b > a ? b : a);
+    // relative values in percent of the highest one
+    double value(StatisticsTimelinePoint point) =>
+        !_relative ? _raw(point) : (max == 0 ? 0 : _raw(point) / max * 100);
+    String format(double value) =>
+        _relative ? locales.shareOf(value, 100) : locales.number(value);
     var dateFormat = period.yearly
         ? DateFormat.y(locales.localeName)
         : DateFormat.Md(locales.localeName);
@@ -68,11 +69,12 @@ class TimelineChart extends StatelessWidget {
       child: LineChart(
         LineChartData(
           minY: 0,
+          maxY: _relative ? 100 : null,
           lineBarsData: [
             LineChartBarData(
               spots: [
                 for (var i = 0; i < data.length; i++)
-                  FlSpot(i.toDouble(), _value(data[i])),
+                  FlSpot(i.toDouble(), value(data[i])),
               ],
               color: colors.primary,
               barWidth: 2,
@@ -101,7 +103,7 @@ class TimelineChart extends StatelessWidget {
                     ? const SizedBox.shrink()
                     : SideTitleWidget(
                         meta: meta,
-                        child: Text(locales.number(value), style: labelStyle),
+                        child: Text(format(value), style: labelStyle),
                       ),
               ),
             ),
@@ -133,7 +135,7 @@ class TimelineChart extends StatelessWidget {
                 for (var spot in spots)
                   LineTooltipItem(
                     '${dateFormat.format(data[spot.x.toInt()].date)}\n'
-                    '${_format(locales, data[spot.x.toInt()])}',
+                    '${format(value(data[spot.x.toInt()]))}',
                     TextStyle(color: colors.onInverseSurface),
                   ),
               ],

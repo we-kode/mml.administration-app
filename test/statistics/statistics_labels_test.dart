@@ -7,6 +7,7 @@ import 'package:mml_admin/models/statistics/statistics_livestream_usage.dart';
 import 'package:mml_admin/models/statistics/statistics_period.dart';
 import 'package:mml_admin/models/statistics/statistics_report.dart';
 import 'package:mml_admin/models/statistics/statistics_summary.dart';
+import 'package:mml_admin/models/statistics/statistics_top_item.dart';
 import 'package:mml_admin/services/statistics_export.dart';
 import 'package:mml_admin/types/heatmap_layout.dart';
 import 'package:mml_admin/types/statistics_dimension.dart';
@@ -20,6 +21,17 @@ void main() {
     expect(l.shortDuration(99 * 3600), l.duration(99 * 3600));
     expect(l.shortDuration(100000 * 60), '69 days');
     expect(l.shortDuration(5 * 86400), '5.0 days');
+  });
+
+  test('small shares keep one decimal', () {
+    expect(l.shareOf(1, 4), '25%');
+    expect(l.shareOf(1, 300), '0.3%');
+    expect(l.shareOf(0, 0), '0%');
+  });
+
+  test('trends name the change or a new entry', () {
+    expect(l.trend(StatisticsTopItem(plays: 1, previousPlays: 2)), '-50%');
+    expect(l.trend(StatisticsTopItem(plays: 1)), 'new');
   });
 
   test('large numbers are shown compact', () {

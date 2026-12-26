@@ -9,7 +9,9 @@ import 'package:mml_admin/theme/wkd_space.dart';
 
 /// Grid of the heatmap cells with a fixed height for all layouts. The cells
 /// are colored in [levels] steps of the primary color, from little to much,
-/// a legend below shows the steps. Each cell shows its values in a tooltip.
+/// a legend below shows the steps. Each cell shows its values in a tooltip,
+/// plays and listening time relative to the highest cell, since only a part of
+/// the devices reports them.
 class HeatmapGrid extends StatelessWidget {
   /// Number of color steps of cells with values.
   final int levels;
@@ -69,10 +71,12 @@ class HeatmapGrid extends StatelessWidget {
     _ => cell.plays.toDouble(),
   };
 
-  String _format(AppLocalizations locales, double value) => switch (metric) {
-    StatisticsMetric.time => locales.duration(value),
-    _ => locales.number(value.round()),
-  };
+  String _format(AppLocalizations locales, double value, double max) =>
+      switch (metric) {
+        StatisticsMetric.plays ||
+        StatisticsMetric.time => locales.shareOf(value, max),
+        _ => locales.number(value.round()),
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -84,21 +88,34 @@ class HeatmapGrid extends StatelessWidget {
     );
     var byKey = {for (var c in cells) (c.row, c.column): c};
     var max = cells.map(_value).fold<double>(0, (a, b) => b > a ? b : a);
+    var maxPlays = cells.fold(0, (m, c) => c.plays > m ? c.plays : m);
+    var maxSeconds = cells.fold(
+      0,
+      (m, c) => c.listenedSeconds > m ? c.listenedSeconds : m,
+    );
     var rows = this.rows();
 
     Widget cell(int row, int column) {
       var data = byKey[(row, column)];
       return Expanded(
-        child: Tooltip(
-          message:
-              '${locales.heatmapCellName(layout, row, column)}\n'
-              '${locales.heatmapCell(locales.number(data?.plays ?? 0), locales.duration(data?.listenedSeconds ?? 0), locales.listeners(data?.averageListeners ?? 0))}\n'
-              '${locales.heatmapLivestreamCell(locales.listeners(data?.averageLivestreamListeners ?? 0))}',
-          child: Container(
-            margin: const EdgeInsets.all(_gap),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(WkdShape.extraSmall),
-              color: color(colors, data == null ? 0 : level(_value(data), max)),
+        // Keeps the tooltips of the cells apart, merged tooltips break the
+        // accessibility tree on Windows.
+        child: Semantics(
+          container: true,
+          child: Tooltip(
+            message:
+                '${locales.heatmapCellName(layout, row, column)}\n'
+                '${locales.heatmapCell(locales.shareOf(data?.plays ?? 0, maxPlays), locales.shareOf(data?.listenedSeconds ?? 0, maxSeconds), locales.listeners(data?.averageListeners ?? 0))}\n'
+                '${locales.heatmapLivestreamCell(locales.listeners(data?.averageLivestreamListeners ?? 0))}',
+            child: Container(
+              margin: const EdgeInsets.all(_gap),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(WkdShape.extraSmall),
+                color: color(
+                  colors,
+                  data == null ? 0 : level(_value(data), max),
+                ),
+              ),
             ),
           ),
         ),
@@ -160,23 +177,26 @@ class HeatmapGrid extends StatelessWidget {
             Text(locales.legendLess, style: labelStyle),
             const SizedBox(width: WkdSpace.s2),
             for (var step = 0; step <= levels; step++)
-              Tooltip(
-                message: step == 0
-                    ? _format(locales, 0)
-                    : '${_format(locales, max * (step - 1) / levels)} – ${_format(locales, max * step / levels)}',
-                child: Container(
-                  width: WkdSpace.s4,
-                  height: WkdSpace.s4,
-                  margin: const EdgeInsets.symmetric(horizontal: _gap),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(WkdShape.extraSmall),
-                    color: color(colors, step),
+              Semantics(
+                container: true,
+                child: Tooltip(
+                  message: step == 0
+                      ? _format(locales, 0, max)
+                      : '${_format(locales, max * (step - 1) / levels, max)} – ${_format(locales, max * step / levels, max)}',
+                  child: Container(
+                    width: WkdSpace.s4,
+                    height: WkdSpace.s4,
+                    margin: const EdgeInsets.symmetric(horizontal: _gap),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(WkdShape.extraSmall),
+                      color: color(colors, step),
+                    ),
                   ),
                 ),
               ),
             const SizedBox(width: WkdSpace.s2),
             Text(
-              '${locales.legendMore} (${_format(locales, max)})',
+              '${locales.legendMore} (${_format(locales, max, max)})',
               style: labelStyle,
             ),
           ],

@@ -3,6 +3,17 @@ import 'package:mml_admin/models/statistics/client_statistics.dart';
 import 'package:mml_admin/models/statistics/client_statistics_day.dart';
 
 void main() {
+  test('the share of the reporting devices is unknown for older servers', () {
+    expect(ClientStatistics.fromJson({'total': 4}).sharingShare, isNull);
+    expect(
+      ClientStatistics.fromJson({
+        'total': 4,
+        'sharingStatistics': 3,
+      }).sharingShare,
+      0.75,
+    );
+  });
+
   final statistics = ClientStatistics(
     days: [
       ClientStatisticsDay(

@@ -130,7 +130,13 @@ extension _StatisticsSections on _StatisticsScreenState {
           ],
           vm.top.isEmpty
               ? Text(locales.statisticsEmpty)
-              : TopList(items: vm.top, metric: vm.topMetric),
+              : TopList(
+                  items: vm.top,
+                  metric: vm.topMetric,
+                  total: vm.topMetric == StatisticsMetric.time
+                      ? vm.summary?.current.listenedSeconds ?? 0
+                      : vm.summary?.current.plays ?? 0,
+                ),
         ],
       ),
     );
@@ -160,7 +166,11 @@ extension _StatisticsSections on _StatisticsScreenState {
           ),
           if (vm.discovered.isNotEmpty) ...[
             const SizedBox(height: WkdSpace.s2),
-            TopList(items: vm.discovered, metric: StatisticsMetric.plays),
+            TopList(
+              items: vm.discovered,
+              metric: StatisticsMetric.plays,
+              total: vm.summary?.current.plays ?? 0,
+            ),
           ],
         ],
       ),
@@ -176,6 +186,7 @@ extension _StatisticsSections on _StatisticsScreenState {
           _hint(context, locales.playOutcomeHint),
           const SizedBox(height: WkdSpace.s3),
           DonutChart(
+            sharesOnly: true,
             parts: [
               (
                 label: locales.playCompleted,
@@ -199,7 +210,11 @@ extension _StatisticsSections on _StatisticsScreenState {
     );
 
     return [
-      _heading(context, locales.statisticsListening),
+      _heading(
+        context,
+        locales.statisticsListening,
+        hint: locales.sharedHint(vm.clients?.sharingShare),
+      ),
       if (vm.isEmpty)
         _empty(context, vm)
       else ...[
@@ -295,11 +310,7 @@ extension _StatisticsSections on _StatisticsScreenState {
         _heading(context, locales.statisticsLivestreams),
         StatisticsSection(child: _livestreams(context, vm)),
       ],
-      _heading(
-        context,
-        locales.unplayedRecords,
-        hint: locales.number(vm.unplayedCount),
-      ),
+      _heading(context, locales.unplayedRecords, hint: locales.unplayedHint),
       StatisticsSection(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -344,25 +355,24 @@ extension _StatisticsSections on _StatisticsScreenState {
           icon: Symbols.wifi_tethering,
           label: l.kpiOnlineNow,
           description: l.kpiOnlineNowInfo,
-          value: l.number(online.length),
+          value: '≥ ${l.number(online.length)}',
           note: l.kpiListeningNow(online.values.where((l) => l).length),
         ),
       KpiTile(
         icon: Symbols.play_circle,
         label: l.kpiPlays,
         description: l.kpiPlaysInfo,
-        value: l.shortNumber(current.plays),
-        exact: l.number(current.plays),
-        note: change(current.plays, previous.plays),
+        value: l.change(current.plays, previous.plays) ?? '–',
+        note: l.comparedToPrevious('').trim(),
         trend: [for (var p in points) p.plays.toDouble()],
       ),
       KpiTile(
         icon: Symbols.schedule,
         label: l.kpiListeningTime,
         description: l.kpiListeningTimeInfo,
-        value: l.shortDuration(current.listenedSeconds),
-        exact: l.duration(current.listenedSeconds),
-        note: change(current.listenedSeconds, previous.listenedSeconds),
+        value:
+            l.change(current.listenedSeconds, previous.listenedSeconds) ?? '–',
+        note: l.comparedToPrevious('').trim(),
         trend: [for (var p in points) p.listenedSeconds.toDouble()],
       ),
       KpiTile(
@@ -385,10 +395,10 @@ extension _StatisticsSections on _StatisticsScreenState {
       ),
       KpiTile(
         icon: Symbols.library_music,
-        label: l.kpiDistinctRecords,
+        label: l.kpiCoverage,
         description: l.kpiDistinctRecordsInfo,
-        value: l.number(current.distinctRecords),
-        note: '${l.kpiCoverage}: ${l.percent(current.coverage)}',
+        value: l.percent(current.coverage),
+        note: change(current.coverage, previous.coverage),
         share: current.coverage,
       ),
       KpiTile(
@@ -405,14 +415,11 @@ extension _StatisticsSections on _StatisticsScreenState {
         icon: Symbols.new_releases,
         label: l.discoveredTitle,
         description: l.kpiDiscoveredInfo,
-        value: current.discoveredRecords == null
+        value: current.discoveredShare == null
             ? '–'
-            : l.number(current.discoveredRecords!),
-        note:
-            current.discoveredRecords == null ||
-                previous.discoveredRecords == null
-            ? null
-            : change(current.discoveredRecords!, previous.discoveredRecords!),
+            : l.percent(current.discoveredShare!),
+        share: current.discoveredShare,
+        note: current.discoveredShare == null ? null : l.kpiDiscoveredNote,
       ),
       KpiTile(
         icon: Symbols.sensors,

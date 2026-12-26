@@ -1879,9 +1879,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get kpiListeners => 'Ø Hörer pro Tag';
 
   @override
-  String get kpiDistinctRecords => 'Verschiedene Aufnahmen';
-
-  @override
   String get kpiCoverage => 'Katalog gehört';
 
   @override
@@ -1970,7 +1967,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String heatmapCell(String plays, String time, String listeners) {
-    return '$plays Wiedergaben · $time · Ø $listeners Hörer';
+    return 'Wiedergaben $plays · Hördauer $time · Ø $listeners Hörer';
   }
 
   @override
@@ -2024,11 +2021,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trendsNone => 'Keine Veränderung zum Vorzeitraum.';
 
   @override
-  String trendPlays(String plays, String previous) {
-    return '$plays statt $previous';
-  }
-
-  @override
   String get discoveredTitle => 'Neu entdeckt';
 
   @override
@@ -2064,19 +2056,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get kpiOnlineNowInfo =>
-      'Geräte, die gerade mit dem Server verbunden sind, und wie viele davon gerade etwas abspielen.';
+      'Geräte, die gerade mit dem Server verbunden sind, und wie viele davon gerade etwas abspielen. Nur Geräte, die ihren Online-Status teilen, es können also mehr sein.';
 
   @override
   String get kpiPlaysInfo =>
-      'Wie oft Aufnahmen mindestens 10 Sekunden lang gestreamt wurden. Offline-Playlists zählen nicht.';
+      'Veränderung der Wiedergaben von mindestens 10 Sekunden zum Vorzeitraum. Nur Geräte, die ihre Hörstatistik teilen, ohne Offline-Playlists.';
 
   @override
   String get kpiListeningTimeInfo =>
-      'Gesamte Zeit, in der Aufnahmen gehört wurden.';
+      'Veränderung der Hördauer von Aufnahmen zum Vorzeitraum. Nur Geräte, die ihre Hörstatistik teilen.';
 
   @override
   String get kpiAveragePlayInfo =>
-      'Durchschnittliche Hördauer einer Wiedergabe.';
+      'Durchschnittliche Hördauer einer Wiedergabe auf Geräten, die ihre Hörstatistik teilen.';
 
   @override
   String get kpiCompletedInfo =>
@@ -2088,11 +2080,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get kpiListenersInfo =>
-      'Durchschnittliche Zahl verschiedener Geräte pro Tag, die etwas gehört haben, Aufnahmen und Livestreams zusammen. Ein Gerät zählt pro Tag einmal.';
+      'Durchschnittliche Zahl verschiedener Geräte pro Tag, die etwas gestreamt haben, Aufnahmen und Livestreams zusammen. Ein Gerät zählt pro Tag einmal. Der Server zählt sie selbst und vollständig.';
 
   @override
   String get kpiDistinctRecordsInfo =>
-      'Wie viele verschiedene Aufnahmen gehört wurden und welcher Anteil des Katalogs das ist.';
+      'Anteil des Katalogs, der gehört wurde. Nur Geräte, die ihre Hörstatistik teilen, der wirkliche Anteil kann höher sein.';
 
   @override
   String get kpiLivestreamTimeInfo =>
@@ -2104,7 +2096,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get kpiDiscoveredInfo =>
-      'Aufnahmen, die in diesem Zeitraum zum ersten Mal gehört wurden, seit es Statistik gibt.';
+      'Anteil der gehörten Aufnahmen, die in diesem Zeitraum zum ersten Mal gehört wurden, seit es Statistik gibt. Nur Geräte, die ihre Hörstatistik teilen.';
 
   @override
   String get livestreamServerTooOld =>
@@ -3241,4 +3233,23 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get platformAndroid => 'Android';
+
+  @override
+  String get kpiDiscoveredNote => 'der gehörten Aufnahmen';
+
+  @override
+  String get trendNew => 'neu';
+
+  @override
+  String get unplayedHint =>
+      'Ohne gemeldete Wiedergabe. Geräte, die ihre Hörstatistik nicht teilen, können sie trotzdem gehört haben.';
+
+  @override
+  String statisticsShared(String share) {
+    return 'Wiedergaben, Hördauer und Ranglisten stammen nur von Geräten, die ihre Hörstatistik teilen (zurzeit $share). Sie stehen deshalb als Anteile da, 100 % ist der höchste Wert. Die Hörer zählt der Server vollständig.';
+  }
+
+  @override
+  String get statisticsSharedUnknown =>
+      'Wiedergaben, Hördauer und Ranglisten stammen nur von Geräten, die ihre Hörstatistik teilen. Sie stehen deshalb als Anteile da, 100 % ist der höchste Wert. Die Hörer zählt der Server vollständig.';
 }

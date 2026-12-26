@@ -100,6 +100,25 @@ extension StatisticsLabels on AppLocalizations {
   String percent(double share) =>
       NumberFormat.percentPattern(localeName).format(share);
 
+  /// Formats the share of the [value] in the [total] as percent, below 10 %
+  /// with one decimal, e.g. of plays, whose absolute number is not known.
+  String shareOf(num value, num total) {
+    var share = total == 0 ? 0 : value / total;
+    return (NumberFormat.percentPattern(
+      localeName,
+    )..maximumFractionDigits = share < 0.1 ? 1 : 0).format(share);
+  }
+
+  /// Formats the change of an entry of the trends in percent or names it new.
+  String trend(StatisticsTopItem item) =>
+      change(item.plays, item.previousPlays) ?? trendNew;
+
+  /// Explains, that the plays only come from devices sharing them. Contains
+  /// the [share] of these devices, if it is known.
+  String sharedHint(double? share) => share == null
+      ? statisticsSharedUnknown
+      : statisticsShared(percent(share));
+
   /// Formats the change from [previous] to [current] in percent with sign, or
   /// returns null, if there is nothing to compare with.
   String? change(num current, num previous) {

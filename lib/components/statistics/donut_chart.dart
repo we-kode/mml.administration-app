@@ -22,6 +22,9 @@ class DonutChart extends StatelessWidget {
   /// Whether the legend is shown.
   final bool showLegend;
 
+  /// Whether only the shares are shown, e.g. if the numbers are incomplete.
+  final bool sharesOnly;
+
   /// Initializes the chart.
   const DonutChart({
     super.key,
@@ -29,6 +32,7 @@ class DonutChart extends StatelessWidget {
     this.compact = false,
     this.showRing = true,
     this.showLegend = true,
+    this.sharesOnly = false,
   });
 
   @override
@@ -64,7 +68,9 @@ class DonutChart extends StatelessWidget {
               Text(part.label, style: style),
               SizedBox(width: compact ? WkdSpace.s2 : WkdSpace.s3),
               Text(
-                '${l.number(part.value)} · ${l.percent(part.value / total)}',
+                sharesOnly
+                    ? l.percent(part.value / total)
+                    : '${l.number(part.value)} · ${l.percent(part.value / total)}',
                 style: style?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                   fontFeatures: const [FontFeature.tabularFigures()],
@@ -124,12 +130,13 @@ class DonutChart extends StatelessWidget {
               ],
             ),
           ),
-          Text(
-            l.number(parts.fold(0, (sum, part) => sum + part.value)),
-            style: compact
-                ? theme.textTheme.labelMedium
-                : theme.textTheme.titleMedium,
-          ),
+          if (!sharesOnly)
+            Text(
+              l.number(parts.fold(0, (sum, part) => sum + part.value)),
+              style: compact
+                  ? theme.textTheme.labelMedium
+                  : theme.textTheme.titleMedium,
+            ),
         ],
       );
     },
