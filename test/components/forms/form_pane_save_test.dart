@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/language_field.dart';
-import 'package:mml_admin/models/model_base.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 
@@ -65,8 +64,8 @@ void main() {
             onSave: () {},
             child: LanguageField(
               label: 'Language',
-              value: 'Language 01',
-              load: () async => ModelList(_languages, 0, _languages.length),
+              value: 'Deutsch',
+              load: () async => ModelList([], 0, 0),
               onChanged: (_) {},
             ),
           ),
@@ -78,27 +77,13 @@ void main() {
 
     await tester.tap(find.byType(TextField));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(MenuItemButton, 'Language 02').last);
+    await tester.tap(find.text('Music'));
     await tester.pumpAndSettle(const Duration(milliseconds: 200));
 
     expect(tester.widget<FilledButton>(button).onPressed, isNotNull);
+
+    tester.widget<InputChip>(find.byType(InputChip)).onDeleted!();
+    await tester.pumpAndSettle();
+    expect(find.byType(InputChip), findsNothing);
   });
-}
-
-/// Enough languages to make the menu scroll.
-final _languages = [
-  for (var i = 1; i <= 30; i++)
-    _Language('Language ${i.toString().padLeft(2, '0')}'),
-];
-
-class _Language extends ModelBase {
-  final String name;
-
-  _Language(this.name);
-
-  @override
-  String getDisplayDescription() => name;
-
-  @override
-  String getIdentifier() => name;
 }

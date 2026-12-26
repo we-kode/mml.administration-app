@@ -52,6 +52,12 @@ abstract class ModelBase {
     return null;
   }
 
+  /// Returns the [getSubMetadata] text with its styles.
+  TextSpan? getSubMetadataSpan(BuildContext context) {
+    final text = getSubMetadata(context);
+    return text == null ? null : TextSpan(text: text);
+  }
+
   /// Returns a widget shown instead of the [getMetadata] text in the line of
   /// the title, e.g. to update it live, or null to show the text.
   Widget? getMetadataWidget(BuildContext context) {

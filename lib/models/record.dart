@@ -177,12 +177,22 @@ class Record extends ModelBase {
       : RecordPlayTime(recordId: recordId!, duration: getMetadata(context)!);
 
   @override
-  String? getSubMetadata(BuildContext context) {
-    var values = [
-      if (genre?.isNotEmpty ?? false) genre!,
-      if (language?.isNotEmpty ?? false) language!.asFlag().join(' '),
-    ];
-    return values.isEmpty ? null : values.join(' · ');
+  String? getSubMetadata(BuildContext context) =>
+      getSubMetadataSpan(context)?.toPlainText();
+
+  @override
+  TextSpan? getSubMetadataSpan(BuildContext context) {
+    var hasGenre = genre?.isNotEmpty ?? false;
+    var hasLanguage = language?.isNotEmpty ?? false;
+    return hasGenre || hasLanguage
+        ? TextSpan(
+            children: [
+              if (hasGenre) TextSpan(text: genre),
+              if (hasGenre && hasLanguage) const TextSpan(text: ' · '),
+              if (hasLanguage) language.asFlagSpan(context),
+            ],
+          )
+        : null;
   }
 
   @override

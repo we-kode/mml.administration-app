@@ -1404,9 +1404,9 @@ class _AsyncListViewState extends State<AsyncListView> {
               ));
     final subMetadata =
         item.getSubMetadataWidget(context) ??
-        (item.getSubMetadata(context) == null
+        (item.getSubMetadataSpan(context) == null
             ? null
-            : Text(item.getSubMetadata(context)!, style: muted));
+            : Text.rich(item.getSubMetadataSpan(context)!, style: muted));
     final caption = item.getDisplayDescriptionSuffix(context);
     final leading = caption == null || leadingTile == null
         ? leadingTile
