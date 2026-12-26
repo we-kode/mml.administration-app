@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/share_link.dart';
 import 'package:mml_admin/models/share_options.dart';
 import 'package:mml_admin/models/share_rule.dart';
@@ -54,12 +56,54 @@ void main() {
       expect(rule.getTags(), hasLength(1));
       expect(rule.toRequest(), {
         'id': 'r1',
+        'name': '',
         'groups': ['gr1'],
         'allRecords': false,
         'genres': ['g1'],
         'albums': ['a1'],
         'artists': [],
       });
+    });
+
+    testWidgets('shows the name and the criteria below it', (tester) async {
+      ShareRule rule(String? name, {bool allRecords = false}) =>
+          ShareRule.fromJson({
+            'name': name,
+            'allRecords': allRecords,
+            'genres': [
+              if (!allRecords) {'genreId': 'g1', 'name': 'Gospel'},
+            ],
+            'albums': [],
+            'artists': [],
+          });
+      late BuildContext context;
+      await tester.pumpWidget(
+        Localizations(
+          locale: const Locale('en'),
+          delegates: AppLocalizations.localizationsDelegates,
+          child: Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+      final locales = AppLocalizations.of(context)!;
+
+      expect(rule('Choir').getDisplayDescription(), 'Choir');
+      expect(rule('Choir').getSubtitle(context), 'Gospel');
+      expect(rule('Choir').toRequest()['name'], 'Choir');
+      expect(
+        rule('Choir', allRecords: true).getSubtitle(context),
+        locales.shareAllRecords,
+      );
+      for (final name in [null, '', ' ']) {
+        expect(rule(name).getDisplayDescription(), 'Gospel');
+        expect(rule(name).getSubtitle(context), locales.genre);
+        expect(rule(name).toRequest()['name'], '');
+      }
     });
 
     test('rule without criteria is detected', () {

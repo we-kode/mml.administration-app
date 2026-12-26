@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
+import 'package:mml_admin/components/common/vertical_spacer.dart';
 import 'package:mml_admin/components/common/wkd_switch_tile.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/common/info_title.dart';
@@ -90,14 +91,33 @@ class ShareRuleEditDialog extends StatelessWidget {
   }
 
   Widget _general(ShareRuleEditViewModel vm, AppLocalizations locales) {
-    return WkdSwitchTile(
-      contentPadding: EdgeInsets.zero,
-      title: InfoTitle(
-        title: locales.shareAllRecords,
-        info: locales.shareAllRecordsInfo,
-      ),
-      value: vm.rule.allRecords,
-      onChanged: vm.setAllRecords,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextFormField(
+          initialValue: vm.rule.name,
+          maxLength: 1000,
+          maxLines: null,
+          keyboardType: TextInputType.text,
+          decoration: InputDecoration(
+            labelText: locales.shareRuleName,
+            helperText: locales.shareRuleNameHint,
+            helperMaxLines: 3,
+          ),
+          onChanged: (value) => vm.rule.name = value,
+        ),
+        verticalSpacer,
+        WkdSwitchTile(
+          contentPadding: EdgeInsets.zero,
+          title: InfoTitle(
+            title: locales.shareAllRecords,
+            info: locales.shareAllRecordsInfo,
+          ),
+          value: vm.rule.allRecords,
+          onChanged: vm.setAllRecords,
+        ),
+      ],
     );
   }
 

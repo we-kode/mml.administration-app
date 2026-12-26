@@ -1609,6 +1609,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get editShareRule => 'Regel bearbeiten';
 
   @override
+  String get shareRuleName => 'Name';
+
+  @override
+  String get shareRuleNameHint =>
+      'Ohne Namen zeigt die Liste die Genres, Alben und Interpreten der Regel.';
+
+  @override
   String get shareRuleNoGroup => 'Jede Regel braucht mindestens eine Gruppe.';
 
   @override

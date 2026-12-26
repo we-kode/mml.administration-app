@@ -477,6 +477,8 @@
   "shareRulesInfo": "Clients of the selected groups may share records that match the rule. Within a criterion one match is enough, all criteria must match. Without a rule clients must not share.",
   "addShareRule": "Create rule",
   "editShareRule": "Edit rule",
+  "shareRuleName": "Name",
+  "shareRuleNameHint": "Without a name the list shows the genres, albums and artists of the rule.",
   "shareRuleNoGroup": "Every rule needs at least one group.",
   "shareRuleEmpty": "Every rule needs at least one genre, album or artist, or it applies to all records.",
   "shareNotSupported": "The server does not support sharing. Update the server to share records.",

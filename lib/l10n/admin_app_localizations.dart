@@ -2964,6 +2964,18 @@ abstract class AppLocalizations {
   /// **'Regel bearbeiten'**
   String get editShareRule;
 
+  /// No description provided for @shareRuleName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get shareRuleName;
+
+  /// No description provided for @shareRuleNameHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Namen zeigt die Liste die Genres, Alben und Interpreten der Regel.'**
+  String get shareRuleNameHint;
+
   /// No description provided for @shareRuleNoGroup.
   ///
   /// In de, this message translates to:

@@ -1597,6 +1597,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get editShareRule => 'Редагувати правило';
 
   @override
+  String get shareRuleName => 'Назва';
+
+  @override
+  String get shareRuleNameHint =>
+      'Без назви у списку відображаються жанри, альбоми та виконавці правила.';
+
+  @override
   String get shareRuleNoGroup =>
       'Кожне правило потребує щонайменше однієї групи.';
 
