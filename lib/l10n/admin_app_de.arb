@@ -792,6 +792,8 @@
   "shareRulesInfo": "Clients der gewählten Gruppen dürfen Aufnahmen teilen, die zur Regel passen. Innerhalb eines Kriteriums genügt ein Treffer, zwischen den Kriterien müssen alle zutreffen. Ohne Regel dürfen Clients nicht teilen.",
   "addShareRule": "Regel erstellen",
   "editShareRule": "Regel bearbeiten",
+  "shareRuleName": "Name",
+  "shareRuleNameHint": "Ohne Namen zeigt die Liste die Genres, Alben und Interpreten der Regel.",
   "shareRuleNoGroup": "Jede Regel braucht mindestens eine Gruppe.",
   "shareRuleEmpty": "Jede Regel braucht mindestens ein Genre, Album oder einen Interpreten, oder sie gilt für alle Aufnahmen.",
   "shareNotSupported": "Der Server unterstützt kein Teilen. Aktualisieren Sie den Server, um Aufnahmen zu teilen.",

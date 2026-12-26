@@ -15,6 +15,9 @@ class ShareRule extends ModelBase {
   /// Id of the rule or null for a new one.
   final String? id;
 
+  /// Name of the rule or null, if it has none.
+  String? name;
+
   /// Groups whose clients may share the matching records.
   List<Group> groups;
 
@@ -33,6 +36,7 @@ class ShareRule extends ModelBase {
   /// Initializes the rule.
   ShareRule({
     this.id,
+    this.name,
     List<Group>? groups,
     this.allRecords = false,
     List<Genre>? genres,
@@ -53,6 +57,7 @@ class ShareRule extends ModelBase {
   /// Converts a json object/map to the model.
   factory ShareRule.fromJson(Map<String, dynamic> json) => ShareRule(
     id: json['id'] as String?,
+    name: json['name'] as String?,
     groups: List<Group>.from(
       (json['groups'] as List? ?? []).map((e) => Group.fromJson(e)),
     ),
@@ -71,6 +76,7 @@ class ShareRule extends ModelBase {
   /// Converts the rule to the request expected by the server.
   Map<String, dynamic> toRequest() => {
     'id': ?id,
+    'name': name?.trim() ?? '',
     'groups': groups.map((e) => e.id).toList(),
     'allRecords': allRecords,
     'genres': genres.map((e) => e.genreId).toList(),
@@ -78,14 +84,18 @@ class ShareRule extends ModelBase {
     'artists': artists.map((e) => e.artistId).toList(),
   };
 
-  @override
-  String getDisplayDescription() {
+  bool get _hasName => name?.trim().isNotEmpty ?? false;
+
+  String get _criteria {
     return [
       genres.map((e) => e.getDisplayDescription()).join(', '),
       albums.map((e) => e.getDisplayDescription()).join(', '),
       artists.map((e) => e.getDisplayDescription()).join(', '),
     ].where((e) => e.isNotEmpty).join(' · ');
   }
+
+  @override
+  String getDisplayDescription() => _hasName ? name! : _criteria;
 
   @override
   dynamic getIdentifier() {
@@ -97,6 +107,10 @@ class ShareRule extends ModelBase {
     var locales = AppLocalizations.of(context)!;
     if (allRecords) {
       return locales.shareAllRecords;
+    }
+
+    if (_hasName) {
+      return _criteria;
     }
 
     return [
