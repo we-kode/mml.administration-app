@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
+import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/extensions/federation_error.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/federation/peer.dart';
@@ -8,7 +8,6 @@ import 'package:mml_admin/models/federation/sync_direction.dart';
 import 'package:mml_admin/services/federation.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/view_models/sync/overview.dart';
 import 'package:mml_admin/views/sync/unlink.dart';
@@ -17,7 +16,6 @@ import 'package:mml_admin/views/sync/unlink.dart';
 /// it.
 class PeerViewModel extends ChangeNotifier {
   final MessengerService _messengerService = MessengerService.getInstance();
-  final RouterService _routerService = RouterService.getInstance();
 
   /// [FederationService] used to change the partner.
   final FederationService _service = FederationService.getInstance();
@@ -83,16 +81,13 @@ class PeerViewModel extends ChangeNotifier {
       return;
     }
 
-    showProgressIndicator();
     try {
-      await _service.approve(peer.peerId);
-      _routerService.navigatorKey.currentState!.pop();
+      await withProgress(() => _service.approve(peer.peerId));
       nav.pop(true);
     } on FederationException catch (e) {
-      _routerService.navigatorKey.currentState!.pop();
       _showError(e);
     } catch (_) {
-      _routerService.navigatorKey.currentState!.pop();
+      // Errors are shown by the api service.
     }
   }
 
@@ -118,19 +113,18 @@ class PeerViewModel extends ChangeNotifier {
       return;
     }
 
-    showProgressIndicator();
     try {
-      var changed = await _service.changeAddress(peer.peerId, baseUrl);
-      _routerService.navigatorKey.currentState!.pop();
+      var changed = await withProgress(
+        () => _service.changeAddress(peer.peerId, baseUrl),
+      );
       _messengerService.showMessage(
         locales.addressChanged(changed.instance, changed.baseUrl),
       );
       nav.pop(true);
     } on FederationException catch (e) {
-      _routerService.navigatorKey.currentState!.pop();
       _showError(e);
     } catch (_) {
-      _routerService.navigatorKey.currentState!.pop();
+      // Errors are shown by the api service.
     }
   }
 

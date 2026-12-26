@@ -1,6 +1,11 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/async_list_view.dart';
-import 'package:mml_admin/components/async_select_list_dialog.dart';
+import 'package:mml_admin/components/common/progress_indicator.dart';
+import 'package:mml_admin/components/lists/async_content.dart';
+import 'package:mml_admin/components/lists/async_list_view.dart';
+import 'package:mml_admin/components/lists/item_action.dart';
+import 'package:mml_admin/components/forms/side_sheet.dart';
+import 'package:mml_admin/components/dialogs/async_select_list_dialog.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/livestreams/livestream.dart';
 import 'package:mml_admin/models/model_base.dart';
@@ -8,6 +13,7 @@ import 'package:mml_admin/models/subfilter.dart';
 import 'package:mml_admin/view_models/livestreams/overview.dart';
 import 'package:mml_admin/views/livestreams/edit.dart';
 import 'package:provider/provider.dart';
+import 'package:mml_admin/theme/wkd_space.dart';
 
 /// Overview of the livestreams with their live state.
 class LiveStreamsScreen extends StatelessWidget {
@@ -22,16 +28,13 @@ class LiveStreamsScreen extends StatelessWidget {
       builder: (context, _) {
         var vm = Provider.of<LiveStreamsViewModel>(context, listen: false);
 
-        return FutureBuilder(
-          future: vm.init(context),
-          builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
-            if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
+        return AsyncContent<bool>(
+          load: () => vm.init(context),
+          builder: (context, result) {
             if (!vm.supported) {
               return Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(WkdSpace.s6),
                   child: Text(
                     AppLocalizations.of(context)!.livestreamServerTooOld,
                     textAlign: TextAlign.center,
@@ -46,8 +49,7 @@ class LiveStreamsScreen extends StatelessWidget {
                   ? <T>(List<T> items) => vm.delete(context, items)
                   : null,
               addItem: () async {
-                return await showDialog(
-                  barrierDismissible: false,
+                return await showSideSheet(
                   context: context,
                   builder: (BuildContext context) {
                     return const LivestreamEditDialog(id: null);
@@ -57,9 +59,9 @@ class LiveStreamsScreen extends StatelessWidget {
               editItem: !vm.canEdit
                   ? null
                   : (ModelBase stream, Subfilter? subfilter) async {
-                      return await showDialog(
-                        barrierDismissible: false,
+                      return await showSideSheet(
                         context: context,
+                        reopen: true,
                         builder: (BuildContext context) {
                           return LivestreamEditDialog(
                             id: (stream as Livestream).recordId,
@@ -71,37 +73,39 @@ class LiveStreamsScreen extends StatelessWidget {
               availableTags: vm.groups,
               onChangedAvailableTags: (item, changedTags) =>
                   vm.groupsChanged(item, changedTags),
-              assignItems: !vm.canAssignGroups
-                  ? null
-                  : <T>(List<T> items) async {
-                      var selectedGroups = await showDialog(
-                        barrierDismissible: false,
-                        context: context,
-                        builder: (BuildContext context) {
-                          return AsyncSelectListDialog(
-                            loadData: ({filter, offset, take}) =>
-                                vm.loadGroups(),
-                            initialSelected: const [],
-                            threeState: true,
-                            loadInitial: () => vm.loadAssignedGroups(
-                              items
-                                  .map((e) => (e as Livestream).recordId!)
-                                  .toList(),
-                            ),
-                          );
-                        },
+              itemActions: [
+                if (vm.canAssignGroups)
+                  ItemAction(
+                    icon: Symbols.assignment_add,
+                    label: AppLocalizations.of(context)!.assignTo,
+                    run: <T>(List<T> items) async {
+                      var selectedGroups = await AsyncSelectListDialog.assign(
+                        context,
+                        title: AppLocalizations.of(
+                          context,
+                        )!.permissionAssignGroups,
+                        loadData: ({filter, offset, take}) => vm.loadGroups(),
+                        loadInitial: () => vm.loadAssignedGroups(
+                          items
+                              .map((e) => (e as Livestream).recordId!)
+                              .toList(),
+                        ),
                       );
                       if (selectedGroups == null) {
                         return false;
                       }
 
-                      await vm.assignGroups(
-                        items,
-                        List<String>.from(selectedGroups[0]),
-                        List<String>.from(selectedGroups[1]),
+                      await withProgress(
+                        () => vm.assignGroups(
+                          items,
+                          selectedGroups.$1,
+                          selectedGroups.$2,
+                        ),
                       );
                       return true;
                     },
+                  ),
+              ],
               enableFastActionSwitch: vm.canAssignGroups,
             );
           },

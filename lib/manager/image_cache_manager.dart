@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:mml_admin/types/storage_key.dart';
 import 'package:mml_admin/services/cover_file_service.dart';
 import 'package:mml_admin/services/secure_storage.dart';
 
@@ -35,10 +36,7 @@ class ImageCacheManager extends CacheManager {
   /// Inits the cache manager with the limits from the secure storage or defaults.
   static Future<void> init() async {
     final staleDays =
-        int.tryParse(
-          await _storage.get(SecureStorageService.cacheDurationStorageKey) ??
-              "",
-        ) ??
+        int.tryParse(await _storage.get(StorageKey.cacheDuration) ?? "") ??
         3650; // 10 years as default
 
     _instance = ImageCacheManager._internal(
@@ -103,10 +101,7 @@ class ImageCacheManager extends CacheManager {
       return;
     }
 
-    await _storage.set(
-      SecureStorageService.cacheDurationStorageKey,
-      maxCacheTime.toString(),
-    );
+    await _storage.set(StorageKey.cacheDuration, maxCacheTime.toString());
     final oldInstance = _instance;
     if (oldInstance != null) {
       await oldInstance.dispose();

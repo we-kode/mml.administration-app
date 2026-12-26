@@ -1,20 +1,38 @@
+import 'package:json_annotation/json_annotation.dart';
 import 'package:mml_admin/models/statistics/client_statistics_day.dart';
 
+part 'client_statistics.g.dart';
+
 /// Statistics of the registered clients.
+@JsonSerializable(createToJson: false)
 class ClientStatistics {
   /// Number of registered clients.
+  @JsonKey(defaultValue: 0)
   final int total;
 
   /// Number of clients, which used the app within [activeDays] days.
+  @JsonKey(defaultValue: 0)
   final int active;
 
   /// Number of days, within a client has to use the app to be active.
+  @JsonKey(defaultValue: 30)
   final int activeDays;
 
   /// First day, on which deletions and activities were counted, or null.
   final DateTime? countedSince;
 
+  /// Number of registered clients on iOS or iPadOS, 0 for servers, which do
+  /// not count them.
+  @JsonKey(defaultValue: 0)
+  final int ios;
+
+  /// Number of registered clients on Android, 0 for servers, which do not
+  /// count them.
+  @JsonKey(defaultValue: 0)
+  final int android;
+
   /// Numbers of the clients per day of the period.
+  @JsonKey(defaultValue: <ClientStatisticsDay>[])
   final List<ClientStatisticsDay> days;
 
   /// Initializes the statistics.
@@ -24,6 +42,8 @@ class ClientStatistics {
     this.activeDays = 30,
     this.countedSince,
     this.days = const [],
+    this.ios = 0,
+    this.android = 0,
   });
 
   /// Number of clients registered in the period.
@@ -65,17 +85,6 @@ class ClientStatistics {
   }
 
   /// Converts a json object/map to the model.
-  factory ClientStatistics.fromJson(Map<String, dynamic> json) {
-    final since = json['countedSince'] as String?;
-    return ClientStatistics(
-      total: (json['total'] as num?)?.toInt() ?? 0,
-      active: (json['active'] as num?)?.toInt() ?? 0,
-      activeDays: (json['activeDays'] as num?)?.toInt() ?? 30,
-      countedSince: since == null ? null : DateTime.parse(since),
-      days: [
-        for (final day in json['days'] as List? ?? [])
-          ClientStatisticsDay.fromJson(day as Map<String, dynamic>),
-      ],
-    );
-  }
+  factory ClientStatistics.fromJson(Map<String, dynamic> json) =>
+      _$ClientStatisticsFromJson(json);
 }

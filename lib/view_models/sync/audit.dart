@@ -2,15 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/delete_dialog.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
+import 'package:mml_admin/components/dialogs/delete_dialog.dart';
+import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/federation/audit_entry.dart';
 import 'package:mml_admin/models/federation/audit_filter.dart';
 import 'package:mml_admin/services/federation.dart';
 import 'package:mml_admin/services/federation_events.dart';
 import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/types/permissions.dart';
 
 /// View model of the federation audit log table. The entries are loaded page
@@ -245,15 +244,12 @@ class AuditViewModel extends ChangeNotifier {
   }
 
   Future<bool> _run(Future<void> Function() action) async {
-    showProgressIndicator();
     try {
-      await action();
+      await withProgress(() => action());
       return true;
     } catch (_) {
       // Do not reload list on error!
       return false;
-    } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
     }
   }
 }

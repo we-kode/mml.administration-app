@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mml_admin/types/storage_key.dart';
 import 'package:mml_admin/services/api.dart';
 import 'package:mml_admin/services/clients.dart';
-import 'package:mml_admin/services/secure_storage.dart';
 
 /// Api, which answers all requests with the [data].
 class _Api extends Fake implements ApiService {
@@ -119,7 +119,7 @@ void main() {
 
   setUp(() {
     FlutterSecureStorage.setMockInitialValues({
-      SecureStorageService.serverNameStorageKey: 'old.example.com',
+      StorageKey.serverName.key: 'old.example.com',
     });
   });
 

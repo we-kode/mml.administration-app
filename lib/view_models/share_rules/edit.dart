@@ -1,12 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/share_rule.dart';
 import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/record.dart';
-import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/services/share.dart';
 
 /// View model of the dialog to create or edit a share rule.
@@ -88,7 +86,6 @@ class ShareRuleEditViewModel extends ChangeNotifier {
       rule.artists.clear();
     }
 
-    showProgressIndicator();
     var saved = false;
     try {
       await _service.saveRule(rule);
@@ -96,8 +93,6 @@ class ShareRuleEditViewModel extends ChangeNotifier {
     } catch (_) {
       // Errors are shown by the api service.
     } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
-
       if (saved) {
         nav.pop(true);
       }

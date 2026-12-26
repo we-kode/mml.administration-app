@@ -57,10 +57,7 @@ class StorageService {
   Future<void> refresh() async {
     var session = _session;
     try {
-      var response = await _apiService.request(
-        '/media/settings/storage',
-        options: Options(method: 'GET'),
-      );
+      var response = await _apiService.get('/media/settings/storage');
       if (session != _session) {
         return;
       }
@@ -75,10 +72,10 @@ class StorageService {
 
   /// Sets the usage in [percent] from which storages should be extended.
   Future<void> setThreshold(int percent) async {
-    await _apiService.request(
+    await _apiService.post(
       '/media/settings/$thresholdSettingKey',
       data: {'value': percent.toString()},
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+      options: Options(contentType: Headers.jsonContentType),
     );
     await refresh();
   }

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/info_title.dart';
-import 'package:mml_admin/components/vertical_spacer.dart';
+import 'package:mml_admin/extensions/required_label.dart';
+import 'package:mml_admin/components/common/wkd_switch_tile.dart';
+import 'package:mml_admin/components/common/info_title.dart';
+import 'package:mml_admin/components/common/vertical_spacer.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 
 /// Input of a prompt with the switch above it, which selects whether the text
@@ -30,7 +32,7 @@ class PromptFields extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SwitchListTile(
+        WkdSwitchTile(
           contentPadding: EdgeInsets.zero,
           title: InfoTitle(
             title: locales.aiSummarize,
@@ -47,7 +49,9 @@ class PromptFields extends StatelessWidget {
           maxLines: 20,
           maxLength: 20000,
           decoration: InputDecoration(
-            labelText: locales.aiPrompt,
+            labelText: onSummarizeChanged == null
+                ? locales.aiPrompt
+                : locales.aiPrompt.required,
             alignLabelWithHint: true,
           ),
           validator: (value) =>

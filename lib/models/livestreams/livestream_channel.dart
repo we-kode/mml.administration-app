@@ -1,4 +1,9 @@
+import 'package:json_annotation/json_annotation.dart';
+
+part 'livestream_channel.g.dart';
+
 /// Channel of a channel server.
+@JsonSerializable(createToJson: false)
 class LivestreamChannel {
   /// Id of the channel.
   final String id;
@@ -10,6 +15,7 @@ class LivestreamChannel {
   final String? language;
 
   /// Whether the channel sends at the moment.
+  @JsonKey(defaultValue: false)
   final bool live;
 
   /// Initializes the channel.
@@ -22,10 +28,5 @@ class LivestreamChannel {
 
   /// Converts a json object/map to the model.
   factory LivestreamChannel.fromJson(Map<String, dynamic> json) =>
-      LivestreamChannel(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        language: json['language'] as String?,
-        live: json['live'] == true,
-      );
+      _$LivestreamChannelFromJson(json);
 }

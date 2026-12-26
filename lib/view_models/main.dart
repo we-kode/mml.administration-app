@@ -2,9 +2,12 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
+import 'package:mml_admin/services/auth.dart';
+import 'package:mml_admin/types/storage_key.dart';
+import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/statistics/statistics_status.dart';
+import 'package:mml_admin/services/record_player.dart';
 import 'package:mml_admin/services/ai.dart';
 import 'package:mml_admin/services/client_status.dart';
 import 'package:mml_admin/services/federation_events.dart';
@@ -13,13 +16,28 @@ import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/admin_settings.dart';
 import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/services/statistics.dart';
+import 'package:mml_admin/services/secure_storage.dart';
 import 'package:mml_admin/services/storage.dart';
-import 'package:mml_admin/services/user.dart';
+import 'package:mml_admin/models/user.dart';
+import 'package:mml_admin/route_arguments/change_password.dart';
+import 'package:mml_admin/view_models/change_password.dart';
+import 'package:mml_admin/types/ai_section.dart';
+import 'package:mml_admin/types/navigation_area.dart';
 import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/view_models/ai/ai.dart';
+import 'package:mml_admin/view_models/announcements/overview.dart';
+import 'package:mml_admin/view_models/clients/overview.dart';
+import 'package:mml_admin/view_models/groups/overview.dart';
+import 'package:mml_admin/view_models/livestreams/overview.dart';
+import 'package:mml_admin/view_models/records/overview.dart';
 import 'package:mml_admin/view_models/roles/overview.dart';
+import 'package:mml_admin/view_models/settings/settings.dart';
+import 'package:mml_admin/view_models/share_rules/overview.dart';
 import 'package:mml_admin/view_models/statistics/statistics.dart';
+import 'package:mml_admin/view_models/upload/upload.dart';
+import 'package:mml_admin/services/upload.dart';
 import 'package:mml_admin/view_models/sync/overview.dart';
+import 'package:mml_admin/view_models/users/overview.dart';
 
 /// View model for the main screen.
 class MainViewModel extends ChangeNotifier {
@@ -52,8 +70,6 @@ class MainViewModel extends ChangeNotifier {
   static String latestVersionUri =
       'https://api.github.com/repos/$repository/releases/latest';
 
-  late BuildContext _context;
-
   /// Locales of the app.
   late AppLocalizations locales;
 
@@ -62,6 +78,42 @@ class MainViewModel extends ChangeNotifier {
 
   /// The currently selected route of the navigation.
   String _selectedRoute = '';
+
+  /// Key of the navigator, which shows the pages.
+  final GlobalKey<NavigatorState> pageNavigatorKey = GlobalKey();
+
+  /// Pages of each main area of the navigation in the order they are shown.
+  static final Map<NavigationArea, List<String>> areaRoutes = {
+    NavigationArea.library: [
+      RecordsViewModel.route,
+      UploadViewModel.route,
+      LiveStreamsViewModel.route,
+      ShareRulesViewModel.route,
+      AiViewModel.route,
+    ],
+    NavigationArea.listeners: [
+      ClientsViewModel.route,
+      GroupsOverviewViewModel.route,
+      AnnouncementsViewModel.route,
+    ],
+    NavigationArea.administration: [
+      UsersOverviewViewModel.route,
+      RolesOverviewViewModel.route,
+    ],
+    NavigationArea.operations: [
+      StatisticsViewModel.route,
+      SyncOverviewViewModel.route,
+    ],
+  };
+
+  /// Name of the signed in admin or null, if it could not be loaded.
+  String? userName;
+
+  /// The signed in admin, if loaded.
+  User? user;
+
+  /// Name of the server the admin is signed in to.
+  String? serverName;
 
   /// Value notifier that indicates if an update of the sync module is available.
   final ValueNotifier<bool> syncUpdateAvailable = ValueNotifier(false);
@@ -78,8 +130,7 @@ class MainViewModel extends ChangeNotifier {
 
   /// Initializes the view model.
   Future<bool> init(BuildContext context) async {
-    _context = context;
-    locales = AppLocalizations.of(_context)!;
+    locales = AppLocalizations.of(context)!;
     await (_started ??= _start());
     return true;
   }
@@ -104,6 +155,25 @@ class MainViewModel extends ChangeNotifier {
     _statisticsService.refresh();
     _aiService.status.addListener(_onAiChanged);
     _aiService.refresh();
+    _loadProfile();
+  }
+
+  /// Loads the name of the admin and the server for the profile menu. The
+  /// menu shows what could be loaded.
+  Future<void> _loadProfile() async {
+    serverName = await SecureStorageService.getInstance().get(
+      StorageKey.serverName,
+    );
+    try {
+      user = await AuthService.getInstance().getUserInfo();
+      userName = user?.name;
+    } catch (_) {
+      // The menu works without the name.
+    }
+
+    if (!_disposed) {
+      notifyListeners();
+    }
   }
 
   /// Starts the services the admin has the permission for and stops the
@@ -203,19 +273,87 @@ class MainViewModel extends ChangeNotifier {
     return required == null || _permissions.can(required);
   }
 
-  /// Sets the actual screens [index] as selected.
-  set selectedIndex(int index) {
-    _selectedRoute = routes[index];
-    notifyListeners();
-    if (_selectedRoute == SyncOverviewViewModel.route) {
+  /// The route of the shown page.
+  String get selectedRoute => _selectedRoute;
+
+  /// Main areas with at least one page the admin may see.
+  List<NavigationArea> get areas {
+    var shown = routes;
+    return [
+      for (var area in NavigationArea.values)
+        if (areaRoutes[area]!.any(shown.contains)) area,
+    ];
+  }
+
+  /// Pages of the [area] the admin may see.
+  List<String> areaPages(NavigationArea area) {
+    var shown = routes;
+    return [
+      for (var route in areaRoutes[area]!)
+        if (shown.contains(route)) route,
+    ];
+  }
+
+  /// The area of the shown page or null, if the page belongs to no area.
+  NavigationArea? get selectedArea {
+    for (var entry in areaRoutes.entries) {
+      if (entry.value.contains(_selectedRoute)) {
+        return entry.key;
+      }
+    }
+
+    return null;
+  }
+
+  /// Whether the page of the [route] can be opened. The statistics cannot,
+  /// while they are disabled.
+  bool isEnabled(String route) =>
+      route != StatisticsViewModel.route || (statistics?.enabled ?? false);
+
+  /// Shows the page of the [route]. The [section] chooses the section of the
+  /// AI or sync page.
+  void select(String route, {Enum? section}) {
+    if (section is AiSection) {
+      AiViewModel.selectedSection.value = section;
+    } else if (section is SyncSection) {
+      SyncOverviewViewModel.selectedSection.value = section;
+    }
+
+    if (route == SyncOverviewViewModel.route) {
       syncUpdateAvailable.value = false;
+    }
+
+    if (route == _selectedRoute) {
+      notifyListeners();
+      return;
+    }
+
+    _selectedRoute = route;
+    notifyListeners();
+    loadPage();
+  }
+
+  /// Shows the first page of the [area], which can be opened.
+  void selectArea(NavigationArea area) {
+    var route = areaPages(area).where(isEnabled).firstOrNull;
+    if (route != null) {
+      select(route);
     }
   }
 
-  /// Returns index of the actual selected page.
-  int get selectedIndex {
-    var index = routes.indexOf(_selectedRoute);
-    return index < 0 ? 0 : index;
+  /// Shows the settings.
+  void openSettings() => select(SettingsViewModel.route);
+
+  /// Shows the clients and opens the registration of a device, if the admin
+  /// may register devices.
+  void openRegistration() {
+    if (!routes.contains(ClientsViewModel.route) ||
+        !_permissions.can([Permissions.clientsRegister])) {
+      return;
+    }
+
+    select(ClientsViewModel.route);
+    ClientsViewModel.registerRequested.value = true;
   }
 
   /// Leaves the statistics, when they are disabled or not supported anymore,
@@ -224,8 +362,7 @@ class MainViewModel extends ChangeNotifier {
     var status = _statisticsService.status.value;
     if (_selectedRoute == StatisticsViewModel.route &&
         (status == null || !status.enabled)) {
-      selectedIndex = 0;
-      loadPage();
+      select(routes.first);
       return;
     }
 
@@ -236,8 +373,7 @@ class MainViewModel extends ChangeNotifier {
   /// navigation. The selected page is kept, although its index changes.
   void _onAiChanged() {
     if (_selectedRoute == AiViewModel.route && !isAiShown) {
-      selectedIndex = 0;
-      loadPage();
+      select(routes.first);
       return;
     }
 
@@ -258,28 +394,37 @@ class MainViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Opens the upload page or null, if the admin cannot open it.
+  VoidCallback? get openUpload => routes.contains(UploadViewModel.route)
+      ? () => select(UploadViewModel.route)
+      : null;
+
+  /// Whether the password of the signed in admin can be changed.
+  bool get canChangePassword => user != null;
+
+  /// Opens the form to change the password of the signed in admin.
+  Future<void> changePassword() async {
+    await _routerService.navigatorKey.currentState!.pushNamed(
+      ChangePasswordViewModel.route,
+      arguments: ChangePasswordArguments(user!, isManualTriggered: true),
+    );
+  }
+
   /// Logouts the user.
   void logout() async {
+    // The overlay stays until the login replaces the app.
     showProgressIndicator();
-    await UserService.getInstance().logout();
+    await RecordPlayerService.getInstance().stop();
+    UploadService.getInstance()
+      ..cancel()
+      ..clear();
+    await AuthService.getInstance().logout();
   }
 
   /// Loads the selected page of the navigation.
   void loadPage() {
-    // Get the nested navigator state to change the nested route.
-    NavigatorState? state;
-    _context.visitChildElements((element) {
-      element.visitChildElements((element) {
-        element.visitChildElements((element) {
-          element.visitChildElements((element) {
-            if (element.widget is Navigator) {
-              state = (element as StatefulElement).state as NavigatorState;
-            }
-          });
-        });
-      });
-    });
-    state?.pushReplacementNamed(_selectedRoute);
+    RecordPlayerService.getInstance().stop();
+    pageNavigatorKey.currentState?.pushReplacementNamed(_selectedRoute);
   }
 
   /// Returns the extension of the file depending on the operating system.

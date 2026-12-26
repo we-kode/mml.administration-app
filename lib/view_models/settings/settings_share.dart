@@ -1,10 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/types/permissions.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
 import 'package:mml_admin/models/share_options.dart';
 import 'package:mml_admin/models/share_settings.dart';
-import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/services/share.dart';
 
 /// View model for the dialog, that edits the settings of share links.
@@ -59,7 +57,6 @@ class SettingsShareViewModel extends ChangeNotifier {
   Future<void> save(BuildContext context) async {
     var nav = Navigator.of(context);
 
-    showProgressIndicator();
     try {
       if (canSetDefaults) {
         await _service.saveDefaults(options, useDefaults);
@@ -70,8 +67,6 @@ class SettingsShareViewModel extends ChangeNotifier {
       nav.pop();
     } catch (_) {
       // Errors are shown by the api service.
-    } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
     }
   }
 }

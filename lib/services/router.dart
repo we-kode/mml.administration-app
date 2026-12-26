@@ -10,6 +10,7 @@ import 'package:mml_admin/view_models/livestreams/overview.dart';
 import 'package:mml_admin/view_models/login.dart';
 import 'package:mml_admin/view_models/main.dart';
 import 'package:mml_admin/view_models/records/overview.dart';
+import 'package:mml_admin/view_models/upload/upload.dart';
 import 'package:mml_admin/view_models/roles/overview.dart';
 import 'package:mml_admin/view_models/settings/settings.dart';
 import 'package:mml_admin/view_models/share_rules/overview.dart';
@@ -29,6 +30,7 @@ import 'package:mml_admin/views/settings/settings.dart';
 import 'package:mml_admin/views/share_rules/overview.dart';
 import 'package:mml_admin/views/statistics/statistics.dart';
 import 'package:mml_admin/views/sync/overview.dart';
+import 'package:mml_admin/views/upload/upload.dart';
 import 'package:mml_admin/views/users/overview.dart';
 
 /// Service that holds all routing information of the navigators of the app.
@@ -66,6 +68,10 @@ class RouterService {
     return {
       RecordsViewModel.route: PageRouteBuilder(
         pageBuilder: (context, animation1, animation2) => const RecordsScreen(),
+        transitionDuration: const Duration(seconds: 0),
+      ),
+      UploadViewModel.route: PageRouteBuilder(
+        pageBuilder: (context, animation1, animation2) => const UploadScreen(),
         transitionDuration: const Duration(seconds: 0),
       ),
       LiveStreamsViewModel.route: PageRouteBuilder(
@@ -128,6 +134,7 @@ class RouterService {
   /// listed are shown to every admin.
   final Map<String, List<String>> routePermissions = {
     RecordsViewModel.route: [Permissions.recordsView],
+    UploadViewModel.route: [Permissions.recordsUpload],
     LiveStreamsViewModel.route: [Permissions.livestreamsView],
     ClientsViewModel.route: [Permissions.clientsView],
     GroupsOverviewViewModel.route: [Permissions.groupsView],

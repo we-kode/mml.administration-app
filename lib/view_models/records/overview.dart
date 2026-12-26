@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/delete_dialog.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
+import 'package:mml_admin/types/storage_key.dart';
+import 'package:mml_admin/components/dialogs/delete_dialog.dart';
+import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/models/group.dart';
 import 'package:mml_admin/models/id3_tag_filter.dart';
 import 'package:mml_admin/models/model_base.dart';
@@ -17,11 +19,11 @@ import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/record.dart';
-import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/services/secure_storage.dart';
 import 'package:mml_admin/services/share.dart';
 import 'package:mml_admin/services/sync.dart';
 import 'package:mml_admin/types/permissions.dart';
+import 'package:mml_admin/types/record_grouping.dart';
 import 'package:mml_admin/view_models/records/share.dart';
 import 'package:mml_admin/view_models/sync/overview.dart';
 
@@ -29,8 +31,6 @@ import 'package:mml_admin/view_models/sync/overview.dart';
 class RecordsViewModel extends ChangeNotifier {
   /// Route for the records overview screen.
   static String route = '/records';
-
-  final RouterService _routerService = RouterService.getInstance();
 
   final PermissionService _permissions = PermissionService.getInstance();
 
@@ -69,6 +69,14 @@ class RecordsViewModel extends ChangeNotifier {
 
   /// Indicates if the folder view is active or not.
   bool isFolderView = false;
+
+  /// Grouping of the list, which the admin chooses in the settings.
+  final ValueNotifier<RecordGrouping> grouping = ValueNotifier(
+    RecordGrouping.dateAndAlbum,
+  );
+
+  /// Whether the headers of the date and album groups show the album first.
+  bool groupAlbumFirst = false;
 
   /// The navigation state of the actual view.
   final navigationState = NavigationState();
@@ -110,14 +118,42 @@ class RecordsViewModel extends ChangeNotifier {
     }
   }
 
+  /// Lets the admin pick a folder to upload. Returns its path or an empty
+  /// list, if no folder was picked.
+  static Future<List<String>> pickFolder(AppLocalizations locales) async {
+    var folder = await pick(
+      () => getDirectoryPath(confirmButtonText: locales.uploadFolder),
+    );
+    return [?folder];
+  }
+
+  /// Lets the admin pick MP3 files to upload. Returns their paths.
+  static Future<List<String>> pickFiles(AppLocalizations locales) async {
+    var files = await pick(
+      () => openFiles(
+        acceptedTypeGroups: const [
+          XTypeGroup(
+            label: 'MP3',
+            extensions: ['mp3'],
+            uniformTypeIdentifiers: ['public.mp3'],
+            mimeTypes: ['audio/mpeg'],
+          ),
+        ],
+        confirmButtonText: locales.uploadFiles,
+      ),
+    );
+    return [for (var file in files ?? <XFile>[]) file.path];
+  }
+
   /// Initializes the view model.
   Future<bool> init(BuildContext context) {
     return Future.microtask(() async {
-      isFolderView =
-          (await SecureStorageService.getInstance().get(
-            SecureStorageService.folderViewStorageKey,
-          ))?.toLowerCase() ==
-          'true';
+      final storage = SecureStorageService.getInstance();
+      isFolderView = await storage.getFlag(StorageKey.folderView);
+      grouping.value = RecordGrouping.parse(
+        await storage.get(StorageKey.recordGrouping),
+      );
+      groupAlbumFirst = await storage.getFlag(StorageKey.groupAlbumFirst);
       groups = await _groupService.getMediaGroups(null, 0, -1);
       isSyncSupported = await SyncService.getInstance().get() != null;
       isShareSupported = await ShareService.getInstance().isSupported();
@@ -145,6 +181,7 @@ class RecordsViewModel extends ChangeNotifier {
       offset,
       take,
       subfilter as ID3TagFilter?,
+      sort: grouping.value.sort,
     );
   }
 
@@ -155,19 +192,20 @@ class RecordsViewModel extends ChangeNotifier {
 
     if (shouldDelete && items.isNotEmpty) {
       try {
-        showProgressIndicator();
-        if (items.first is Record) {
-          await _service.delete(
-            items.map<String>((T e) => (e as Record).getIdentifier()).toList(),
-          );
-        } else {
-          await _service.deleteFolder(
-            items.map<RecordFolder>((T e) => (e as RecordFolder)).toList(),
-          );
-        }
-        _routerService.navigatorKey.currentState!.pop();
+        await withProgress(
+          () => items.first is Record
+              ? _service.delete(
+                  items
+                      .map<String>((T e) => (e as Record).getIdentifier())
+                      .toList(),
+                )
+              : _service.deleteFolder(
+                  items
+                      .map<RecordFolder>((T e) => (e as RecordFolder))
+                      .toList(),
+                ),
+        );
       } catch (e) {
-        _routerService.navigatorKey.currentState!.pop();
         // Do not reload list on error!
         return false;
       }
@@ -208,9 +246,12 @@ class RecordsViewModel extends ChangeNotifier {
   }
 
   /// Updates the groups of the [item].
-  void groupsChanged(ModelBase item, List<ModelBase> changedGroups) async {
+  Future<void> groupsChanged(
+    ModelBase item,
+    List<ModelBase> changedGroups,
+  ) async {
     (item as Record).groups = changedGroups.map((e) => e as Group).toList();
-    _service.updateRecord(item);
+    await _service.updateRecord(item);
   }
 
   /// Assigns groups to records.
@@ -271,29 +312,17 @@ class RecordsViewModel extends ChangeNotifier {
     var locales = AppLocalizations.of(context)!;
     var ids = items.whereType<Record>().map((e) => e.recordId!).toList();
     if (ids.isEmpty ||
-        !(await showDialog<bool>(
-              context: context,
-              builder: (context) => AlertDialog(
-                title: Text(locales.transcribe),
-                content: Text(locales.transcribeQuestion(ids.length)),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context, false),
-                    child: Text(locales.cancel),
-                  ),
-                  FilledButton(
-                    onPressed: () => Navigator.pop(context, true),
-                    child: Text(locales.transcribe),
-                  ),
-                ],
-              ),
-            ) ??
-            false)) {
+        !await showConfirmDialog(
+          context,
+          title: locales.transcribe,
+          message: locales.transcribeQuestion(ids.length),
+          action: locales.transcribe,
+        )) {
       return false;
     }
 
     try {
-      await AiService.getInstance().reprocess(ids);
+      await withProgress(() => AiService.getInstance().reprocess(ids));
       MessengerService.getInstance().showMessage(
         locales.transcribeStarted(ids.length),
       );

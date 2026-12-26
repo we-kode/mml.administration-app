@@ -52,4 +52,39 @@ void main() {
     filter.reset();
     expect(filter.isInverted(AuditFilter.status), isFalse);
   });
+
+  test('clearing all filters keeps the folder view and notifies once', () {
+    final filter = ID3TagFilter(
+      genres: ['genre'],
+      artists: ['artist'],
+      unassigned: true,
+      startDate: DateTime(2024),
+      endDate: DateTime(2024, 12),
+      isFolderView: true,
+    );
+    filter.setInverted(ID3TagFilters.genres, true);
+    var notified = 0;
+    filter.addListener(() => notified++);
+
+    expect(filter.hasFilters, isTrue);
+    filter.clearFilters();
+
+    expect(notified, 1);
+    expect(filter.hasFilters, isFalse);
+    expect(filter.isInverted(ID3TagFilters.genres), isFalse);
+    expect(filter.isGrouped, isTrue);
+    expect(filter.startDate, DateTime(2024));
+  });
+
+  test('without the folder view the date is a filter', () {
+    final filter = ID3TagFilter(
+      startDate: DateTime(2024),
+      endDate: DateTime(2024, 12),
+    );
+
+    expect(filter.hasFilters, isTrue);
+    filter.clearFilters();
+    expect(filter.startDate, isNull);
+    expect(filter.hasFilters, isFalse);
+  });
 }

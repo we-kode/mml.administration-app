@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/delete_dialog.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
+import 'package:mml_admin/components/dialogs/delete_dialog.dart';
+import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/models/group.dart';
 import 'package:mml_admin/models/model_base.dart';
 import 'package:mml_admin/models/model_list.dart';
@@ -8,7 +8,6 @@ import 'package:mml_admin/models/share_rule.dart';
 import 'package:mml_admin/models/subfilter.dart';
 import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/services/share.dart';
 import 'package:mml_admin/types/permissions.dart';
 
@@ -78,15 +77,14 @@ class ShareRulesViewModel extends ChangeNotifier {
 
     if (shouldDelete && items.isNotEmpty) {
       try {
-        showProgressIndicator();
-        await _service.deleteRules(
-          items.map((e) => (e as ShareRule).id!).toList(),
+        await withProgress(
+          () => _service.deleteRules(
+            items.map((e) => (e as ShareRule).id!).toList(),
+          ),
         );
       } catch (e) {
         // Do not reload list on error!
         return false;
-      } finally {
-        RouterService.getInstance().navigatorKey.currentState!.pop();
       }
     }
 

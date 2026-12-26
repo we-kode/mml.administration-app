@@ -1,0 +1,25 @@
+import 'package:mml_admin/types/upload_state.dart';
+
+/// File in the upload queue.
+class UploadItem {
+  /// Path of the file.
+  final String path;
+
+  /// Ids of the groups the uploaded record is assigned to.
+  final List<String> groups;
+
+  /// State of the upload.
+  UploadState state = UploadState.waiting;
+
+  /// Share of the file, which was sent, between 0 and 1.
+  double progress = 0;
+
+  /// Keys of the reasons why the file was not uploaded.
+  List<String> errors = const [];
+
+  /// Initializes the item of the file at [path].
+  UploadItem(this.path, this.groups);
+
+  /// Name of the file.
+  String get name => path.split(RegExp(r'[\\/]')).last;
+}

@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:mml_admin/models/ai/transcript_segment.dart';
 
 part 'transcript.g.dart';
 
@@ -10,6 +11,11 @@ class Transcript {
 
   /// The prepared text or null if the record was only transcribed.
   String? preparedText;
+
+  /// Parts of the raw text with the times they are spoken. Empty if unknown
+  /// or the raw text was edited.
+  @JsonKey(includeToJson: false)
+  final List<TranscriptSegment> segments;
 
   /// Name of the prompt the text was prepared with or null.
   @JsonKey(includeToJson: false)
@@ -25,6 +31,7 @@ class Transcript {
     this.preparedText,
     this.prompt,
     this.editedAt,
+    this.segments = const [],
   });
 
   /// Whether an admin changed the transcript.

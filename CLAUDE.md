@@ -7,7 +7,7 @@ Flutter desktop client for managing MML admins, groups, clients, and records. It
 ## Code map
 
 - `lib/main.dart` initializes HTTP overrides, image caching, and `MMLApp`.
-- `lib/views` contains screens; `lib/components` contains reusable widgets.
+- `lib/views` contains screens grouped by area; `lib/components` contains reusable widgets grouped by purpose (`lists`, `filter`, `dialogs`, `forms`, `player`, `livestreams`, `statistics`, `upload`, `clients`, `common`). Enums live in `lib/types`.
 - `lib/view_models` coordinates view state; `lib/services` contains API and integration services.
 - `lib/models`, `lib/manager`, and `lib/extensions` contain domain data and shared helpers.
 - `assets/` contains images and animations; generated files live under `lib/gen` and localization under `lib/l10n`.

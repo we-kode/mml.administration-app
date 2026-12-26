@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/types/permissions.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
+import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/extensions/federation_error.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/federation/peer.dart';
@@ -14,7 +14,6 @@ import 'package:mml_admin/models/record_folder.dart';
 import 'package:mml_admin/services/federation.dart';
 import 'package:mml_admin/services/federation_events.dart';
 import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/services/sync.dart';
 import 'package:mml_admin/views/sync/unlink.dart';
 
@@ -70,10 +69,14 @@ class SyncOverviewViewModel extends ChangeNotifier {
       if (_permissions.can([sectionPermissions[section]!])) section,
   ];
 
-  /// The shown section, the first section the admin may see by default.
-  final ValueNotifier<SyncSection> section = ValueNotifier(
-    allowedSections.firstOrNull ?? SyncSection.invitations,
+  /// The section chosen in the navigation. It is kept between visits of the
+  /// page.
+  static final ValueNotifier<SyncSection> selectedSection = ValueNotifier(
+    SyncSection.invitations,
   );
+
+  /// The shown section.
+  ValueNotifier<SyncSection> get section => selectedSection;
 
   /// The running instance or null if the server does not support the
   /// synchronization.
@@ -93,8 +96,13 @@ class SyncOverviewViewModel extends ChangeNotifier {
 
   Timer? _auditReload;
 
-  /// Initializes the view model and listens to federation events.
+  /// Initializes the view model, shows the first section the admin may see,
+  /// if the chosen one is not allowed, and listens to federation events.
   SyncOverviewViewModel() {
+    var allowed = allowedSections;
+    if (allowed.isNotEmpty && !allowed.contains(selectedSection.value)) {
+      selectedSection.value = allowed.first;
+    }
     _events = FederationEventService.getInstance().events.listen((event) {
       if (event.type == FederationEventType.auditAdded) {
         _auditReload ??= Timer(_auditReloadDelay, () {
@@ -116,7 +124,6 @@ class SyncOverviewViewModel extends ChangeNotifier {
     _events?.cancel();
     _peersReload?.cancel();
     _auditReload?.cancel();
-    section.dispose();
     peersVersion.dispose();
     auditVersion.dispose();
     super.dispose();
@@ -169,17 +176,16 @@ Future<bool> unlinkPeer(BuildContext context, Peer peer) async {
 
   var force = false;
   while (true) {
-    showProgressIndicator();
     try {
-      await service.unlink(
-        peer.peerId,
-        deleteRecords: deleteRecords,
-        force: force,
+      await withProgress(
+        () => service.unlink(
+          peer.peerId,
+          deleteRecords: deleteRecords,
+          force: force,
+        ),
       );
-      RouterService.getInstance().navigatorKey.currentState!.pop();
       return true;
     } on FederationException catch (e) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
       if (e.code != FederationErrors.remoteUnreachable ||
           force ||
           !context.mounted) {
@@ -197,7 +203,6 @@ Future<bool> unlinkPeer(BuildContext context, Peer peer) async {
         return false;
       }
     } catch (_) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
       return false;
     }
   }
@@ -213,17 +218,16 @@ Future<bool> rejectPeer(BuildContext context, Peer peer) async {
     return false;
   }
 
-  showProgressIndicator();
   try {
-    await FederationService.getInstance().reject(peer.peerId);
+    await withProgress(
+      () => FederationService.getInstance().reject(peer.peerId),
+    );
     return true;
   } on FederationException catch (e) {
     MessengerService.getInstance().showMessage(e.message(locales));
     return e.code == FederationErrors.notFound;
   } catch (_) {
     return false;
-  } finally {
-    RouterService.getInstance().navigatorKey.currentState!.pop();
   }
 }
 
@@ -347,14 +351,11 @@ Future<void> _runSync(
   String Function(SyncResult result) message,
 ) async {
   var messenger = MessengerService.getInstance();
-  showProgressIndicator();
   try {
-    messenger.showMessage(message(await action()));
+    messenger.showMessage(message(await withProgress(action)));
   } on FederationException catch (e) {
     messenger.showMessage(e.message(locales));
   } catch (_) {
     // Other errors are shown by the api service.
-  } finally {
-    RouterService.getInstance().navigatorKey.currentState!.pop();
   }
 }

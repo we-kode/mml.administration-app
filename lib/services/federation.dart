@@ -122,13 +122,7 @@ class FederationService {
       queryParameters: {"filter": filter, "skip": offset, "take": take},
     );
 
-    return ModelList(
-      List<Peer>.from(
-        response.data['items'].map((item) => Peer.fromJson(item)),
-      ),
-      offset ?? 0,
-      response.data["totalCount"],
-    );
+    return ApiService.toModelList(response.data, Peer.fromJson, offset: offset);
   }
 
   /// Requests the registration at the partner with the [baseUrl] by the
@@ -327,19 +321,18 @@ class FederationService {
   /// Returns the days the audit log entries are kept. 0 keeps the entries
   /// until they are deleted manually.
   Future<int> getAuditRetention() async {
-    var response = await _apiService.request(
+    var response = await _apiService.get(
       '/media/settings/${AuditRetention.settingKey}',
-      options: Options(method: 'GET'),
     );
     return AuditRetention.parse(response.data?.toString());
   }
 
   /// Sets the [days] the audit log entries are kept.
   Future<void> setAuditRetention(int days) async {
-    await _apiService.request(
+    await _apiService.post(
       '/media/settings/${AuditRetention.settingKey}',
       data: {'value': days.toString()},
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+      options: Options(contentType: Headers.jsonContentType),
     );
   }
 

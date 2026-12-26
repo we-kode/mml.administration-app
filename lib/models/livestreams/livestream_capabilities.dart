@@ -1,6 +1,10 @@
+import 'package:json_annotation/json_annotation.dart';
 import 'package:mml_admin/models/livestreams/livestream_ingest.dart';
 
+part 'livestream_capabilities.g.dart';
+
 /// Paths, at which the server plays livestreams and receives encoders.
+@JsonSerializable(createToJson: false)
 class LivestreamCapabilities {
   /// Path for WHEP, {id} is the id of the livestream.
   final String whep;
@@ -13,12 +17,7 @@ class LivestreamCapabilities {
 
   /// Converts a json object/map to the model.
   factory LivestreamCapabilities.fromJson(Map<String, dynamic> json) =>
-      LivestreamCapabilities(
-        whep: json['whep'] as String,
-        ingest: json['ingest'] is Map<String, dynamic>
-            ? LivestreamIngest.fromJson(json['ingest'])
-            : null,
-      );
+      _$LivestreamCapabilitiesFromJson(json);
 
   /// Returns the address of [path] of the livestream [id] at [server].
   static Uri address(String server, String path, String id) =>

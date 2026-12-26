@@ -17,6 +17,12 @@ class ClientTagFilterViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Clears all filters.
+  void clearFilters() {
+    tagFilter.clearFilters();
+    notifyListeners();
+  }
+
   /// Updates the tag filter [identifier] with the [selectedValues]. Clients
   /// matching none of the values are loaded, if [inverted] is set.
   Future updateFilter(

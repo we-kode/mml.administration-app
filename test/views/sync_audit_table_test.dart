@@ -5,7 +5,12 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/federation/audit_sort_field.dart';
 import 'package:mml_admin/view_models/sync/audit.dart';
-import 'package:mml_admin/views/sync/audit.dart';
+import 'package:mml_admin/views/sync/audit_table.dart';
+import 'package:flutter/services.dart';
+import 'package:mml_admin/components/forms/side_pane.dart';
+import 'package:mml_admin/view_models/side_pane.dart';
+import 'package:mml_admin/views/sync/audit_entry_pane.dart';
+import 'package:provider/provider.dart';
 
 void main() {
   final locales = lookupAppLocalizations(const Locale('en'));
@@ -96,5 +101,56 @@ void main() {
     await tester.tap(find.text(locales.auditResult));
     await tester.pump();
     expect(vm.filter.sortOf(AuditSortField.status)?.descending, isTrue);
+  });
+  testWidgets('a row opens its details next to the table, the arrow keys '
+      'open the next rows and the table keeps the focus', (tester) async {
+    final vm = AuditViewModel(ValueNotifier(0), service: FakeAuditService(3));
+    await vm.init();
+    final pane = SidePaneController()..wide = true;
+    await tester.binding.setSurfaceSize(const Size(1600, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: ChangeNotifierProvider<SidePaneController?>.value(
+          value: pane,
+          child: Scaffold(
+            body: Row(
+              children: [
+                Expanded(
+                  child: ListenableBuilder(
+                    listenable: vm,
+                    builder: (context, _) => AuditTable(vm: vm),
+                  ),
+                ),
+                SidePane(controller: pane),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    AuditEntryPane shown() =>
+        tester.widget<AuditEntryPane>(find.byType(AuditEntryPane));
+
+    await tester.tap(
+      find
+          .descendant(of: find.byType(ListView), matching: find.byType(InkWell))
+          .first,
+    );
+    await tester.pumpAndSettle();
+    expect(shown().entry.entryId, vm.rows[0].entryId);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(shown().entry.entryId, vm.rows[1].entryId);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    expect(shown().entry.entryId, vm.rows[0].entryId);
   });
 }

@@ -3,7 +3,6 @@ import 'package:mml_admin/types/ai_section.dart';
 import 'package:mml_admin/view_models/ai/ai.dart';
 import 'package:mml_admin/views/ai/genres.dart';
 import 'package:mml_admin/views/ai/jobs.dart';
-import 'package:mml_admin/views/ai/section_chips.dart';
 import 'package:mml_admin/views/ai/templates.dart';
 import 'package:provider/provider.dart';
 
@@ -22,19 +21,13 @@ class AiScreen extends StatelessWidget {
         return ValueListenableBuilder<AiSection>(
           valueListenable: vm.section,
           builder: (context, section, _) {
-            var chips = AiSectionChips(section: vm.section);
             return switch (section) {
-              AiSection.jobs => AiJobsView(
-                key: const ValueKey(AiSection.jobs),
-                sectionChips: chips,
-              ),
+              AiSection.jobs => AiJobsView(key: const ValueKey(AiSection.jobs)),
               AiSection.templates => AiTemplatesView(
                 key: const ValueKey(AiSection.templates),
-                sectionChips: chips,
               ),
               AiSection.genres => AiGenresView(
                 key: const ValueKey(AiSection.genres),
-                sectionChips: chips,
               ),
             };
           },

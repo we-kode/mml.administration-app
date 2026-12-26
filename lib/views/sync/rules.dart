@@ -1,21 +1,18 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/async_list_view.dart';
+import 'package:mml_admin/components/forms/side_sheet.dart';
+import 'package:mml_admin/components/lists/async_list_view.dart';
 import 'package:mml_admin/models/federation/rule.dart';
 import 'package:mml_admin/models/federation/sync_direction.dart';
 import 'package:mml_admin/models/model_base.dart';
 import 'package:mml_admin/models/subfilter.dart';
 import 'package:mml_admin/view_models/sync/rules.dart';
 import 'package:mml_admin/views/sync/rule.dart';
-import 'package:mml_admin/views/sync/section_chips.dart';
 import 'package:provider/provider.dart';
 
 /// List of the synchronization rules for all partners.
 class RulesView extends StatelessWidget {
-  /// The chips to switch between the sections of the sync screen.
-  final SyncSectionChips sectionChips;
-
   /// Initializes the view.
-  const RulesView({super.key, required this.sectionChips});
+  const RulesView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +22,6 @@ class RulesView extends StatelessWidget {
         var vm = Provider.of<RulesViewModel>(context, listen: false);
 
         return AsyncListView(
-          subfilter: SyncSectionSubfilterView(chips: sectionChips),
           loadData: ({filter, offset, take, subfilter}) =>
               vm.load(context, filter: filter, offset: offset, take: take),
           deleteItems: vm.canDelete
@@ -46,8 +42,7 @@ class RulesView extends StatelessWidget {
   }
 
   Future<bool> _edit(BuildContext context, Rule rule) async {
-    return await showDialog<bool>(
-          barrierDismissible: false,
+    return await showSideSheet<bool>(
           context: context,
           builder: (context) => RuleEditDialog(rule: rule),
         ) ??

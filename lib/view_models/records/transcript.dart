@@ -2,22 +2,21 @@ import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/lib_color_schemes.g.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
+import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/transcript.dart';
 import 'package:mml_admin/services/ai.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/services/transcript_export.dart';
 import 'package:mml_admin/types/permissions.dart';
 
-/// View model of the dialog, in which an admin reads and edits the transcript
-/// of a record.
+/// View model of the transcript tab, in which an admin reads and edits the
+/// transcript of a record.
 class TranscriptViewModel extends ChangeNotifier {
   final MessengerService _messengerService = MessengerService.getInstance();
-  final RouterService _routerService = RouterService.getInstance();
 
   final AiService _service;
 
@@ -41,6 +40,16 @@ class TranscriptViewModel extends ChangeNotifier {
   /// The loaded transcript or null if the record has none yet.
   Transcript? transcript;
 
+  /// Whether the transcript was loaded.
+  bool loaded = false;
+
+  /// Whether the admin changed the texts of the transcript.
+  bool get changed =>
+      loaded &&
+      canEdit &&
+      (raw.text != (transcript?.rawText ?? '') ||
+          prepared.text != (transcript?.preparedText ?? ''));
+
   /// The edited prepared text.
   final TextEditingController prepared = TextEditingController();
 
@@ -58,6 +67,7 @@ class TranscriptViewModel extends ChangeNotifier {
       transcript = await _service.transcript(recordId);
       prepared.text = transcript?.preparedText ?? '';
       raw.text = transcript?.rawText ?? '';
+      loaded = true;
       return true;
     } catch (_) {
       // Errors are shown by the api service.
@@ -72,44 +82,33 @@ class TranscriptViewModel extends ChangeNotifier {
     super.dispose();
   }
 
-  /// Saves the edited transcript and closes the dialog.
-  Future<void> save(BuildContext context) async {
-    var nav = Navigator.of(context);
-    showProgressIndicator();
-    try {
-      await _service.saveTranscript(
-        recordId,
-        Transcript(
-          rawText: raw.text,
-          preparedText: prepared.text.trim().isEmpty ? null : prepared.text,
-        ),
-      );
-      nav.pop();
-    } catch (_) {
-      // Errors are shown by the api service.
-    } finally {
-      _routerService.navigatorKey.currentState!.pop();
-    }
+  /// Saves the edited transcript as part of saving the record. Errors are
+  /// shown by the api service and thrown.
+  Future<void> save() async {
+    await _service.saveTranscript(
+      recordId,
+      Transcript(
+        rawText: raw.text,
+        preparedText: prepared.text.trim().isEmpty ? null : prepared.text,
+      ),
+    );
+    transcript = await _service.transcript(recordId);
+    notifyListeners();
   }
 
   /// Exports the prepared text, or the original text if none is prepared, of
   /// the record with the [title] as formatted PDF to a file the admin selects.
   Future<void> exportPdf(String title) async {
     var text = prepared.text.trim().isEmpty ? raw.text : prepared.text;
-    showProgressIndicator();
     Uint8List? bytes;
     try {
-      bytes = await TranscriptExport.pdfInBackground(
-        title,
-        text,
-        lightColorScheme,
+      bytes = await withProgress(
+        () => TranscriptExport.pdfInBackground(title, text, lightColorScheme),
       );
     } catch (e) {
       _messengerService.showMessage(
         _messengerService.unexpectedError(e.toString()),
       );
-    } finally {
-      _routerService.navigatorKey.currentState!.pop();
     }
 
     if (bytes == null) {
@@ -134,34 +133,20 @@ class TranscriptViewModel extends ChangeNotifier {
   /// Processes the record again. A transcript changed by an admin is only
   /// replaced after confirmation.
   Future<void> reprocess(BuildContext context) async {
-    var nav = Navigator.of(context);
     var edited = transcript?.isEdited ?? false;
     if (edited &&
-        !(await showDialog<bool>(
-              context: context,
-              builder: (context) => AlertDialog(
-                title: Text(locales.transcriptReprocess),
-                content: Text(locales.transcriptReprocessQuestion),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context, false),
-                    child: Text(locales.cancel),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.pop(context, true),
-                    child: Text(locales.transcriptReprocess),
-                  ),
-                ],
-              ),
-            ) ??
-            false)) {
+        !await showConfirmDialog(
+          context,
+          title: locales.transcriptReprocess,
+          message: locales.transcriptReprocessQuestion,
+          action: locales.transcriptReprocess,
+        )) {
       return;
     }
 
     try {
       await _service.reprocess([recordId], force: edited);
       _messengerService.showMessage(locales.transcriptReprocessStarted);
-      nav.pop();
     } catch (_) {
       // Errors are shown by the api service.
     }

@@ -72,6 +72,11 @@ class MessengerService {
     )!.uploadingFileFailed(fileName, error);
   }
 
+  /// Translated confirmation of a saved form.
+  String get saved {
+    return AppLocalizations.of(snackbarKey.currentContext!)!.saved;
+  }
+
   /// Translated string for a message if the cache is cleared successfully.
   String get cacheCleared {
     return AppLocalizations.of(snackbarKey.currentContext!)!.cacheCleared;

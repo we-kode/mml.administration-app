@@ -1,14 +1,17 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/extensions/required_label.dart';
+import 'package:mml_admin/services/auth.dart';
+import 'package:mml_admin/types/storage_key.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
+import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/extensions/is_valid_guid.dart';
 import 'package:mml_admin/route_arguments/change_password.dart';
 import 'package:mml_admin/services/secure_storage.dart';
-import 'package:mml_admin/services/user.dart';
 import 'package:mml_admin/models/user.dart';
 import 'package:mml_admin/services/admin_settings.dart';
 import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/view_models/change_password.dart';
+import 'package:mml_admin/view_models/main.dart';
 
 /// View model of the login screen.
 class LoginViewModel extends ChangeNotifier {
@@ -29,8 +32,7 @@ class LoginViewModel extends ChangeNotifier {
   /// [SecureStorageService] used to load data from the secure storage.
   final SecureStorageService _storage = SecureStorageService.getInstance();
 
-  /// [UserService] used to login and load data of the current user.
-  final UserService _userService = UserService.getInstance();
+  final AuthService _authService = AuthService.getInstance();
 
   /// Username set in the field of the login form.
   String? username;
@@ -71,21 +73,15 @@ class LoginViewModel extends ChangeNotifier {
       User? user;
 
       try {
-        user = await _userService.getUserInfo();
+        user = await _authService.getUserInfo();
       } catch (e) {
         // Catch all errors and do nothing, since handled by api service!
       }
 
       // Load maybe persisted keys from secure storage.
-      _persistedAppKey = await _storage.get(
-        SecureStorageService.appKeyStorageKey,
-      );
-      _persistedClientId = await _storage.get(
-        SecureStorageService.clientIdStorageKey,
-      );
-      _persistedServerName = await _storage.get(
-        SecureStorageService.serverNameStorageKey,
-      );
+      _persistedAppKey = await _storage.get(StorageKey.appKey);
+      _persistedClientId = await _storage.get(StorageKey.clientId);
+      _persistedServerName = await _storage.get(StorageKey.serverName);
 
       // Create an empty user if not logged in, otherwhise the snapshot would
       // not have any data and would not show login screen.
@@ -96,59 +92,69 @@ class LoginViewModel extends ChangeNotifier {
   /// Tries to login with the given credentials.
   ///
   /// On success the user data gets load from the server and will be passed
-  /// to the [ChangePasswordScreen], where the user is redirected. Otherwise
+  /// to [afterLogin], which redirects the user. Otherwise
   /// the corresponding error message will be shown in the message bar.
   void login() async {
-    if (formKey.currentState!.validate()) {
-      showProgressIndicator();
-      formKey.currentState!.save();
+    if (!formKey.currentState!.validate()) {
+      return;
+    }
 
-      // Store the passed client informations if changed by the user.
-      if ((appKey ?? '').isNotEmpty) {
-        await _storage.set(SecureStorageService.appKeyStorageKey, appKey);
-      }
+    formKey.currentState!.save();
+    User? user;
+    try {
+      user = await withProgress(() async {
+        // Store the passed client informations if changed by the user.
+        if ((appKey ?? '').isNotEmpty) {
+          await _storage.set(StorageKey.appKey, appKey);
+        }
 
-      if ((clientId ?? '').isNotEmpty) {
-        await _storage.set(SecureStorageService.clientIdStorageKey, clientId);
-      }
+        if ((clientId ?? '').isNotEmpty) {
+          await _storage.set(StorageKey.clientId, clientId);
+        }
 
-      if ((serverName ?? '').isNotEmpty) {
-        await _storage.set(
-          SecureStorageService.serverNameStorageKey,
-          serverName,
-        );
-      }
+        if ((serverName ?? '').isNotEmpty) {
+          await _storage.set(StorageKey.serverName, serverName);
+        }
 
-      // Try to login with given credentials.
-      try {
-        await _userService.login(username!, password!);
-        User? user = await _userService.getUserInfo();
-
-        // Redirect to changepassword screen, if login was successfull.
+        await _authService.login(username!, password!);
+        var user = await _authService.getUserInfo();
         if (user != null) {
           await AdminSettingsService.getInstance().load();
-          _routerService.navigatorKey.currentState!.pop();
-          await afterLogin(user);
         }
-      } catch (e) {
-        // Catch all errors and do nothing, since handled by api service!
-        _routerService.navigatorKey.currentState!.pop();
-      }
+        return user;
+      });
+    } catch (e) {
+      // Catch all errors and do nothing, since handled by api service!
+    }
+
+    // Redirect to changepassword screen, if login was successfull.
+    if (user != null) {
+      await afterLogin(user);
     }
   }
 
   /// Whether the logged in user was redirected already.
   bool _redirected = false;
 
-  /// Redirects the logged in [user] to the [ChangePasswordScreen]. Further
-  /// calls, e.g. after a rebuild of the login screen, are ignored.
+  /// Redirects the logged in [user] to the main view, or to the
+  /// [ChangePasswordScreen] if the user has to change the password first.
+  /// Further calls, e.g. after a rebuild of the login screen, are ignored.
   Future afterLogin(User user) async {
     if (_redirected) {
       return;
     }
 
     _redirected = true;
-    await _routerService.navigatorKey.currentState!.pushReplacementNamed(
+    final navigator = _routerService.navigatorKey.currentState!;
+    if (user.isConfirmed == true) {
+      await navigator.pushReplacementNamed(
+        MainViewModel.route,
+        arguments: user,
+      );
+      return;
+    }
+
+    await navigator.pushReplacementNamed(
       ChangePasswordViewModel.route,
       arguments: ChangePasswordArguments(user),
     );
@@ -215,7 +221,7 @@ class LoginViewModel extends ChangeNotifier {
   String get appKeyLabel {
     return (_persistedAppKey ?? '').isNotEmpty && (appKey ?? '').isEmpty
         ? locales.appKeyUnchanged
-        : locales.appKey;
+        : locales.appKey.required;
   }
 
   /// Label for the client id input field.
@@ -225,7 +231,7 @@ class LoginViewModel extends ChangeNotifier {
   String get clientIdLabel {
     return (_persistedClientId ?? '').isNotEmpty && (clientId ?? '').isEmpty
         ? locales.clientIdUnchanged
-        : locales.clientId;
+        : locales.clientId.required;
   }
 
   /// Label for the servername input field.
@@ -235,7 +241,7 @@ class LoginViewModel extends ChangeNotifier {
   String get serverNameLabel {
     return (_persistedServerName ?? '').isNotEmpty && (serverName ?? '').isEmpty
         ? locales.serverNameUnchanged
-        : locales.serverName;
+        : locales.serverName.required;
   }
 
   /// Determines if the advanced settings on the login screen will be inital expanded or collapsed.
@@ -243,5 +249,17 @@ class LoginViewModel extends ChangeNotifier {
     return (_persistedAppKey ?? '').isEmpty ||
         (_persistedClientId ?? '').isEmpty ||
         (_persistedServerName ?? '').isEmpty;
+  }
+
+  bool? _advancedExpanded;
+
+  /// Whether the advanced settings are shown. They are shown initially, if
+  /// one of them is missing.
+  bool get advancedExpanded => _advancedExpanded ?? showAdvanced;
+
+  /// Shows or hides the advanced settings.
+  void toggleAdvanced() {
+    _advancedExpanded = !advancedExpanded;
+    notifyListeners();
   }
 }

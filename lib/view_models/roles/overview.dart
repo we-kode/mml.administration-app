@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/delete_dialog.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
+import 'package:mml_admin/components/dialogs/delete_dialog.dart';
+import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/extensions/permission_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/model_list.dart';
@@ -9,7 +9,6 @@ import 'package:mml_admin/models/role.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/role.dart';
-import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/types/permissions.dart';
 
 /// View model for the admin roles overview screen.
@@ -50,9 +49,10 @@ class RolesOverviewViewModel extends ChangeNotifier {
     }
 
     try {
-      showProgressIndicator();
-      await _roleService.deleteRoles(
-        roles.map<int>((ModelBase e) => (e as Role).getIdentifier()).toList(),
+      await withProgress(
+        () => _roleService.deleteRoles(
+          roles.map<int>((ModelBase e) => (e as Role).getIdentifier()).toList(),
+        ),
       );
       return true;
     } on DioException catch (e) {
@@ -62,8 +62,6 @@ class RolesOverviewViewModel extends ChangeNotifier {
       }
 
       return false;
-    } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
     }
   }
 }

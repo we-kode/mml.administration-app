@@ -61,6 +61,10 @@ class StatisticsKpis {
   /// Share of the plays, which reached the end, between 0 and 1.
   double get completionRate => plays == 0 ? 0 : completedPlays / plays;
 
+  /// Number of plays, which were stopped before the end without skipping.
+  int get abortedPlays =>
+      (plays - completedPlays - skips).clamp(0, plays).toInt();
+
   /// Share of the skipped plays between 0 and 1.
   double get skipRate => plays == 0 ? 0 : skips / plays;
 

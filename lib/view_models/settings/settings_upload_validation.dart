@@ -1,14 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/record_validation.dart';
-import 'package:mml_admin/services/record.dart';
-import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/services/record_settings.dart';
 import 'package:mml_admin/types/record_validation_state.dart';
 
 class SettingsUploadValidationViewModel extends ChangeNotifier {
-  final RouterService _routerService = RouterService.getInstance();
-
   /// Global key of the upload settings form.
   ///
   /// Is used to call validate and save on the form.
@@ -24,7 +20,8 @@ class SettingsUploadValidationViewModel extends ChangeNotifier {
   late RecordValidation model;
 
   /// [RecordService] used to load data of the record settings.
-  final RecordService _recordService = RecordService.getInstance();
+  final RecordSettingsService _recordService =
+      RecordSettingsService.getInstance();
 
   /// Initialize the registration client view model.
   Future<bool> init(BuildContext context) async {
@@ -73,10 +70,8 @@ class SettingsUploadValidationViewModel extends ChangeNotifier {
   }
 
   /// Updates the registered client or aborts, if the user cancels the operation.
-  void save() async {
+  Future<void> save() async {
     var nav = Navigator.of(_context);
-
-    showProgressIndicator();
 
     var shouldClose = false;
 
@@ -86,8 +81,6 @@ class SettingsUploadValidationViewModel extends ChangeNotifier {
     } catch (e) {
       // Catch all errors and do nothing, since handled by api service!
     } finally {
-      _routerService.navigatorKey.currentState!.pop();
-
       if (shouldClose) {
         nav.pop(true);
       }
@@ -95,10 +88,8 @@ class SettingsUploadValidationViewModel extends ChangeNotifier {
   }
 
   /// Closes the view if user aborts registration view.
-  void abort() async {
+  Future<void> abort() async {
     var nav = Navigator.of(_context);
-    showProgressIndicator();
-    _routerService.navigatorKey.currentState!.pop();
     nav.pop(false);
   }
 }

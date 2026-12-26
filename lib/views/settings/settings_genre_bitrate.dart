@@ -1,15 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:mml_admin/components/lists/async_content.dart';
+import 'package:mml_admin/components/forms/form_pane.dart';
+import 'package:mml_admin/theme/wkd_space.dart';
 import 'package:mml_admin/view_models/settings/settings_genre_bitrate.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 
+/// Form to edit the bitrates of genres, shown in a side sheet.
 class SettingsGenreBitrate extends StatelessWidget {
   /// Initializes the instance.
   const SettingsGenreBitrate({super.key});
 
-  /// Builds the clients overview screen.
+  /// Builds the form.
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<SettingsGenreBitrateViewModel>(
@@ -21,126 +25,90 @@ class SettingsGenreBitrate extends StatelessWidget {
         );
         var locales = AppLocalizations.of(context)!;
 
-        return AlertDialog(
-          title: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(locales.bitrates),
-              TextButton(onPressed: vm.add, child: const Icon(Symbols.add)),
-            ],
-          ),
-          content: FutureBuilder(
-            future: vm.init(context),
-            builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
-              if (!snapshot.hasData) {
-                return const Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [CircularProgressIndicator()],
-                );
-              }
-
-              return snapshot.data!
-                  ? ScrollConfiguration(
-                      behavior: ScrollConfiguration.of(
-                        context,
-                      ).copyWith(scrollbars: false),
-                      child: SizedBox(
-                        height: MediaQuery.of(context).size.height * 0.4,
-                        width: MediaQuery.of(context).size.width * 0.5,
-                        child: Consumer<SettingsGenreBitrateViewModel>(
-                          builder: (context, vm, child) {
-                            return ListView.separated(
-                              separatorBuilder: (context, index) {
-                                return const Divider(height: 1);
-                              },
-                              itemBuilder: (context, index) {
-                                return ListTile(
-                                  leading: SizedBox(
-                                    width: 500,
-                                    child: TextFormField(
-                                      onFieldSubmitted: (_) => vm.save(),
-                                      key: GlobalKey(),
-                                      decoration: InputDecoration(
-                                        labelText: locales.genre,
-                                      ),
-                                      initialValue:
-                                          vm.bitrates[index].name ?? '',
-                                      onSaved: (String? name) {
-                                        vm.bitrates[index].name = name;
-                                      },
-                                      onChanged: (String? name) {
-                                        vm.bitrates[index].name = name;
-                                      },
-                                    ),
-                                  ),
-                                  title: SizedBox(
-                                    width: 10,
-                                    child: TextFormField(
-                                      onFieldSubmitted: (_) => vm.save(),
-                                      key: GlobalKey(),
-                                      inputFormatters: [
-                                        FilteringTextInputFormatter.digitsOnly,
-                                      ],
-                                      textAlign: TextAlign.right,
-                                      keyboardType: TextInputType.number,
-                                      maxLength: 4,
-                                      decoration: InputDecoration(
-                                        labelText: locales.compressionRate,
-                                      ),
-                                      initialValue:
-                                          vm.bitrates[index].bitrate
-                                              ?.toString() ??
-                                          '',
-                                      onSaved: (String? compressionRate) {
-                                        var bitrate = int.tryParse(
-                                          (compressionRate ?? '0'),
-                                        );
-                                        vm.bitrates[index].bitrate =
-                                            (bitrate ?? 0) > 0 ? bitrate : null;
-                                      },
-                                      onChanged: (String? compressionRate) {
-                                        var bitrate = int.tryParse(
-                                          (compressionRate ?? '0'),
-                                        );
-                                        vm.bitrates[index].bitrate =
-                                            (bitrate ?? 0) > 0 ? bitrate : null;
-                                      },
-                                    ),
-                                  ),
-                                  trailing: TextButton(
-                                    onPressed: () async {
-                                      await vm.remove(index);
-                                    },
-                                    child: const Icon(Symbols.delete),
-                                  ),
-                                );
-                              },
-                              itemCount: vm.bitrates.length,
-                            );
-                          },
-                        ),
+        return FormPane(
+          title: locales.bitrates,
+          onClose: vm.abort,
+          onSave: vm.save,
+          actions: [
+            IconButton(
+              onPressed: vm.add,
+              tooltip: locales.add,
+              icon: const Icon(Symbols.add),
+            ),
+          ],
+          child: AsyncContent<bool>(
+            load: () => vm.init(context),
+            builder: (context, result) {
+              return result
+                  ? Consumer<SettingsGenreBitrateViewModel>(
+                      builder: (context, vm, child) => Column(
+                        spacing: WkdSpace.s3,
+                        children: [
+                          for (
+                            var index = 0;
+                            index < vm.bitrates.length;
+                            index++
+                          )
+                            _row(vm, locales, index),
+                        ],
                       ),
                     )
                   : Container();
             },
           ),
-          actions: _createActions(context, vm),
         );
       },
     );
   }
 
-  /// Creates a list of action widgets that should be shown at the bottom of the
-  /// edit dialog.
-  List<Widget> _createActions(
-    BuildContext context,
+  Widget _row(
     SettingsGenreBitrateViewModel vm,
+    AppLocalizations locales,
+    int index,
   ) {
-    var locales = AppLocalizations.of(context)!;
+    var bitrate = vm.bitrates[index];
+    int? parse(String? value) {
+      var rate = int.tryParse(value ?? '0');
+      return (rate ?? 0) > 0 ? rate : null;
+    }
 
-    return [
-      TextButton(onPressed: vm.abort, child: Text(locales.cancel)),
-      TextButton(onPressed: vm.save, child: Text(locales.save)),
-    ];
+    return Row(
+      key: ObjectKey(bitrate),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: WkdSpace.s3,
+      children: [
+        Expanded(
+          child: TextFormField(
+            onFieldSubmitted: (_) => vm.save(),
+            decoration: InputDecoration(labelText: locales.genre),
+            initialValue: bitrate.name ?? '',
+            onSaved: (String? name) => bitrate.name = name,
+            onChanged: (String? name) => bitrate.name = name,
+          ),
+        ),
+        SizedBox(
+          width: _bitrateWidth,
+          child: TextFormField(
+            onFieldSubmitted: (_) => vm.save(),
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            textAlign: TextAlign.right,
+            keyboardType: TextInputType.number,
+            maxLength: 4,
+            decoration: InputDecoration(labelText: locales.compressionRate),
+            initialValue: bitrate.bitrate?.toString() ?? '',
+            onSaved: (String? value) => bitrate.bitrate = parse(value),
+            onChanged: (String? value) => bitrate.bitrate = parse(value),
+          ),
+        ),
+        IconButton(
+          onPressed: () => vm.remove(index),
+          tooltip: locales.remove,
+          icon: const Icon(Symbols.delete),
+        ),
+      ],
+    );
   }
 }
+
+/// Width of the bitrate field (8rem).
+const double _bitrateWidth = WkdSpace.s4 * 8;

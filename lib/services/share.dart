@@ -1,7 +1,6 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:mml_admin/types/storage_key.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/record_folder.dart';
 import 'package:mml_admin/models/share_link.dart';
@@ -11,6 +10,7 @@ import 'package:mml_admin/models/share_rule.dart';
 import 'package:mml_admin/models/share_settings.dart';
 import 'package:mml_admin/services/api.dart';
 import 'package:mml_admin/services/secure_storage.dart';
+import 'package:mml_admin/extensions/dio_exception.dart';
 
 /// Service that creates share links and handles their settings and rules.
 class ShareService {
@@ -44,7 +44,7 @@ class ShareService {
     try {
       await getSettings();
     } on DioException catch (e) {
-      return e.response?.statusCode != HttpStatus.notFound;
+      return !e.isNotFound;
     }
 
     return true;
@@ -53,16 +53,10 @@ class ShareService {
   /// Loads the options used as defaults for new share links. Listening is
   /// allowed by default only if no defaults were saved before.
   Future<ShareOptions> loadDefaults() async {
-    var storedHours = await _storage.get(
-      SecureStorageService.shareValidForHoursStorageKey,
-    );
+    var storedHours = await _storage.get(StorageKey.shareValidForHours);
     var hours = int.tryParse(storedHours ?? '');
-    var singleUse = await _storage.get(
-      SecureStorageService.shareSingleUseStorageKey,
-    );
-    var allowListening = await _storage.get(
-      SecureStorageService.shareAllowListeningStorageKey,
-    );
+    var singleUse = await _storage.get(StorageKey.shareSingleUse);
+    var allowListening = await _storage.get(StorageKey.shareAllowListening);
 
     return ShareOptions(
       validForHours: ShareOptions.validForHoursChoices.contains(hours)
@@ -77,30 +71,21 @@ class ShareService {
 
   /// Whether share links are created with the defaults without asking.
   Future<bool> useDefaults() async {
-    return (await _storage.get(
-          SecureStorageService.shareUseDefaultsStorageKey,
-        ))?.toLowerCase() ==
-        'true';
+    return _storage.getFlag(StorageKey.shareUseDefaults);
   }
 
   /// Saves the [options] as defaults and whether they are used without asking.
   Future<void> saveDefaults(ShareOptions options, bool useDefaults) async {
     await _storage.set(
-      SecureStorageService.shareValidForHoursStorageKey,
+      StorageKey.shareValidForHours,
       options.validForHours.toString(),
     );
-    await _storage.set(
-      SecureStorageService.shareSingleUseStorageKey,
-      options.singleUse.toString(),
+    await _storage.setFlag(StorageKey.shareSingleUse, options.singleUse);
+    await _storage.setFlag(
+      StorageKey.shareAllowListening,
+      options.allowListening,
     );
-    await _storage.set(
-      SecureStorageService.shareAllowListeningStorageKey,
-      options.allowListening.toString(),
-    );
-    await _storage.set(
-      SecureStorageService.shareUseDefaultsStorageKey,
-      useDefaults.toString(),
-    );
+    await _storage.setFlag(StorageKey.shareUseDefaults, useDefaults);
   }
 
   /// Creates a share link for the records with the [recordIds] and within the
@@ -110,7 +95,7 @@ class ShareService {
     required List<RecordFolder> folders,
     required ShareOptions options,
   }) async {
-    var response = await _apiService.request(
+    var response = await _apiService.post(
       '/media/share',
       data: {
         'records': recordIds,
@@ -119,11 +104,9 @@ class ShareService {
         'singleUse': options.singleUse,
         'allowListening': options.allowListening,
       },
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+      options: Options(contentType: Headers.jsonContentType),
     );
-    var serverName = await _storage.get(
-      SecureStorageService.serverNameStorageKey,
-    );
+    var serverName = await _storage.get(StorageKey.serverName);
 
     return ShareResponse(
       url: 'https://$serverName/media/s/download/${response.data['token']}',
@@ -134,10 +117,7 @@ class ShareService {
 
   /// Loads the active share links of the current admin.
   Future<List<ShareLink>> getLinks() async {
-    var response = await _apiService.request(
-      '/media/share/links',
-      options: Options(method: 'GET'),
-    );
+    var response = await _apiService.get('/media/share/links');
 
     return List<ShareLink>.from(
       (response.data as List).map((e) => ShareLink.fromJson(e)),
@@ -146,77 +126,65 @@ class ShareService {
 
   /// Deletes the share link with the [id], so it can not be used anymore.
   Future<void> deleteLink(String id) async {
-    await _apiService.request(
-      '/media/share/$id',
-      options: Options(method: 'DELETE'),
-    );
+    await _apiService.delete('/media/share/$id');
   }
 
   /// Loads the server settings that control the share links of clients.
   Future<ShareSettings> getSettings() async {
-    var response = await _apiService.request(
-      '/media/share/settings',
-      options: Options(method: 'GET'),
-    );
+    var response = await _apiService.get('/media/share/settings');
 
     return ShareSettings.fromJson(response.data);
   }
 
   /// Saves the server settings that control the share links of clients.
   Future<void> saveSettings(ShareSettings settings) async {
-    await _apiService.request(
+    await _apiService.post(
       '/media/share/settings',
       data: settings.toJson(),
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+      options: Options(contentType: Headers.jsonContentType),
     );
   }
 
   /// Loads a list of share rules filtered by [filter] with given [offset].
   Future<ModelList> getRules(String? filter, int? offset, int? take) async {
-    var response = await _apiService.request(
+    var response = await _apiService.get(
       '/media/shareRule',
       queryParameters: {
         'filter': ?filter,
         'skip': ?offset?.toString(),
         'take': ?take?.toString(),
       },
-      options: Options(method: 'GET'),
     );
 
-    return ModelList(
-      List<ShareRule>.from(
-        response.data['items'].map((item) => ShareRule.fromJson(item)),
-      ),
-      offset ?? 0,
-      response.data['totalCount'],
+    return ApiService.toModelList(
+      response.data,
+      ShareRule.fromJson,
+      offset: offset,
     );
   }
 
   /// Loads the share rule with the given [id].
   Future<ShareRule> getRule(String id) async {
-    var response = await _apiService.request(
-      '/media/shareRule/$id',
-      options: Options(method: 'GET'),
-    );
+    var response = await _apiService.get('/media/shareRule/$id');
 
     return ShareRule.fromJson(response.data);
   }
 
   /// Creates or updates the [rule].
   Future<void> saveRule(ShareRule rule) async {
-    await _apiService.request(
+    await _apiService.post(
       '/media/shareRule',
       data: rule.toRequest(),
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+      options: Options(contentType: Headers.jsonContentType),
     );
   }
 
   /// Removes the share rules with the given [ids].
   Future<void> deleteRules(List<String> ids) async {
-    await _apiService.request(
+    await _apiService.post(
       '/media/shareRule/deleteList',
       data: ids,
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+      options: Options(contentType: Headers.jsonContentType),
     );
   }
 }

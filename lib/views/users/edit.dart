@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/chip_choices.dart';
-import 'package:mml_admin/components/vertical_spacer.dart';
+import 'package:mml_admin/components/lists/async_content.dart';
+import 'package:mml_admin/extensions/required_label.dart';
+import 'package:mml_admin/components/forms/form_pane.dart';
+import 'package:mml_admin/components/forms/wkd_password_field.dart';
+import 'package:mml_admin/components/lists/selection_checklist.dart';
+import 'package:mml_admin/components/common/vertical_spacer.dart';
 import 'package:mml_admin/models/role.dart';
 import 'package:mml_admin/view_models/users/edit.dart';
 import 'package:provider/provider.dart';
@@ -23,129 +27,77 @@ class UsersEditDialog extends StatelessWidget {
         var vm = Provider.of<UsersEditDialogViewModel>(context, listen: false);
         var locales = AppLocalizations.of(context)!;
 
-        return AlertDialog(
-          title: Text(userId != null ? locales.editUser : locales.createUser),
-          content: FutureBuilder(
-            future: vm.init(context, userId),
-            builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
-              if (!snapshot.hasData) {
-                return const Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [CircularProgressIndicator()],
-                );
-              }
+        var title = userId != null ? locales.editUser : locales.createUser;
+        return AsyncContent<bool>(
+          load: () => vm.init(context, userId),
+          frame: (context, state) => FormPane(title: title, child: state),
+          builder: (context, loaded) {
+            if (!loaded) {
+              return FormPane(title: title, child: const SizedBox.shrink());
+            }
 
-              return snapshot.data!
-                  ? _createEditForm(context, vm)
-                  : Container();
-            },
-          ),
-          actions: _createActions(context, vm),
+            return Form(
+              key: vm.formKey,
+              child: FormPane(
+                title: title,
+                onClose: () => Navigator.pop(context, false),
+                onSave: vm.canSave ? vm.saveUser : null,
+                tabs: [
+                  (Tab(text: locales.general), _createEditForm(vm)),
+                  if (vm.rolesSupported)
+                    (
+                      Tab(text: locales.roles),
+                      SelectionChecklist(
+                        load: vm.getRoles,
+                        selected: vm.user.roles ?? [],
+                        editable: vm.canAssignRoles,
+                        onChanged: (items) => vm.setRoles(items.cast<Role>()),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
         );
       },
     );
   }
 
-  /// Creates the edit form that should be shown in the dialog.
-  Widget _createEditForm(BuildContext context, UsersEditDialogViewModel vm) {
-    return Form(
-      key: vm.formKey,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextFormField(
-            onFieldSubmitted: (_) => vm.saveUser(),
-            initialValue: vm.user.name,
-            enabled: vm.canEditUser,
-            decoration: InputDecoration(
-              labelText: vm.locales.username,
-              errorMaxLines: 5,
-            ),
-            onSaved: (String? name) {
-              vm.clearBackendErrors(vm.nameField);
-              vm.user.name = name;
-            },
-            onChanged: (String? name) {
-              vm.clearBackendErrors(vm.nameField);
-              vm.user.name = name;
-            },
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            validator: vm.validateUsername,
-          ),
-          verticalSpacer,
-          Consumer<UsersEditDialogViewModel>(
-            builder: (context, value, child) {
-              return TextFormField(
-                onFieldSubmitted: (_) => vm.saveUser(),
-                enabled: vm.canEditUser,
-                obscureText: true,
-                decoration: InputDecoration(
-                  labelText: vm.passwordLabel,
-                  errorMaxLines: 5,
-                ),
-                onSaved: (String? password) {
-                  vm.clearBackendErrors(vm.passwordField);
-                  vm.password = password;
-                },
-                onChanged: (String? password) {
-                  vm.clearBackendErrors(vm.passwordField);
-                  vm.password = password;
-                },
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                validator: vm.validatePassword,
-              );
-            },
-          ),
-          if (vm.rolesSupported) ...[
-            verticalSpacer,
-            Text(
-              vm.locales.roles,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            verticalSpacer,
-            ChipChoices(
-              loadData: vm.getRoles,
-              initialSelectedItems: vm.user.roles ?? [],
-              isEditable: vm.canAssignRoles,
-              onSelectionChanged: (selectedItems) =>
-                  vm.setRoles(selectedItems.map((e) => e as Role).toList()),
-            ),
-          ],
-        ],
-      ),
+  /// Creates the name and password of the admin.
+  Widget _createEditForm(UsersEditDialogViewModel vm) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextFormField(
+          onFieldSubmitted: (_) => vm.saveUser(),
+          initialValue: vm.user.name,
+          enabled: vm.canEditUser,
+          decoration: InputDecoration(labelText: vm.locales.username.required),
+          onChanged: (String? name) {
+            vm.clearBackendErrors(vm.nameField);
+            vm.user.name = name;
+          },
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: vm.validateUsername,
+        ),
+        verticalSpacer,
+        Consumer<UsersEditDialogViewModel>(
+          builder: (context, value, child) {
+            return WkdPasswordField(
+              onFieldSubmitted: (_) => vm.saveUser(),
+              enabled: vm.canEditUser,
+              decoration: InputDecoration(labelText: vm.passwordLabel),
+              onChanged: (String? password) {
+                vm.clearBackendErrors(vm.passwordField);
+                vm.password = password;
+              },
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              validator: vm.validatePassword,
+            );
+          },
+        ),
+      ],
     );
-  }
-
-  /// Creates a list of action widgets that should be shown at the bottom of the
-  /// edit dialog.
-  List<Widget> _createActions(
-    BuildContext context,
-    UsersEditDialogViewModel vm,
-  ) {
-    var locales = AppLocalizations.of(context)!;
-
-    return [
-      Consumer<UsersEditDialogViewModel>(
-        builder: (context, value, child) {
-          return TextButton(
-            onPressed: value.userLoadedSuccessfully
-                ? () => Navigator.pop(context, false)
-                : null,
-            child: Text(locales.cancel),
-          );
-        },
-      ),
-      Consumer<UsersEditDialogViewModel>(
-        builder: (context, value, child) {
-          return TextButton(
-            onPressed: value.userLoadedSuccessfully && value.canSave
-                ? vm.saveUser
-                : null,
-            child: Text(locales.save),
-          );
-        },
-      ),
-    ];
   }
 }

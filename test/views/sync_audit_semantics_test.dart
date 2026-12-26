@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/view_models/sync/audit.dart';
-import 'package:mml_admin/views/sync/audit.dart';
+import 'package:mml_admin/views/sync/audit_table.dart';
 
 import '../util/semantics_recorder.dart';
 

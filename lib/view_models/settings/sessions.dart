@@ -1,20 +1,20 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/delete_dialog.dart';
+import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/session.dart';
-import 'package:mml_admin/services/user.dart';
+import 'package:mml_admin/services/auth.dart';
 
 /// View model for the dialog, that manages the login sessions of the admin.
 class SessionsViewModel extends ChangeNotifier {
-  /// [UserService] used to load and end the sessions.
-  final UserService _service;
+  /// [AuthService] used to load and end the sessions.
+  final AuthService _service;
 
   /// Active sessions of the admin.
   List<Session> sessions = [];
 
   /// Initializes the view model with the [service] or the default one.
-  SessionsViewModel({UserService? service})
-    : _service = service ?? UserService.getInstance();
+  SessionsViewModel({AuthService? service})
+    : _service = service ?? AuthService.getInstance();
 
   /// Loads the active sessions.
   Future<bool> init() async {

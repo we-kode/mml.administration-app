@@ -1,4 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/models/admin_permissions.dart';
+import 'package:mml_admin/services/permission.dart';
+import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/models/livestreams/livestream.dart';
 import 'package:mml_admin/models/livestreams/livestream_capabilities.dart';
 import 'package:mml_admin/types/livestream_source_type.dart';
@@ -78,5 +83,41 @@ void main() {
       LivestreamCapabilities.address('mml.example', admin.whep, 'a').toString(),
       'https://mml.example/w/a/whep',
     );
+  });
+  testWidgets('the context menu starts a stopped and stops a started '
+      'livestream for admins, who control livestreams', (tester) async {
+    final locales = lookupAppLocalizations(const Locale('en'));
+    final permissions = PermissionService.getInstance();
+    addTearDown(permissions.clear);
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    List<String> labels(LivestreamState state) => [
+      for (var (_, label, _) in Livestream(
+        recordId: 'id1',
+        state: state,
+      ).getItemActions(context))
+        label,
+    ];
+
+    expect(labels(LivestreamState.stopped), isEmpty);
+
+    permissions.permissions.value = const AdminPermissions(
+      permissions: [Permissions.livestreamsControl],
+    );
+    expect(labels(LivestreamState.stopped), [locales.livestreamStart]);
+    expect(labels(LivestreamState.online), [locales.livestreamStop]);
   });
 }

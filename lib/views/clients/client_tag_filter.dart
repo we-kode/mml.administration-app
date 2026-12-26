@@ -1,8 +1,9 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/async_select_list_dialog.dart';
-import 'package:mml_admin/components/horizontal_spacer.dart';
-import 'package:mml_admin/components/list_subfilter_view.dart';
+import 'package:mml_admin/components/dialogs/async_select_list_dialog.dart';
+import 'package:mml_admin/components/filter/filter_tag_bar.dart';
+import 'package:mml_admin/components/filter/filter_tag_chip.dart';
+import 'package:mml_admin/components/lists/list_subfilter_view.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/client_tag_filter.dart';
 import 'package:mml_admin/view_models/clients/client_tag_filter.dart';
@@ -10,17 +11,20 @@ import 'package:provider/provider.dart';
 
 /// Tag filters for the clients view.
 class ClientTagFilterView extends ListSubfilterView {
-  final int clients;
+  /// The filter, which the chips change.
   final ClientTagFilter tagFilter;
 
   /// Whether the server knows the online status of the clients.
   final bool onlineSupported;
 
+  /// Number of the clients, which match the filters.
+  final int clients;
+
   /// Initializes the [ClientTagFilterView].
   const ClientTagFilterView({
     super.key,
-    required this.clients,
     required this.tagFilter,
+    required this.clients,
     this.onlineSupported = false,
   }) : super(filter: tagFilter);
 
@@ -31,102 +35,77 @@ class ClientTagFilterView extends ListSubfilterView {
       builder: (context, _) {
         var locales = AppLocalizations.of(context)!;
 
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: MediaQuery.of(context).size.width,
-            ),
-            child: Row(
-              children: [
-                _createTagFilter(
-                  '$clients',
+        final colors = Theme.of(context).colorScheme;
+        return Consumer<ClientTagFilterViewModel>(
+          builder: (context, vm, _) => FilterTagBar(
+            leading: [
+              Chip(
+                side: BorderSide.none,
+                backgroundColor: colors.surfaceContainerHighest,
+                avatar: Icon(
                   Symbols.phone_android_rounded,
+                  color: colors.onSurfaceVariant,
+                ),
+                label: Text(
+                  MaterialLocalizations.of(context).formatDecimal(clients),
+                ),
+              ),
+            ],
+            onClear: vm.tagFilter.hasFilters ? vm.clearFilters : null,
+            tags: [
+              _tag(
+                context,
+                vm,
+                ClientTagFilters.groups,
+                locales.groups,
+                Symbols.vibration,
+              ),
+              _tag(
+                context,
+                vm,
+                ClientTagFilters.onlyNew,
+                locales.onlyNew,
+                Symbols.qr_code_2,
+              ),
+              _tag(
+                context,
+                vm,
+                ClientTagFilters.inactive,
+                locales.inactive,
+                Symbols.mobile_off,
+              ),
+              if (onlineSupported)
+                _tag(
                   context,
+                  vm,
+                  ClientTagFilters.online,
+                  locales.clientOnline,
+                  Symbols.wifi_tethering,
                 ),
-                horizontalSpacer,
-                _createActiveTagFilter(
-                  ClientTagFilters.groups,
-                  locales.groups,
-                  Symbols.vibration,
-                ),
-                horizontalSpacer,
-                _createActiveTagFilter(
-                  ClientTagFilters.onlyNew,
-                  locales.onlyNew,
-                  Symbols.qr_code_2,
-                ),
-                horizontalSpacer,
-                _createActiveTagFilter(
-                  ClientTagFilters.inactive,
-                  locales.inactive,
-                  Symbols.mobile_off,
-                ),
-                horizontalSpacer,
-                if (onlineSupported) ...[
-                  _createActiveTagFilter(
-                    ClientTagFilters.online,
-                    locales.clientOnline,
-                    Symbols.wifi_tethering,
-                  ),
-                  horizontalSpacer,
-                ],
-              ],
-            ),
+            ],
           ),
         );
       },
     );
   }
 
-  /// Creates a single tag filter for given [identifier].
-  ///
-  /// [icon] can be set.
-  Widget _createTagFilter(String label, IconData icon, BuildContext context) {
-    return Chip(
-      side: BorderSide.none,
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-      label: Text(label),
-      avatar: Icon(icon, color: Theme.of(context).colorScheme.onSurfaceVariant),
-    );
-  }
-
-  // Creates a single tag filter for given [identifier], which can be activated and deactivated.
-  //
-  // [icon] can be set.
-  Widget _createActiveTagFilter(
+  /// Creates the filter tag of the given [identifier].
+  Widget _tag(
+    BuildContext context,
+    ClientTagFilterViewModel vm,
     String identifier,
     String label,
     IconData icon,
   ) {
-    return Consumer<ClientTagFilterViewModel>(
-      builder: (context, vm, child) {
-        final isActive = vm.tagFilter.isNotEmpty(identifier);
-        final activeColor = Theme.of(context).colorScheme.onPrimaryContainer;
-        return InputChip(
-          label: Text(
-            isActive && vm.tagFilter.isInverted(identifier)
-                ? AppLocalizations.of(context)!.excludedTag(label)
-                : label,
-          ),
-          labelStyle: isActive ? TextStyle(color: activeColor) : null,
-          side: BorderSide.none,
-          backgroundColor: isActive
-              ? Theme.of(context).colorScheme.primaryContainer
-              : Theme.of(context).colorScheme.surfaceContainerHighest,
-          avatar: Icon(
-            icon,
-            color: isActive
-                ? activeColor
-                : Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          deleteIconColor: isActive ? activeColor : null,
-          onPressed: () => _handleFilter(identifier, context, vm),
-          onDeleted: vm.tagFilter.isNotEmpty(identifier)
-              ? () => {vm.clear(identifier)}
-              : null,
-        );
-      },
+    final values = vm.tagFilter[identifier];
+    return FilterTagChip(
+      label: label,
+      icon: icon,
+      active: vm.tagFilter.isNotEmpty(identifier),
+      excluded: vm.tagFilter.isInverted(identifier),
+      value: values is List && values.isNotEmpty ? '${values.length}' : null,
+      onPressed: () => _handleFilter(identifier, context, vm),
+      onCleared: () => vm.clear(identifier),
     );
   }
 

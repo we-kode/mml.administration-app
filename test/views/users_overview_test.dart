@@ -2,7 +2,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:mml_admin/components/async_list_view.dart';
+import 'package:mml_admin/components/lists/async_list_view.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/admin_permissions.dart';
 import 'package:mml_admin/models/model_base.dart';
@@ -88,7 +88,7 @@ void main() {
           editItem: null,
           availableTags: vm.roles,
           canEditTags: (item) => (item as User).id != 1,
-          onChangedAvailableTags: (item, tags) => changes.add((
+          onChangedAvailableTags: (item, tags) async => changes.add((
             item,
             [for (var tag in tags) tag.getDisplayDescription()],
           )),
@@ -106,16 +106,24 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    List<ChoiceChip> chips() => tester
-        .widgetList<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Editor'))
-        .toList();
-    expect(chips().map((chip) => chip.onSelected), [isNull, isNull]);
+    // Every row shows all roles, the assigned ones marked.
+    expect(find.text('Superadmin'), findsNWidgets(2));
+    expect(find.text('Editor'), findsNWidgets(2));
+    // Roles, which are not assigned, show their own icon.
+    expect(find.byIcon(Symbols.admin_panel_settings), findsOneWidget);
+    expect(find.byIcon(Symbols.shield_person), findsNWidgets(2));
+
+    await tester.tap(find.text('Editor').last);
+    await tester.pumpAndSettle();
+    expect(changes, isEmpty);
 
     await tester.tap(find.byIcon(Symbols.edit));
     await tester.pumpAndSettle();
-    expect(chips().map((chip) => chip.onSelected), [isNull, isNotNull]);
+    await tester.tap(find.text('Editor').first);
+    await tester.pumpAndSettle();
+    expect(changes, isEmpty);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Editor').last);
+    await tester.tap(find.text('Editor').last);
     await tester.pumpAndSettle();
     expect(changes.single.$1.getIdentifier(), 2);
     expect(changes.single.$2, ['Editor']);

@@ -1,21 +1,33 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/extensions/required_label.dart';
+import 'package:mml_admin/components/common/wkd_switch_tile.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
-import 'package:mml_admin/components/chip_choices.dart';
-import 'package:mml_admin/components/progress_ring.dart';
-import 'package:mml_admin/components/vertical_spacer.dart';
+import 'package:mml_admin/components/lists/selection_checklist.dart';
+import 'package:mml_admin/components/forms/form_pane.dart';
+import 'package:mml_admin/components/forms/language_field.dart';
+import 'package:mml_admin/components/common/progress_ring.dart';
+import 'package:mml_admin/components/player/record_play_button.dart';
+import 'package:mml_admin/components/player/record_player_bar.dart';
+import 'package:mml_admin/components/forms/side_sheet.dart';
+import 'package:mml_admin/components/common/vertical_spacer.dart';
+import 'package:mml_admin/components/common/zoomable_image.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/federation/sync_direction.dart';
 import 'package:mml_admin/models/federation/transfer_progress.dart';
 import 'package:mml_admin/models/ai/ai_status.dart';
 import 'package:mml_admin/models/group.dart';
+import 'package:mml_admin/theme/wkd_shape.dart';
+import 'package:mml_admin/theme/wkd_space.dart';
+import 'package:mml_admin/theme/wkd_status_colors.dart';
 import 'package:mml_admin/services/ai.dart';
 import 'package:mml_admin/view_models/records/edit.dart';
-import 'package:mml_admin/views/records/similar_records_dialog.dart';
-import 'package:mml_admin/views/records/transcript_dialog.dart';
+import 'package:mml_admin/views/records/similar_records_view.dart';
+import 'package:mml_admin/views/records/transcript_view.dart';
 import 'package:provider/provider.dart';
 
-/// Edit screen of the record of the music lib.
+/// Form of a record of the music lib with its transcript, similar records and
+/// synchronization as tabs, shown in a side sheet.
 class RecordEditDialog extends StatelessWidget {
   /// Id of the record to be edited.
   final String? recordId;
@@ -33,199 +45,248 @@ class RecordEditDialog extends StatelessWidget {
         var vm = Provider.of<RecordEditViewModel>(context, listen: false);
         var locales = AppLocalizations.of(context)!;
 
-        return AlertDialog(
-          title: Text(locales.editRecord),
-          content: FutureBuilder(
-            future: vm.init(context, recordId),
-            builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
-              if (!snapshot.hasData) {
-                return const Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [CircularProgressIndicator()],
-                );
-              }
-
-              return snapshot.data!
-                  ? _createEditForm(context, vm)
-                  : Container();
-            },
-          ),
-          actions: _createActions(context, vm),
+        return FutureBuilder(
+          future: vm.init(context, recordId),
+          builder: (BuildContext context, AsyncSnapshot<bool> snapshot) =>
+              ValueListenableBuilder<AiStatus?>(
+                valueListenable: _aiService.status,
+                builder: (context, status, _) => Consumer<RecordEditViewModel>(
+                  builder: (context, vm, _) {
+                    var loaded = snapshot.data ?? false;
+                    return Form(
+                      key: vm.formKey,
+                      child: FormPane(
+                        title: locales.editRecord,
+                        onClose: vm.loadedSuccessfully
+                            ? () => Navigator.pop(context, false)
+                            : null,
+                        onSave: vm.loadedSuccessfully && vm.canSave
+                            ? vm.saveRecord
+                            : null,
+                        actions: [
+                          if (loaded) RecordPlayButton(recordId: recordId!),
+                        ],
+                        headerBottom: loaded
+                            ? RecordPlayerBar(recordId: recordId!)
+                            : null,
+                        tabs: loaded ? _createTabs(context, vm, status) : [],
+                        child: snapshot.hasData
+                            ? null
+                            : const Center(child: CircularProgressIndicator()),
+                      ),
+                    );
+                  },
+                ),
+              ),
         );
       },
     );
   }
 
-  /// Creates the edit form that should be shown in the dialog.
+  /// Creates the tabs of the loaded record.
+  List<(Tab, Widget)> _createTabs(
+    BuildContext context,
+    RecordEditViewModel vm,
+    AiStatus? status,
+  ) {
+    var locales = vm.locales;
+    return [
+      (Tab(text: locales.general), _createEditForm(context, vm)),
+      (
+        Tab(text: locales.groups),
+        SelectionChecklist(
+          load: vm.getGroups,
+          selected: vm.record.groups,
+          editable: vm.canAssignGroups,
+          onChanged: (groups) =>
+              vm.record.groups = groups.map((e) => e as Group).toList(),
+        ),
+      ),
+      if (status != null && vm.canViewTranscript)
+        (
+          Tab(text: locales.transcript),
+          TranscriptView(
+            recordId: recordId!,
+            title: vm.record.title ?? '',
+            viewModel: vm.transcript,
+          ),
+        ),
+      if (status != null)
+        (
+          Tab(text: locales.similarRecords),
+          SimilarRecordsView(
+            recordId: recordId!,
+            onOpen: (record) => showSideSheet(
+              context: context,
+              builder: (context) =>
+                  RecordEditDialog(recordId: record.recordId!),
+            ),
+          ),
+        ),
+      if (vm.isSyncSupported)
+        (Tab(text: locales.syncState), _createSyncSection(context, vm)),
+    ];
+  }
+
+  /// Creates the form with the metadata and the cover.
   Widget _createEditForm(BuildContext context, RecordEditViewModel vm) {
-    return Form(
-      key: vm.formKey,
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    Widget pair(Widget first, Widget second) => Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: WkdSpace.s3,
+      children: [
+        Expanded(child: first),
+        Expanded(child: second),
+      ],
+    );
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!vm.isEditable) ...[
+          _notOwnedBanner(context, vm),
+          const SizedBox(height: WkdSpace.s4),
+        ],
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Consumer<RecordEditViewModel>(
-              builder: (context, vm, _) => Align(
-                alignment: Alignment.center,
-                child: ClipRRect(
-                  borderRadius: const BorderRadius.all(Radius.circular(10.0)),
-                  child: Container(
-                    height: 200,
-                    width: 200,
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.surfaceContainerHighest,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        vm.newCover != null
-                            ? Image.memory(vm.newCover!)
-                            : vm.coverRemoved
-                            ? const Icon(Symbols.music_note)
-                            : vm.record.getAvatar(context) ??
-                                  const Icon(Symbols.music_note),
-                        if (vm.canChangeCover)
-                          Positioned(
-                            right: 4,
-                            bottom: 4,
-                            child: Row(
-                              children: [
-                                IconButton.filledTonal(
-                                  onPressed: vm.pickCover,
-                                  icon: const Icon(Symbols.image),
-                                  tooltip: vm.locales.changeCover,
-                                ),
-                                if (vm.hasCover)
-                                  IconButton.filledTonal(
-                                    onPressed: vm.removeCover,
-                                    icon: const Icon(Symbols.hide_image),
-                                    tooltip: vm.locales.removeCover,
-                                  ),
-                              ],
-                            ),
-                          ),
-                      ],
+            _cover(context, vm),
+            const SizedBox(width: WkdSpace.s4),
+            Expanded(
+              child: _column([
+                _textField(vm, vm.locales.title.required, vm.record.title, (
+                  value,
+                ) {
+                  vm.record.title = value;
+                }, validator: vm.validateTitle),
+                _textField(vm, vm.locales.artist, vm.record.artist, (value) {
+                  vm.record.artist = value;
+                }),
+              ]),
+            ),
+          ],
+        ),
+        verticalSpacer,
+        _textField(vm, vm.locales.album, vm.record.album, (value) {
+          vm.record.album = value;
+        }),
+        verticalSpacer,
+        pair(
+          _textField(vm, vm.locales.genre, vm.record.genre, (value) {
+            vm.record.genre = value;
+          }),
+          LanguageField(
+            label: vm.locales.language,
+            value: vm.record.language,
+            load: vm.getLanguages,
+            enabled: vm.canEditMetadata,
+            onChanged: (value) => vm.record.language = value,
+          ),
+        ),
+        WkdSwitchTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(vm.locales.makeUndeletable),
+          value: vm.record.locked ?? false,
+          onChanged: vm.canLock ? (value) => vm.lock() : null,
+        ),
+      ],
+    );
+  }
+
+  /// Size of the cover (7rem).
+  static const double _coverSize = WkdSpace.s4 * 7;
+
+  Widget _column(List<Widget> children) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (var i = 0; i < children.length; i++) ...[
+        if (i > 0) verticalSpacer,
+        children[i],
+      ],
+    ],
+  );
+
+  Widget _textField(
+    RecordEditViewModel vm,
+    String label,
+    String? value,
+    void Function(String? value) onChanged, {
+    String? Function(String?)? validator,
+  }) => TextFormField(
+    onFieldSubmitted: (_) => vm.saveRecord(),
+    enabled: vm.canEditMetadata,
+    initialValue: value,
+    decoration: InputDecoration(labelText: label),
+    onSaved: onChanged,
+    onChanged: onChanged,
+    autovalidateMode: validator == null
+        ? null
+        : AutovalidateMode.onUserInteraction,
+    validator: validator,
+  );
+
+  /// Runs the [change] of the cover and marks the form as changed.
+  Future<void> _changeCover(
+    BuildContext context,
+    Future<void> Function() change,
+  ) async {
+    await change();
+    if (context.mounted) {
+      FormPane.markChanged(context);
+    }
+  }
+
+  Widget _coverImage(BuildContext context, RecordEditViewModel vm) =>
+      vm.newCover != null
+      ? Image.memory(vm.newCover!, fit: BoxFit.cover)
+      : vm.record.getAvatar(context)!;
+
+  /// Creates the cover with the menu to change or remove it.
+  Widget _cover(BuildContext context, RecordEditViewModel vm) {
+    var colors = Theme.of(context).colorScheme;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(WkdShape.medium),
+      child: Container(
+        height: _coverSize,
+        width: _coverSize,
+        color: colors.surfaceContainerHighest,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            vm.hasCover
+                ? ZoomableImage(image: _coverImage(context, vm))
+                : const Icon(Symbols.music_note),
+            if (vm.canChangeCover)
+              Positioned(
+                right: WkdSpace.s1,
+                bottom: WkdSpace.s1,
+                child: MenuAnchor(
+                  menuChildren: [
+                    MenuItemButton(
+                      leadingIcon: const Icon(Symbols.image),
+                      onPressed: () => _changeCover(context, vm.pickCover),
+                      child: Text(vm.locales.changeCover),
                     ),
+                    if (vm.hasCover)
+                      MenuItemButton(
+                        leadingIcon: const Icon(Symbols.hide_image),
+                        onPressed: () => _changeCover(context, vm.removeCover),
+                        child: Text(vm.locales.removeCover),
+                      ),
+                  ],
+                  builder: (context, controller, _) => ActionChip(
+                    backgroundColor: colors.secondaryContainer,
+                    side: BorderSide.none,
+                    visualDensity: VisualDensity.compact,
+                    label: Text(
+                      '${vm.locales.cover} ▾',
+                      style: TextStyle(color: colors.onSecondaryContainer),
+                    ),
+                    onPressed: () => controller.isOpen
+                        ? controller.close()
+                        : controller.open(),
                   ),
                 ),
-              ),
-            ),
-            if (!vm.isEditable)
-              ListTile(
-                leading: const Icon(Symbols.warning),
-                title: Text(vm.locales.notOwned(vm.record.ownerInstance ?? '')),
-              ),
-            TextFormField(
-              onFieldSubmitted: (_) => vm.saveRecord(),
-              enabled: vm.canEditMetadata,
-              initialValue: vm.record.title,
-              decoration: InputDecoration(
-                labelText: vm.locales.title,
-                errorMaxLines: 5,
-              ),
-              onSaved: (String? title) {
-                vm.record.title = title!;
-              },
-              onChanged: (String? title) {
-                vm.record.title = title;
-              },
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-              validator: vm.validateTitle,
-            ),
-            verticalSpacer,
-            TextFormField(
-              onFieldSubmitted: (_) => vm.saveRecord(),
-              enabled: vm.canEditMetadata,
-              initialValue: vm.record.artist,
-              decoration: InputDecoration(
-                labelText: vm.locales.artist,
-                errorMaxLines: 5,
-              ),
-              onSaved: (String? artist) {
-                vm.record.artist = artist;
-              },
-              onChanged: (String? artist) {
-                vm.record.artist = artist;
-              },
-            ),
-            verticalSpacer,
-            TextFormField(
-              onFieldSubmitted: (_) => vm.saveRecord(),
-              enabled: vm.canEditMetadata,
-              initialValue: vm.record.album,
-              decoration: InputDecoration(
-                labelText: vm.locales.album,
-                errorMaxLines: 5,
-              ),
-              onSaved: (String? album) {
-                vm.record.album = album;
-              },
-              onChanged: (String? album) {
-                vm.record.album = album;
-              },
-            ),
-            verticalSpacer,
-            TextFormField(
-              onFieldSubmitted: (_) => vm.saveRecord(),
-              enabled: vm.canEditMetadata,
-              initialValue: vm.record.genre,
-              decoration: InputDecoration(
-                labelText: vm.locales.genre,
-                errorMaxLines: 5,
-              ),
-              onSaved: (String? genre) {
-                vm.record.genre = genre;
-              },
-              onChanged: (String? genre) {
-                vm.record.genre = genre;
-              },
-            ),
-            verticalSpacer,
-            TextFormField(
-              onFieldSubmitted: (_) => vm.saveRecord(),
-              enabled: vm.canEditMetadata,
-              initialValue: vm.record.language,
-              decoration: InputDecoration(
-                labelText: vm.locales.language,
-                errorMaxLines: 5,
-              ),
-              onSaved: (String? language) {
-                vm.record.language = language;
-              },
-              onChanged: (String? language) {
-                vm.record.language = language;
-              },
-            ),
-            verticalSpacer,
-            ListTile(
-              title: Text(vm.locales.makeUndeletable),
-              trailing: Consumer<RecordEditViewModel>(
-                builder: (context, vm, _) {
-                  return Switch(
-                    value: vm.record.locked ?? false,
-                    onChanged: vm.canLock ? (value) => vm.lock() : null,
-                  );
-                },
-              ),
-            ),
-            verticalSpacer,
-            Text(
-              vm.locales.groups,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            verticalSpacer,
-            ChipChoices(
-              loadData: vm.getGroups,
-              initialSelectedItems: vm.record.groups,
-              isEditable: vm.canAssignGroups,
-              onSelectionChanged: (selectableItems) => vm.record.groups =
-                  selectableItems.map((e) => e as Group).toList(),
-            ),
-            verticalSpacer,
-            if (vm.isSyncSupported)
-              Consumer<RecordEditViewModel>(
-                builder: (context, vm, _) => _createSyncSection(context, vm),
               ),
           ],
         ),
@@ -233,9 +294,31 @@ class RecordEditDialog extends StatelessWidget {
     );
   }
 
+  Widget _notOwnedBanner(BuildContext context, RecordEditViewModel vm) {
+    var status = Theme.of(context).extension<WkdStatusColors>()!;
+    return Container(
+      padding: const EdgeInsets.all(WkdSpace.s3),
+      decoration: BoxDecoration(
+        color: status.warningContainer,
+        borderRadius: BorderRadius.circular(WkdShape.medium),
+      ),
+      child: Row(
+        children: [
+          Icon(Symbols.warning, color: status.onWarningContainer),
+          const SizedBox(width: WkdSpace.s3),
+          Expanded(
+            child: Text(
+              vm.locales.notOwned(vm.record.ownerInstance ?? ''),
+              style: TextStyle(color: status.onWarningContainer),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// Creates the synchronization section: the origin of a received record or
-  /// the partners an own record was sent to and the problems. The details are
-  /// collapsed, since the list can be long.
+  /// the partners an own record was sent to and the problems.
   Widget _createSyncSection(BuildContext context, RecordEditViewModel vm) {
     var format = DateFormat.yMd().add_Hm();
     var problems = vm.sync.problems
@@ -335,107 +418,35 @@ class RecordEditDialog extends StatelessWidget {
               ),
             ],
           );
-    var title = Text(vm.locales.syncState);
+    var details = [...problems, ...transfers, ...sent, ...exclusions];
 
-    if (sent.isEmpty &&
-        problems.isEmpty &&
-        transfers.isEmpty &&
-        exclusions.isEmpty) {
-      return ListTile(
-        contentPadding: EdgeInsets.zero,
-        title: title,
-        trailing: button,
-      );
-    }
-
-    return ExpansionTile(
-      tilePadding: EdgeInsets.zero,
-      shape: const Border(),
-      collapsedShape: const Border(),
-      controlAffinity: ListTileControlAffinity.leading,
-      title: title,
-      subtitle: Text(
-        [
-          if (sent.isNotEmpty) vm.locales.syncSentCount(sent.length),
-          if (transfers.isNotEmpty)
-            vm.locales.syncPendingCount(transfers.length),
-          if (problems.isNotEmpty) vm.locales.syncProblemCount(problems.length),
-          if (exclusions.isNotEmpty)
-            vm.locales.syncRevokedCount(exclusions.length),
-        ].join(' · '),
-      ),
-      trailing: button,
-      children: [...problems, ...transfers, ...sent, ...exclusions],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                details.isEmpty
+                    ? vm.locales.syncState
+                    : [
+                        if (sent.isNotEmpty)
+                          vm.locales.syncSentCount(sent.length),
+                        if (transfers.isNotEmpty)
+                          vm.locales.syncPendingCount(transfers.length),
+                        if (problems.isNotEmpty)
+                          vm.locales.syncProblemCount(problems.length),
+                        if (exclusions.isNotEmpty)
+                          vm.locales.syncRevokedCount(exclusions.length),
+                      ].join(' · '),
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+            ),
+            button,
+          ],
+        ),
+        ...details,
+      ],
     );
-  }
-
-  /// Creates a list of action widgets that should be shown at the bottom of the
-  /// edit dialog.
-  List<Widget> _createActions(BuildContext context, RecordEditViewModel vm) {
-    var locales = AppLocalizations.of(context)!;
-
-    return [
-      ValueListenableBuilder<AiStatus?>(
-        valueListenable: _aiService.status,
-        builder: (context, status, _) => status == null
-            ? const SizedBox.shrink()
-            : Consumer<RecordEditViewModel>(
-                builder: (context, value, child) => TextButton.icon(
-                  onPressed: value.loadedSuccessfully && value.canViewTranscript
-                      ? () => showDialog(
-                          context: context,
-                          barrierDismissible: false,
-                          builder: (context) => TranscriptDialog(
-                            recordId: recordId!,
-                            title: value.record.title ?? '',
-                          ),
-                        )
-                      : null,
-                  icon: const Icon(Symbols.subject),
-                  label: Text(locales.transcript),
-                ),
-              ),
-      ),
-      ValueListenableBuilder<AiStatus?>(
-        valueListenable: _aiService.status,
-        builder: (context, status, _) => status == null
-            ? const SizedBox.shrink()
-            : Consumer<RecordEditViewModel>(
-                builder: (context, value, child) => TextButton.icon(
-                  onPressed: value.loadedSuccessfully
-                      ? () => showDialog(
-                          context: context,
-                          builder: (context) => SimilarRecordsDialog(
-                            recordId: recordId!,
-                            title: value.record.title ?? '',
-                          ),
-                        )
-                      : null,
-                  icon: const Icon(Symbols.library_music),
-                  label: Text(locales.similarRecords),
-                ),
-              ),
-      ),
-      Consumer<RecordEditViewModel>(
-        builder: (context, value, child) {
-          return TextButton(
-            onPressed: value.loadedSuccessfully
-                ? () => Navigator.pop(context, false)
-                : null,
-            child: Text(locales.cancel),
-          );
-        },
-      ),
-      Consumer<RecordEditViewModel>(
-        builder: (context, value, child) {
-          return TextButton(
-            onPressed: value.loadedSuccessfully && value.canSave
-                ? vm.saveRecord
-                : null,
-            child: Text(locales.save),
-          );
-        },
-      ),
-    ];
   }
 }

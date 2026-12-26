@@ -115,7 +115,10 @@ class AppUpdateService {
         Int32 Function(Pointer<Uint16>, Uint32),
         int Function(Pointer<Uint16>, int)
       >('RegisterApplicationRestart')(nullptr, restartFlags);
-    } catch (_) {}
+    } catch (_) {
+      // Without the restart registration the update still runs; the admin
+      // starts the app again.
+    }
   }
 
   /// Runs the [executable] with the [arguments] started by [start] and
@@ -198,10 +201,14 @@ class AppUpdateService {
           if (entry is Directory && name.startsWith(_folderPrefix)) {
             try {
               await entry.delete(recursive: true);
-            } catch (_) {}
+            } catch (_) {
+              // A folder in use is deleted after the next start.
+            }
           }
         }
-      } catch (_) {}
+      } catch (_) {
+        // A location, which can not be read, has no update folders.
+      }
     }
   }
 

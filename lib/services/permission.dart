@@ -1,9 +1,9 @@
-import 'dart:io';
 import 'package:dio/dio.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:mml_admin/models/admin_permissions.dart';
 import 'package:mml_admin/services/api.dart';
+import 'package:mml_admin/extensions/dio_exception.dart';
 
 /// Service that provides the permissions of the signed in admin. The server
 /// checks every request; the app only hides what the admin may not use.
@@ -72,7 +72,7 @@ class PermissionService {
       );
       permissions.value = AdminPermissions.fromJson(response.data);
     } on DioException catch (e) {
-      if (e.response?.statusCode == HttpStatus.notFound) {
+      if (e.isNotFound) {
         permissions.value = AdminPermissions.all;
       }
     }

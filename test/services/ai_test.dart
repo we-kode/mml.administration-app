@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mml_admin/types/ai_job_state.dart';
 import 'package:mml_admin/models/ai/ai_genre_setting.dart';
 import 'package:mml_admin/models/ai/ai_settings.dart';
 import 'package:mml_admin/models/ai/transcript.dart';
@@ -124,12 +125,14 @@ void main() {
       ],
     };
 
-    var (jobs, count) = await service.jobs(failedOnly: true);
+    var (jobs, count) = await service.jobs(states: {AiJobState.failed});
 
     expect(count, 3);
     expect(jobs.single.failed, isTrue);
     expect(requests.single.$2, 'POST');
     expect(requests.single.$4['failedOnly'], isTrue);
+    expect(requests.single.$4['states'], [AiJobState.failed]);
+    expect(requests.single.$4.containsKey('steps'), isFalse);
   });
 
   test('reprocesses records', () async {

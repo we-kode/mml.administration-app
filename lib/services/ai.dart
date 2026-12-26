@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/models/ai/ai_genre_setting.dart';
@@ -10,6 +8,8 @@ import 'package:mml_admin/models/ai/ai_status.dart';
 import 'package:mml_admin/models/ai/transcript.dart';
 import 'package:mml_admin/models/record.dart';
 import 'package:mml_admin/services/api.dart';
+import 'package:mml_admin/types/ai_job_state.dart';
+import 'package:mml_admin/extensions/dio_exception.dart';
 
 /// Service that changes the AI processing of the server: settings, prompts,
 /// jobs and transcripts.
@@ -54,7 +54,7 @@ class AiService {
       );
       status.value = AiStatus.fromJson(response.data);
     } on DioException catch (e) {
-      if (e.response?.statusCode == HttpStatus.notFound) {
+      if (e.isNotFound) {
         status.value = null;
       }
     } catch (_) {
@@ -146,11 +146,13 @@ class AiService {
     );
   }
 
-  /// Loads [take] pending or failed jobs, oldest first, starting at [offset]
-  /// and their total count. Only failed jobs are loaded if [failedOnly] is
-  /// set and only jobs of records whose title contains the [filter].
+  /// Loads [take] pending, running or failed jobs, oldest first, starting at
+  /// [offset] and their total count. Only jobs in the [states] and [steps]
+  /// are loaded, if they are not empty, and only jobs of records whose title
+  /// contains the [filter].
   Future<(List<AiJob>, int)> jobs({
-    bool failedOnly = false,
+    Set<int> states = const {},
+    Set<int> steps = const {},
     String? filter,
     int offset = 0,
     int take = jobPageSize,
@@ -158,7 +160,10 @@ class AiService {
     var response = await _request(
       '/media/ai/jobs',
       data: {
-        'failedOnly': failedOnly,
+        // Servers without the states filter only know this flag.
+        'failedOnly': states.length == 1 && states.contains(AiJobState.failed),
+        if (states.isNotEmpty) 'states': states.toList(),
+        if (steps.isNotEmpty) 'steps': steps.toList(),
         if (filter?.trim().isNotEmpty ?? false) 'filter': filter!.trim(),
         'skip': offset,
         'take': take.clamp(1, jobPageSize),
@@ -228,7 +233,7 @@ class AiService {
       );
       return Transcript.fromJson(response.data);
     } on DioException catch (e) {
-      if (e.response?.statusCode == HttpStatus.notFound) {
+      if (e.isNotFound) {
         return null;
       }
       rethrow;

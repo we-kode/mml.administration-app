@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/delete_dialog.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
+import 'package:mml_admin/components/dialogs/delete_dialog.dart';
+import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/models/client.dart';
 import 'package:mml_admin/models/client_tag_filter.dart';
 import 'package:mml_admin/models/group.dart';
@@ -11,7 +11,6 @@ import 'package:mml_admin/services/client_status.dart';
 import 'package:mml_admin/services/clients.dart';
 import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/types/permissions.dart';
 
 /// View model for the app clients overview screen.
@@ -19,7 +18,8 @@ class ClientsViewModel extends ChangeNotifier {
   /// Route for the app clients overview screen.
   static String route = '/clients';
 
-  final RouterService _routerService = RouterService.getInstance();
+  /// Set to open the registration of a device, as soon as the list shows.
+  static final ValueNotifier<bool> registerRequested = ValueNotifier(false);
 
   final PermissionService _permissions = PermissionService.getInstance();
 
@@ -42,11 +42,11 @@ class ClientsViewModel extends ChangeNotifier {
   /// [ClientService] used to load data for the client overview screen.
   final ClientService _service = ClientService.getInstance();
 
-  /// Count of clients matching filters.
-  int clientCount = 0;
-
   /// Whether the server knows the online status of the clients.
   bool onlineSupported = false;
+
+  /// Number of the clients, which match the filters.
+  int clientCount = 0;
 
   /// filters set for clients.
   ClientTagFilter tagFilter = ClientTagFilter();
@@ -80,7 +80,6 @@ class ClientsViewModel extends ChangeNotifier {
       take,
       subfilter as ClientTagFilter?,
     );
-    clientCount = clients.totalCount;
     for (var client in clients.whereType<Client>()) {
       if (client.status case var status?) {
         onlineSupported = true;
@@ -88,6 +87,7 @@ class ClientsViewModel extends ChangeNotifier {
       }
     }
     tagFilter = subfilter!;
+    clientCount = clients.totalCount;
     notifyListeners();
     return clients;
   }
@@ -99,13 +99,14 @@ class ClientsViewModel extends ChangeNotifier {
 
     if (shouldDelete) {
       try {
-        showProgressIndicator();
-        await _service.deleteClients(
-          clients.map<String>((T e) => (e as Client).getIdentifier()).toList(),
+        await withProgress(
+          () => _service.deleteClients(
+            clients
+                .map<String>((T e) => (e as Client).getIdentifier())
+                .toList(),
+          ),
         );
-        _routerService.navigatorKey.currentState!.pop();
       } catch (e) {
-        _routerService.navigatorKey.currentState!.pop();
         // Do not reload list on error!
         return false;
       }
@@ -115,9 +116,12 @@ class ClientsViewModel extends ChangeNotifier {
   }
 
   /// Updates the groups of the [item].
-  void groupsChanged(ModelBase item, List<ModelBase> changedGroups) async {
+  Future<void> groupsChanged(
+    ModelBase item,
+    List<ModelBase> changedGroups,
+  ) async {
     (item as Client).groups = changedGroups.map((e) => e as Group).toList();
-    _service.updateClient(item);
+    await _service.updateClient(item);
   }
 
   /// Assigns groups to clients.

@@ -1,12 +1,13 @@
 import 'dart:convert';
 
+import 'package:mml_admin/components/player/record_play_time.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:mml_admin/components/shimmer_cover.dart';
-import 'package:mml_admin/components/transfer_indicator.dart';
+import 'package:mml_admin/components/lists/shimmer_cover.dart';
+import 'package:mml_admin/components/upload/transfer_indicator.dart';
 import 'package:mml_admin/extensions/datetime.dart';
 import 'package:mml_admin/extensions/flag.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
@@ -17,6 +18,7 @@ import 'package:mml_admin/models/group.dart';
 import 'package:mml_admin/models/id3_tag_filter.dart';
 import 'package:mml_admin/models/model_base.dart';
 import 'package:mml_admin/models/subfilter.dart';
+import 'package:mml_admin/types/record_grouping.dart';
 
 part 'record.g.dart';
 
@@ -50,6 +52,21 @@ class Record extends ModelBase {
   /// Id of the album or null if no one provided or the server does not send it.
   @JsonKey(includeToJson: false)
   String? albumId;
+
+  /// Id of the artist or null if no one provided or the server does not send
+  /// it.
+  @JsonKey(includeToJson: false)
+  String? artistId;
+
+  /// Id of the genre or null if no one provided or the server does not send
+  /// it.
+  @JsonKey(includeToJson: false)
+  String? genreId;
+
+  /// Id of the language or null if no one provided or the server does not
+  /// send it.
+  @JsonKey(includeToJson: false)
+  String? languageId;
 
   /// Language of the record or null if no one provided.
   String? language;
@@ -93,6 +110,9 @@ class Record extends ModelBase {
     this.duration = 0,
     this.album,
     this.albumId,
+    this.artistId,
+    this.genreId,
+    this.languageId,
     this.artist,
     this.genre,
     this.language,
@@ -152,15 +172,17 @@ class Record extends ModelBase {
   }
 
   @override
+  Widget? getMetadataWidget(BuildContext context) => recordId == null
+      ? null
+      : RecordPlayTime(recordId: recordId!, duration: getMetadata(context)!);
+
+  @override
   String? getSubMetadata(BuildContext context) {
-    var g = genre ?? '';
-
-    var lang = '';
-    if (language != null) {
-      lang = "${language?.asFlag().join(' ')}";
-    }
-
-    return "$g${lang.isEmpty ? '' : ' '}$lang";
+    var values = [
+      if (genre?.isNotEmpty ?? false) genre!,
+      if (language?.isNotEmpty ?? false) language!.asFlag().join(' '),
+    ];
+    return values.isEmpty ? null : values.join(' · ');
   }
 
   @override
@@ -171,8 +193,36 @@ class Record extends ModelBase {
   @override
   String? getGroup(BuildContext context) {
     final suffix = album?.isNotEmpty ?? false ? ': $album' : '';
-    return '${DateFormat.yMd().format(date!)} - ${date!.weekdayName()}$suffix';
+    return '${getDateGroup()}$suffix';
   }
+
+  /// Returns the lines of the header of the date and album group: the day
+  /// with its weekday and the album below, or the album first, if
+  /// [albumFirst] is set. Without a date or an album the group stays one
+  /// line.
+  (String, String?) getDateAndAlbumLines(
+    String group, {
+    bool albumFirst = false,
+  }) {
+    final day = getDateGroup();
+    if (day == null || (album?.isEmpty ?? true)) {
+      return (group, null);
+    }
+
+    return albumFirst ? (album!, day) : (day, album);
+  }
+
+  /// Returns the month of the record as group.
+  String? getMonthGroup() =>
+      date == null ? null : DateFormat.yMMMM().format(date!);
+
+  /// Returns the year of the record as group.
+  String? getYearGroup() => date == null ? null : DateFormat.y().format(date!);
+
+  /// Returns the day of the record with its weekday as group.
+  String? getDateGroup() => date == null
+      ? null
+      : '${DateFormat.yMd().format(date!)} - ${date!.weekdayName()}';
 
   @override
   Subfilter? getGroupFilter() {
@@ -187,6 +237,40 @@ class Record extends ModelBase {
       startDate: day,
       endDate: day,
     );
+  }
+
+  /// Returns the filter matching the group of the record in the [grouping]
+  /// or null, if the group cannot be filtered.
+  Subfilter? getGroupFilterOf(RecordGrouping grouping) {
+    List<String>? ids(String? id) => id == null ? null : [id];
+    return switch (grouping) {
+      RecordGrouping.dateAndAlbum => getGroupFilter(),
+      RecordGrouping.date when date != null => ID3TagFilter(
+        startDate: DateTime.utc(date!.year, date!.month, date!.day),
+        endDate: DateTime.utc(date!.year, date!.month, date!.day),
+      ),
+      RecordGrouping.month when date != null => ID3TagFilter(
+        startDate: DateTime.utc(date!.year, date!.month),
+        endDate: DateTime.utc(date!.year, date!.month + 1, 0),
+      ),
+      RecordGrouping.year when date != null => ID3TagFilter(
+        startDate: DateTime.utc(date!.year),
+        endDate: DateTime.utc(date!.year, 12, 31),
+      ),
+      RecordGrouping.language when languageId != null => ID3TagFilter(
+        languages: ids(languageId),
+      ),
+      RecordGrouping.album when albumId != null => ID3TagFilter(
+        albums: ids(albumId),
+      ),
+      RecordGrouping.artist when artistId != null => ID3TagFilter(
+        artists: ids(artistId),
+      ),
+      RecordGrouping.genre when genreId != null => ID3TagFilter(
+        genres: ids(genreId),
+      ),
+      _ => null,
+    };
   }
 
   @override

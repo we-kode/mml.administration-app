@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:mml_admin/components/async_select_list_dialog.dart';
-import 'package:mml_admin/components/date_range_dialog.dart';
-import 'package:mml_admin/components/horizontal_spacer.dart';
+import 'package:mml_admin/components/dialogs/async_select_list_dialog.dart';
+import 'package:mml_admin/components/filter/date_range_dialog.dart';
+import 'package:mml_admin/components/filter/filter_tag_bar.dart';
+import 'package:mml_admin/components/filter/filter_tag_chip.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/components/list_subfilter_view.dart';
+import 'package:mml_admin/components/lists/list_subfilter_view.dart';
 import 'package:mml_admin/models/id3_tag_filter.dart';
 import 'package:mml_admin/view_models/records/record_tag_filter.dart';
 import 'package:provider/provider.dart';
@@ -36,134 +38,139 @@ class RecordTagFilter extends ListSubfilterView {
       builder: (context, _) {
         var locales = AppLocalizations.of(context)!;
 
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: MediaQuery.of(context).size.width,
-            ),
-            child: Row(
-              children: [
-                _createTagFilter(
-                  ID3TagFilters.folderView,
-                  locales.folder,
-                  Symbols.folder,
-                ),
-                Consumer<RecordTagFilterViewModel>(
-                  builder: (context, vm, child) {
-                    var isFolderView = (filter as ID3TagFilter).isGrouped;
-                    return !isFolderView ? horizontalSpacer : Container();
-                  },
-                ),
-                _createTagFilter(
+        return Consumer<RecordTagFilterViewModel>(
+          builder: (context, vm, _) => FilterTagBar(
+            onClear: vm.tagFilter.hasFilters ? vm.clearFilters : null,
+            tags: [
+              _tag(
+                context,
+                vm,
+                ID3TagFilters.folderView,
+                locales.folder,
+                Symbols.folder,
+              ),
+              if (!(filter as ID3TagFilter).isGrouped)
+                _tag(
+                  context,
+                  vm,
                   ID3TagFilters.date,
                   locales.date,
                   Symbols.calendar_month,
                 ),
-                horizontalSpacer,
-                _createTagFilter(
-                  ID3TagFilters.artists,
-                  locales.artist,
-                  Symbols.person,
+              _tag(
+                context,
+                vm,
+                ID3TagFilters.artists,
+                locales.artist,
+                Symbols.person,
+              ),
+              _tag(
+                context,
+                vm,
+                ID3TagFilters.genres,
+                locales.genre,
+                Symbols.genres,
+              ),
+              _tag(
+                context,
+                vm,
+                ID3TagFilters.albums,
+                locales.album,
+                Symbols.library_music,
+              ),
+              _tag(
+                context,
+                vm,
+                ID3TagFilters.languages,
+                locales.language,
+                Symbols.translate,
+              ),
+              _tag(
+                context,
+                vm,
+                ID3TagFilters.groups,
+                locales.groups,
+                Symbols.vibration,
+              ),
+              if (isSyncSupported) ...[
+                _tag(
+                  context,
+                  vm,
+                  ID3TagFilters.unassigned,
+                  locales.unassigned,
+                  Symbols.label_off,
                 ),
-                horizontalSpacer,
-                _createTagFilter(
-                  ID3TagFilters.genres,
-                  locales.genre,
-                  Symbols.genres,
+                _tag(
+                  context,
+                  vm,
+                  ID3TagFilters.instances,
+                  locales.recordsOfInstance,
+                  Symbols.hub,
                 ),
-                horizontalSpacer,
-                _createTagFilter(
-                  ID3TagFilters.albums,
-                  locales.album,
-                  Symbols.library_music,
+                _tag(
+                  context,
+                  vm,
+                  ID3TagFilters.syncStates,
+                  locales.syncState,
+                  Symbols.sync,
                 ),
-                horizontalSpacer,
-                _createTagFilter(
-                  ID3TagFilters.languages,
-                  locales.language,
-                  Symbols.translate,
-                ),
-                horizontalSpacer,
-                _createTagFilter(
-                  ID3TagFilters.groups,
-                  locales.groups,
-                  Symbols.vibration,
-                ),
-                horizontalSpacer,
-                if (isSyncSupported) ...[
-                  _createTagFilter(
-                    ID3TagFilters.unassigned,
-                    locales.unassigned,
-                    Symbols.label_off,
-                  ),
-                  horizontalSpacer,
-                  _createTagFilter(
-                    ID3TagFilters.instances,
-                    locales.recordsOfInstance,
-                    Symbols.hub,
-                  ),
-                  horizontalSpacer,
-                  _createTagFilter(
-                    ID3TagFilters.syncStates,
-                    locales.syncState,
-                    Symbols.sync,
-                  ),
-                  horizontalSpacer,
-                ],
               ],
-            ),
+            ],
           ),
         );
       },
     );
   }
 
-  /// Creates a single tag filter for given [identifier].
-  ///
-  /// [icon] can be set.
-  Widget _createTagFilter(String identifier, String label, IconData icon) {
-    return Consumer<RecordTagFilterViewModel>(
-      builder: (context, vm, child) {
-        var isFolderView =
-            identifier == ID3TagFilters.date &&
-            (filter as ID3TagFilter).isGrouped;
-        final isActive = vm.tagFilter.isNotEmpty(identifier);
-        final activeColor = Theme.of(context).colorScheme.onPrimaryContainer;
-        final isExcluded = isActive && vm.tagFilter.isInverted(identifier);
-        return isFolderView
-            ? Container()
-            : InputChip(
-                side: BorderSide.none,
-                label: Text(
-                  isExcluded
-                      ? AppLocalizations.of(context)!.excludedTag(label)
-                      : label,
-                ),
-                labelStyle: isActive ? TextStyle(color: activeColor) : null,
-                backgroundColor: isActive
-                    ? Theme.of(context).colorScheme.primaryContainer
-                    : Theme.of(context).colorScheme.surfaceContainerHighest,
-                avatar: Icon(
-                  icon,
-                  color: isActive
-                      ? activeColor
-                      : Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-                deleteIconColor: isActive ? activeColor : null,
-                onPressed: () => identifier == ID3TagFilters.date
-                    ? _handleDateFilter(context, vm)
-                    : identifier == ID3TagFilters.folderView
-                    ? _handleFolderFilter(context, vm)
-                    : identifier == ID3TagFilters.unassigned
-                    ? vm.updateFilter(identifier, !vm.tagFilter.unassigned)
-                    : _handleFilter(identifier, context, vm),
-                onDeleted: vm.tagFilter.isNotEmpty(identifier)
-                    ? () => {vm.clear(identifier)}
-                    : null,
-              );
-      },
+  /// Creates the filter tag of the given [identifier].
+  Widget _tag(
+    BuildContext context,
+    RecordTagFilterViewModel vm,
+    String identifier,
+    String label,
+    IconData icon,
+  ) {
+    final isActive = vm.tagFilter.isNotEmpty(identifier);
+    return FilterTagChip(
+      label: label,
+      icon: icon,
+      active: isActive,
+      excluded: vm.tagFilter.isInverted(identifier),
+      value: isActive ? _value(context, vm, identifier) : null,
+      onPressed: () => identifier == ID3TagFilters.date
+          ? _handleDateFilter(context, vm)
+          : identifier == ID3TagFilters.folderView
+          ? _handleFolderFilter(context, vm)
+          : identifier == ID3TagFilters.unassigned
+          ? vm.updateFilter(identifier, !vm.tagFilter.unassigned)
+          : _handleFilter(identifier, context, vm),
+      onCleared: () => vm.clear(identifier),
     );
+  }
+
+  /// Returns the chosen value of the active filter [identifier]: the date
+  /// range or the number of chosen values.
+  String? _value(
+    BuildContext context,
+    RecordTagFilterViewModel vm,
+    String identifier,
+  ) {
+    var tagFilter = vm.tagFilter;
+    if (identifier == ID3TagFilters.date) {
+      var format = DateFormat.yMd(AppLocalizations.of(context)!.localeName);
+      var start = tagFilter.startDate;
+      var end = tagFilter.endDate;
+      if (start == null || end == null) {
+        return null;
+      }
+
+      return start == end
+          ? format.format(start)
+          : '${format.format(start)} – ${format.format(end)}';
+    }
+
+    var values = tagFilter[identifier];
+    return values is List && values.isNotEmpty ? '${values.length}' : null;
   }
 
   /// Updates the folder view tag.

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mml_admin/types/storage_key.dart';
 import 'package:mml_admin/models/share_options.dart';
 import 'package:mml_admin/services/api.dart';
 import 'package:mml_admin/services/secure_storage.dart';
@@ -111,7 +112,7 @@ void main() {
 
       expect(
         await SecureStorageService.getInstance().get(
-          SecureStorageService.shareAllowListeningStorageKey,
+          StorageKey.shareAllowListening,
         ),
         'false',
       );
@@ -120,8 +121,8 @@ void main() {
 
     test('defaults saved before allow listening disable it', () async {
       FlutterSecureStorage.setMockInitialValues({
-        SecureStorageService.shareValidForHoursStorageKey: '24',
-        SecureStorageService.shareSingleUseStorageKey: 'false',
+        StorageKey.shareValidForHours.key: '24',
+        StorageKey.shareSingleUse.key: 'false',
       });
 
       var options = await ShareService.withApi(_RecordingApi()).loadDefaults();

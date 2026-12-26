@@ -20,7 +20,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text(locales.createAnnouncement), findsOneWidget);
-    expect(find.text(locales.noDevicesSelected), findsOneWidget);
+    expect(find.text(locales.general), findsOneWidget);
 
     // Lets the request of the groups time out.
     await tester.pump(const Duration(minutes: 1));

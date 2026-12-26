@@ -5,7 +5,6 @@ import 'package:mml_admin/admin_app.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/admin_permissions.dart';
 import 'package:mml_admin/models/user.dart';
-import 'package:mml_admin/route_arguments/change_password.dart';
 import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/types/permissions.dart';
@@ -56,18 +55,15 @@ void main() {
 
   final user = User(id: 1, name: 'admin', isConfirmed: true);
 
-  testWidgets('a confirmed admin is redirected to the main view once', (
+  testWidgets('an unconfirmed admin gets the password form after the login', (
     tester,
   ) async {
     await tester.pumpWidget(app());
-    RouterService.getInstance().navigatorKey.currentState!.pushReplacementNamed(
-      ChangePasswordViewModel.route,
-      arguments: ChangePasswordArguments(user),
-    );
+    LoginViewModel().afterLogin(User(id: 2, name: 'new', isConfirmed: false));
     await tester.pumpAndSettle();
 
-    expect(find.text('main'), findsOneWidget);
-    expect(observer.routes, [ChangePasswordViewModel.route, '/main']);
+    expect(observer.routes, [ChangePasswordViewModel.route]);
+    expect(find.byType(Form), findsOneWidget);
   });
 
   testWidgets('the app starts with the login and no main view below it', (
@@ -86,16 +82,16 @@ void main() {
     }
   });
 
-  testWidgets('the login redirects once, although it is rebuilt', (
-    tester,
-  ) async {
+  testWidgets('a confirmed admin goes to the main view once, without the '
+      'password form', (tester) async {
     await tester.pumpWidget(app());
     final vm = LoginViewModel();
     vm.afterLogin(user);
     vm.afterLogin(user);
     await tester.pumpAndSettle();
 
-    expect(observer.routes, [ChangePasswordViewModel.route, '/main']);
+    expect(observer.routes, ['/main']);
+    expect(find.byType(ChangePasswordScreen), findsNothing);
   });
 
   testWidgets('starting the main view does not rebuild listeners', (

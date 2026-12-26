@@ -5,7 +5,6 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/federation/record_sync_info.dart';
 import 'package:mml_admin/models/federation/sync_direction.dart';
@@ -17,20 +16,26 @@ import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/record.dart';
+import 'package:mml_admin/view_models/backend_errors.dart';
+import 'package:mml_admin/view_models/records/transcript.dart';
 import 'package:mml_admin/types/permissions.dart';
-import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/services/sync.dart';
 import 'package:mml_admin/view_models/records/overview.dart';
 import 'package:mml_admin/view_models/sync/overview.dart';
 
 /// View model for the edit record screen.
-class RecordEditViewModel extends ChangeNotifier {
+class RecordEditViewModel extends ChangeNotifier with BackendErrors {
   final FederationService _federationService = FederationService.getInstance();
   final MessengerService _messengerService = MessengerService.getInstance();
-  final RouterService _routerService = RouterService.getInstance();
 
   /// [Recordservice] used to load data for the record editing screen.
   final RecordService _service = RecordService.getInstance();
+
+  TranscriptViewModel? _transcript;
+
+  /// Transcript of the record, which is saved with the record.
+  TranscriptViewModel get transcript =>
+      _transcript ??= TranscriptViewModel(record.recordId!);
 
   /// [GroupService] used to load data for the groups of the client editing
   /// screen.
@@ -106,7 +111,7 @@ class RecordEditViewModel extends ChangeNotifier {
   Future<bool> init(BuildContext context, String? recordId) async {
     _context = context;
     locales = AppLocalizations.of(context)!;
-    try {
+    return loadForm(context, () async {
       instance = await SyncService.getInstance().get();
       record = await _service.getRecord(recordId!);
       if (isSyncSupported) {
@@ -121,15 +126,7 @@ class RecordEditViewModel extends ChangeNotifier {
       }
       loadedSuccessfully = true;
       notifyListeners();
-      return true;
-    } catch (e) {
-      if (e is DioException && e.response?.statusCode == HttpStatus.notFound) {
-        _messengerService.showMessage(_messengerService.notFound);
-      }
-
-      if (context.mounted) Navigator.pop(context, true);
-      return false;
-    }
+    });
   }
 
   /// Validates the given [title] and returns an error message or null if
@@ -139,13 +136,10 @@ class RecordEditViewModel extends ChangeNotifier {
   }
 
   /// Updates the record or aborts, if the user cancels the operation.
-  void saveRecord() async {
+  Future<void> saveRecord() async {
     var nav = Navigator.of(_context);
 
-    showProgressIndicator();
-
     if (!loadedSuccessfully || !formKey.currentState!.validate()) {
-      _routerService.navigatorKey.currentState!.pop();
       return;
     }
 
@@ -159,6 +153,9 @@ class RecordEditViewModel extends ChangeNotifier {
         cover: newCover,
         removeCover: coverRemoved,
       );
+      if (_transcript?.changed ?? false) {
+        await _transcript!.save();
+      }
       shouldClose = true;
     } on DioException catch (e) {
       var statusCode = e.response?.statusCode;
@@ -170,8 +167,6 @@ class RecordEditViewModel extends ChangeNotifier {
         shouldClose = true;
       }
     } finally {
-      _routerService.navigatorKey.currentState!.pop();
-
       if (shouldClose) {
         nav.pop(true);
       }
@@ -203,13 +198,18 @@ class RecordEditViewModel extends ChangeNotifier {
   }
 
   /// Removes the cover of the record when saving.
-  void removeCover() {
+  Future<void> removeCover() async {
     newCover = null;
     coverRemoved = true;
     notifyListeners();
   }
 
+  /// Returns the languages of the records.
+  Future<ModelList> getLanguages() =>
+      _service.getLanguages(null, 0, _languagesTake);
+
   /// Loads all groups from the server.
+
   Future<ModelList> getGroups() async {
     return await _groupService.getMediaGroups(null, 0, -1);
   }
@@ -242,6 +242,7 @@ class RecordEditViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _events?.cancel();
+    _transcript?.dispose();
     super.dispose();
   }
 
@@ -280,3 +281,6 @@ class RecordEditViewModel extends ChangeNotifier {
     notifyListeners();
   }
 }
+
+/// Number of languages offered in the form.
+const int _languagesTake = 200;

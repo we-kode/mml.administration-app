@@ -1,22 +1,18 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
 import 'package:mml_admin/extensions/permission_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/role.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/role.dart';
-import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/view_models/backend_errors.dart';
 import 'package:mml_admin/types/permissions.dart';
 
 /// View model for the role edit and create dialog.
-class RoleEditDialogViewModel extends ChangeNotifier {
+class RoleEditDialogViewModel extends ChangeNotifier with BackendErrors {
   final MessengerService _messengerService = MessengerService.getInstance();
   final PermissionService _permissions = PermissionService.getInstance();
-  final RouterService _routerService = RouterService.getInstance();
 
   final RoleService _roleService;
 
@@ -53,9 +49,6 @@ class RoleEditDialogViewModel extends ChangeNotifier {
   /// Longest name of a role accepted by the server.
   final int maxNameLength = 256;
 
-  /// Map of errors from the server.
-  Map<String, List<String>> errors = {};
-
   /// Whether full access may be granted, which only superadmins may.
   bool get canGrantFullAccess => _permissions.isSuperadmin;
 
@@ -75,7 +68,7 @@ class RoleEditDialogViewModel extends ChangeNotifier {
     locales = AppLocalizations.of(context)!;
     _context = context;
 
-    try {
+    return loadForm(context, () async {
       requirements = await _roleService.getCatalog();
       catalog = {};
       for (var permission in requirements.keys) {
@@ -108,15 +101,7 @@ class RoleEditDialogViewModel extends ChangeNotifier {
       _hadFullAccess = role.isFullAccess;
       roleLoadedSuccessfully = true;
       notifyListeners();
-      return true;
-    } catch (e) {
-      if (e is DioException && e.response?.statusCode == HttpStatus.notFound) {
-        _messengerService.showMessage(_messengerService.notFound);
-      }
-
-      if (context.mounted) Navigator.pop(context, true);
-      return false;
-    }
+    });
   }
 
   /// Grants every permission, if [fullAccess] is true, or none otherwise.
@@ -178,56 +163,26 @@ class RoleEditDialogViewModel extends ChangeNotifier {
   /// the [name] is valid.
   String? validateName(String? name) {
     var error = (name ?? '').trim().isNotEmpty ? null : locales.invalidRoleName;
-    if (errors.containsKey(nameField) && errors[nameField]!.isNotEmpty) {
-      error =
-          '${error != null ? '$error\n' : ''}${errors[nameField]!.join('\n')}';
-    }
-
-    return error;
-  }
-
-  /// Clears the errors from the backend for the name field.
-  void clearBackendErrors() {
-    errors.remove(nameField);
+    return withBackendErrors(nameField, error);
   }
 
   /// Saves (creates or updates) the role and closes the dialog on success.
-  void saveRole() async {
+  Future<void> saveRole() async {
     var nav = Navigator.of(_context);
-    showProgressIndicator();
-
-    if (!roleLoadedSuccessfully || !formKey.currentState!.validate()) {
-      _routerService.navigatorKey.currentState!.pop();
-      return;
+    if (roleLoadedSuccessfully &&
+        await saveForm(
+          formKey,
+          () => _roleService.saveRole(role),
+          onError: _showChangeError,
+        )) {
+      nav.pop(true);
     }
+  }
 
-    formKey.currentState!.save();
-    var shouldClose = false;
-    try {
-      await _roleService.saveRole(role);
-      shouldClose = true;
-    } on DioException catch (e) {
-      var statusCode = e.response?.statusCode;
-      if (statusCode == HttpStatus.notFound) {
-        _messengerService.showMessage(_messengerService.notFound);
-        shouldClose = true;
-      } else if (statusCode == HttpStatus.badRequest &&
-          e.response!.data is Map) {
-        errors = ((e.response!.data as Map)['errors'] as Map).map(
-          (key, value) => MapEntry(key.toString(), List<String>.from(value)),
-        );
-        formKey.currentState!.validate();
-      } else {
-        var message = locales.adminChangeError(e.response?.data);
-        if (message != null) {
-          _messengerService.showMessage(message);
-        }
-      }
-    } finally {
-      _routerService.navigatorKey.currentState!.pop();
-      if (shouldClose) {
-        nav.pop(true);
-      }
+  void _showChangeError(DioException e) {
+    var message = locales.adminChangeError(e.response?.data);
+    if (message != null) {
+      _messengerService.showMessage(message);
     }
   }
 }

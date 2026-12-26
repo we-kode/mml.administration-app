@@ -66,6 +66,9 @@ class Role extends ModelBase {
       isProtected ? Symbols.admin_panel_settings : Symbols.shield_person;
 
   @override
+  IconData? get tagIcon => icon;
+
+  @override
   dynamic getIdentifier() {
     return id;
   }

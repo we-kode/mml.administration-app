@@ -1,5 +1,6 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/common/wkd_switch.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/ai_genre_setting.dart';
 import 'package:mml_admin/models/ai/ai_prompt_template.dart';
@@ -51,7 +52,10 @@ class AiGenreItem extends ModelBase {
   Widget? getMetadataWidget(BuildContext context) {
     return Tooltip(
       message: AppLocalizations.of(context)!.aiTranscribe,
-      child: Switch(value: setting.transcribe, onChanged: onTranscribeChanged),
+      child: WkdSwitch(
+        value: setting.transcribe,
+        onChanged: onTranscribeChanged,
+      ),
     );
   }
 }

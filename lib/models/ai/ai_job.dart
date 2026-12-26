@@ -30,7 +30,7 @@ class AiJob {
   /// Whether the job is processed right now.
   final bool running;
 
-  /// Progress of the current [step] of a running job from 0 to 1 or null.
+  /// Progress of a running job over all its steps from 0 to 1 or null.
   final double? progress;
 
   /// Initializes the model.

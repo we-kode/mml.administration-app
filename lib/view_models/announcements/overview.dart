@@ -1,9 +1,7 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/delete_dialog.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
+import 'package:mml_admin/components/dialogs/delete_dialog.dart';
+import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/models/announcement.dart';
 import 'package:mml_admin/models/group.dart';
 import 'package:mml_admin/models/model_base.dart';
@@ -12,8 +10,8 @@ import 'package:mml_admin/models/subfilter.dart';
 import 'package:mml_admin/services/announcements.dart';
 import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/types/permissions.dart';
+import 'package:mml_admin/extensions/dio_exception.dart';
 
 /// View model of the announcements overview screen.
 class AnnouncementsViewModel extends ChangeNotifier {
@@ -58,7 +56,7 @@ class AnnouncementsViewModel extends ChangeNotifier {
       await _service.get(null, 0, 1);
       groups = await GroupService.getInstance().getMediaGroups(null, 0, -1);
     } on DioException catch (e) {
-      isSupported = e.response?.statusCode != HttpStatus.notFound;
+      isSupported = !e.isNotFound;
     }
     return true;
   }
@@ -85,15 +83,14 @@ class AnnouncementsViewModel extends ChangeNotifier {
 
     if (shouldDelete && items.isNotEmpty) {
       try {
-        showProgressIndicator();
-        await _service.delete(
-          items.map((e) => (e as Announcement).notificationId!).toList(),
+        await withProgress(
+          () => _service.delete(
+            items.map((e) => (e as Announcement).notificationId!).toList(),
+          ),
         );
       } catch (e) {
         // Do not reload list on error!
         return false;
-      } finally {
-        RouterService.getInstance().navigatorKey.currentState!.pop();
       }
     }
 

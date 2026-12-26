@@ -90,6 +90,19 @@ abstract class ModelBase {
     return null;
   }
 
+  /// Returns the actions on this item with their icons and names, which its
+  /// context menu offers.
+  List<(IconData, String, VoidCallback)> getItemActions(BuildContext context) {
+    return const [];
+  }
+
+  /// Icon of the item, where lists show it as tag of another item, or null
+  /// for a plus.
+  IconData? get tagIcon => null;
+
+  /// Whether lists show the avatar on a square surface, like a cover.
+  bool get framedAvatar => true;
+
   /// Returns some security information of the item.
   Widget? getSecureState(BuildContext context) {
     return null;

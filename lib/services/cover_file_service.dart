@@ -23,9 +23,9 @@ class CoverFileService extends FileService {
     String url, {
     Map<String, String>? headers,
   }) async {
-    final response = await _apiService.request(
+    final response = await _apiService.get(
       '/media/record/cover/$url',
-      options: Options(method: 'GET', responseType: ResponseType.bytes),
+      options: Options(responseType: ResponseType.bytes),
     );
 
     var stream = ByteStream.fromBytes(response.data);

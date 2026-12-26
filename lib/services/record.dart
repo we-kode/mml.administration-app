@@ -7,15 +7,12 @@ import 'package:mml_admin/extensions/multipartfile.dart';
 import 'package:mml_admin/models/album.dart';
 import 'package:mml_admin/models/artist.dart';
 import 'package:mml_admin/models/genre.dart';
-import 'package:mml_admin/models/genre_bitrate.dart';
 import 'package:mml_admin/models/group.dart';
 import 'package:mml_admin/models/id3_tag_filter.dart';
 import 'package:mml_admin/models/language.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/record.dart';
 import 'package:mml_admin/models/record_folder.dart';
-import 'package:mml_admin/models/record_validation.dart';
-import 'package:mml_admin/models/settings.dart';
 import 'package:mml_admin/services/api.dart';
 
 /// Service that handles the records data of the server.
@@ -36,11 +33,13 @@ class RecordService {
 
   /// Uploads a [file] with the given [fileName] and associated [groups] to the server.
   /// A running upload is aborted when the [cancelToken] is canceled.
+  /// [onSendProgress] is called with the sent and the total bytes.
   Future upload(
     File file,
     String fileName,
     List<String> groups, {
     CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
   }) async {
     final lastModified = await file.lastModified();
     FormData formData = FormData.fromMap({
@@ -50,126 +49,85 @@ class RecordService {
     for (String group in groups) {
       formData.fields.add(MapEntry('Groups', group));
     }
-    await _apiService.request(
+    await _apiService.post(
       '/media/upload',
       data: formData,
       cancelToken: cancelToken,
-      options: Options(method: 'POST'),
+      onSendProgress: onSendProgress,
     );
   }
 
   /// Returns a list of records with the amount of [take] that match the given
-  /// [filter] starting from the [offset].
+  /// [filter] starting from the [offset], sorted in the order [sort] (0 by
+  /// date, 1 by album, 2 by artist, 3 by genre).
   Future<ModelList> getRecords(
     String? filter,
     int? offset,
     int? take,
-    ID3TagFilter? tagFilter,
-  ) async {
-    var params = <String, String?>{};
-
-    if (filter != null) {
-      params['filter'] = filter;
-    }
-
-    if (offset != null) {
-      params['skip'] = offset.toString();
-    }
-
-    if (take != null) {
-      params['take'] = take.toString();
-    }
-
-    var response = await _apiService.request(
+    ID3TagFilter? tagFilter, {
+    int sort = 0,
+  }) async {
+    return _apiService.page(
       '/media/record/list',
-      queryParameters: params,
-      data: tagFilter != null ? tagFilter.toJson() : <String, dynamic>{},
-      options: Options(method: 'POST'),
-    );
-
-    return ModelList(
-      List<Record>.from(
-        response.data['items'].map((item) => Record.fromJson(item)),
-      ),
-      offset ?? 0,
-      response.data["totalCount"],
+      Record.fromJson,
+      filter: filter,
+      offset: offset,
+      take: take,
+      method: 'POST',
+      data: {...?tagFilter?.toJson(), if (sort != 0) 'sort': sort},
     );
   }
 
   /// Returns a list of artists with the amount of [take] starting from the [offset] and with the passed [filter],
   Future<ModelList> getArtists(String? filter, int? offset, int? take) async {
-    var response = await _apiService.request(
+    return _apiService.page(
       '/media/record/artists',
-      queryParameters: {"filter": filter, "skip": offset, "take": take},
-      options: Options(method: 'GET'),
-    );
-
-    return ModelList(
-      List<Artist>.from(
-        response.data['items'].map((item) => Artist.fromJson(item)),
-      ),
-      offset ?? 0,
-      response.data["totalCount"],
+      Artist.fromJson,
+      filter: filter,
+      offset: offset,
+      take: take,
     );
   }
 
   /// Returns a list of albums with the amount of [take] starting from the [offset] and with the passed [filter],
   Future<ModelList> getAlbums(String? filter, int? offset, int? take) async {
-    var response = await _apiService.request(
+    return _apiService.page(
       '/media/record/albums',
-      queryParameters: {"filter": filter, "skip": offset, "take": take},
-      options: Options(method: 'GET'),
-    );
-
-    return ModelList(
-      List<Album>.from(
-        response.data['items'].map((item) => Album.fromJson(item)),
-      ),
-      offset ?? 0,
-      response.data["totalCount"],
+      Album.fromJson,
+      filter: filter,
+      offset: offset,
+      take: take,
     );
   }
 
   /// Returns a list of genres with the amount of [take] starting from the [offset] with the passed [filter],
   Future<ModelList> getGenres(String? filter, int? offset, int? take) async {
-    var response = await _apiService.request(
+    return _apiService.page(
       '/media/record/genres',
-      queryParameters: {"filter": filter, "skip": offset, "take": take},
-      options: Options(method: 'GET'),
-    );
-
-    return ModelList(
-      List<Genre>.from(
-        response.data['items'].map((item) => Genre.fromJson(item)),
-      ),
-      offset ?? 0,
-      response.data["totalCount"],
+      Genre.fromJson,
+      filter: filter,
+      offset: offset,
+      take: take,
     );
   }
 
   /// Returns a list of languages with the amount of [take] starting from the [offset] with the passed [filter],
   Future<ModelList> getLanguages(String? filter, int? offset, int? take) async {
-    var response = await _apiService.request(
+    return _apiService.page(
       '/media/record/languages',
-      queryParameters: {"filter": filter, "skip": offset, "take": take},
-      options: Options(method: 'GET'),
-    );
-
-    return ModelList(
-      List<Language>.from(
-        response.data['items'].map((item) => Language.fromJson(item)),
-      ),
-      offset ?? 0,
-      response.data["totalCount"],
+      Language.fromJson,
+      filter: filter,
+      offset: offset,
+      take: take,
     );
   }
 
   /// Deletes the records with the given [recordIds] on the server.
   Future<void> delete(List<String> recordIds) async {
-    await _apiService.request(
+    await _apiService.post(
       '/media/record/deleteList',
       data: recordIds,
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+      options: Options(contentType: Headers.jsonContentType),
     );
   }
 
@@ -177,10 +135,7 @@ class RecordService {
   ///
   /// Returns the [Record] instance or null if the record was not found.
   Future<Record> getRecord(String id) async {
-    var response = await _apiService.request(
-      '/media/record/$id',
-      options: Options(method: 'GET'),
-    );
+    var response = await _apiService.get('/media/record/$id');
 
     return Record.fromJson(response.data);
   }
@@ -192,58 +147,13 @@ class RecordService {
     Uint8List? cover,
     bool removeCover = false,
   }) async {
-    await _apiService.request(
+    await _apiService.post(
       '/media/record',
       data: {
         ...record.toJson(),
         if (cover != null) 'cover': base64Encode(cover),
         if (removeCover) 'removeCover': true,
       },
-      options: Options(method: 'POST'),
-    );
-  }
-
-  /// Loads the settings for records
-  Future<Settings> getSettings() async {
-    var response = await _apiService.request(
-      '/media/settings',
-      options: Options(method: 'GET'),
-    );
-
-    return Settings.fromJson(response.data);
-  }
-
-  /// Saves the record settings
-  Future<void> saveSettings(Settings settings) async {
-    await _apiService.request(
-      '/media/settings',
-      data: settings.toJson(),
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
-    );
-  }
-
-  /// Loads the validation settings for records.
-  Future<RecordValidation> getValidationSettings() async {
-    var response = await _apiService.request(
-      '/media/settings/UploadValidation',
-      options: Options(method: 'GET'),
-    );
-
-    if (response.data == null || response.data.isEmpty) {
-      return RecordValidation();
-    }
-
-    return RecordValidation.fromJson(json.decode(response.data));
-  }
-
-  /// Saves the record validation settings.
-  Future<void> saveValidationSettings(RecordValidation settings) async {
-    await _apiService.request(
-      '/media/settings/UploadValidation',
-      data: Map<String, String>.from(<String, String>{
-        "value": json.encode(settings.toJson()),
-      }),
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
     );
   }
 
@@ -255,74 +165,23 @@ class RecordService {
     int? take,
     ID3TagFilter subfilter,
   ) async {
-    var params = <String, String?>{};
-
-    if (filter != null) {
-      params['filter'] = filter;
-    }
-
-    if (offset != null) {
-      params['skip'] = offset.toString();
-    }
-
-    if (take != null) {
-      params['take'] = take.toString();
-    }
-
-    var response = await _apiService.request(
+    return _apiService.page(
       '/media/record/listFolder',
-      queryParameters: params,
+      RecordFolder.fromJson,
+      filter: filter,
+      offset: offset,
+      take: take,
+      method: 'POST',
       data: subfilter.toJson(),
-      options: Options(method: 'POST'),
-    );
-
-    return ModelList(
-      List<RecordFolder>.from(
-        response.data['items'].map((item) => RecordFolder.fromJson(item)),
-      ),
-      offset ?? 0,
-      response.data["totalCount"],
     );
   }
 
   /// Deletes all records within the given folders in [list].
   Future<void> deleteFolder(List<RecordFolder> list) async {
-    await _apiService.request(
+    await _apiService.post(
       '/media/record/deleteFolders',
       data: list,
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
-    );
-  }
-
-  /// Load all existing [GenreBitrate].
-  Future<List<GenreBitrate>> loadBitrates() async {
-    var response = await _apiService.request(
-      '/media/record/bitrates',
-      options: Options(method: 'GET'),
-    );
-
-    return List<GenreBitrate>.from(
-      response.data['items'].map((item) => GenreBitrate.fromJson(item)),
-    );
-  }
-
-  /// Load all existing [GenreBitrate].
-  Future<void> updateBitrates(List<GenreBitrate> bitrates) async {
-    await _apiService.request(
-      '/media/record/bitrates',
-      data: bitrates,
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
-    );
-  }
-
-  /// Deletes one [GenreBitrate].
-  Future<void> deleteBitrate(GenreBitrate bitrate) async {
-    if (bitrate.genreId == null || bitrate.genreId!.isEmpty) {
-      return;
-    }
-    await _apiService.request(
-      '/media/record/bitrate/${bitrate.genreId}',
-      options: Options(method: 'DELETE', contentType: Headers.jsonContentType),
+      options: Options(contentType: Headers.jsonContentType),
     );
   }
 
@@ -332,14 +191,14 @@ class RecordService {
     List<String> initGroups,
     List<String> groups,
   ) async {
-    await _apiService.request(
+    await _apiService.post(
       '/media/record/assign',
       data: <String, dynamic>{
         "items": items,
         "groups": groups,
         "initGroups": initGroups,
       },
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+      options: Options(contentType: Headers.jsonContentType),
     );
   }
 
@@ -349,65 +208,53 @@ class RecordService {
     List<String> initGroups,
     List<String> selectedGroups,
   ) async {
-    await _apiService.request(
+    await _apiService.post(
       '/media/record/assignFolder',
       data: <String, dynamic>{
         "items": list,
         "groups": selectedGroups,
         "initGroups": initGroups,
       },
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+      options: Options(contentType: Headers.jsonContentType),
     );
   }
 
   /// Locks or unlocks all records in [list].
   Future lock(List<String> list) async {
-    await _apiService.request(
+    await _apiService.post(
       '/media/record/lock',
       data: <String, dynamic>{"items": list},
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+      options: Options(contentType: Headers.jsonContentType),
     );
   }
 
   /// Locks or unlocks all items of the folders [list].
   Future lockFolders(List<RecordFolder> list) async {
-    await _apiService.request(
+    await _apiService.post(
       '/media/record/lockFolder',
       data: <String, dynamic>{"items": list},
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+      options: Options(contentType: Headers.jsonContentType),
     );
   }
 
   /// Loads assigend groups
   Future<ModelList> assignedGroups(List<String> items) async {
-    var response = await _apiService.request(
+    var response = await _apiService.post(
       '/media/record/assignedGroups',
       data: items,
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+      options: Options(contentType: Headers.jsonContentType),
     );
 
-    return ModelList(
-      List<Group>.from(
-        response.data['items'].map((item) => Group.fromJson(item)),
-      ),
-      0,
-      response.data["totalCount"],
-    );
+    return ApiService.toModelList(response.data, Group.fromJson);
   }
 
   Future<ModelList> assignedFolderGroups(List<RecordFolder> items) async {
-    var response = await _apiService.request(
+    var response = await _apiService.post(
       '/media/record/assignedFolderGroups',
       data: items,
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+      options: Options(contentType: Headers.jsonContentType),
     );
 
-    return ModelList(
-      List<Group>.from(
-        response.data['items'].map((item) => Group.fromJson(item)),
-      ),
-      0,
-      response.data["totalCount"],
-    );
+    return ApiService.toModelList(response.data, Group.fromJson);
   }
 }

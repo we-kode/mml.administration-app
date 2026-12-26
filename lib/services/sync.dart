@@ -1,8 +1,8 @@
 // Service that handles the instance data of the server.
-import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:mml_admin/services/api.dart';
+import 'package:mml_admin/extensions/dio_exception.dart';
 
 class SyncService {
   /// Instance of the sync service.
@@ -25,14 +25,11 @@ class SyncService {
   /// synchronization.
   Future<String?> get() async {
     try {
-      var response = await _apiService.request(
-        '/media/sync/instance',
-        options: Options(method: 'GET'),
-      );
+      var response = await _apiService.get('/media/sync/instance');
 
       return response.data;
     } on DioException catch (e) {
-      if (e.response?.statusCode == HttpStatus.notFound) {
+      if (e.isNotFound) {
         return null;
       }
       rethrow;
