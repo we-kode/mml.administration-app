@@ -2,7 +2,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_admin/models/record.dart';
 import 'package:mml_admin/models/statistics/statistics_period.dart';
+import 'package:mml_admin/services/appearance.dart';
 import 'package:mml_admin/services/statistics.dart';
+import 'package:mml_admin/types/app_language.dart';
 import 'package:mml_admin/types/heatmap_layout.dart';
 import 'package:mml_admin/types/statistics_dimension.dart';
 import 'package:mml_admin/types/statistics_metric.dart';
@@ -54,6 +56,37 @@ void main() {
     expect(requests.first.$3, {'value': 'false'});
     expect(requests.last.$1, '/media/statistics/status');
     expect(service.status.value!.years, 5);
+  });
+
+  test('shows the names of languages in the language of the app', () async {
+    var appearance = AppearanceService.getInstance();
+    appearance.language = AppLanguage.parse('en');
+    addTearDown(() => appearance.language = AppLanguage.system);
+    var item = {'name': 'Deutsch/Russisch', 'plays': 3};
+    answer = [
+      item,
+      {'plays': 1},
+    ];
+
+    var top = await service.top(
+      period,
+      StatisticsDimension.language,
+      StatisticsMetric.plays,
+    );
+    var genres = await service.top(
+      period,
+      StatisticsDimension.genre,
+      StatisticsMetric.plays,
+    );
+    answer = {
+      'rising': [item],
+      'falling': [],
+    };
+    var trends = await service.trends(period, StatisticsDimension.language);
+
+    expect(top.map((item) => item.name), ['German/Russian', null]);
+    expect(genres.first.name, 'Deutsch/Russisch');
+    expect(trends.rising.single.name, 'German/Russian');
   });
 
   test('sends the period, dimension and metric of a top list', () async {

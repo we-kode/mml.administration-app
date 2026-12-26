@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/models/statistics/client_statistics.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/record.dart';
+import 'package:mml_admin/models/record_language.dart';
 import 'package:mml_admin/models/statistics/statistics_genre_trend.dart';
 import 'package:mml_admin/models/statistics/statistics_heatmap_cell.dart';
 import 'package:mml_admin/models/statistics/statistics_livestream_usage.dart';
@@ -13,6 +14,7 @@ import 'package:mml_admin/models/statistics/statistics_timeline_point.dart';
 import 'package:mml_admin/models/statistics/statistics_top_item.dart';
 import 'package:mml_admin/models/statistics/statistics_trends.dart';
 import 'package:mml_admin/services/api.dart';
+import 'package:mml_admin/services/appearance.dart';
 import 'package:mml_admin/types/heatmap_layout.dart';
 import 'package:mml_admin/types/statistics_dimension.dart';
 import 'package:mml_admin/types/statistics_metric.dart';
@@ -106,8 +108,26 @@ class StatisticsService {
       'metric': metric.name,
       'take': take.toString(),
     });
-    return [for (var item in data) StatisticsTopItem.fromJson(item)];
+    return [
+      for (var item in data)
+        StatisticsTopItem.fromJson(_withLanguageNames(item, dimension)),
+    ];
   }
+
+  /// Returns the [item] with the names of its languages in the language of the
+  /// app, if the [dimension] groups by language.
+  static Map<String, dynamic> _withLanguageNames(
+    Map<String, dynamic> item,
+    StatisticsDimension dimension,
+  ) => dimension != StatisticsDimension.language || item['name'] == null
+      ? item
+      : {
+          ...item,
+          'name': RecordLanguage.namesOf(
+            item['name'],
+            AppearanceService.getInstance().resolvedLocale.languageCode,
+          ),
+        };
 
   /// Loads the [take] entries of the [dimension], whose plays increased or
   /// decreased most compared to the period before.
@@ -116,12 +136,16 @@ class StatisticsService {
     StatisticsDimension dimension, {
     int take = 5,
   }) async {
-    return StatisticsTrends.fromJson(
-      await _get('trends', period, {
-        'dimension': dimension.name,
-        'take': take.toString(),
-      }),
-    );
+    Map<String, dynamic> data = await _get('trends', period, {
+      'dimension': dimension.name,
+      'take': take.toString(),
+    });
+    return StatisticsTrends.fromJson({
+      for (var MapEntry(:key, :value) in data.entries)
+        key: value is List
+            ? [for (var item in value) _withLanguageNames(item, dimension)]
+            : value,
+    });
   }
 
   /// Loads the [take] records played for the first time in the [period].

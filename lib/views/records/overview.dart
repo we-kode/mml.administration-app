@@ -10,6 +10,7 @@ import 'package:mml_admin/components/dialogs/async_select_list_dialog.dart';
 import 'package:mml_admin/models/id3_tag_filter.dart';
 import 'package:mml_admin/models/federation/record_sync_state.dart';
 import 'package:mml_admin/models/record.dart';
+import 'package:mml_admin/models/record_language.dart';
 import 'package:mml_admin/models/record_folder.dart';
 import 'package:mml_admin/types/record_grouping.dart';
 import 'package:mml_admin/models/subfilter.dart';
@@ -81,7 +82,12 @@ class RecordsScreen extends StatelessWidget {
                     RecordGrouping.year =>
                       (item) => item is Record ? item.getYearGroup() : null,
                     RecordGrouping.language => (item) => _name(
-                      item is Record ? item.language : null,
+                      item is Record
+                          ? RecordLanguage.namesOf(
+                              item.language,
+                              locales.localeName,
+                            )
+                          : null,
                       locales.withoutLanguage,
                     ),
                     RecordGrouping.album => (item) => _name(

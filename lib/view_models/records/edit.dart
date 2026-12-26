@@ -204,6 +204,18 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
     notifyListeners();
   }
 
+  /// Returns the artists of the records, whose names contain the [text].
+  Future<ModelList> getArtists(String text) =>
+      _service.getArtists(text, 0, _suggestionsTake);
+
+  /// Returns the albums of the records, whose names contain the [text].
+  Future<ModelList> getAlbums(String text) =>
+      _service.getAlbums(text, 0, _suggestionsTake);
+
+  /// Returns the genres of the records, whose names contain the [text].
+  Future<ModelList> getGenres(String text) =>
+      _service.getGenres(text, 0, _suggestionsTake);
+
   /// Returns the languages of the records.
   Future<ModelList> getLanguages() =>
       _service.getLanguages(null, 0, _languagesTake);
@@ -282,5 +294,8 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
   }
 }
 
-/// Number of languages offered in the form.
+/// Number of artists, albums or genres suggested in the form.
+const int _suggestionsTake = 50;
+
+/// Number of languages of the records loaded for the form.
 const int _languagesTake = 200;

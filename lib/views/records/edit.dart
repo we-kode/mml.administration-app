@@ -6,6 +6,7 @@ import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:mml_admin/components/lists/selection_checklist.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/language_field.dart';
+import 'package:mml_admin/components/forms/tag_field.dart';
 import 'package:mml_admin/components/common/progress_ring.dart';
 import 'package:mml_admin/components/player/record_play_button.dart';
 import 'package:mml_admin/components/player/record_player_bar.dart';
@@ -17,6 +18,7 @@ import 'package:mml_admin/models/federation/sync_direction.dart';
 import 'package:mml_admin/models/federation/transfer_progress.dart';
 import 'package:mml_admin/models/ai/ai_status.dart';
 import 'package:mml_admin/models/group.dart';
+import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/theme/wkd_shape.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 import 'package:mml_admin/theme/wkd_status_colors.dart';
@@ -130,15 +132,6 @@ class RecordEditDialog extends StatelessWidget {
 
   /// Creates the form with the metadata and the cover.
   Widget _createEditForm(BuildContext context, RecordEditViewModel vm) {
-    Widget pair(Widget first, Widget second) => Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: WkdSpace.s3,
-      children: [
-        Expanded(child: first),
-        Expanded(child: second),
-      ],
-    );
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -159,29 +152,41 @@ class RecordEditDialog extends StatelessWidget {
                 ) {
                   vm.record.title = value;
                 }, validator: vm.validateTitle),
-                _textField(vm, vm.locales.artist, vm.record.artist, (value) {
-                  vm.record.artist = value;
-                }),
+                _tagField(
+                  vm,
+                  vm.locales.artist,
+                  vm.record.artist,
+                  vm.getArtists,
+                  (value) => vm.record.artist = value,
+                ),
               ]),
             ),
           ],
         ),
         verticalSpacer,
-        _textField(vm, vm.locales.album, vm.record.album, (value) {
-          vm.record.album = value;
-        }),
+        _tagField(
+          vm,
+          vm.locales.album,
+          vm.record.album,
+          vm.getAlbums,
+          (value) => vm.record.album = value,
+        ),
         verticalSpacer,
-        pair(
-          _textField(vm, vm.locales.genre, vm.record.genre, (value) {
-            vm.record.genre = value;
-          }),
-          LanguageField(
-            label: vm.locales.language,
-            value: vm.record.language,
-            load: vm.getLanguages,
-            enabled: vm.canEditMetadata,
-            onChanged: (value) => vm.record.language = value,
-          ),
+        _tagField(
+          vm,
+          vm.locales.genre,
+          vm.record.genre,
+          vm.getGenres,
+          (value) => vm.record.genre = value,
+        ),
+        verticalSpacer,
+        LanguageField(
+          label: vm.locales.language,
+          value: vm.record.language,
+          load: vm.getLanguages,
+          enabled: vm.canEditMetadata,
+          onChanged: (value) => vm.record.language = value,
+          onSubmitted: vm.saveRecord,
         ),
         WkdSwitchTile(
           contentPadding: EdgeInsets.zero,
@@ -204,6 +209,21 @@ class RecordEditDialog extends StatelessWidget {
         children[i],
       ],
     ],
+  );
+
+  Widget _tagField(
+    RecordEditViewModel vm,
+    String label,
+    String? value,
+    Future<ModelList> Function(String text) load,
+    ValueChanged<String> onChanged,
+  ) => TagField(
+    label: label,
+    value: value,
+    load: load,
+    enabled: vm.canEditMetadata,
+    onChanged: onChanged,
+    onSubmitted: vm.saveRecord,
   );
 
   Widget _textField(
