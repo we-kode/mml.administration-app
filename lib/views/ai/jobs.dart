@@ -1,22 +1,15 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/async_list_view.dart';
+import 'package:mml_admin/components/lists/async_list_view.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/models/subfilter.dart';
 import 'package:mml_admin/view_models/ai/jobs.dart';
-import 'package:mml_admin/views/ai/failed_filter_chip.dart';
-import 'package:mml_admin/views/ai/section_chips.dart';
-import 'package:mml_admin/views/ai/section_subfilter.dart';
+import 'package:mml_admin/views/ai/job_filter_chips.dart';
 import 'package:provider/provider.dart';
 
 /// Live updated list of the pending, running and failed AI jobs.
 class AiJobsView extends StatelessWidget {
-  /// The chips to switch between the sections of the AI page.
-  final AiSectionChips sectionChips;
-
   /// Initializes the view.
-  const AiJobsView({super.key, required this.sectionChips});
+  const AiJobsView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -27,11 +20,7 @@ class AiJobsView extends StatelessWidget {
         var locales = AppLocalizations.of(context)!;
 
         return AsyncListView(
-          subfilter: AiSectionSubfilterView(
-            chips: sectionChips,
-            filter: vm.filter,
-            tags: [AiFailedFilterChip(filter: vm.filter)],
-          ),
+          subfilter: AiJobFilterChips(filter: vm.filter),
           refresh: vm.refresh,
           showAddButton: false,
           actions: [
@@ -43,8 +32,8 @@ class AiJobsView extends StatelessWidget {
               ),
           ],
           loadData: vm.load,
-          deleteItems: <T>(List<T> items) async => false,
-          editItem: (ModelBase item, Subfilter? subfilter) async => false,
+          deleteItems: null,
+          editItem: null,
         );
       },
     );

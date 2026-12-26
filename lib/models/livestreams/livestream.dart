@@ -1,10 +1,12 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:mml_admin/components/livestream_level_bar.dart';
-import 'package:mml_admin/components/livestream_live_builder.dart';
-import 'package:mml_admin/components/livestream_start_button.dart';
-import 'package:mml_admin/components/livestream_state_label.dart';
+import 'package:mml_admin/services/livestreams/livestreams.dart';
+import 'package:mml_admin/types/permissions.dart';
+import 'package:mml_admin/services/permission.dart';
+import 'package:mml_admin/components/livestreams/livestream_level_ring.dart';
+import 'package:mml_admin/components/livestreams/livestream_live_builder.dart';
+import 'package:mml_admin/components/livestreams/livestream_state_label.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/group.dart';
 import 'package:mml_admin/models/livestreams/livestream_secret.dart';
@@ -128,10 +130,45 @@ class Livestream extends ModelBase {
   }
 
   @override
-  Widget? getSubtitleWidget(BuildContext context) {
+  Widget? getAvatar(BuildContext context) {
     return LivestreamLiveBuilder(
       livestream: this,
-      builder: (context) => LivestreamStateLabel(state: state),
+      builder: (context) => LivestreamLevelRing(
+        id: recordId!,
+        live: state.isLive,
+        video: kind == 1,
+      ),
+    );
+  }
+
+  @override
+  Widget? getSubtitleWidget(BuildContext context) {
+    final locales = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    return LivestreamLiveBuilder(
+      livestream: this,
+      builder: (context) {
+        final kindLabel = kind == 1
+            ? locales.livestreamVideo
+            : locales.livestreamAudio;
+        final text = state.isLive
+            ? '$kindLabel · ${locales.livestreamListening(listeners)}'
+            : kindLabel;
+        return Tooltip(
+          message: locales.livestreamListenersInfo(
+            listeners,
+            fallbackListeners,
+          ),
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -139,42 +176,32 @@ class Livestream extends ModelBase {
   Widget? getMetadataWidget(BuildContext context) {
     return LivestreamLiveBuilder(
       livestream: this,
-      builder: (context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (state == LivestreamState.online)
-            LivestreamLevelBar(id: recordId!),
-          const SizedBox(width: 4),
-          LivestreamStartButton(id: recordId!, state: state),
-        ],
-      ),
+      builder: (context) => LivestreamStateLabel(state: state, pill: true),
     );
   }
 
   @override
-  Widget? getSubMetadataWidget(BuildContext context) {
+  bool get framedAvatar => false;
+
+  @override
+  List<(IconData, String, VoidCallback)> getItemActions(BuildContext context) {
+    if (!PermissionService.getInstance().can([
+      Permissions.livestreamsControl,
+    ])) {
+      return const [];
+    }
+
     final locales = AppLocalizations.of(context)!;
-    return LivestreamLiveBuilder(
-      livestream: this,
-      builder: (context) => Tooltip(
-        message: locales.livestreamListenersInfo(listeners, fallbackListeners),
-        child: Padding(
-          padding: const EdgeInsets.only(top: 4, right: 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(kind == 1 ? Symbols.videocam : Symbols.headphones, size: 14),
-              const SizedBox(width: 4),
-              Text(
-                fallbackListeners > 0
-                    ? '$listeners ($fallbackListeners HLS)'
-                    : '$listeners',
-              ),
-            ],
-          ),
-        ),
+    final stopped = state == LivestreamState.stopped;
+    return [
+      (
+        stopped ? Symbols.play_circle : Symbols.stop_circle,
+        stopped ? locales.livestreamStart : locales.livestreamStop,
+        () => LivestreamService.getInstance()
+            .startOrStop(recordId!, stopped: stopped)
+            .ignore(),
       ),
-    );
+    ];
   }
 
   @override

@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:json_annotation/json_annotation.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:mml_admin/theme/wkd_space.dart';
+import 'package:mml_admin/components/lists/list_pill.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/announcement_severity.dart';
 import 'package:mml_admin/models/group.dart';
@@ -85,11 +88,6 @@ class Announcement extends ModelBase {
 
   @override
   String? getSubtitle(BuildContext context) {
-    return message?.split('\n').first;
-  }
-
-  @override
-  String? getSubtitleNote(BuildContext context) {
     return isActive(DateTime.now())
         ? AppLocalizations.of(context)!.announcementActive
         : null;
@@ -99,14 +97,40 @@ class Announcement extends ModelBase {
   String? getMetadata(BuildContext context) {
     var locales = AppLocalizations.of(context)!;
     if (validFrom == null && validTo == null) {
-      return locales.validUntilDeleted;
+      return locales.validAlways;
     }
 
-    var format = DateFormat.yMd().add_Hm();
-    var from = validFrom != null ? format.format(validFrom!.toLocal()) : '';
-    var to = validTo != null ? format.format(validTo!.toLocal()) : '';
-    return '$from – $to';
+    return validFrom == null
+        ? locales.validToDate(_format(context, validTo!))
+        : locales.validFromDate(_format(context, validFrom!));
   }
+
+  @override
+  Widget? getMetadataWidget(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final valid = isActive(DateTime.now());
+    return ListPill(
+      text: getMetadata(context)!,
+      icon: Icon(
+        valid ? Symbols.event_available : Symbols.event_busy,
+        size: WkdSpace.s4,
+        color: valid ? colors.onSecondaryContainer : colors.onSurfaceVariant,
+      ),
+      color: valid ? colors.secondaryContainer : null,
+      textColor: valid ? colors.onSecondaryContainer : null,
+    );
+  }
+
+  @override
+  String? getSubMetadata(BuildContext context) {
+    return validFrom == null || validTo == null
+        ? null
+        : AppLocalizations.of(context)!.validToDate(_format(context, validTo!));
+  }
+
+  String _format(BuildContext context, DateTime date) => DateFormat.yMd(
+    AppLocalizations.of(context)!.localeName,
+  ).add_Hm().format(date.toLocal());
 
   @override
   Icon? getPrefixIcon(BuildContext context) {

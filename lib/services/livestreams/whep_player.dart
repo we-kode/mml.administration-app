@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
-import 'package:mml_admin/services/secure_storage.dart';
-import 'package:mml_admin/services/user.dart';
+import 'package:mml_admin/services/auth.dart';
+import 'package:mml_admin/services/server_connection.dart';
 import 'package:mml_admin/types/whep_failure.dart';
 
 /// Plays a livestream in real time with WHEP. Audio is played on the default
@@ -155,12 +155,7 @@ class WhepPlayer {
   }
 
   Future<String> _post(Uri url, String offer, {required bool refreshed}) async {
-    final store = SecureStorageService.getInstance();
-    _headers = {
-      'App-Key': '${await store.get(SecureStorageService.appKeyStorageKey)}',
-      HttpHeaders.authorizationHeader:
-          'Bearer ${await store.get(SecureStorageService.accessTokenStorageKey)}',
-    };
+    _headers = await ServerConnection.headers();
     final Response<String> response;
     try {
       response = await _dio.postUri<String>(
@@ -185,7 +180,7 @@ class WhepPlayer {
         _session = location == null ? null : url.resolve(location);
         return response.data ?? '';
       case 401 when !refreshed:
-        await UserService.getInstance().refreshToken();
+        await AuthService.getInstance().refreshToken();
         return _post(url, offer, refreshed: true);
       case 401 || 403:
         throw WhepFailure.unauthorized;

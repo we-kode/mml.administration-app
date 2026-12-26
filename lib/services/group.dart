@@ -22,18 +22,12 @@ class GroupService {
   /// Returns a list of groups with the amount of [take] that match the given
   /// [filter] starting from the [offset].
   Future<ModelList> getGroups(String? filter, int? offset, int? take) async {
-    var response = await _apiService.request(
+    return _apiService.page(
       '/identity/group',
-      queryParameters: {"filter": filter, "skip": offset, "take": take},
-      options: Options(method: 'GET'),
-    );
-
-    return ModelList(
-      List<Group>.from(
-        response.data['items'].map((item) => Group.fromJson(item)),
-      ),
-      offset ?? 0,
-      response.data["totalCount"],
+      Group.fromJson,
+      filter: filter,
+      offset: offset,
+      take: take,
     );
   }
 
@@ -44,54 +38,37 @@ class GroupService {
     int? offset,
     int? take,
   ) async {
-    var response = await _apiService.request(
+    return _apiService.page(
       '/media/group',
-      queryParameters: {"filter": filter, "skip": offset, "take": take},
-      options: Options(method: 'GET'),
-    );
-
-    return ModelList(
-      List<Group>.from(
-        response.data['items'].map((item) => Group.fromJson(item)),
-      ),
-      offset ?? 0,
-      response.data["totalCount"],
+      Group.fromJson,
+      filter: filter,
+      offset: offset,
+      take: take,
     );
   }
 
   /// Deletes the groups with the given [groupIds] on the server.
   Future<void> deleteGroups(List<String> groupIds) async {
-    await _apiService.request(
+    await _apiService.post(
       '/identity/group/deleteList',
       data: groupIds,
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+      options: Options(contentType: Headers.jsonContentType),
     );
   }
 
   /// Updates the given [Group] on the server.
   Future<void> updateGroup(Group group) async {
-    await _apiService.request(
-      '/identity/group/${group.id}',
-      data: group.toJson(),
-      options: Options(method: 'POST'),
-    );
+    await _apiService.post('/identity/group/${group.id}', data: group.toJson());
   }
 
   /// Creates the given [Group] on the server.
   Future<void> createGroup(Group group) async {
-    await _apiService.request(
-      '/identity/group',
-      data: group.toJson(),
-      options: Options(method: 'POST'),
-    );
+    await _apiService.post('/identity/group', data: group.toJson());
   }
 
   /// Loads the group with the given [id] from the server.
   Future<Group> getGroup(String id) async {
-    var response = await _apiService.request(
-      '/identity/group/$id',
-      options: Options(method: 'GET'),
-    );
+    var response = await _apiService.get('/identity/group/$id');
 
     return Group.fromJson(response.data);
   }

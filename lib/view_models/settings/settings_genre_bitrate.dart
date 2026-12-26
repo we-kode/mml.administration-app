@@ -1,14 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
 import 'package:mml_admin/models/genre_bitrate.dart';
-import 'package:mml_admin/services/record.dart';
-import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/services/record_settings.dart';
 
 class SettingsGenreBitrateViewModel extends ChangeNotifier {
-  final RouterService _routerService = RouterService.getInstance();
-
   /// [RecordService] used to load data of the record settings.
-  final RecordService _recordService = RecordService.getInstance();
+  final RecordSettingsService _recordService =
+      RecordSettingsService.getInstance();
 
   /// Current build context.
   late BuildContext _context;
@@ -52,10 +49,8 @@ class SettingsGenreBitrateViewModel extends ChangeNotifier {
   }
 
   /// Updates the registered client or aborts, if the user cancels the operation.
-  void save() async {
+  Future<void> save() async {
     var nav = Navigator.of(_context);
-
-    showProgressIndicator();
 
     var shouldClose = false;
 
@@ -65,8 +60,6 @@ class SettingsGenreBitrateViewModel extends ChangeNotifier {
     } catch (e) {
       // Catch all errors and do nothing, since handled by api service!
     } finally {
-      _routerService.navigatorKey.currentState!.pop();
-
       if (shouldClose) {
         nav.pop(true);
       }
@@ -74,10 +67,8 @@ class SettingsGenreBitrateViewModel extends ChangeNotifier {
   }
 
   /// Closes the view if user aborts registration view.
-  void abort() async {
+  Future<void> abort() async {
     var nav = Navigator.of(_context);
-    showProgressIndicator();
-    _routerService.navigatorKey.currentState!.pop();
     nav.pop(false);
   }
 }

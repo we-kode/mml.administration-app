@@ -30,6 +30,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get password => 'Password';
 
   @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
   String get passwordUnchanged => 'Password (unchanged)';
 
   @override
@@ -87,6 +93,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Logout';
 
   @override
+  String get navLibrary => 'Library';
+
+  @override
+  String get navListeners => 'Listeners';
+
+  @override
+  String get navAdministration => 'Administration';
+
+  @override
+  String get navOperations => 'Operations';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
   String get relogin =>
       'You were automatically logged out! Please login again!';
 
@@ -100,13 +121,386 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remove => 'Remove';
 
   @override
+  String get open => 'Open';
+
+  @override
+  String get select => 'Select';
+
+  @override
   String get cancel => 'Cancel';
 
   @override
   String get filter => 'Filter';
 
   @override
-  String get save => 'Apply';
+  String get filterByGroup => 'Filter by this group';
+
+  @override
+  String get removeAllFilters => 'Remove all filters';
+
+  @override
+  String get play => 'Play';
+
+  @override
+  String get pause => 'Pause';
+
+  @override
+  String get playbackPosition => 'Playback position';
+
+  @override
+  String get settingsAccount => 'Account';
+
+  @override
+  String get settingsAccountInfo => 'User, password and sessions';
+
+  @override
+  String get settingsAppearance => 'Appearance & language';
+
+  @override
+  String get settingsAppearanceInfo => 'Light or dark, colors and language';
+
+  @override
+  String get settingsRecordsInfo => 'Display of the records list';
+
+  @override
+  String get groupingInfo => 'What the records in the list are grouped by';
+
+  @override
+  String get groupAlbumFirst => 'Show album before date';
+
+  @override
+  String get settingsUploadInfo => 'Bitrates and upload validation';
+
+  @override
+  String get settingsShareInfo => 'Defaults and your links';
+
+  @override
+  String get settingsSyncInfo => 'Retention of the audit log';
+
+  @override
+  String get settingsAiInfo => 'Processing by the AI';
+
+  @override
+  String get settingsStatisticsInfo => 'Collection and retention';
+
+  @override
+  String get settingsStorageInfo => 'Usage and warning threshold';
+
+  @override
+  String get settingsCacheInfo => 'Cached images';
+
+  @override
+  String get connectionSettingsInfo => 'Address and QR code to connect the app';
+
+  @override
+  String get sessionsInfo => 'Devices you are signed in on';
+
+  @override
+  String get defaultBitrateInfo => 'Bitrate used to compress new records';
+
+  @override
+  String get genreBitratesInfo => 'Own bitrate for single genres';
+
+  @override
+  String get uploadValidationInfo => 'Which MP3 tags must be set on upload';
+
+  @override
+  String get shareSettingsInfo => 'Validity and limits of shared links';
+
+  @override
+  String get shareMyLinksInfo => 'View and delete the links you created';
+
+  @override
+  String get themeModeInfo => 'Light, dark or like the system';
+
+  @override
+  String get colorsInfo => 'Color scheme of the app';
+
+  @override
+  String get languageInfo => 'Language of the interface';
+
+  @override
+  String get statisticsYearsInfo => 'How many years stay summarized';
+
+  @override
+  String get cacheRemoveTimeInfo => 'How long images stay cached';
+
+  @override
+  String get licensesInfo => 'Licenses of the used packages';
+
+  @override
+  String get versionInfo => 'Version of the admin app';
+
+  @override
+  String get noSettingsFound => 'No matching setting';
+
+  @override
+  String get shortcuts => 'Keyboard shortcuts';
+
+  @override
+  String get shortcutsInfo => 'Keyboard control';
+
+  @override
+  String get shortcutSearch => 'Focus the search';
+
+  @override
+  String get shortcutSettings => 'Open the settings';
+
+  @override
+  String get shortcutSave => 'Save the form';
+
+  @override
+  String get shortcutClose => 'Close the form';
+
+  @override
+  String get shortcutReload => 'Reload the list';
+
+  @override
+  String get keyControl => 'Ctrl';
+
+  @override
+  String get keyDelete => 'Del';
+
+  @override
+  String get addGroup => 'Group';
+
+  @override
+  String get cover => 'Cover';
+
+  @override
+  String get enlargeCover => 'Enlarge cover';
+
+  @override
+  String get enlargeQrCode => 'Enlarge QR code';
+
+  @override
+  String stepOf(int step, int count) {
+    return 'Step $step of $count';
+  }
+
+  @override
+  String uploadRunning(int count, int percent) {
+    return '$count running · $percent %';
+  }
+
+  @override
+  String get uploadDone => 'Uploads done';
+
+  @override
+  String get uploadOrPick => 'or choose';
+
+  @override
+  String get registerStepScan => 'Scan the QR code';
+
+  @override
+  String get registerStepCheck => 'Check similar';
+
+  @override
+  String get registerStepData => 'Name the device';
+
+  @override
+  String get registerStepDone => 'Registered';
+
+  @override
+  String get deleteQuestion => 'Delete permanently?';
+
+  @override
+  String get saveNow => 'Save now';
+
+  @override
+  String get stepBack => 'Back';
+
+  @override
+  String get uploadNavigation => 'Upload';
+
+  @override
+  String get uploads => 'Uploads';
+
+  @override
+  String get uploadStart => 'Upload';
+
+  @override
+  String get uploadDrop => 'Drop MP3 files or folders here';
+
+  @override
+  String uploadOnlyMp3(Object files) {
+    return 'Only MP3 files are uploaded, skipped: $files';
+  }
+
+  @override
+  String get uploadQueueEmpty => 'No uploads yet.';
+
+  @override
+  String get uploadCancel => 'Cancel upload';
+
+  @override
+  String get uploadClear => 'Remove finished';
+
+  @override
+  String get uploadOpen => 'Open the upload page';
+
+  @override
+  String uploadProgress(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String get uploadFileTooLarge => 'File is too large.';
+
+  @override
+  String get uploadStateWaiting => 'Waiting';
+
+  @override
+  String get uploadStateUploading => 'Uploading';
+
+  @override
+  String get uploadStateDone => 'Uploaded';
+
+  @override
+  String get uploadStateInvalid => 'Invalid';
+
+  @override
+  String get uploadStateFailed => 'Failed';
+
+  @override
+  String get uploadStateCancelled => 'Cancelled';
+
+  @override
+  String updateAvailable(String version) {
+    return 'Update $version available';
+  }
+
+  @override
+  String selectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get discardChanges => 'Discard changes?';
+
+  @override
+  String get discardChangesInfo =>
+      'The changes in this form have not been saved yet.';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String get requiredHint => '* Required';
+
+  @override
+  String get grouping => 'Group by';
+
+  @override
+  String get groupingDateAlbum => 'Date + album';
+
+  @override
+  String get groupingDate => 'Date';
+
+  @override
+  String get groupingNone => 'None';
+
+  @override
+  String get groupingAlbum => 'Album';
+
+  @override
+  String get groupingArtist => 'Artist';
+
+  @override
+  String get groupingGenre => 'Genre';
+
+  @override
+  String get groupingMonth => 'Month';
+
+  @override
+  String get groupingYear => 'Year';
+
+  @override
+  String get groupingLanguage => 'Language';
+
+  @override
+  String get withoutAlbum => 'Without album';
+
+  @override
+  String get withoutArtist => 'Without artist';
+
+  @override
+  String get withoutGenre => 'Without genre';
+
+  @override
+  String get withoutLanguage => 'Without language';
+
+  @override
+  String get shortcutNew => 'Create new';
+
+  @override
+  String get shortcutDelete => 'Delete (with confirmation)';
+
+  @override
+  String get shortcutMove => 'Choose a row';
+
+  @override
+  String get shortcutOpen => 'Open the row';
+
+  @override
+  String get shortcutArea => 'Open an area';
+
+  @override
+  String get shortcutsGeneral => 'General';
+
+  @override
+  String get shortcutsList => 'Lists';
+
+  @override
+  String get shortcutsForm => 'Form';
+
+  @override
+  String get moreActions => 'More actions';
+
+  @override
+  String get settingsInfo => 'Version and licenses';
+
+  @override
+  String get general => 'General';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get secretStored => 'Stored';
+
+  @override
+  String get transcriptSave => 'Save transcript';
+
+  @override
+  String get transcriptSaved => 'Transcript saved';
+
+  @override
+  String get transcriptTimed => 'With times';
+
+  @override
+  String get transcriptSeek => 'Play from here';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get noChanges => 'No changes';
 
   @override
   String get confirmAccount => 'Please update your password to proceed.';
@@ -137,7 +531,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noData => 'No records were found!';
 
   @override
+  String get loadFailed => 'Could not be loaded.';
+
+  @override
   String get reload => 'Reload';
+
+  @override
+  String get folderUp => 'One level up';
+
+  @override
+  String get fastActions => 'Quick edit';
 
   @override
   String get editClient => 'Edit device';
@@ -438,7 +841,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lock => 'Lock';
 
   @override
-  String get newUpdate => 'New Update';
+  String get newUpdate => 'Install update?';
 
   @override
   String get later => 'Later';
@@ -545,6 +948,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get copy => 'Copy';
+
+  @override
+  String get copied => 'Copied.';
 
   @override
   String get unlink => 'Remove registration';
@@ -1109,6 +1515,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get validTo => 'Valid to';
 
   @override
+  String validFromDate(Object date) {
+    return 'from $date';
+  }
+
+  @override
+  String validToDate(Object date) {
+    return 'until $date';
+  }
+
+  @override
+  String get validAlways => 'Unlimited';
+
+  @override
   String get invalidPeriod => 'The end must be after the start.';
 
   @override
@@ -1171,7 +1590,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Clients of the selected groups may share records that match the rule. Within a criterion one match is enough, all criteria must match. Without a rule clients must not share.';
 
   @override
-  String get addShareRule => 'Add rule';
+  String get addShareRule => 'Create rule';
 
   @override
   String get editShareRule => 'Edit rule';
@@ -1779,7 +2198,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get livestreamHelpWebRtcPush =>
-      'OBS, a browser or an encoder sends to MML with WHIP. After saving you create the credentials here.';
+      'OBS, a browser or an encoder sends to MML with WHIP. After saving you create the credentials under “Sending to MML”.';
 
   @override
   String get livestreamHelpRtspSrtPull =>
@@ -1787,11 +2206,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get livestreamHelpRtspSrtRtmpPush =>
-      'An encoder sends to MML with RTMP or SRT. After saving you create the credentials here.';
+      'An encoder sends to MML with RTMP or SRT. After saving you create the credentials under “Sending to MML”.';
 
   @override
   String get livestreamHelpIcecastPush =>
-      'Broadcast software like BUTT or Mixxx sends like to an Icecast server. After saving you create the credentials here.';
+      'Broadcast software like BUTT or Mixxx sends like to an Icecast server. After saving you create the credentials under “Sending to MML”.';
 
   @override
   String get livestreamDelayInstant => 'Delay: instant (below 0.2 s).';
@@ -1924,6 +2343,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get livestreamKindVideo => 'Video with audio';
 
   @override
+  String get livestreamAudio => 'Audio';
+
+  @override
+  String get livestreamVideo => 'Video';
+
+  @override
+  String livestreamListening(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count listening',
+      one: '1 listening',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get livestreamLiveBadge => 'LIVE';
+
+  @override
   String get livestreamTest => 'Test connection';
 
   @override
@@ -2047,8 +2486,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get livestreamPushNone => 'No credentials for sending yet.';
 
   @override
-  String get livestreamPushExists =>
-      'Credentials for sending exist. The password is only shown when it is created.';
+  String get livestreamPushExists => 'Credentials for sending exist.';
+
+  @override
+  String get livestreamPushCredentials => 'Credentials';
+
+  @override
+  String get livestreamPushCredentialsInfo =>
+      'The password is only shown when it is created. New credentials replace the previous ones.';
+
+  @override
+  String get livestreamPushAddresses => 'Address in the sending program';
 
   @override
   String get livestreamPushCreate => 'Create credentials';
@@ -2095,9 +2543,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get livestreamNoIngest =>
       'Nothing is switched on for this way on the server. RTMP and SRT are switched on in the deployment.';
-
-  @override
-  String get livestreamCopy => 'Copy';
 
   @override
   String get livestreamDiagnostics => 'State';
@@ -2168,6 +2613,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statisticsClients => 'Devices';
+
+  @override
+  String get statisticsOverview => 'Overview';
+
+  @override
+  String get statisticsListening => 'Listening';
+
+  @override
+  String get clientsCourse => 'Devices over time';
+
+  @override
+  String get clientsChanges => 'Registered and deleted';
 
   @override
   String get clientsTotal => 'Registered devices';
@@ -2361,10 +2818,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiBuiltIn => 'Built-in';
 
   @override
-  String get aiAddTemplate => 'Add template';
+  String get aiAddTemplate => 'Create template';
 
   @override
   String get aiEditTemplate => 'Edit template';
+
+  @override
+  String get aiEditGenre => 'Edit genre';
+
+  @override
+  String get showInstance => 'Show instance';
+
+  @override
+  String get createRule => 'Create rule';
+
+  @override
+  String get editIncomingRule => 'Edit incoming rule';
+
+  @override
+  String get editOutgoingRule => 'Edit outgoing rule';
 
   @override
   String get aiShowTemplate => 'Show template';
@@ -2400,6 +2872,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiJobPending => 'Waiting';
+
+  @override
+  String get aiJobRetrying => 'Retrying';
+
+  @override
+  String get aiJobStateFilter => 'State';
+
+  @override
+  String get aiJobStepFilter => 'Step';
 
   @override
   String get aiRetry => 'Retry';
@@ -2689,4 +3170,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String permissionRequires(String permissions) {
     return 'Requires: $permissions';
   }
+
+  @override
+  String rolesNotAssigned(String names) {
+    return 'The roles of $names were not changed, because you may not change them.';
+  }
+
+  @override
+  String get livestreamFullscreen => 'Full screen';
+
+  @override
+  String get livestreamFullscreenExit => 'Leave full screen';
+
+  @override
+  String get shareStepOptions => 'Settings';
+
+  @override
+  String get shareStepLink => 'Link';
+
+  @override
+  String get livestreamPlay => 'Play';
+
+  @override
+  String get livestreamPause => 'Pause';
+
+  @override
+  String get playOutcome => 'Outcome of plays';
+
+  @override
+  String get playOutcomeHint => 'How the plays of the period ended.';
+
+  @override
+  String get playCompleted => 'Until the end';
+
+  @override
+  String get playSkipped => 'Skipped';
+
+  @override
+  String get playAborted => 'Stopped';
+
+  @override
+  String get clientsPlatforms => 'Devices by system';
+
+  @override
+  String get clientsPlatformsHint =>
+      'All registered devices, independent of the period.';
+
+  @override
+  String get platformIos => 'iOS';
+
+  @override
+  String get platformAndroid => 'Android';
 }

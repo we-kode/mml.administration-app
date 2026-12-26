@@ -15,6 +15,13 @@ class AiJobsViewModel extends ChangeNotifier {
   /// Interval in which the jobs are loaded again.
   static const Duration refreshInterval = Duration(seconds: 3);
 
+  /// Interval in which the jobs are loaded again, while a job runs, so its
+  /// progress is current.
+  static const Duration runningInterval = Duration(seconds: 1);
+
+  /// Whether a loaded job runs.
+  bool _running = false;
+
   final PermissionService _permissions = PermissionService.getInstance();
 
   /// Whether records can be processed again.
@@ -31,10 +38,17 @@ class AiJobsViewModel extends ChangeNotifier {
   final ValueNotifier<int> refresh = ValueNotifier(0);
 
   /// Initializes the view model with the [service] to use and loads the jobs
-  /// again every [refreshInterval].
+  /// again every [refreshInterval] or every [runningInterval], while a job
+  /// runs.
   AiJobsViewModel({AiService? service})
     : _service = service ?? AiService.getInstance() {
-    _timer = Timer.periodic(refreshInterval, (_) => refresh.value++);
+    final ticks =
+        refreshInterval.inMilliseconds ~/ runningInterval.inMilliseconds;
+    _timer = Timer.periodic(runningInterval, (timer) {
+      if (_running || timer.tick % ticks == 0) {
+        refresh.value++;
+      }
+    });
   }
 
   @override
@@ -52,12 +66,20 @@ class AiJobsViewModel extends ChangeNotifier {
     int? take,
     dynamic subfilter,
   }) async {
+    if (this.filter.showsNone) {
+      return ModelList([], offset ?? 0, 0);
+    }
+
     var (jobs, count) = await _service.jobs(
-      failedOnly: this.filter.failedOnly,
+      states: this.filter.shownStates,
+      steps: this.filter.shownSteps,
       filter: filter,
       offset: offset ?? 0,
       take: take ?? AiService.jobPageSize,
     );
+    if ((offset ?? 0) == 0) {
+      _running = jobs.any((job) => job.running);
+    }
     return ModelList(
       [
         for (var job in jobs)

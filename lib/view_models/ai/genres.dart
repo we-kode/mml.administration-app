@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/forms/side_sheet.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/ai_genre_setting.dart';
 import 'package:mml_admin/models/ai/ai_prompt_template.dart';
@@ -67,9 +68,8 @@ class AiGenresViewModel extends ChangeNotifier {
   /// Edits how the text of the genre of the [setting] is prepared. Returns
   /// whether it was saved.
   Future<bool> edit(BuildContext context, AiGenreSetting setting) async {
-    var result = await showDialog<AiGenreSetting>(
+    var result = await showSideSheet<AiGenreSetting>(
       context: context,
-      barrierDismissible: false,
       builder: (context) =>
           AiGenreDialog(setting: setting, templates: templates),
     );

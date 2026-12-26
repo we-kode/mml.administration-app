@@ -1,6 +1,12 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/async_list_view.dart';
-import 'package:mml_admin/components/async_select_list_dialog.dart';
+import 'package:mml_admin/components/common/progress_indicator.dart';
+import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/components/lists/async_content.dart';
+import 'package:mml_admin/components/forms/side_sheet.dart';
+import 'package:mml_admin/components/lists/async_list_view.dart';
+import 'package:mml_admin/components/lists/item_action.dart';
+import 'package:mml_admin/components/dialogs/async_select_list_dialog.dart';
 import 'package:mml_admin/models/client.dart';
 import 'package:mml_admin/models/model_base.dart';
 import 'package:mml_admin/models/subfilter.dart';
@@ -23,27 +29,24 @@ class ClientsScreen extends StatelessWidget {
       builder: (context, _) {
         var vm = Provider.of<ClientsViewModel>(context, listen: false);
 
-        return FutureBuilder(
-          future: vm.init(context),
-          builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
-            if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
+        return AsyncContent<bool>(
+          load: () => vm.init(context),
+          builder: (context, _) {
             return Consumer<ClientsViewModel>(
               builder: (context, vm, child) {
                 return AsyncListView(
                   showAddButton: vm.canRegister,
+                  addRequested: ClientsViewModel.registerRequested,
                   subfilter: ClientTagFilterView(
-                    clients: vm.clientCount,
                     tagFilter: vm.tagFilter,
+                    clients: vm.clientCount,
                     onlineSupported: vm.onlineSupported,
                   ),
                   deleteItems: vm.canDelete
                       ? <T>(List<T> items) => vm.deleteClients(items, context)
                       : null,
                   addItem: () async {
-                    return await showDialog(
-                      barrierDismissible: false,
+                    return await showSideSheet(
                       context: context,
                       builder: (BuildContext context) {
                         return const ClientRegisterDialog();
@@ -53,9 +56,9 @@ class ClientsScreen extends StatelessWidget {
                   editItem: !vm.canEdit
                       ? null
                       : (ModelBase client, Subfilter? subfilter) async {
-                          return await showDialog(
-                            barrierDismissible: false,
+                          return await showSideSheet(
                             context: context,
+                            reopen: true,
                             builder: (BuildContext context) {
                               return ClientEditDialog(
                                 clientId: (client as Client).clientId,
@@ -67,38 +70,38 @@ class ClientsScreen extends StatelessWidget {
                   availableTags: vm.groups,
                   onChangedAvailableTags: (item, changedTags) =>
                       vm.groupsChanged(item, changedTags),
-                  assignItems: !vm.canAssignGroups
-                      ? null
-                      : <T>(List<T> clients) async {
-                          var result = await showDialog(
-                            barrierDismissible: false,
-                            context: context,
-                            builder: (BuildContext context) {
-                              return AsyncSelectListDialog(
-                                loadData: ({filter, offset, take}) =>
-                                    vm.loadGroups(),
-                                threeState: true,
-                                loadInitial: () => vm.loadAssignedGroups(
-                                  clients
-                                      .map((e) => (e as Client).clientId!)
-                                      .toList(),
-                                ),
-                                initialSelected: const [],
-                              );
-                            },
+                  itemActions: [
+                    if (vm.canAssignGroups)
+                      ItemAction(
+                        icon: Symbols.assignment_add,
+                        label: AppLocalizations.of(context)!.assignTo,
+                        run: <T>(List<T> clients) async {
+                          var result = await AsyncSelectListDialog.assign(
+                            context,
+                            title: AppLocalizations.of(
+                              context,
+                            )!.permissionAssignGroups,
+                            loadData: ({filter, offset, take}) =>
+                                vm.loadGroups(),
+                            loadInitial: () => vm.loadAssignedGroups(
+                              clients
+                                  .map((e) => (e as Client).clientId!)
+                                  .toList(),
+                            ),
                           );
 
                           if (result == null) {
                             return false;
                           }
 
-                          await vm.assignGroups(
-                            clients,
-                            List<String>.from(result[0]),
-                            List<String>.from(result[1]),
+                          await withProgress(
+                            () =>
+                                vm.assignGroups(clients, result.$1, result.$2),
                           );
                           return true;
                         },
+                      ),
+                  ],
                   enableFastActionSwitch: vm.canAssignGroups,
                 );
               },

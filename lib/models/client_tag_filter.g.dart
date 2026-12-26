@@ -8,13 +8,13 @@ part of 'client_tag_filter.dart';
 
 ClientTagFilter _$ClientTagFilterFromJson(Map<String, dynamic> json) =>
     ClientTagFilter(
-      groups: (json['groups'] as List<dynamic>?)
-          ?.map((e) => e as String)
-          .toList(),
-      onlyNew: json['onlyNew'] as bool? ?? false,
-      inactive: json['inactive'] as bool? ?? false,
-      online: json['online'] as bool? ?? false,
-    )
+        groups: (json['groups'] as List<dynamic>?)
+            ?.map((e) => e as String)
+            .toList(),
+        onlyNew: json['onlyNew'] as bool? ?? false,
+        inactive: json['inactive'] as bool? ?? false,
+        online: json['online'] as bool? ?? false,
+      )
       ..isGrouped = json['isGrouped'] as bool
       ..inverted = (json['inverted'] as List<dynamic>)
           .map((e) => e as String)

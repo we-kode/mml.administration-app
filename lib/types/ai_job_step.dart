@@ -11,4 +11,7 @@ abstract class AiJobStep {
 
   /// The embeddings for the semantic search are computed.
   static const int embed = 3;
+
+  /// All steps in their order.
+  static const List<int> all = [transcribe, prepare, title, embed];
 }

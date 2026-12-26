@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/async_list_view.dart';
+import 'package:mml_admin/components/lists/async_list_view.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/ai_genre_setting.dart';
 import 'package:mml_admin/models/ai/ai_job.dart';
@@ -9,10 +9,6 @@ import 'package:mml_admin/models/model_base.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/view_models/ai/genre_item.dart';
 import 'package:mml_admin/view_models/ai/job_item.dart';
-
-import 'package:mml_admin/types/ai_section.dart';
-import 'package:mml_admin/views/ai/section_chips.dart';
-import 'package:mml_admin/views/ai/section_subfilter.dart';
 
 import '../util/semantics_recorder.dart';
 
@@ -29,9 +25,6 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
         home: AsyncListView(
-          subfilter: AiSectionSubfilterView(
-            chips: AiSectionChips(section: ValueNotifier(AiSection.genres)),
-          ),
           refresh: ValueNotifier(0),
           showAddButton: false,
           deleteItems: <T>(List<T> items) async => false,

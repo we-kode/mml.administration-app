@@ -2,11 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/session.dart';
-import 'package:mml_admin/services/user.dart';
+import 'package:mml_admin/services/auth.dart';
 import 'package:mml_admin/view_models/settings/sessions.dart';
 
 /// Serves fixed sessions and records the ended ones.
-class FakeUserService implements UserService {
+class FakeAuthService implements AuthService {
   final List<String> ended = [];
   bool allEnded = false;
   int logouts = 0;
@@ -31,11 +31,11 @@ class FakeUserService implements UserService {
 }
 
 void main() {
-  late FakeUserService service;
+  late FakeAuthService service;
   late SessionsViewModel vm;
 
   setUp(() async {
-    service = FakeUserService();
+    service = FakeAuthService();
     vm = SessionsViewModel(service: service);
     await vm.init();
   });
@@ -69,7 +69,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('run'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Yes'));
+    await tester.tap(find.text('Remove'));
     await tester.pumpAndSettle();
   }
 

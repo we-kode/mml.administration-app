@@ -30,6 +30,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get password => 'Пароль';
 
   @override
+  String get showPassword => 'Показать пароль';
+
+  @override
+  String get hidePassword => 'Скрыть пароль';
+
+  @override
   String get passwordUnchanged => 'Пароль (прежний)';
 
   @override
@@ -87,6 +93,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get logout => 'Выйти';
 
   @override
+  String get navLibrary => 'Библиотека';
+
+  @override
+  String get navListeners => 'Слушатели';
+
+  @override
+  String get navAdministration => 'Управление';
+
+  @override
+  String get navOperations => 'Система';
+
+  @override
+  String get profile => 'Профиль';
+
+  @override
   String get relogin =>
       'Срок действия вашего логина истёк! Пожалуйста, войдите в систему ещё раз!';
 
@@ -100,13 +121,387 @@ class AppLocalizationsRu extends AppLocalizations {
   String get remove => 'Удалить';
 
   @override
+  String get open => 'Открыть';
+
+  @override
+  String get select => 'Выбрать';
+
+  @override
   String get cancel => 'Отменить';
 
   @override
   String get filter => 'Фильтр';
 
   @override
-  String get save => 'Применить';
+  String get filterByGroup => 'Фильтровать по этой группе';
+
+  @override
+  String get removeAllFilters => 'Удалить все фильтры';
+
+  @override
+  String get play => 'Воспроизвести';
+
+  @override
+  String get pause => 'Пауза';
+
+  @override
+  String get playbackPosition => 'Позиция воспроизведения';
+
+  @override
+  String get settingsAccount => 'Аккаунт';
+
+  @override
+  String get settingsAccountInfo => 'Пользователь, пароль и сеансы';
+
+  @override
+  String get settingsAppearance => 'Оформление и язык';
+
+  @override
+  String get settingsAppearanceInfo => 'Светлая или тёмная тема, цвета и язык';
+
+  @override
+  String get settingsRecordsInfo => 'Вид списка записей';
+
+  @override
+  String get groupingInfo => 'По какому признаку группируются записи в списке';
+
+  @override
+  String get groupAlbumFirst => 'Показывать альбом перед датой';
+
+  @override
+  String get settingsUploadInfo => 'Битрейты и проверка загрузки';
+
+  @override
+  String get settingsShareInfo => 'Значения по умолчанию и ваши ссылки';
+
+  @override
+  String get settingsSyncInfo => 'Хранение журнала аудита';
+
+  @override
+  String get settingsAiInfo => 'Обработка с помощью ИИ';
+
+  @override
+  String get settingsStatisticsInfo => 'Сбор и хранение';
+
+  @override
+  String get settingsStorageInfo => 'Занятость и порог предупреждения';
+
+  @override
+  String get settingsCacheInfo => 'Кэшированные изображения';
+
+  @override
+  String get connectionSettingsInfo =>
+      'Адрес и QR-код для подключения приложения';
+
+  @override
+  String get sessionsInfo => 'Устройства, на которых вы вошли';
+
+  @override
+  String get defaultBitrateInfo => 'Битрейт для сжатия новых записей';
+
+  @override
+  String get genreBitratesInfo => 'Свой битрейт для отдельных жанров';
+
+  @override
+  String get uploadValidationInfo =>
+      'Какие MP3-теги должны быть заданы при загрузке';
+
+  @override
+  String get shareSettingsInfo => 'Срок действия и ограничения ссылок';
+
+  @override
+  String get shareMyLinksInfo => 'Просмотр и удаление ваших ссылок';
+
+  @override
+  String get themeModeInfo => 'Светлая, тёмная или как в системе';
+
+  @override
+  String get colorsInfo => 'Цветовая схема приложения';
+
+  @override
+  String get languageInfo => 'Язык интерфейса';
+
+  @override
+  String get statisticsYearsInfo => 'Сколько лет хранится сводка';
+
+  @override
+  String get cacheRemoveTimeInfo => 'Как долго изображения хранятся в кэше';
+
+  @override
+  String get licensesInfo => 'Лицензии используемых пакетов';
+
+  @override
+  String get versionInfo => 'Версия приложения администратора';
+
+  @override
+  String get noSettingsFound => 'Нет подходящих настроек';
+
+  @override
+  String get shortcuts => 'Сочетания клавиш';
+
+  @override
+  String get shortcutsInfo => 'Управление с клавиатуры';
+
+  @override
+  String get shortcutSearch => 'Перейти к поиску';
+
+  @override
+  String get shortcutSettings => 'Открыть настройки';
+
+  @override
+  String get shortcutSave => 'Сохранить форму';
+
+  @override
+  String get shortcutClose => 'Закрыть форму';
+
+  @override
+  String get shortcutReload => 'Перезагрузить список';
+
+  @override
+  String get keyControl => 'Ctrl';
+
+  @override
+  String get keyDelete => 'Del';
+
+  @override
+  String get addGroup => 'Группа';
+
+  @override
+  String get cover => 'Обложка';
+
+  @override
+  String get enlargeCover => 'Увеличить обложку';
+
+  @override
+  String get enlargeQrCode => 'Увеличить QR-код';
+
+  @override
+  String stepOf(int step, int count) {
+    return 'Шаг $step из $count';
+  }
+
+  @override
+  String uploadRunning(int count, int percent) {
+    return '$count в работе · $percent %';
+  }
+
+  @override
+  String get uploadDone => 'Загрузки завершены';
+
+  @override
+  String get uploadOrPick => 'или выберите';
+
+  @override
+  String get registerStepScan => 'Сканировать QR-код';
+
+  @override
+  String get registerStepCheck => 'Проверить похожие';
+
+  @override
+  String get registerStepData => 'Назвать устройство';
+
+  @override
+  String get registerStepDone => 'Зарегистрировано';
+
+  @override
+  String get deleteQuestion => 'Удалить окончательно?';
+
+  @override
+  String get saveNow => 'Сохранить сейчас';
+
+  @override
+  String get stepBack => 'Назад';
+
+  @override
+  String get uploadNavigation => 'Загрузка';
+
+  @override
+  String get uploads => 'Загрузки';
+
+  @override
+  String get uploadStart => 'Загрузить';
+
+  @override
+  String get uploadDrop => 'Перетащите сюда файлы MP3 или папки';
+
+  @override
+  String uploadOnlyMp3(Object files) {
+    return 'Загружаются только файлы MP3, пропущено: $files';
+  }
+
+  @override
+  String get uploadQueueEmpty => 'Загрузок пока нет.';
+
+  @override
+  String get uploadCancel => 'Отменить загрузку';
+
+  @override
+  String get uploadClear => 'Убрать завершённые';
+
+  @override
+  String get uploadOpen => 'Открыть страницу загрузки';
+
+  @override
+  String uploadProgress(int done, int total) {
+    return 'Готово $done из $total';
+  }
+
+  @override
+  String get uploadFileTooLarge => 'Файл слишком большой.';
+
+  @override
+  String get uploadStateWaiting => 'Ожидает';
+
+  @override
+  String get uploadStateUploading => 'Загружается';
+
+  @override
+  String get uploadStateDone => 'Загружено';
+
+  @override
+  String get uploadStateInvalid => 'Недопустимо';
+
+  @override
+  String get uploadStateFailed => 'Ошибка';
+
+  @override
+  String get uploadStateCancelled => 'Отменено';
+
+  @override
+  String updateAvailable(String version) {
+    return 'Доступно обновление $version';
+  }
+
+  @override
+  String selectedCount(int count) {
+    return 'Выбрано: $count';
+  }
+
+  @override
+  String get saved => 'Сохранено';
+
+  @override
+  String get discardChanges => 'Отменить изменения?';
+
+  @override
+  String get discardChangesInfo => 'Изменения в этой форме ещё не сохранены.';
+
+  @override
+  String get discard => 'Отменить';
+
+  @override
+  String get apply => 'Применить';
+
+  @override
+  String get requiredHint => '* Обязательное поле';
+
+  @override
+  String get grouping => 'Группировка';
+
+  @override
+  String get groupingDateAlbum => 'Дата + альбом';
+
+  @override
+  String get groupingDate => 'Дата';
+
+  @override
+  String get groupingNone => 'Нет';
+
+  @override
+  String get groupingAlbum => 'Альбом';
+
+  @override
+  String get groupingArtist => 'Исполнитель';
+
+  @override
+  String get groupingGenre => 'Жанр';
+
+  @override
+  String get groupingMonth => 'Месяц';
+
+  @override
+  String get groupingYear => 'Год';
+
+  @override
+  String get groupingLanguage => 'Язык';
+
+  @override
+  String get withoutAlbum => 'Без альбома';
+
+  @override
+  String get withoutArtist => 'Без исполнителя';
+
+  @override
+  String get withoutGenre => 'Без жанра';
+
+  @override
+  String get withoutLanguage => 'Без языка';
+
+  @override
+  String get shortcutNew => 'Создать';
+
+  @override
+  String get shortcutDelete => 'Удалить (с подтверждением)';
+
+  @override
+  String get shortcutMove => 'Выбрать строку';
+
+  @override
+  String get shortcutOpen => 'Открыть строку';
+
+  @override
+  String get shortcutArea => 'Открыть раздел';
+
+  @override
+  String get shortcutsGeneral => 'Общие';
+
+  @override
+  String get shortcutsList => 'Списки';
+
+  @override
+  String get shortcutsForm => 'Форма';
+
+  @override
+  String get moreActions => 'Другие действия';
+
+  @override
+  String get settingsInfo => 'Версия и лицензии';
+
+  @override
+  String get general => 'Общие';
+
+  @override
+  String get next => 'Далее';
+
+  @override
+  String get edit => 'Изменить';
+
+  @override
+  String get secretStored => 'Сохранено';
+
+  @override
+  String get transcriptSave => 'Сохранить транскрипт';
+
+  @override
+  String get transcriptSaved => 'Транскрипт сохранён';
+
+  @override
+  String get transcriptTimed => 'Со временем';
+
+  @override
+  String get transcriptSeek => 'Воспроизвести отсюда';
+
+  @override
+  String get search => 'Поиск';
+
+  @override
+  String get clearSearch => 'Очистить поиск';
+
+  @override
+  String get save => 'Сохранить';
+
+  @override
+  String get noChanges => 'Нет изменений';
 
   @override
   String get confirmAccount =>
@@ -138,7 +533,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noData => 'Никаких записей найдено не было!';
 
   @override
+  String get loadFailed => 'Не удалось загрузить.';
+
+  @override
   String get reload => 'Перезагрузить';
+
+  @override
+  String get folderUp => 'На уровень выше';
+
+  @override
+  String get fastActions => 'Быстрое редактирование';
 
   @override
   String get editClient => 'Переименовать устройства';
@@ -160,7 +564,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get yes => 'Да';
 
   @override
-  String get createUser => 'Добавить администратора';
+  String get createUser => 'Создать администратора';
 
   @override
   String get editUser => 'Изменить администратора';
@@ -192,7 +596,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get groupName => 'Название группы';
 
   @override
-  String get createGroup => 'Добавить группу';
+  String get createGroup => 'Создать группу';
 
   @override
   String get editGroup => 'Изменить группу';
@@ -322,7 +726,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get editLivestream => 'Редактировать трансляцию';
 
   @override
-  String get createLivestream => 'Добавить трансляцию';
+  String get createLivestream => 'Создать трансляцию';
 
   @override
   String get streamUrl => 'Ссылка на трансляцию';
@@ -439,7 +843,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get lock => 'Заблокировать';
 
   @override
-  String get newUpdate => 'Новое обновление';
+  String get newUpdate => 'Установить обновление?';
 
   @override
   String get later => 'Позже';
@@ -547,6 +951,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get copy => 'Копировать';
+
+  @override
+  String get copied => 'Скопировано.';
 
   @override
   String get unlink => 'Отменить регистрацию';
@@ -1108,6 +1515,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get validTo => 'Действует до';
 
   @override
+  String validFromDate(Object date) {
+    return 'с $date';
+  }
+
+  @override
+  String validToDate(Object date) {
+    return 'до $date';
+  }
+
+  @override
+  String get validAlways => 'Без ограничений';
+
+  @override
   String get invalidPeriod => 'Окончание должно быть позже начала.';
 
   @override
@@ -1170,7 +1590,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Клиенты выбранных групп могут делиться записями, подходящими под правило. Внутри критерия достаточно одного совпадения, критерии должны совпасть все. Без правила клиенты делиться не могут.';
 
   @override
-  String get addShareRule => 'Добавить правило';
+  String get addShareRule => 'Создать правило';
 
   @override
   String get editShareRule => 'Изменить правило';
@@ -1782,7 +2202,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get livestreamHelpWebRtcPush =>
-      'OBS, браузер или энкодер отправляет в MML по WHIP. После сохранения создайте здесь данные доступа.';
+      'OBS, браузер или энкодер отправляет в MML по WHIP. После сохранения создайте данные доступа на вкладке «Отправка в MML».';
 
   @override
   String get livestreamHelpRtspSrtPull =>
@@ -1790,11 +2210,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get livestreamHelpRtspSrtRtmpPush =>
-      'Энкодер отправляет в MML по RTMP или SRT. После сохранения создайте здесь данные доступа.';
+      'Энкодер отправляет в MML по RTMP или SRT. После сохранения создайте данные доступа на вкладке «Отправка в MML».';
 
   @override
   String get livestreamHelpIcecastPush =>
-      'Программа вещания, например BUTT или Mixxx, отправляет как на сервер Icecast. После сохранения создайте здесь данные доступа.';
+      'Программа вещания, например BUTT или Mixxx, отправляет как на сервер Icecast. После сохранения создайте данные доступа на вкладке «Отправка в MML».';
 
   @override
   String get livestreamDelayInstant => 'Задержка: мгновенно (меньше 0,2 с).';
@@ -1928,6 +2348,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get livestreamKindVideo => 'Видео со звуком';
 
   @override
+  String get livestreamAudio => 'Аудио';
+
+  @override
+  String get livestreamVideo => 'Видео';
+
+  @override
+  String livestreamListening(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count слушателей',
+      few: '$count слушателя',
+      one: '$count слушатель',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get livestreamLiveBadge => 'LIVE';
+
+  @override
   String get livestreamTest => 'Проверить соединение';
 
   @override
@@ -2051,8 +2492,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get livestreamPushNone => 'Данных доступа для отправки пока нет.';
 
   @override
-  String get livestreamPushExists =>
-      'Данные доступа для отправки созданы. Пароль показывается только при создании.';
+  String get livestreamPushExists => 'Данные доступа для отправки созданы.';
+
+  @override
+  String get livestreamPushCredentials => 'Данные доступа';
+
+  @override
+  String get livestreamPushCredentialsInfo =>
+      'Пароль показывается только при создании. Новые данные доступа заменяют прежние.';
+
+  @override
+  String get livestreamPushAddresses => 'Адрес в программе отправки';
 
   @override
   String get livestreamPushCreate => 'Создать данные доступа';
@@ -2099,9 +2549,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get livestreamNoIngest =>
       'Для этого способа на сервере ничего не включено. RTMP и SRT включаются в развёртывании.';
-
-  @override
-  String get livestreamCopy => 'Копировать';
 
   @override
   String get livestreamDiagnostics => 'Состояние';
@@ -2174,6 +2621,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get statisticsClients => 'Устройства';
+
+  @override
+  String get statisticsOverview => 'Обзор';
+
+  @override
+  String get statisticsListening => 'Прослушивание';
+
+  @override
+  String get clientsCourse => 'Устройства по времени';
+
+  @override
+  String get clientsChanges => 'Зарегистрированы и удалены';
 
   @override
   String get clientsTotal => 'Зарегистрированные устройства';
@@ -2288,7 +2747,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aiReasoning => 'Рассуждение';
 
   @override
-  String get aiReasoningDefault => 'По умолчанию модели';
+  String get aiReasoningDefault => 'Как в модели';
 
   @override
   String get aiReasoningEffort => 'Уровень';
@@ -2367,10 +2826,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aiBuiltIn => 'Встроенный';
 
   @override
-  String get aiAddTemplate => 'Добавить шаблон';
+  String get aiAddTemplate => 'Создать шаблон';
 
   @override
   String get aiEditTemplate => 'Изменить шаблон';
+
+  @override
+  String get aiEditGenre => 'Изменить жанр';
+
+  @override
+  String get showInstance => 'Показать инстанцию';
+
+  @override
+  String get createRule => 'Создать правило';
+
+  @override
+  String get editIncomingRule => 'Изменить входящее правило';
+
+  @override
+  String get editOutgoingRule => 'Изменить исходящее правило';
 
   @override
   String get aiShowTemplate => 'Показать шаблон';
@@ -2406,6 +2880,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get aiJobPending => 'Ожидает';
+
+  @override
+  String get aiJobRetrying => 'Повторяется';
+
+  @override
+  String get aiJobStateFilter => 'Статус';
+
+  @override
+  String get aiJobStepFilter => 'Шаг';
 
   @override
   String get aiRetry => 'Повторить';
@@ -2701,4 +3184,55 @@ class AppLocalizationsRu extends AppLocalizations {
   String permissionRequires(String permissions) {
     return 'Требуется: $permissions';
   }
+
+  @override
+  String rolesNotAssigned(String names) {
+    return 'Роли $names не изменены, так как у вас нет прав на их изменение.';
+  }
+
+  @override
+  String get livestreamFullscreen => 'Полноэкранный режим';
+
+  @override
+  String get livestreamFullscreenExit => 'Выйти из полноэкранного режима';
+
+  @override
+  String get shareStepOptions => 'Настройки';
+
+  @override
+  String get shareStepLink => 'Ссылка';
+
+  @override
+  String get livestreamPlay => 'Воспроизвести';
+
+  @override
+  String get livestreamPause => 'Пауза';
+
+  @override
+  String get playOutcome => 'Завершение воспроизведений';
+
+  @override
+  String get playOutcomeHint => 'Как закончились воспроизведения за период.';
+
+  @override
+  String get playCompleted => 'До конца';
+
+  @override
+  String get playSkipped => 'Пропущено';
+
+  @override
+  String get playAborted => 'Прервано';
+
+  @override
+  String get clientsPlatforms => 'Устройства по системе';
+
+  @override
+  String get clientsPlatformsHint =>
+      'Все зарегистрированные устройства, независимо от периода.';
+
+  @override
+  String get platformIos => 'iOS';
+
+  @override
+  String get platformAndroid => 'Android';
 }

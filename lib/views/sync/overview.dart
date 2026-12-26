@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/async_list_view.dart';
+import 'package:mml_admin/components/forms/side_sheet.dart';
+import 'package:mml_admin/components/lists/async_list_view.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/federation/peer.dart';
 import 'package:mml_admin/models/model_base.dart';
@@ -10,7 +11,6 @@ import 'package:mml_admin/views/sync/invitations.dart';
 import 'package:mml_admin/views/sync/peer.dart';
 import 'package:mml_admin/views/sync/register.dart';
 import 'package:mml_admin/views/sync/rules.dart';
-import 'package:mml_admin/views/sync/section_chips.dart';
 import 'package:provider/provider.dart';
 
 /// Screen to manage partner instances, invitations and the audit log of the
@@ -50,29 +50,23 @@ class SyncOverviewScreen extends StatelessWidget {
     return ValueListenableBuilder<SyncSection>(
       valueListenable: vm.section,
       builder: (context, section, _) {
-        var chips = SyncSectionChips(section: vm.section);
         switch (section) {
           case SyncSection.invitations:
             return InvitationsView(
               key: const ValueKey(SyncSection.invitations),
-              sectionChips: chips,
             );
           case SyncSection.peers:
             return ValueListenableBuilder<int>(
               valueListenable: vm.peersVersion,
               builder: (context, version, _) =>
-                  _createPeers(context, vm, version, chips),
+                  _createPeers(context, vm, version),
             );
           case SyncSection.rules:
-            return RulesView(
-              key: const ValueKey(SyncSection.rules),
-              sectionChips: chips,
-            );
+            return RulesView(key: const ValueKey(SyncSection.rules));
           case SyncSection.audit:
             return AuditView(
               key: const ValueKey(SyncSection.audit),
               version: vm.auditVersion,
-              sectionChips: chips,
             );
         }
       },
@@ -83,26 +77,22 @@ class SyncOverviewScreen extends StatelessWidget {
     BuildContext context,
     SyncOverviewViewModel vm,
     int version,
-    SyncSectionChips chips,
   ) {
     return AsyncListView(
       key: ValueKey(version),
-      subfilter: SyncSectionSubfilterView(chips: chips),
       deleteItems: vm.canUnlink
           ? <T>(List<T> items) => vm.unlink(context, items)
           : null,
       showAddButton: vm.canRegister,
       addItem: () async {
-        return await showDialog(
-              barrierDismissible: false,
+        return await showSideSheet(
               context: context,
               builder: (BuildContext context) => const PeerRegisterDialog(),
             ) ??
             false;
       },
       editItem: (ModelBase peer, Subfilter? subfilter) async {
-        return await showDialog(
-              barrierDismissible: false,
+        return await showSideSheet(
               context: context,
               builder: (BuildContext context) => PeerDialog(peer: peer as Peer),
             ) ??

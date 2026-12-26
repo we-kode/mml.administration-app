@@ -1,13 +1,17 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
+import 'package:mml_admin/services/auth.dart';
+import 'package:mml_admin/types/storage_key.dart';
 import 'package:mml_admin/extensions/multipartfile.dart';
+import 'package:mml_admin/models/model_base.dart';
+import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/services/appearance.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/secure_storage.dart';
-import 'package:mml_admin/services/user.dart';
 
 /// Service that handles requests to the server by adding all necessary headers
 /// and handles errors with interceptors, that can occur during requests.
@@ -30,12 +34,17 @@ class ApiService {
     initDio(_dio, true);
   }
 
+  /// Key of [Options.extra], which marks a request, whose server errors the
+  /// caller shows itself, so no message is shown for them.
+  static const String silentKey = 'silent';
+
   /// Returns the singleton instance of the [ApiService].
   static ApiService getInstance() {
     return _instance;
   }
 
-  /// Sends a request with the given parameters to the server.
+  /// Sends a request with the given parameters to the server. Query
+  /// parameters without value are left out, so the server uses its defaults.
   Future<Response<T>> request<T>(
     String path, {
     data,
@@ -48,13 +57,37 @@ class ApiService {
     return _dio.request<T>(
       path,
       data: data,
-      queryParameters: queryParameters,
+      queryParameters: withoutEmpty(queryParameters),
       cancelToken: cancelToken,
       options: options,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
     );
   }
+
+  /// Creates the [ModelList] of a page in the [data] of a response, which
+  /// holds the `items` from the [offset] on and the `totalCount`.
+  static ModelList toModelList(
+    dynamic data,
+    ModelBase Function(Map<String, dynamic> json) fromJson, {
+    int? offset,
+  }) => ModelList(
+    [for (var item in data['items']) fromJson(item)],
+    offset ?? 0,
+    data['totalCount'],
+  );
+
+  /// Returns the [queryParameters] without those, which have no value. Dio
+  /// sends them as name without value, which the server rejects for numbers.
+  @visibleForTesting
+  static Map<String, dynamic>? withoutEmpty(
+    Map<String, dynamic>? queryParameters,
+  ) => queryParameters == null
+      ? null
+      : {
+          for (var entry in queryParameters.entries)
+            if (entry.value != null) entry.key: entry.value,
+        };
 
   /// Initializes the [dio] instance with interceptors for the default handling.
   ///
@@ -73,24 +106,20 @@ class ApiService {
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
-          var serverName = await _store.get(
-            SecureStorageService.serverNameStorageKey,
-          );
+          var serverName = await _store.get(StorageKey.serverName);
 
           options.baseUrl = 'https://$serverName/api/v1.0/';
           options.headers['Accept-Language'] =
               AppearanceService.getInstance().language.locale?.languageCode ??
               Intl.shortLocale(Platform.localeName);
 
-          var accessToken = await _store.get(
-            SecureStorageService.accessTokenStorageKey,
-          );
+          var accessToken = await _store.get(StorageKey.accessToken);
 
           if (accessToken != null) {
             options.headers['Authorization'] = "Bearer $accessToken";
           }
 
-          var appKey = await _store.get(SecureStorageService.appKeyStorageKey);
+          var appKey = await _store.get(StorageKey.appKey);
 
           if (appKey != null) {
             options.headers['App-Key'] = appKey;
@@ -117,14 +146,10 @@ class ApiService {
             if (statusCode == HttpStatus.unauthorized) {
               RequestOptions requestOptions = e.requestOptions;
 
-              if (await _store.has(
-                SecureStorageService.refreshTokenStorageKey,
-              )) {
-                await UserService.getInstance().refreshToken();
+              if (await _store.has(StorageKey.refreshToken)) {
+                await AuthService.getInstance().refreshToken();
 
-                if (!(await _store.has(
-                  SecureStorageService.refreshTokenStorageKey,
-                ))) {
+                if (!(await _store.has(StorageKey.refreshToken))) {
                   // Logout was called, since token incorrect or expired!
                   return handler.reject(e);
                 }
@@ -180,7 +205,8 @@ class ApiService {
           }
 
           // All other errors except certificate errors!
-          if (e.type is! HandshakeException) {
+          if (e.type is! HandshakeException &&
+              e.requestOptions.extra[silentKey] != true) {
             _messenger.showMessage(_messenger.unexpectedError(e.message ?? ""));
           }
 
@@ -207,4 +233,98 @@ class ApiService {
     }
     return formData;
   }
+}
+
+/// Requests with the HTTP method in their name, which all go through
+/// [ApiService.request].
+extension ApiServiceRequests on ApiService {
+  /// Sends a GET request, see [request].
+  Future<Response<T>> get<T>(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+    Options? options,
+    ProgressCallback? onReceiveProgress,
+  }) => request<T>(
+    path,
+    queryParameters: queryParameters,
+    cancelToken: cancelToken,
+    options: _method('GET', options),
+    onReceiveProgress: onReceiveProgress,
+  );
+
+  /// Sends a POST request with the [data], see [request].
+  Future<Response<T>> post<T>(
+    String path, {
+    data,
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+    Options? options,
+    ProgressCallback? onSendProgress,
+  }) => request<T>(
+    path,
+    data: data,
+    queryParameters: queryParameters,
+    cancelToken: cancelToken,
+    options: _method('POST', options),
+    onSendProgress: onSendProgress,
+  );
+
+  /// Sends a PUT request with the [data], see [request].
+  Future<Response<T>> put<T>(
+    String path, {
+    data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+  }) => request<T>(
+    path,
+    data: data,
+    queryParameters: queryParameters,
+    options: _method('PUT', options),
+  );
+
+  /// Sends a DELETE request, see [request].
+  Future<Response<T>> delete<T>(
+    String path, {
+    data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+  }) => request<T>(
+    path,
+    data: data,
+    queryParameters: queryParameters,
+    options: _method('DELETE', options),
+  );
+
+  /// Loads one page of a list from the [path]: at most [take] items, which
+  /// match the [filter], starting at [offset], and creates each item with
+  /// [fromJson]. Further [queryParameters] are added. Lists, which are
+  /// filtered with a body, send it as [data] with a POST request.
+  Future<ModelList> page(
+    String path,
+    ModelBase Function(Map<String, dynamic> json) fromJson, {
+    String? filter,
+    int? offset,
+    int? take,
+    Map<String, dynamic>? queryParameters,
+    data,
+    String method = 'GET',
+    String? contentType,
+  }) async {
+    var response = await request(
+      path,
+      data: data,
+      queryParameters: {
+        'filter': filter,
+        'skip': offset,
+        'take': take,
+        ...?queryParameters,
+      },
+      options: Options(method: method, contentType: contentType),
+    );
+    return ApiService.toModelList(response.data, fromJson, offset: offset);
+  }
+
+  static Options _method(String method, Options? options) =>
+      (options ?? Options()).copyWith(method: method);
 }

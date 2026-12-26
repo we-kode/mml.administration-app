@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
 import 'package:mml_admin/models/connection_settings.dart';
 import 'package:mml_admin/services/clients.dart';
-import 'package:mml_admin/services/router.dart';
 
 class SettingsConnectionViewModel extends ChangeNotifier {
   /// Current build context.
@@ -29,10 +27,7 @@ class SettingsConnectionViewModel extends ChangeNotifier {
   }
 
   /// Closes the view.
-  void abort() async {
-    var nav = Navigator.of(_context);
-    showProgressIndicator();
-    RouterService.getInstance().navigatorKey.currentState!.pop();
-    nav.pop(false);
+  void abort() {
+    Navigator.of(_context).pop(false);
   }
 }

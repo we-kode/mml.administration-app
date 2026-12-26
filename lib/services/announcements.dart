@@ -21,50 +21,40 @@ class AnnouncementService {
 
   /// Loads a list of announcements filtered by [filter] with given [offset].
   Future<ModelList> get(String? filter, int? offset, int? take) async {
-    var response = await _apiService.request(
+    var response = await _apiService.get(
       '/media/notification/list',
       queryParameters: {
         'filter': ?filter,
         'skip': ?offset?.toString(),
         'take': ?take?.toString(),
       },
-      options: Options(method: 'GET'),
     );
 
-    return ModelList(
-      List<Announcement>.from(
-        response.data['items'].map((item) => Announcement.fromJson(item)),
-      ),
-      offset ?? 0,
-      response.data['totalCount'],
+    return ApiService.toModelList(
+      response.data,
+      Announcement.fromJson,
+      offset: offset,
     );
   }
 
   /// Loads the announcement with the given [id].
   Future<Announcement> getAnnouncement(String id) async {
-    var response = await _apiService.request(
-      '/media/notification/$id',
-      options: Options(method: 'GET'),
-    );
+    var response = await _apiService.get('/media/notification/$id');
 
     return Announcement.fromJson(response.data);
   }
 
   /// Creates or updates the [announcement].
   Future<void> update(Announcement announcement) async {
-    await _apiService.request(
-      '/media/notification',
-      data: announcement.toJson(),
-      options: Options(method: 'POST'),
-    );
+    await _apiService.post('/media/notification', data: announcement.toJson());
   }
 
   /// Removes the announcements with the given [ids].
   Future<void> delete(List<String> ids) async {
-    await _apiService.request(
+    await _apiService.post(
       '/media/notification/deleteList',
       data: ids,
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+      options: Options(contentType: Headers.jsonContentType),
     );
   }
 }

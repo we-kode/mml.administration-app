@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/chip_choices.dart';
-import 'package:mml_admin/components/vertical_spacer.dart';
+import 'package:mml_admin/components/lists/async_content.dart';
+import 'package:mml_admin/extensions/required_label.dart';
+import 'package:mml_admin/components/forms/form_pane.dart';
+import 'package:mml_admin/components/lists/selection_checklist.dart';
+import 'package:mml_admin/components/common/vertical_spacer.dart';
 import 'package:mml_admin/models/group.dart';
 import 'package:mml_admin/view_models/clients/edit.dart';
 import 'package:provider/provider.dart';
@@ -23,115 +26,82 @@ class ClientEditDialog extends StatelessWidget {
         var vm = Provider.of<ClientsEditViewModel>(context, listen: false);
         var locales = AppLocalizations.of(context)!;
 
-        return AlertDialog(
-          title: Text(locales.editClient),
-          content: FutureBuilder(
-            future: vm.init(context, clientId),
-            builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
-              if (!snapshot.hasData) {
-                return const Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [CircularProgressIndicator()],
-                );
-              }
+        return AsyncContent<bool>(
+          load: () => vm.init(context, clientId),
+          frame: (context, state) =>
+              FormPane(title: locales.editClient, child: state),
+          builder: (context, loaded) {
+            if (!loaded) {
+              return FormPane(
+                title: locales.editClient,
+                child: const SizedBox.shrink(),
+              );
+            }
 
-              return snapshot.data!
-                  ? _createEditForm(context, vm)
-                  : Container();
-            },
-          ),
-          actions: _createActions(context, vm),
+            return Form(
+              key: vm.formKey,
+              child: FormPane(
+                title: locales.editClient,
+                onClose: () => Navigator.pop(context, false),
+                onSave: vm.saveClient,
+                tabs: [
+                  (Tab(text: locales.general), _createEditForm(vm)),
+                  (
+                    Tab(text: locales.groups),
+                    SelectionChecklist(
+                      load: vm.getGroups,
+                      selected: vm.client.groups,
+                      editable: vm.canAssignGroups,
+                      onChanged: (items) => vm.client.groups = items
+                          .map((e) => e as Group)
+                          .toList(),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
         );
       },
     );
   }
 
-  /// Creates the edit form that should be shown in the dialog.
-  Widget _createEditForm(BuildContext context, ClientsEditViewModel vm) {
-    return Form(
-      key: vm.formKey,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextFormField(
-            enabled: vm.canEdit,
-            onFieldSubmitted: (_) => vm.saveClient(),
-            initialValue: vm.client.displayName,
-            decoration: InputDecoration(
-              labelText: vm.locales.displayName,
-              errorMaxLines: 5,
-            ),
-            onSaved: (String? displayName) {
-              vm.clearBackendErrors(vm.displayNameField);
-              vm.client.displayName = displayName!;
-            },
-            onChanged: (String? displayName) {
-              vm.clearBackendErrors(vm.displayNameField);
-              vm.client.displayName = displayName;
-            },
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            validator: vm.validateDisplayName,
+  /// Creates the fields of the client.
+  Widget _createEditForm(ClientsEditViewModel vm) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextFormField(
+          enabled: vm.canEdit,
+          onFieldSubmitted: (_) => vm.saveClient(),
+          initialValue: vm.client.displayName,
+          decoration: InputDecoration(
+            labelText: vm.locales.displayName.required,
           ),
-          verticalSpacer,
-          TextFormField(
-            enabled: vm.canEdit,
-            onFieldSubmitted: (_) => vm.saveClient(),
-            initialValue: vm.client.deviceIdentifier,
-            decoration: InputDecoration(
-              labelText: vm.locales.deviceName,
-              errorMaxLines: 5,
-            ),
-            onSaved: (String? deviceIdentifier) {
-              vm.clearBackendErrors(vm.deviceNameField);
-              vm.client.deviceIdentifier = deviceIdentifier!;
-            },
-            onChanged: (String? deviceIdentifier) {
-              vm.clearBackendErrors(vm.deviceNameField);
-              vm.client.deviceIdentifier = deviceIdentifier;
-            },
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            validator: vm.validateDeviceIdentifier,
+          onChanged: (String? displayName) {
+            vm.clearBackendErrors(vm.displayNameField);
+            vm.client.displayName = displayName;
+          },
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: vm.validateDisplayName,
+        ),
+        verticalSpacer,
+        TextFormField(
+          enabled: vm.canEdit,
+          onFieldSubmitted: (_) => vm.saveClient(),
+          initialValue: vm.client.deviceIdentifier,
+          decoration: InputDecoration(
+            labelText: vm.locales.deviceName.required,
           ),
-          verticalSpacer,
-          Text(vm.locales.groups, style: Theme.of(context).textTheme.bodySmall),
-          verticalSpacer,
-          ChipChoices(
-            loadData: vm.getGroups,
-            initialSelectedItems: vm.client.groups,
-            isEditable: vm.canAssignGroups,
-            onSelectionChanged: (selectableItems) => vm.client.groups =
-                selectableItems.map((e) => e as Group).toList(),
-          ),
-        ],
-      ),
+          onChanged: (String? deviceIdentifier) {
+            vm.clearBackendErrors(vm.deviceNameField);
+            vm.client.deviceIdentifier = deviceIdentifier;
+          },
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: vm.validateDeviceIdentifier,
+        ),
+      ],
     );
-  }
-
-  /// Creates a list of action widgets that should be shown at the bottom of the
-  /// edit dialog.
-  List<Widget> _createActions(BuildContext context, ClientsEditViewModel vm) {
-    var locales = AppLocalizations.of(context)!;
-
-    return [
-      Consumer<ClientsEditViewModel>(
-        builder: (context, value, child) {
-          return TextButton(
-            onPressed: value.clientLoadedSuccessfully
-                ? () => Navigator.pop(context, false)
-                : null,
-            child: Text(locales.cancel),
-          );
-        },
-      ),
-      Consumer<ClientsEditViewModel>(
-        builder: (context, value, child) {
-          return TextButton(
-            onPressed: value.clientLoadedSuccessfully ? vm.saveClient : null,
-            child: Text(locales.save),
-          );
-        },
-      ),
-    ];
   }
 }

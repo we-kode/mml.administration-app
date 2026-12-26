@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mml_admin/components/forms/side_sheet.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/view_models/sync/invitations.dart';
 import 'package:mml_admin/views/sync/invitations.dart';
 
 void main() {
-  testWidgets('cancel closes the dialog without an invitation', (tester) async {
+  testWidgets('the form starts with the validity and closes without an '
+      'invitation', (tester) async {
     final locales = lookupAppLocalizations(const Locale('en'));
     bool? result;
     await tester.pumpWidget(
@@ -15,7 +17,7 @@ void main() {
         locale: const Locale('en'),
         home: Builder(
           builder: (context) => TextButton(
-            onPressed: () async => result = await showDialog<bool>(
+            onPressed: () async => result = await showSideSheet<bool>(
               context: context,
               builder: (context) =>
                   InvitationDialog(vm: InvitationsViewModel()),
@@ -31,8 +33,9 @@ void main() {
     expect(find.text(locales.invitationNew), findsOneWidget);
     expect(find.text(locales.create), findsOneWidget);
     expect(find.text(locales.durationHours(24)), findsWidgets);
+    expect(find.text(locales.invitationCode), findsOneWidget);
 
-    await tester.tap(find.text(locales.cancel));
+    await tester.tap(find.byTooltip('${locales.cancel} (Esc)'));
     await tester.pumpAndSettle();
     expect(result, isFalse);
     expect(find.text(locales.invitationNew), findsNothing);

@@ -1,3 +1,5 @@
+import 'package:mml_admin/models/statistics/statistics_genre_trend.dart';
+import 'package:mml_admin/models/statistics/statistics_genre_series.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -157,6 +159,21 @@ void main() {
     await vm.selectTrends(StatisticsDimension.genre);
     expect(vm.trendDimension, StatisticsDimension.genre);
     expect(queries.last!['dimension'], 'genre');
+  });
+
+  test('the genre course highlights the chosen or the most played genre', () {
+    StatisticsGenreSeries series(String id) =>
+        StatisticsGenreSeries(id: id, name: id);
+    vm.genreTrend = StatisticsGenreTrend(genres: [series('a'), series('b')]);
+    expect(vm.genre?.id, 'a');
+
+    vm.selectGenre(vm.genreTrend.genres.last);
+    expect(vm.genre?.id, 'b');
+
+    // a new period without the chosen genre falls back to the most played
+    vm.genreTrend = StatisticsGenreTrend(genres: [series('c')]);
+    expect(vm.genre?.id, 'c');
+    expect(StatisticsViewModel().genre, isNull);
   });
 
   test('the timeline adds days and years without plays', () {

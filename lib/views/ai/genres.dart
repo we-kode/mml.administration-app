@@ -1,22 +1,17 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/async_list_view.dart';
+import 'package:mml_admin/components/lists/async_list_view.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/model_base.dart';
 import 'package:mml_admin/models/subfilter.dart';
 import 'package:mml_admin/view_models/ai/genre_item.dart';
 import 'package:mml_admin/view_models/ai/genres.dart';
-import 'package:mml_admin/views/ai/section_chips.dart';
-import 'package:mml_admin/views/ai/section_subfilter.dart';
 import 'package:provider/provider.dart';
 
 /// List of the genres with a switch, which activates the transcription. The
 /// preparation of a genre is edited by tapping it.
 class AiGenresView extends StatelessWidget {
-  /// The chips to switch between the sections of the AI page.
-  final AiSectionChips sectionChips;
-
   /// Initializes the view.
-  const AiGenresView({super.key, required this.sectionChips});
+  const AiGenresView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +22,6 @@ class AiGenresView extends StatelessWidget {
         var locales = AppLocalizations.of(context)!;
 
         return AsyncListView(
-          subfilter: AiSectionSubfilterView(chips: sectionChips),
           refresh: vm.refresh,
           showAddButton: false,
           loadData: ({filter, offset, take, subfilter}) =>

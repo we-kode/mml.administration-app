@@ -1,5 +1,10 @@
+import 'package:json_annotation/json_annotation.dart';
+
+part 'push_credentials.g.dart';
+
 /// Credentials, with which encoders send to a livestream. They are only shown
 /// once after they are created.
+@JsonSerializable(createToJson: false)
 class PushCredentials {
   /// User name of encoders, which need one.
   final String username;
@@ -12,8 +17,5 @@ class PushCredentials {
 
   /// Converts a json object/map to the model.
   factory PushCredentials.fromJson(Map<String, dynamic> json) =>
-      PushCredentials(
-        username: json['username'] as String,
-        password: json['password'] as String,
-      );
+      _$PushCredentialsFromJson(json);
 }

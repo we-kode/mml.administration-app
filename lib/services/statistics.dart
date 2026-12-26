@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/models/statistics/client_statistics.dart';
@@ -18,6 +16,7 @@ import 'package:mml_admin/services/api.dart';
 import 'package:mml_admin/types/heatmap_layout.dart';
 import 'package:mml_admin/types/statistics_dimension.dart';
 import 'package:mml_admin/types/statistics_metric.dart';
+import 'package:mml_admin/extensions/dio_exception.dart';
 
 /// Service that loads the anonymous listening statistics of the server and
 /// changes their settings.
@@ -71,7 +70,7 @@ class StatisticsService {
       );
       status.value = StatisticsStatus.fromJson(response.data);
     } on DioException catch (e) {
-      if (e.response?.statusCode == HttpStatus.notFound) {
+      if (e.isNotFound) {
         status.value = null;
       }
     } catch (_) {
@@ -193,11 +192,7 @@ class StatisticsService {
       'skip': offset.toString(),
       'take': take.toString(),
     });
-    return ModelList(
-      [for (var item in data['items']) Record.fromJson(item)],
-      offset,
-      data['totalCount'],
-    );
+    return ApiService.toModelList(data, Record.fromJson, offset: offset);
   }
 
   /// Loads the numbers of the registered clients of the [period]. Returns
@@ -212,7 +207,7 @@ class StatisticsService {
       );
       return ClientStatistics.fromJson(response.data);
     } on DioException catch (e) {
-      if (e.response?.statusCode == HttpStatus.notFound) {
+      if (e.isNotFound) {
         return null;
       }
       rethrow;

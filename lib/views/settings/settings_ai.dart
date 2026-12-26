@@ -1,15 +1,25 @@
 import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/info_title.dart';
-import 'package:mml_admin/components/vertical_spacer.dart';
+import 'package:mml_admin/extensions/required_label.dart';
+import 'package:mml_admin/components/lists/async_content.dart';
+import 'package:mml_admin/components/common/wkd_switch_tile.dart';
+import 'package:mml_admin/components/forms/form_pane.dart';
+import 'package:mml_admin/components/forms/form_section_title.dart';
+import 'package:mml_admin/components/common/info_title.dart';
+import 'package:mml_admin/components/forms/connection_test.dart';
+import 'package:mml_admin/components/common/inline_status.dart';
+import 'package:mml_admin/types/inline_status_kind.dart';
+import 'package:mml_admin/components/common/vertical_spacer.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/wkd_status_colors.dart';
+import 'package:mml_admin/theme/wkd_shape.dart';
+import 'package:mml_admin/theme/wkd_status_colors.dart';
 import 'package:mml_admin/types/ai_reasoning_mode.dart';
 import 'package:mml_admin/view_models/settings/settings_ai.dart';
 import 'package:provider/provider.dart';
+import 'package:mml_admin/theme/wkd_space.dart';
 
-/// Dialog to edit the settings of the AI processing.
+/// Form, shown in a side sheet, to edit the settings of the AI processing.
 class SettingsAiScreen extends StatelessWidget {
   /// Initializes the instance.
   const SettingsAiScreen({super.key});
@@ -22,58 +32,63 @@ class SettingsAiScreen extends StatelessWidget {
         var vm = Provider.of<SettingsAiViewModel>(context, listen: false);
         var locales = AppLocalizations.of(context)!;
 
-        return AlertDialog(
-          title: Text(locales.aiProcessing),
-          content: SizedBox(
-            width: 560,
-            child: FutureBuilder(
-              future: vm.init(context),
-              builder: (context, snapshot) {
-                if (!snapshot.hasData) {
-                  return const Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [CircularProgressIndicator()],
-                  );
-                }
-
-                return snapshot.data!
-                    ? Form(
-                        key: vm.formKey,
-                        child: SingleChildScrollView(
-                          child: Consumer<SettingsAiViewModel>(
-                            builder: (context, vm, _) => _form(context, vm),
-                          ),
-                        ),
-                      )
-                    : Container();
-              },
-            ),
+        return AsyncContent<bool>(
+          load: () => vm.init(context),
+          frame: (context, state) => FormPane(
+            title: locales.aiProcessing,
+            onClose: () => Navigator.pop(context),
+            child: state,
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(locales.cancel),
-            ),
-            FilledButton(
-              onPressed: () => vm.save(context),
-              child: Text(locales.save),
-            ),
-          ],
+          builder: (context, loaded) {
+            if (!loaded) {
+              return FormPane(
+                title: locales.aiProcessing,
+                onClose: () => Navigator.pop(context),
+                child: const SizedBox.shrink(),
+              );
+            }
+
+            Widget tab(Widget Function(SettingsAiViewModel vm) content) =>
+                Consumer<SettingsAiViewModel>(
+                  builder: (context, vm, _) => content(vm),
+                );
+            return Form(
+              key: vm.formKey,
+              child: FormPane(
+                title: locales.aiProcessing,
+                onClose: () => Navigator.pop(context),
+                onSave: () => vm.save(context),
+                tabs: [
+                  (Tab(text: locales.general), tab(_general)),
+                  (
+                    Tab(text: locales.aiTranscription),
+                    tab((vm) => _transcription(context, vm)),
+                  ),
+                  (
+                    Tab(text: locales.aiPreparation),
+                    tab((vm) => _preparation(context, vm)),
+                  ),
+                  (
+                    Tab(text: locales.aiSemanticSearch),
+                    tab((vm) => _semanticSearch(context, vm)),
+                  ),
+                ],
+              ),
+            );
+          },
         );
       },
     );
   }
 
-  Widget _form(BuildContext context, SettingsAiViewModel vm) {
+  Widget _general(SettingsAiViewModel vm) {
     var locales = vm.locales;
     var settings = vm.settings;
-    var textTheme = Theme.of(context).textTheme;
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SwitchListTile(
+        WkdSwitchTile(
           contentPadding: EdgeInsets.zero,
           title: InfoTitle(
             title: locales.aiEnabled,
@@ -85,7 +100,7 @@ class SettingsAiScreen extends StatelessWidget {
             vm.changed();
           },
         ),
-        SwitchListTile(
+        WkdSwitchTile(
           contentPadding: EdgeInsets.zero,
           title: InfoTitle(
             title: locales.aiTitleGeneration,
@@ -97,7 +112,7 @@ class SettingsAiScreen extends StatelessWidget {
             vm.changed();
           },
         ),
-        SwitchListTile(
+        WkdSwitchTile(
           contentPadding: EdgeInsets.zero,
           title: InfoTitle(
             title: locales.aiParallelProcessing,
@@ -109,7 +124,7 @@ class SettingsAiScreen extends StatelessWidget {
             vm.changed();
           },
         ),
-        SwitchListTile(
+        WkdSwitchTile(
           contentPadding: EdgeInsets.zero,
           title: InfoTitle(
             title: locales.aiStagedProcessing,
@@ -121,7 +136,17 @@ class SettingsAiScreen extends StatelessWidget {
             vm.changed();
           },
         ),
-        _section(context, vm, locales.aiTranscription, 'transcription'),
+      ],
+    );
+  }
+
+  Widget _transcription(BuildContext context, SettingsAiViewModel vm) {
+    var locales = vm.locales;
+    var settings = vm.settings;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         _endpointFields(
           vm,
           'transcription',
@@ -130,6 +155,7 @@ class SettingsAiScreen extends StatelessWidget {
           settings.transcriptionModel,
           (value) => settings.transcriptionModel = value,
         ),
+        verticalSpacer,
         TextFormField(
           initialValue: settings.transcriptionLanguage ?? '',
           maxLength: 3,
@@ -138,7 +164,18 @@ class SettingsAiScreen extends StatelessWidget {
           onSaved: (value) => settings.transcriptionLanguage =
               (value?.trim().isEmpty ?? true) ? null : value!.trim(),
         ),
-        _section(context, vm, locales.aiPreparation, 'chat'),
+        _test(context, vm, 'transcription'),
+      ],
+    );
+  }
+
+  Widget _preparation(BuildContext context, SettingsAiViewModel vm) {
+    var locales = vm.locales;
+    var settings = vm.settings;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         _endpointFields(
           vm,
           'chat',
@@ -153,21 +190,14 @@ class SettingsAiScreen extends StatelessWidget {
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           decoration: InputDecoration(
-            labelText: locales.aiContextTokens,
+            labelText: locales.aiContextTokens.required,
             helperText: locales.aiContextTokensInfo,
-            helperMaxLines: 3,
           ),
           validator: vm.validateContext,
           onSaved: (value) => settings.contextTokens =
               int.tryParse(value ?? '') ?? settings.contextTokens,
         ),
-        verticalSpacer,
-        InfoTitle(
-          title: locales.aiReasoning,
-          info: locales.aiReasoningInfo,
-          style: textTheme.labelLarge,
-        ),
-        verticalSpacer,
+        FormSectionTitle(locales.aiReasoning, info: locales.aiReasoningInfo),
         SegmentedButton<int>(
           segments: [
             ButtonSegment(
@@ -206,7 +236,7 @@ class SettingsAiScreen extends StatelessWidget {
           ),
         ],
         if (settings.reasoningMode == AiReasoningMode.toggle)
-          SwitchListTile(
+          WkdSwitchTile(
             contentPadding: EdgeInsets.zero,
             title: Text(locales.aiReasoningEnabled),
             value: settings.reasoningEnabled,
@@ -215,7 +245,18 @@ class SettingsAiScreen extends StatelessWidget {
               vm.changed();
             },
           ),
-        _section(context, vm, locales.aiSemanticSearch, 'embedding'),
+        _test(context, vm, 'chat'),
+      ],
+    );
+  }
+
+  Widget _semanticSearch(BuildContext context, SettingsAiViewModel vm) {
+    var locales = vm.locales;
+    var settings = vm.settings;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         if (!settings.vectorStoreAvailable) _vectorStoreMissing(context, vm),
         _endpointFields(
           vm,
@@ -229,56 +270,31 @@ class SettingsAiScreen extends StatelessWidget {
         TextFormField(
           initialValue: settings.semanticThreshold.toString(),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(labelText: locales.aiSemanticThreshold),
+          decoration: InputDecoration(
+            labelText: locales.aiSemanticThreshold.required,
+          ),
           validator: vm.validateThreshold,
           onSaved: (value) => settings.semanticThreshold =
               double.tryParse((value ?? '').replaceAll(',', '.')) ??
               settings.semanticThreshold,
         ),
+        _test(context, vm, 'embedding'),
       ],
     );
   }
 
-  Widget _section(
-    BuildContext context,
-    SettingsAiViewModel vm,
-    String title,
-    String api,
-  ) {
-    var testing = vm.testing.contains(api);
+  Widget _test(BuildContext context, SettingsAiViewModel vm, String api) {
     return Padding(
-      padding: const EdgeInsets.only(top: 24, bottom: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-              ),
-              Tooltip(
-                message: vm.locales.aiTestInfo,
-                child: OutlinedButton.icon(
-                  onPressed: testing ? null : () => vm.test(api),
-                  icon: testing
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Symbols.network_check),
-                  label: Text(vm.locales.aiTest),
-                ),
-              ),
-            ],
-          ),
-          if (vm.results[api] case var result?) ...[
-            verticalSpacer,
-            _testResult(context, vm.locales, result),
-          ],
-        ],
+      padding: const EdgeInsets.only(top: WkdSpace.s2),
+      child: ConnectionTest(
+        label: vm.locales.aiTest,
+        tooltip: vm.locales.aiTestInfo,
+        testing: vm.testing.contains(api),
+        onTest: () => vm.test(api),
+        result: switch (vm.results[api]) {
+          var result? => _testResult(context, vm.locales, result),
+          null => null,
+        },
       ),
     );
   }
@@ -288,29 +304,20 @@ class SettingsAiScreen extends StatelessWidget {
     AppLocalizations locales,
     ({bool success, String message, int? statusCode}) result,
   ) {
-    var colors = Theme.of(context).colorScheme;
-    var status = Theme.of(context).extension<WkdStatusColors>()!;
-    var (icon, background, foreground, text) = result.success
-        ? (
-            Symbols.check_circle,
-            status.successContainer,
-            status.onSuccessContainer,
-            locales.aiTestSuccess,
+    return result.success
+        ? InlineStatus(
+            text: locales.aiTestSuccess,
+            kind: InlineStatusKind.success,
           )
         : result.statusCode == 429
-        ? (
-            Symbols.warning,
-            status.warningContainer,
-            status.onWarningContainer,
-            locales.aiTestRateLimited(result.message),
+        ? InlineStatus(
+            text: locales.aiTestRateLimited(result.message),
+            kind: InlineStatusKind.warning,
           )
-        : (
-            Symbols.error,
-            colors.errorContainer,
-            colors.onErrorContainer,
-            locales.aiTestFailed(result.message),
+        : InlineStatus(
+            text: locales.aiTestFailed(result.message),
+            kind: InlineStatusKind.error,
           );
-    return _banner(icon, background, foreground, text);
   }
 
   Widget _banner(
@@ -320,15 +327,15 @@ class SettingsAiScreen extends StatelessWidget {
     String text,
   ) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(WkdSpace.s3),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(WkdShape.medium),
       ),
       child: Row(
         children: [
           Icon(icon, color: foreground, fill: 1),
-          const SizedBox(width: 12),
+          const SizedBox(width: WkdSpace.s3),
           Expanded(
             child: SelectableText(text, style: TextStyle(color: foreground)),
           ),
@@ -390,7 +397,7 @@ class SettingsAiScreen extends StatelessWidget {
   Widget _vectorStoreMissing(BuildContext context, SettingsAiViewModel vm) {
     var status = Theme.of(context).extension<WkdStatusColors>()!;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: WkdSpace.s2),
       child: _banner(
         Symbols.warning,
         status.warningContainer,

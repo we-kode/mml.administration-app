@@ -2,14 +2,18 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/kpi_tile.dart';
+import 'package:mml_admin/components/statistics/donut_chart.dart';
+import 'package:mml_admin/components/statistics/kpi_tile.dart';
 import 'package:mml_admin/extensions/statistics_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/statistics/client_statistics.dart';
 import 'package:mml_admin/models/statistics/client_statistics_day.dart';
+import 'package:mml_admin/theme/wkd_chart_colors.dart';
+import 'package:mml_admin/theme/wkd_shape.dart';
+import 'package:mml_admin/theme/wkd_space.dart';
 
-/// Key figures and course of the registered clients: total and active clients
-/// as lines, registered and deleted clients as bars.
+/// Course of the registered clients: total and active clients as lines or,
+/// with [changes], registered and deleted clients as bars.
 class ClientStatisticsView extends StatelessWidget {
   /// Numbers of the clients in the period.
   final ClientStatistics statistics;
@@ -17,88 +21,110 @@ class ClientStatisticsView extends StatelessWidget {
   /// Whether the period is summed up per year.
   final bool yearly;
 
+  /// Whether the registered and deleted clients are shown instead of the
+  /// total and active clients.
+  final bool changes;
+
   /// Initializes the view.
   const ClientStatisticsView({
     super.key,
     required this.statistics,
     this.yearly = false,
+    this.changes = false,
   });
+
+  /// Returns the key figures of the [statistics] as tiles.
+  /// The registered clients per system are shown in the [chart] colors, if
+  /// the server sends them.
+  static List<Widget> kpis(
+    AppLocalizations l,
+    ClientStatistics statistics,
+    List<Color> chart,
+  ) {
+    var platforms = [
+      (label: l.platformIos, value: statistics.ios, color: chart[0]),
+      (label: l.platformAndroid, value: statistics.android, color: chart[1]),
+    ];
+    return [
+      KpiTile(
+        icon: Symbols.devices,
+        label: l.clientsTotal,
+        description: l.clientsTotalInfo,
+        value: l.number(statistics.total),
+      ),
+      KpiTile(
+        icon: Symbols.mobile_check,
+        label: l.clientsActive,
+        description: l.clientsActiveInfo(statistics.activeDays),
+        value: l.number(statistics.active),
+        share: statistics.total == 0
+            ? null
+            : statistics.active / statistics.total,
+      ),
+      KpiTile(
+        icon: Symbols.add_to_home_screen,
+        label: l.clientsRegistered,
+        description: l.clientsRegisteredInfo,
+        value: l.number(statistics.registered),
+      ),
+      KpiTile(
+        icon: Symbols.mobile_cancel,
+        label: l.clientsDeleted,
+        description: l.clientsDeletedInfo,
+        value: l.number(statistics.deletedByAdmin + statistics.deletedByClient),
+        note: l.clientsDeletedNote(
+          statistics.deletedByAdmin,
+          statistics.deletedByClient,
+        ),
+      ),
+      if (statistics.ios + statistics.android > 0)
+        KpiTile(
+          icon: Symbols.pie_chart,
+          label: l.clientsPlatforms,
+          description: l.clientsPlatformsHint,
+          value: l.number(statistics.ios + statistics.android),
+          content: DonutChart(compact: true, showRing: false, parts: platforms),
+          chart: DonutChart(compact: true, showLegend: false, parts: platforms),
+        ),
+    ];
+  }
+
+  /// Returns the date since which the clients are counted.
+  static String countedSince(AppLocalizations l, ClientStatistics statistics) {
+    var since = statistics.countedSince;
+    return since == null
+        ? l.clientsCountedSinceUnknown
+        : l.clientsCountedSince(DateFormat.yMd(l.localeName).format(since));
+  }
 
   @override
   Widget build(BuildContext context) {
     var l = AppLocalizations.of(context)!;
-    var theme = Theme.of(context);
-    var colors = theme.colorScheme;
+    var chart = WkdChartColors.of(context);
     var points = statistics.points(yearly: yearly);
-    var since = statistics.countedSince;
+    if (points.isEmpty) {
+      return Text(l.noData);
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Wrap(
-          spacing: 16,
-          runSpacing: 16,
-          children: [
-            KpiTile(
-              icon: Symbols.devices,
-              label: l.clientsTotal,
-              description: l.clientsTotalInfo,
-              value: l.number(statistics.total),
-            ),
-            KpiTile(
-              icon: Symbols.mobile_check,
-              label: l.clientsActive,
-              description: l.clientsActiveInfo(statistics.activeDays),
-              value: l.number(statistics.active),
-            ),
-            KpiTile(
-              icon: Symbols.add_to_home_screen,
-              label: l.clientsRegistered,
-              description: l.clientsRegisteredInfo,
-              value: l.number(statistics.registered),
-            ),
-            KpiTile(
-              icon: Symbols.mobile_cancel,
-              label: l.clientsDeleted,
-              description: l.clientsDeletedInfo,
-              value: l.number(
-                statistics.deletedByAdmin + statistics.deletedByClient,
-              ),
-              note: l.clientsDeletedNote(
-                statistics.deletedByAdmin,
-                statistics.deletedByClient,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Text(
-          since == null
-              ? l.clientsCountedSinceUnknown
-              : l.clientsCountedSince(
-                  DateFormat.yMd(l.localeName).format(since),
-                ),
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: colors.onSurfaceVariant,
-          ),
-        ),
-        if (points.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          _legend(context, [
-            (colors.primary, l.clientsTotal),
-            (colors.tertiary, l.clientsActivePerDay),
-          ]),
-          const SizedBox(height: 8),
-          _lines(context, points),
-          const SizedBox(height: 16),
-          _legend(context, [
-            (colors.primary, l.clientsRegistered),
-            (colors.error, l.clientsDeletedByAdmin),
-            (colors.secondary, l.clientsDeletedByClient),
-          ]),
-          const SizedBox(height: 8),
-          _bars(context, points),
-        ],
-      ],
+      spacing: WkdSpace.s2,
+      children: changes
+          ? [
+              _legend(context, [
+                (chart[0], l.clientsRegistered),
+                (chart[1], l.clientsDeletedByAdmin),
+                (chart[2], l.clientsDeletedByClient),
+              ]),
+              _bars(context, points),
+            ]
+          : [
+              _legend(context, [
+                (chart[0], l.clientsTotal),
+                (chart[1], l.clientsActivePerDay),
+              ]),
+              _lines(context, points),
+            ],
     );
   }
 
@@ -153,6 +179,7 @@ class ClientStatisticsView extends StatelessWidget {
   Widget _lines(BuildContext context, List<ClientStatisticsDay> points) {
     var l = AppLocalizations.of(context)!;
     var colors = Theme.of(context).colorScheme;
+    var chart = WkdChartColors.of(context);
     LineChartBarData line(Color color, int Function(ClientStatisticsDay) of) =>
         LineChartBarData(
           spots: [
@@ -164,13 +191,13 @@ class ClientStatisticsView extends StatelessWidget {
           dotData: FlDotData(show: points.length <= 31),
         );
     return SizedBox(
-      height: 180,
+      height: WkdSpace.s4 * 11.25,
       child: LineChart(
         LineChartData(
           minY: 0,
           lineBarsData: [
-            line(colors.primary, (d) => d.total),
-            line(colors.tertiary, (d) => d.active),
+            line(chart[0], (d) => d.total),
+            line(chart[1], (d) => d.active),
           ],
           gridData: FlGridData(
             drawVerticalLine: false,
@@ -202,9 +229,10 @@ class ClientStatisticsView extends StatelessWidget {
   Widget _bars(BuildContext context, List<ClientStatisticsDay> points) {
     var l = AppLocalizations.of(context)!;
     var colors = Theme.of(context).colorScheme;
+    var chart = WkdChartColors.of(context);
     var width = points.length > 60 ? 2.0 : 6.0;
     return SizedBox(
-      height: 160,
+      height: WkdSpace.s4 * 10,
       child: BarChart(
         BarChartData(
           barGroups: [
@@ -214,7 +242,7 @@ class ClientStatisticsView extends StatelessWidget {
                 barRods: [
                   BarChartRodData(
                     toY: points[i].registered.toDouble(),
-                    color: colors.primary,
+                    color: chart[0],
                     width: width,
                   ),
                   BarChartRodData(
@@ -224,12 +252,12 @@ class ClientStatisticsView extends StatelessWidget {
                       BarChartRodStackItem(
                         -points[i].deletedByAdmin.toDouble(),
                         0,
-                        colors.error,
+                        chart[1],
                       ),
                       BarChartRodStackItem(
                         -points[i].deleted.toDouble(),
                         -points[i].deletedByAdmin.toDouble(),
-                        colors.secondary,
+                        chart[2],
                       ),
                     ],
                   ),
@@ -266,22 +294,22 @@ class ClientStatisticsView extends StatelessWidget {
   Widget _legend(BuildContext context, List<(Color, String)> entries) {
     var theme = Theme.of(context);
     return Wrap(
-      spacing: 16,
-      runSpacing: 4,
+      spacing: WkdSpace.s4,
+      runSpacing: WkdSpace.s1,
       children: [
         for (var (color, label) in entries)
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 12,
-                height: 12,
+                width: WkdSpace.s3,
+                height: WkdSpace.s3,
                 decoration: BoxDecoration(
                   color: color,
-                  borderRadius: BorderRadius.circular(3),
+                  borderRadius: BorderRadius.circular(WkdShape.extraSmall),
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: WkdSpace.s2),
               Text(label, style: theme.textTheme.labelMedium),
             ],
           ),

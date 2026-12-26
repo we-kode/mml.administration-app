@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/delete_dialog.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
+import 'package:mml_admin/components/dialogs/delete_dialog.dart';
+import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/models/group.dart';
 import 'package:mml_admin/models/livestreams/livestream.dart';
 import 'package:mml_admin/models/model_base.dart';
@@ -10,7 +10,6 @@ import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/services/livestreams/livestream_hub.dart';
 import 'package:mml_admin/services/livestreams/livestreams.dart';
 import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/types/permissions.dart';
 
 /// View model of the livestream overview, which keeps the livestream hub
@@ -18,8 +17,6 @@ import 'package:mml_admin/types/permissions.dart';
 class LiveStreamsViewModel extends ChangeNotifier {
   /// Route for the records overview screen.
   static String route = '/livestreams';
-
-  final RouterService _routerService = RouterService.getInstance();
 
   final PermissionService _permissions = PermissionService.getInstance();
 
@@ -96,15 +93,14 @@ class LiveStreamsViewModel extends ChangeNotifier {
 
     if (shouldDelete && items.isNotEmpty) {
       try {
-        showProgressIndicator();
-        await _service.delete(
-          items
-              .map<String>((T e) => (e as Livestream).getIdentifier())
-              .toList(),
+        await withProgress(
+          () => _service.delete(
+            items
+                .map<String>((T e) => (e as Livestream).getIdentifier())
+                .toList(),
+          ),
         );
-        _routerService.navigatorKey.currentState!.pop();
       } catch (e) {
-        _routerService.navigatorKey.currentState!.pop();
         // Do not reload list on error!
         return false;
       }
@@ -114,13 +110,14 @@ class LiveStreamsViewModel extends ChangeNotifier {
   }
 
   /// Updates the groups of the [item].
-  void groupsChanged(ModelBase item, List<ModelBase> changedGroups) async {
+  Future<void> groupsChanged(
+    ModelBase item,
+    List<ModelBase> changedGroups,
+  ) async {
     var stream = item as Livestream;
-    var initialGroups = stream.groups.map((group) => group.id!).toList();
     stream.groups = changedGroups.map((e) => e as Group).toList();
-    _service.assign(
-      [stream.recordId!],
-      initialGroups,
+    await _service.setGroups(
+      stream.recordId!,
       stream.groups.map((group) => group.id!).toList(),
     );
   }

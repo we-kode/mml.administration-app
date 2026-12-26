@@ -144,6 +144,18 @@ abstract class AppLocalizations {
   /// **'Passwort'**
   String get password;
 
+  /// No description provided for @showPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort anzeigen'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort verbergen'**
+  String get hidePassword;
+
   /// No description provided for @passwordUnchanged.
   ///
   /// In de, this message translates to:
@@ -252,6 +264,36 @@ abstract class AppLocalizations {
   /// **'Abmelden'**
   String get logout;
 
+  /// No description provided for @navLibrary.
+  ///
+  /// In de, this message translates to:
+  /// **'Bibliothek'**
+  String get navLibrary;
+
+  /// No description provided for @navListeners.
+  ///
+  /// In de, this message translates to:
+  /// **'Hörer'**
+  String get navListeners;
+
+  /// No description provided for @navAdministration.
+  ///
+  /// In de, this message translates to:
+  /// **'Verwaltung'**
+  String get navAdministration;
+
+  /// No description provided for @navOperations.
+  ///
+  /// In de, this message translates to:
+  /// **'Betrieb'**
+  String get navOperations;
+
+  /// No description provided for @profile.
+  ///
+  /// In de, this message translates to:
+  /// **'Profil'**
+  String get profile;
+
   /// No description provided for @relogin.
   ///
   /// In de, this message translates to:
@@ -276,6 +318,18 @@ abstract class AppLocalizations {
   /// **'Löschen'**
   String get remove;
 
+  /// No description provided for @open.
+  ///
+  /// In de, this message translates to:
+  /// **'Öffnen'**
+  String get open;
+
+  /// No description provided for @select.
+  ///
+  /// In de, this message translates to:
+  /// **'Auswählen'**
+  String get select;
+
   /// No description provided for @cancel.
   ///
   /// In de, this message translates to:
@@ -288,11 +342,719 @@ abstract class AppLocalizations {
   /// **'Filter'**
   String get filter;
 
-  /// No description provided for @save.
+  /// Tooltip of the button in a group header, which filters the list by the group
+  ///
+  /// In de, this message translates to:
+  /// **'Nach dieser Gruppe filtern'**
+  String get filterByGroup;
+
+  /// No description provided for @removeAllFilters.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Filter entfernen'**
+  String get removeAllFilters;
+
+  /// No description provided for @play.
+  ///
+  /// In de, this message translates to:
+  /// **'Abspielen'**
+  String get play;
+
+  /// No description provided for @pause.
+  ///
+  /// In de, this message translates to:
+  /// **'Pause'**
+  String get pause;
+
+  /// No description provided for @playbackPosition.
+  ///
+  /// In de, this message translates to:
+  /// **'Wiedergabeposition'**
+  String get playbackPosition;
+
+  /// No description provided for @settingsAccount.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto'**
+  String get settingsAccount;
+
+  /// No description provided for @settingsAccountInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Benutzer, Passwort und Sitzungen'**
+  String get settingsAccountInfo;
+
+  /// No description provided for @settingsAppearance.
+  ///
+  /// In de, this message translates to:
+  /// **'Darstellung & Sprache'**
+  String get settingsAppearance;
+
+  /// No description provided for @settingsAppearanceInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Hell oder dunkel, Farben und Sprache'**
+  String get settingsAppearanceInfo;
+
+  /// No description provided for @settingsRecordsInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Darstellung der Aufnahmenliste'**
+  String get settingsRecordsInfo;
+
+  /// No description provided for @groupingInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Wonach die Aufnahmen in der Liste gruppiert werden'**
+  String get groupingInfo;
+
+  /// Toggle: date and album group headers show the album above the date
+  ///
+  /// In de, this message translates to:
+  /// **'Album vor dem Datum zeigen'**
+  String get groupAlbumFirst;
+
+  /// No description provided for @settingsUploadInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitraten und Upload-Prüfung'**
+  String get settingsUploadInfo;
+
+  /// No description provided for @settingsShareInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Standardwerte und eigene Links'**
+  String get settingsShareInfo;
+
+  /// No description provided for @settingsSyncInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufbewahrung des Audit-Logs'**
+  String get settingsSyncInfo;
+
+  /// No description provided for @settingsAiInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Verarbeitung durch die KI'**
+  String get settingsAiInfo;
+
+  /// No description provided for @settingsStatisticsInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Erfassung und Aufbewahrung'**
+  String get settingsStatisticsInfo;
+
+  /// No description provided for @settingsStorageInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Belegung und Warnschwelle'**
+  String get settingsStorageInfo;
+
+  /// No description provided for @settingsCacheInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Zwischengespeicherte Bilder'**
+  String get settingsCacheInfo;
+
+  /// No description provided for @connectionSettingsInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Adresse und QR-Code zum Verbinden der App'**
+  String get connectionSettingsInfo;
+
+  /// No description provided for @sessionsInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Geräte, auf denen du angemeldet bist'**
+  String get sessionsInfo;
+
+  /// No description provided for @defaultBitrateInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitrate, mit der neue Aufnahmen komprimiert werden'**
+  String get defaultBitrateInfo;
+
+  /// No description provided for @genreBitratesInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigene Bitrate für einzelne Genres'**
+  String get genreBitratesInfo;
+
+  /// No description provided for @uploadValidationInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Welche MP3-Tags beim Hochladen gesetzt sein müssen'**
+  String get uploadValidationInfo;
+
+  /// No description provided for @shareSettingsInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Gültigkeit und Grenzen geteilter Links'**
+  String get shareSettingsInfo;
+
+  /// No description provided for @shareMyLinksInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Von dir erstellte Links ansehen und löschen'**
+  String get shareMyLinksInfo;
+
+  /// No description provided for @themeModeInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Hell, dunkel oder wie das System'**
+  String get themeModeInfo;
+
+  /// No description provided for @colorsInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Farbschema der App'**
+  String get colorsInfo;
+
+  /// No description provided for @languageInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Sprache der Oberfläche'**
+  String get languageInfo;
+
+  /// No description provided for @statisticsYearsInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie viele Jahre zusammengefasst bleiben'**
+  String get statisticsYearsInfo;
+
+  /// No description provided for @cacheRemoveTimeInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie lange Bilder zwischengespeichert bleiben'**
+  String get cacheRemoveTimeInfo;
+
+  /// No description provided for @licensesInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Lizenzen der verwendeten Pakete'**
+  String get licensesInfo;
+
+  /// No description provided for @versionInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Version der Admin-App'**
+  String get versionInfo;
+
+  /// No description provided for @noSettingsFound.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine passende Einstellung'**
+  String get noSettingsFound;
+
+  /// No description provided for @shortcuts.
+  ///
+  /// In de, this message translates to:
+  /// **'Tastenkürzel'**
+  String get shortcuts;
+
+  /// No description provided for @shortcutsInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Bedienung per Tastatur'**
+  String get shortcutsInfo;
+
+  /// No description provided for @shortcutSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Suche fokussieren'**
+  String get shortcutSearch;
+
+  /// No description provided for @shortcutSettings.
+  ///
+  /// In de, this message translates to:
+  /// **'Einstellungen öffnen'**
+  String get shortcutSettings;
+
+  /// No description provided for @shortcutSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Formular speichern'**
+  String get shortcutSave;
+
+  /// No description provided for @shortcutClose.
+  ///
+  /// In de, this message translates to:
+  /// **'Formular schließen'**
+  String get shortcutClose;
+
+  /// No description provided for @shortcutReload.
+  ///
+  /// In de, this message translates to:
+  /// **'Liste neu laden'**
+  String get shortcutReload;
+
+  /// No description provided for @keyControl.
+  ///
+  /// In de, this message translates to:
+  /// **'Strg'**
+  String get keyControl;
+
+  /// No description provided for @keyDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Entf'**
+  String get keyDelete;
+
+  /// No description provided for @addGroup.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe'**
+  String get addGroup;
+
+  /// No description provided for @cover.
+  ///
+  /// In de, this message translates to:
+  /// **'Cover'**
+  String get cover;
+
+  /// No description provided for @enlargeCover.
+  ///
+  /// In de, this message translates to:
+  /// **'Cover vergrößern'**
+  String get enlargeCover;
+
+  /// No description provided for @enlargeQrCode.
+  ///
+  /// In de, this message translates to:
+  /// **'QR-Code vergrößern'**
+  String get enlargeQrCode;
+
+  /// No description provided for @stepOf.
+  ///
+  /// In de, this message translates to:
+  /// **'Schritt {step} von {count}'**
+  String stepOf(int step, int count);
+
+  /// No description provided for @uploadRunning.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} laufen · {percent} %'**
+  String uploadRunning(int count, int percent);
+
+  /// No description provided for @uploadDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Uploads fertig'**
+  String get uploadDone;
+
+  /// No description provided for @uploadOrPick.
+  ///
+  /// In de, this message translates to:
+  /// **'oder auswählen'**
+  String get uploadOrPick;
+
+  /// No description provided for @registerStepScan.
+  ///
+  /// In de, this message translates to:
+  /// **'QR-Code scannen'**
+  String get registerStepScan;
+
+  /// No description provided for @registerStepCheck.
+  ///
+  /// In de, this message translates to:
+  /// **'Ähnliche prüfen'**
+  String get registerStepCheck;
+
+  /// No description provided for @registerStepData.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerät benennen'**
+  String get registerStepData;
+
+  /// No description provided for @registerStepDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Registriert'**
+  String get registerStepDone;
+
+  /// No description provided for @deleteQuestion.
+  ///
+  /// In de, this message translates to:
+  /// **'Endgültig löschen?'**
+  String get deleteQuestion;
+
+  /// No description provided for @saveNow.
+  ///
+  /// In de, this message translates to:
+  /// **'Jetzt speichern'**
+  String get saveNow;
+
+  /// No description provided for @stepBack.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück'**
+  String get stepBack;
+
+  /// No description provided for @uploadNavigation.
+  ///
+  /// In de, this message translates to:
+  /// **'Upload'**
+  String get uploadNavigation;
+
+  /// No description provided for @uploads.
+  ///
+  /// In de, this message translates to:
+  /// **'Uploads'**
+  String get uploads;
+
+  /// No description provided for @uploadStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Hochladen'**
+  String get uploadStart;
+
+  /// No description provided for @uploadDrop.
+  ///
+  /// In de, this message translates to:
+  /// **'MP3-Dateien oder Ordner hier ablegen'**
+  String get uploadDrop;
+
+  /// No description provided for @uploadOnlyMp3.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur MP3-Dateien werden hochgeladen, übersprungen: {files}'**
+  String uploadOnlyMp3(Object files);
+
+  /// No description provided for @uploadQueueEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Uploads.'**
+  String get uploadQueueEmpty;
+
+  /// No description provided for @uploadCancel.
+  ///
+  /// In de, this message translates to:
+  /// **'Upload abbrechen'**
+  String get uploadCancel;
+
+  /// No description provided for @uploadClear.
+  ///
+  /// In de, this message translates to:
+  /// **'Erledigte entfernen'**
+  String get uploadClear;
+
+  /// No description provided for @uploadOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Upload-Seite öffnen'**
+  String get uploadOpen;
+
+  /// No description provided for @uploadProgress.
+  ///
+  /// In de, this message translates to:
+  /// **'{done} von {total} erledigt'**
+  String uploadProgress(int done, int total);
+
+  /// No description provided for @uploadFileTooLarge.
+  ///
+  /// In de, this message translates to:
+  /// **'Datei ist zu groß.'**
+  String get uploadFileTooLarge;
+
+  /// No description provided for @uploadStateWaiting.
+  ///
+  /// In de, this message translates to:
+  /// **'Wartet'**
+  String get uploadStateWaiting;
+
+  /// No description provided for @uploadStateUploading.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird hochgeladen'**
+  String get uploadStateUploading;
+
+  /// No description provided for @uploadStateDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Hochgeladen'**
+  String get uploadStateDone;
+
+  /// No description provided for @uploadStateInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Ungültig'**
+  String get uploadStateInvalid;
+
+  /// No description provided for @uploadStateFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Fehlgeschlagen'**
+  String get uploadStateFailed;
+
+  /// No description provided for @uploadStateCancelled.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgebrochen'**
+  String get uploadStateCancelled;
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Update {version} verfügbar'**
+  String updateAvailable(String version);
+
+  /// No description provided for @selectedCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} ausgewählt'**
+  String selectedCount(int count);
+
+  /// No description provided for @saved.
+  ///
+  /// In de, this message translates to:
+  /// **'Gespeichert'**
+  String get saved;
+
+  /// No description provided for @discardChanges.
+  ///
+  /// In de, this message translates to:
+  /// **'Änderungen verwerfen?'**
+  String get discardChanges;
+
+  /// No description provided for @discardChangesInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Änderungen in diesem Formular wurden noch nicht gespeichert.'**
+  String get discardChangesInfo;
+
+  /// No description provided for @discard.
+  ///
+  /// In de, this message translates to:
+  /// **'Verwerfen'**
+  String get discard;
+
+  /// No description provided for @apply.
   ///
   /// In de, this message translates to:
   /// **'Anwenden'**
+  String get apply;
+
+  /// No description provided for @requiredHint.
+  ///
+  /// In de, this message translates to:
+  /// **'* Pflichtfeld'**
+  String get requiredHint;
+
+  /// No description provided for @grouping.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppieren'**
+  String get grouping;
+
+  /// No description provided for @groupingDateAlbum.
+  ///
+  /// In de, this message translates to:
+  /// **'Datum + Album'**
+  String get groupingDateAlbum;
+
+  /// No description provided for @groupingDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Datum'**
+  String get groupingDate;
+
+  /// No description provided for @groupingNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine'**
+  String get groupingNone;
+
+  /// No description provided for @groupingAlbum.
+  ///
+  /// In de, this message translates to:
+  /// **'Album'**
+  String get groupingAlbum;
+
+  /// No description provided for @groupingArtist.
+  ///
+  /// In de, this message translates to:
+  /// **'Interpret'**
+  String get groupingArtist;
+
+  /// No description provided for @groupingGenre.
+  ///
+  /// In de, this message translates to:
+  /// **'Genre'**
+  String get groupingGenre;
+
+  /// No description provided for @groupingMonth.
+  ///
+  /// In de, this message translates to:
+  /// **'Monat'**
+  String get groupingMonth;
+
+  /// No description provided for @groupingYear.
+  ///
+  /// In de, this message translates to:
+  /// **'Jahr'**
+  String get groupingYear;
+
+  /// No description provided for @groupingLanguage.
+  ///
+  /// In de, this message translates to:
+  /// **'Sprache'**
+  String get groupingLanguage;
+
+  /// No description provided for @withoutAlbum.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Album'**
+  String get withoutAlbum;
+
+  /// No description provided for @withoutArtist.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Interpret'**
+  String get withoutArtist;
+
+  /// No description provided for @withoutGenre.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Genre'**
+  String get withoutGenre;
+
+  /// No description provided for @withoutLanguage.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Sprache'**
+  String get withoutLanguage;
+
+  /// No description provided for @shortcutNew.
+  ///
+  /// In de, this message translates to:
+  /// **'Neu anlegen'**
+  String get shortcutNew;
+
+  /// No description provided for @shortcutDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Löschen (mit Rückfrage)'**
+  String get shortcutDelete;
+
+  /// No description provided for @shortcutMove.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeile wählen'**
+  String get shortcutMove;
+
+  /// No description provided for @shortcutOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeile öffnen'**
+  String get shortcutOpen;
+
+  /// No description provided for @shortcutArea.
+  ///
+  /// In de, this message translates to:
+  /// **'Bereich öffnen'**
+  String get shortcutArea;
+
+  /// No description provided for @shortcutsGeneral.
+  ///
+  /// In de, this message translates to:
+  /// **'Allgemein'**
+  String get shortcutsGeneral;
+
+  /// No description provided for @shortcutsList.
+  ///
+  /// In de, this message translates to:
+  /// **'Listen'**
+  String get shortcutsList;
+
+  /// No description provided for @shortcutsForm.
+  ///
+  /// In de, this message translates to:
+  /// **'Formular'**
+  String get shortcutsForm;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Aktionen'**
+  String get moreActions;
+
+  /// No description provided for @settingsInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Version und Lizenzen'**
+  String get settingsInfo;
+
+  /// No description provided for @general.
+  ///
+  /// In de, this message translates to:
+  /// **'Allgemein'**
+  String get general;
+
+  /// No description provided for @next.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter'**
+  String get next;
+
+  /// No description provided for @edit.
+  ///
+  /// In de, this message translates to:
+  /// **'Bearbeiten'**
+  String get edit;
+
+  /// No description provided for @secretStored.
+  ///
+  /// In de, this message translates to:
+  /// **'Gespeichert'**
+  String get secretStored;
+
+  /// No description provided for @transcriptSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Transkript speichern'**
+  String get transcriptSave;
+
+  /// No description provided for @transcriptSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Transkript gespeichert'**
+  String get transcriptSaved;
+
+  /// No description provided for @transcriptTimed.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit Zeiten'**
+  String get transcriptTimed;
+
+  /// No description provided for @transcriptSeek.
+  ///
+  /// In de, this message translates to:
+  /// **'Ab hier abspielen'**
+  String get transcriptSeek;
+
+  /// No description provided for @search.
+  ///
+  /// In de, this message translates to:
+  /// **'Suchen'**
+  String get search;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Suche löschen'**
+  String get clearSearch;
+
+  /// No description provided for @save.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern'**
   String get save;
+
+  /// No description provided for @noChanges.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Änderungen'**
+  String get noChanges;
 
   /// No description provided for @confirmAccount.
   ///
@@ -348,11 +1110,29 @@ abstract class AppLocalizations {
   /// **'Keine Datensätze wurden gefunden!'**
   String get noData;
 
+  /// No description provided for @loadFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Konnte nicht geladen werden.'**
+  String get loadFailed;
+
   /// No description provided for @reload.
   ///
   /// In de, this message translates to:
   /// **'Neu laden'**
   String get reload;
+
+  /// No description provided for @folderUp.
+  ///
+  /// In de, this message translates to:
+  /// **'Eine Ebene höher'**
+  String get folderUp;
+
+  /// No description provided for @fastActions.
+  ///
+  /// In de, this message translates to:
+  /// **'Schnellbearbeitung'**
+  String get fastActions;
 
   /// No description provided for @editClient.
   ///
@@ -393,7 +1173,7 @@ abstract class AppLocalizations {
   /// No description provided for @createUser.
   ///
   /// In de, this message translates to:
-  /// **'Admin hinzufügen'**
+  /// **'Admin erstellen'**
   String get createUser;
 
   /// No description provided for @editUser.
@@ -921,7 +1701,7 @@ abstract class AppLocalizations {
   /// No description provided for @newUpdate.
   ///
   /// In de, this message translates to:
-  /// **'Neues Update'**
+  /// **'Update installieren?'**
   String get newUpdate;
 
   /// No description provided for @later.
@@ -963,7 +1743,7 @@ abstract class AppLocalizations {
   /// No description provided for @oldVersion.
   ///
   /// In de, this message translates to:
-  /// **'Sie verwenden derzeit die Version {appVersion}.'**
+  /// **'Du verwendest derzeit die Version {appVersion}.'**
   String oldVersion(String appVersion);
 
   /// No description provided for @inactive.
@@ -1121,6 +1901,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Kopieren'**
   String get copy;
+
+  /// No description provided for @copied.
+  ///
+  /// In de, this message translates to:
+  /// **'Kopiert.'**
+  String get copied;
 
   /// No description provided for @unlink.
   ///
@@ -2034,6 +2820,24 @@ abstract class AppLocalizations {
   /// **'Gültig bis'**
   String get validTo;
 
+  /// No description provided for @validFromDate.
+  ///
+  /// In de, this message translates to:
+  /// **'ab {date}'**
+  String validFromDate(Object date);
+
+  /// No description provided for @validToDate.
+  ///
+  /// In de, this message translates to:
+  /// **'bis {date}'**
+  String validToDate(Object date);
+
+  /// No description provided for @validAlways.
+  ///
+  /// In de, this message translates to:
+  /// **'Unbegrenzt'**
+  String get validAlways;
+
   /// No description provided for @invalidPeriod.
   ///
   /// In de, this message translates to:
@@ -2151,7 +2955,7 @@ abstract class AppLocalizations {
   /// No description provided for @addShareRule.
   ///
   /// In de, this message translates to:
-  /// **'Regel hinzufügen'**
+  /// **'Regel erstellen'**
   String get addShareRule;
 
   /// No description provided for @editShareRule.
@@ -3171,7 +3975,7 @@ abstract class AppLocalizations {
   /// No description provided for @livestreamHelpWebRtcPush.
   ///
   /// In de, this message translates to:
-  /// **'OBS, ein Browser oder ein Encoder sendet per WHIP an MML. Nach dem Speichern erzeugst du hier die Zugangsdaten.'**
+  /// **'OBS, ein Browser oder ein Encoder sendet per WHIP an MML. Nach dem Speichern erzeugst du die Zugangsdaten unter „Senden an MML“.'**
   String get livestreamHelpWebRtcPush;
 
   /// No description provided for @livestreamHelpRtspSrtPull.
@@ -3183,13 +3987,13 @@ abstract class AppLocalizations {
   /// No description provided for @livestreamHelpRtspSrtRtmpPush.
   ///
   /// In de, this message translates to:
-  /// **'Ein Encoder sendet per RTMP oder SRT an MML. Nach dem Speichern erzeugst du hier die Zugangsdaten.'**
+  /// **'Ein Encoder sendet per RTMP oder SRT an MML. Nach dem Speichern erzeugst du die Zugangsdaten unter „Senden an MML“.'**
   String get livestreamHelpRtspSrtRtmpPush;
 
   /// No description provided for @livestreamHelpIcecastPush.
   ///
   /// In de, this message translates to:
-  /// **'Ein Sendeprogramm wie BUTT oder Mixxx sendet wie an einen Icecast-Server. Nach dem Speichern erzeugst du hier die Zugangsdaten.'**
+  /// **'Ein Sendeprogramm wie BUTT oder Mixxx sendet wie an einen Icecast-Server. Nach dem Speichern erzeugst du die Zugangsdaten unter „Senden an MML“.'**
   String get livestreamHelpIcecastPush;
 
   /// No description provided for @livestreamDelayInstant.
@@ -3420,6 +4224,30 @@ abstract class AppLocalizations {
   /// **'Video mit Ton'**
   String get livestreamKindVideo;
 
+  /// No description provided for @livestreamAudio.
+  ///
+  /// In de, this message translates to:
+  /// **'Audio'**
+  String get livestreamAudio;
+
+  /// No description provided for @livestreamVideo.
+  ///
+  /// In de, this message translates to:
+  /// **'Video'**
+  String get livestreamVideo;
+
+  /// No description provided for @livestreamListening.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 hört zu} other{{count} hören zu}}'**
+  String livestreamListening(num count);
+
+  /// No description provided for @livestreamLiveBadge.
+  ///
+  /// In de, this message translates to:
+  /// **'LIVE'**
+  String get livestreamLiveBadge;
+
   /// No description provided for @livestreamTest.
   ///
   /// In de, this message translates to:
@@ -3609,8 +4437,26 @@ abstract class AppLocalizations {
   /// No description provided for @livestreamPushExists.
   ///
   /// In de, this message translates to:
-  /// **'Zugangsdaten zum Senden sind vergeben. Das Passwort wird nur beim Erzeugen angezeigt.'**
+  /// **'Zugangsdaten zum Senden sind vergeben.'**
   String get livestreamPushExists;
+
+  /// No description provided for @livestreamPushCredentials.
+  ///
+  /// In de, this message translates to:
+  /// **'Zugangsdaten'**
+  String get livestreamPushCredentials;
+
+  /// No description provided for @livestreamPushCredentialsInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Passwort wird nur beim Erzeugen angezeigt. Neue Zugangsdaten ersetzen die bisherigen.'**
+  String get livestreamPushCredentialsInfo;
+
+  /// No description provided for @livestreamPushAddresses.
+  ///
+  /// In de, this message translates to:
+  /// **'Adresse im Sendeprogramm'**
+  String get livestreamPushAddresses;
 
   /// No description provided for @livestreamPushCreate.
   ///
@@ -3695,12 +4541,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Für diesen Weg ist auf dem Server nichts eingeschaltet. RTMP und SRT werden im Deployment freigeschaltet.'**
   String get livestreamNoIngest;
-
-  /// No description provided for @livestreamCopy.
-  ///
-  /// In de, this message translates to:
-  /// **'Kopieren'**
-  String get livestreamCopy;
 
   /// No description provided for @livestreamDiagnostics.
   ///
@@ -3815,6 +4655,30 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Geräte'**
   String get statisticsClients;
+
+  /// No description provided for @statisticsOverview.
+  ///
+  /// In de, this message translates to:
+  /// **'Übersicht'**
+  String get statisticsOverview;
+
+  /// No description provided for @statisticsListening.
+  ///
+  /// In de, this message translates to:
+  /// **'Hören'**
+  String get statisticsListening;
+
+  /// No description provided for @clientsCourse.
+  ///
+  /// In de, this message translates to:
+  /// **'Geräte im Verlauf'**
+  String get clientsCourse;
+
+  /// No description provided for @clientsChanges.
+  ///
+  /// In de, this message translates to:
+  /// **'Registriert und gelöscht'**
+  String get clientsChanges;
 
   /// No description provided for @clientsTotal.
   ///
@@ -4017,7 +4881,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiReasoningDefault.
   ///
   /// In de, this message translates to:
-  /// **'Standard des Modells'**
+  /// **'Modellstandard'**
   String get aiReasoningDefault;
 
   /// No description provided for @aiReasoningEffort.
@@ -4161,7 +5025,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiAddTemplate.
   ///
   /// In de, this message translates to:
-  /// **'Vorlage hinzufügen'**
+  /// **'Vorlage erstellen'**
   String get aiAddTemplate;
 
   /// No description provided for @aiEditTemplate.
@@ -4169,6 +5033,36 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Vorlage bearbeiten'**
   String get aiEditTemplate;
+
+  /// No description provided for @aiEditGenre.
+  ///
+  /// In de, this message translates to:
+  /// **'Genre bearbeiten'**
+  String get aiEditGenre;
+
+  /// No description provided for @showInstance.
+  ///
+  /// In de, this message translates to:
+  /// **'Instanz anzeigen'**
+  String get showInstance;
+
+  /// No description provided for @createRule.
+  ///
+  /// In de, this message translates to:
+  /// **'Regel erstellen'**
+  String get createRule;
+
+  /// No description provided for @editIncomingRule.
+  ///
+  /// In de, this message translates to:
+  /// **'Eingehende Regel bearbeiten'**
+  String get editIncomingRule;
+
+  /// No description provided for @editOutgoingRule.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgehende Regel bearbeiten'**
+  String get editOutgoingRule;
 
   /// No description provided for @aiShowTemplate.
   ///
@@ -4235,6 +5129,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Wartet'**
   String get aiJobPending;
+
+  /// No description provided for @aiJobRetrying.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird wiederholt'**
+  String get aiJobRetrying;
+
+  /// No description provided for @aiJobStateFilter.
+  ///
+  /// In de, this message translates to:
+  /// **'Status'**
+  String get aiJobStateFilter;
+
+  /// No description provided for @aiJobStepFilter.
+  ///
+  /// In de, this message translates to:
+  /// **'Schritt'**
+  String get aiJobStepFilter;
 
   /// No description provided for @aiRetry.
   ///
@@ -4461,7 +5373,7 @@ abstract class AppLocalizations {
   /// No description provided for @createRole.
   ///
   /// In de, this message translates to:
-  /// **'Rolle anlegen'**
+  /// **'Rolle erstellen'**
   String get createRole;
 
   /// No description provided for @roleName.
@@ -4709,6 +5621,102 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Benötigt: {permissions}'**
   String permissionRequires(String permissions);
+
+  /// No description provided for @rolesNotAssigned.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Rollen von {names} wurden nicht geändert, weil du sie nicht ändern darfst.'**
+  String rolesNotAssigned(String names);
+
+  /// No description provided for @livestreamFullscreen.
+  ///
+  /// In de, this message translates to:
+  /// **'Vollbild'**
+  String get livestreamFullscreen;
+
+  /// No description provided for @livestreamFullscreenExit.
+  ///
+  /// In de, this message translates to:
+  /// **'Vollbild verlassen'**
+  String get livestreamFullscreenExit;
+
+  /// No description provided for @shareStepOptions.
+  ///
+  /// In de, this message translates to:
+  /// **'Einstellungen'**
+  String get shareStepOptions;
+
+  /// No description provided for @shareStepLink.
+  ///
+  /// In de, this message translates to:
+  /// **'Link'**
+  String get shareStepLink;
+
+  /// No description provided for @livestreamPlay.
+  ///
+  /// In de, this message translates to:
+  /// **'Abspielen'**
+  String get livestreamPlay;
+
+  /// No description provided for @livestreamPause.
+  ///
+  /// In de, this message translates to:
+  /// **'Pausieren'**
+  String get livestreamPause;
+
+  /// No description provided for @playOutcome.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgang der Wiedergaben'**
+  String get playOutcome;
+
+  /// No description provided for @playOutcomeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie die Wiedergaben im Zeitraum endeten.'**
+  String get playOutcomeHint;
+
+  /// No description provided for @playCompleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Bis zum Ende'**
+  String get playCompleted;
+
+  /// No description provided for @playSkipped.
+  ///
+  /// In de, this message translates to:
+  /// **'Übersprungen'**
+  String get playSkipped;
+
+  /// No description provided for @playAborted.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgebrochen'**
+  String get playAborted;
+
+  /// No description provided for @clientsPlatforms.
+  ///
+  /// In de, this message translates to:
+  /// **'Geräte nach System'**
+  String get clientsPlatforms;
+
+  /// No description provided for @clientsPlatformsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle registrierten Geräte, unabhängig vom Zeitraum.'**
+  String get clientsPlatformsHint;
+
+  /// No description provided for @platformIos.
+  ///
+  /// In de, this message translates to:
+  /// **'iOS'**
+  String get platformIos;
+
+  /// No description provided for @platformAndroid.
+  ///
+  /// In de, this message translates to:
+  /// **'Android'**
+  String get platformAndroid;
 }
 
 class _AppLocalizationsDelegate

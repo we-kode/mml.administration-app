@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/types/storage_key.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/federation/record_sync_state.dart';
 import 'package:mml_admin/models/federation/sync_state_option.dart';
@@ -35,11 +36,14 @@ class RecordTagFilterViewModel extends ChangeNotifier {
   void clear(String identifier) async {
     tagFilter.clear(identifier);
     if (identifier == ID3TagFilters.folderView) {
-      await _storage.set(
-        SecureStorageService.folderViewStorageKey,
-        false.toString(),
-      );
+      await _storage.setFlag(StorageKey.folderView, false);
     }
+    notifyListeners();
+  }
+
+  /// Clears all filters, which narrow the shown records.
+  void clearFilters() {
+    tagFilter.clearFilters();
     notifyListeners();
   }
 
@@ -53,10 +57,7 @@ class RecordTagFilterViewModel extends ChangeNotifier {
     tagFilter.setInverted(identifier, inverted);
     tagFilter[identifier] = selectedValues;
     if (identifier == ID3TagFilters.folderView) {
-      await _storage.set(
-        SecureStorageService.folderViewStorageKey,
-        (selectedValues as bool).toString(),
-      );
+      await _storage.setFlag(StorageKey.folderView, selectedValues as bool);
     }
     notifyListeners();
   }

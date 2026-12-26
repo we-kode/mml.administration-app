@@ -1,9 +1,15 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/vertical_spacer.dart';
+import 'package:mml_admin/extensions/required_label.dart';
+import 'package:mml_admin/components/lists/async_content.dart';
+import 'package:mml_admin/components/common/wkd_switch_tile.dart';
+import 'package:mml_admin/components/forms/form_pane.dart';
+import 'package:mml_admin/components/common/vertical_spacer.dart';
 import 'package:mml_admin/extensions/permission_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/view_models/roles/edit.dart';
 import 'package:provider/provider.dart';
+import 'package:mml_admin/theme/wkd_space.dart';
+import 'package:mml_admin/theme/wkd_size.dart';
 
 /// View of the create/edit dialog for admin roles.
 class RoleEditDialog extends StatelessWidget {
@@ -25,22 +31,20 @@ class RoleEditDialog extends StatelessWidget {
         var vm = Provider.of<RoleEditDialogViewModel>(context, listen: false);
         var locales = AppLocalizations.of(context)!;
 
-        return AlertDialog(
-          title: Text(roleId != null ? locales.editRole : locales.createRole),
-          content: FutureBuilder(
-            future: vm.init(context, roleId),
-            builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
-              if (!snapshot.hasData) {
-                return const Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [CircularProgressIndicator()],
-                );
-              }
-
-              return snapshot.data! ? _createEditForm(context) : Container();
+        return Consumer<RoleEditDialogViewModel>(
+          builder: (context, value, content) => FormPane(
+            title: roleId != null ? locales.editRole : locales.createRole,
+            onClose: () => Navigator.pop(context, false),
+            onSave: value.roleLoadedSuccessfully ? vm.saveRole : null,
+            readOnly: value.roleLoadedSuccessfully && !value.isEditable,
+            child: content!,
+          ),
+          child: AsyncContent<bool>(
+            load: () => vm.init(context, roleId),
+            builder: (context, result) {
+              return result ? _createEditForm(context) : Container();
             },
           ),
-          actions: _createActions(context, vm),
         );
       },
     );
@@ -51,7 +55,7 @@ class RoleEditDialog extends StatelessWidget {
       builder: (context, vm, _) {
         var editable = vm.isEditable;
         return SizedBox(
-          width: 520,
+          width: double.infinity,
           child: Form(
             key: vm.formKey,
             child: Column(
@@ -63,11 +67,10 @@ class RoleEditDialog extends StatelessWidget {
                   maxLength: vm.maxNameLength,
                   initialValue: vm.role.name,
                   decoration: InputDecoration(
-                    labelText: vm.locales.roleName,
-                    errorMaxLines: 5,
+                    labelText: vm.locales.roleName.required,
                   ),
                   onChanged: (String? name) {
-                    vm.clearBackendErrors();
+                    vm.clearBackendErrors(vm.nameField);
                     vm.role.name = name;
                   },
                   onSaved: (String? name) => vm.role.name = name?.trim(),
@@ -75,7 +78,7 @@ class RoleEditDialog extends StatelessWidget {
                   validator: vm.validateName,
                 ),
                 verticalSpacer,
-                SwitchListTile(
+                WkdSwitchTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(vm.locales.fullAccess),
                   subtitle: Text(vm.locales.fullAccessHint),
@@ -115,15 +118,15 @@ class RoleEditDialog extends StatelessWidget {
       ),
       title: Row(
         children: [
-          Icon(PermissionLabels.areaIcon(area), size: 20),
-          const SizedBox(width: 12),
+          Icon(PermissionLabels.areaIcon(area), size: WkdSize.iconSmall),
+          const SizedBox(width: WkdSpace.s3),
           Expanded(child: Text(vm.locales.permissionArea(area))),
         ],
       ),
       children: [
         for (var permission in vm.catalog[area]!)
           CheckboxListTile(
-            contentPadding: const EdgeInsets.only(left: 40),
+            contentPadding: const EdgeInsets.only(left: WkdSpace.s4 * 2.5),
             title: Text(vm.locales.permissionAction(permission)),
             subtitle: vm.foreignRequirements(permission).isEmpty
                 ? null
@@ -142,37 +145,5 @@ class RoleEditDialog extends StatelessWidget {
           ),
       ],
     );
-  }
-
-  List<Widget> _createActions(
-    BuildContext context,
-    RoleEditDialogViewModel vm,
-  ) {
-    var locales = AppLocalizations.of(context)!;
-
-    return [
-      Consumer<RoleEditDialogViewModel>(
-        builder: (context, value, child) {
-          return TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(
-              value.roleLoadedSuccessfully && !value.isEditable
-                  ? locales.close
-                  : locales.cancel,
-            ),
-          );
-        },
-      ),
-      Consumer<RoleEditDialogViewModel>(
-        builder: (context, value, child) {
-          return value.roleLoadedSuccessfully && !value.isEditable
-              ? const SizedBox.shrink()
-              : TextButton(
-                  onPressed: value.roleLoadedSuccessfully ? vm.saveRole : null,
-                  child: Text(locales.save),
-                );
-        },
-      ),
-    ];
   }
 }

@@ -4,9 +4,11 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/types/storage_key.dart';
+import 'package:mml_admin/components/livestreams/livestream_preview_controller.dart';
 import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/types/permissions.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
+import 'package:mml_admin/extensions/livestream_error_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/livestreams/audio_device.dart';
 import 'package:mml_admin/models/livestreams/livestream.dart';
@@ -19,16 +21,14 @@ import 'package:mml_admin/models/livestreams/push_credentials.dart';
 import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/services/livestreams/livestream_hub.dart';
 import 'package:mml_admin/services/livestreams/livestreams.dart';
-import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/view_models/backend_errors.dart';
 import 'package:mml_admin/services/secure_storage.dart';
 import 'package:mml_admin/types/livestream_source_type.dart';
 
 /// View model of the dialog, which creates or edits a livestream with its
 /// source.
-class LivestreamEditDialogViewModel extends ChangeNotifier {
+class LivestreamEditDialogViewModel extends ChangeNotifier with BackendErrors {
   final PermissionService _permissions = PermissionService.getInstance();
-  final RouterService _routerService = RouterService.getInstance();
 
   final LivestreamService _service;
   final GroupService _groupService = GroupService.getInstance();
@@ -109,9 +109,6 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
   /// Name of the Livestream name field in the errors response.
   final String nameField = 'Title';
 
-  /// Map of errors from the server.
-  Map<String, List<String>> errors = {};
-
   /// Initializes the view model.
   LivestreamEditDialogViewModel([LivestreamService? service])
     : _service = service ?? LivestreamService.getInstance();
@@ -141,21 +138,13 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
   Future<bool> init(BuildContext context, String? id) async {
     locales = AppLocalizations.of(context)!;
     _context = context;
-    server =
-        await SecureStorageService.getInstance().get(
-          SecureStorageService.serverNameStorageKey,
-        ) ??
-        '';
-
-    try {
+    if (!await loadForm(context, () async {
+      server =
+          await SecureStorageService.getInstance().get(StorageKey.serverName) ??
+          '';
       capabilities = await _service.getCapabilities();
       await _load(id);
-    } catch (e) {
-      if (e is DioException && e.response?.statusCode == HttpStatus.notFound) {
-        _showNotFound();
-      }
-
-      if (context.mounted) Navigator.pop(context, true);
+    })) {
       return false;
     }
 
@@ -214,9 +203,13 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
 
   bool _disposed = false;
 
+  /// Playback of the livestream for the admin in the form.
+  final LivestreamPreviewController preview = LivestreamPreviewController();
+
   @override
   void dispose() {
     _disposed = true;
+    preview.dispose();
     for (final subscription in _subscriptions) {
       subscription.cancel();
     }
@@ -306,7 +299,7 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
     var error = (name ?? '').trim().isNotEmpty
         ? null
         : locales.invalidDisplayName;
-    return _addBackendErrors(nameField, error);
+    return withBackendErrors(nameField, error);
   }
 
   /// Validates the url of sources, which are connected by the server.
@@ -405,6 +398,8 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
     } on DioException catch (e) {
       if (request == _channelRequest) {
         channels ??= [];
+        // Nothing more is loaded until the list is opened again.
+        channelCount = channels!.length;
         sourceError = _code(e);
         sourceHint = null;
       }
@@ -519,17 +514,13 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
       : null;
 
   /// Address for RTMP with the [password] or null, if RTMP is switched off.
-  String? rtmpAddress(String password) =>
-      exists && capabilities?.ingest?.rtmp != null
-      ? 'rtmp://$_host:${capabilities!.ingest!.rtmp}/ingest/${stream.recordId}'
-            '?user=source&pass=$password'
+  String? rtmpAddress(String password) => exists
+      ? capabilities?.ingest?.rtmpAddress(_host, stream.recordId!, password)
       : null;
 
   /// Address for SRT with the [password] or null, if SRT is switched off.
-  String? srtAddress(String password) =>
-      exists && capabilities?.ingest?.srt != null
-      ? 'srt://$_host:${capabilities!.ingest!.srt}'
-            '?streamid=publish:ingest/${stream.recordId}:source:$password'
+  String? srtAddress(String password) => exists
+      ? capabilities?.ingest?.srtAddress(_host, stream.recordId!, password)
       : null;
 
   String get _host => Uri.parse('https://$server').host;
@@ -566,65 +557,35 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
       : null;
 
   /// Returns the message for an error code of the server.
-  String errorText(String code) => switch (code) {
-    'INVALID_URL' => locales.livestreamInvalidUrl,
-    'FORBIDDEN_HOST' => locales.livestreamForbiddenHost,
-    'INVALID_DEVICE' || 'UNKNOWN_DEVICE' => locales.livestreamNoDevice,
-    'INVALID_INPUTS' => locales.livestreamInvalidInputs,
-    'INVALID_CHANNEL' => locales.livestreamNoChannel,
-    'UNKNOWN_CHANNEL' => locales.livestreamUnknownChannel,
-    'INVALID_TOKEN_NAME' => locales.livestreamInvalidTokenName,
-    'NOT_TESTABLE' => locales.livestreamNotTestable,
-    'SOURCE_UNREACHABLE' => locales.livestreamSourceUnreachable,
-    'SOURCE_UNAUTHORIZED' => locales.livestreamSourceUnauthorized,
-    'INVALID_RESPONSE' => locales.livestreamInvalidResponse,
-    _ => locales.livestreamUnknownError,
-  };
+  String errorText(String code) => locales.livestreamError(code);
 
   /// Returns the cause with a hint for a [reason] of a failed check of the
   /// source, or null for an unknown reason.
-  String? reasonText(String? reason, {int? status, String? contentType}) {
-    final host = Uri.tryParse(stream.source?.url?.trim() ?? '')?.host ?? '';
-    final type = contentType ?? '?';
-    return switch (reason) {
-      'HOST_NOT_FOUND' => locales.livestreamReasonHostNotFound(host),
-      'CONNECTION_REFUSED' => locales.livestreamReasonConnectionRefused(host),
-      'HOST_UNREACHABLE' => locales.livestreamReasonHostUnreachable(host),
-      'TIMEOUT' => locales.livestreamReasonTimeout(host),
-      'TLS_FAILED' => locales.livestreamReasonTlsFailed(host),
-      'HTTP_ERROR' when status != null => locales.livestreamReasonHttpError(
-        status,
-      ),
-      'TOO_MANY_REDIRECTS' => locales.livestreamReasonTooManyRedirects,
-      'FORBIDDEN_TARGET' => locales.livestreamReasonForbiddenTarget,
-      'UNSUPPORTED_FORMAT' => locales.livestreamReasonUnsupportedFormat(type),
-      'NOT_A_PLAYLIST' => locales.livestreamReasonNotAPlaylist(type),
-      'EMPTY_RESPONSE' => locales.livestreamReasonEmptyResponse,
-      'CHANNEL_NOT_LIVE' => locales.livestreamReasonChannelNotLive,
-      _ => null,
-    };
-  }
+  String? reasonText(String? reason, {int? status, String? contentType}) =>
+      locales.livestreamReason(
+        reason,
+        Uri.tryParse(stream.source?.url?.trim() ?? '')?.host ?? '',
+        status: status,
+        contentType: contentType,
+      );
 
   /// Saves the livestream settings and closes the dialog or, if [close] is
   /// false, loads the saved livestream again to go on with it.
-  void save({bool close = true}) async {
+  Future<void> save({bool close = true}) async {
     var nav = Navigator.of(_context);
-
-    showProgressIndicator();
-
-    if (!loadedSuccessfully || !formKey.currentState!.validate()) {
-      _routerService.navigatorKey.currentState!.pop();
+    if (!loadedSuccessfully) {
       return;
     }
 
-    formKey.currentState!.save();
+    var reloaded = false;
+    var done = await saveForm(
+      formKey,
+      () async {
+        final id = await _service.update(request()) ?? stream.recordId;
+        if (close || id == null) {
+          return;
+        }
 
-    var shouldClose = false;
-
-    try {
-      final id = await _service.update(request()) ?? stream.recordId;
-      shouldClose = close || id == null;
-      if (!shouldClose) {
         if (typeChanged) {
           pushCredentials = null;
         }
@@ -633,32 +594,18 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
         saved = true;
         _resetCheck();
         notifyListeners();
-      }
-    } on DioException catch (e) {
-      var statusCode = e.response?.statusCode;
-
-      if (statusCode == HttpStatus.notFound) {
-        _showNotFound();
-        shouldClose = true;
-      } else if (statusCode == HttpStatus.badRequest) {
-        var data = e.response!.data;
-        if (data is Map && data['errors'] is Map) {
-          errors = (data['errors'] as Map).map(
-            (key, value) => MapEntry(key.toString(), List<String>.from(value)),
-          );
-          formKey.currentState!.validate();
-        } else {
+        reloaded = true;
+      },
+      onError: (e) {
+        if (e.response?.statusCode == HttpStatus.badRequest) {
           sourceError = _code(e);
           sourceHint = null;
           notifyListeners();
         }
-      }
-    } finally {
-      _routerService.navigatorKey.currentState!.pop();
-
-      if (shouldClose) {
-        nav.pop(true);
-      }
+      },
+    );
+    if (done && !reloaded) {
+      nav.pop(true);
     }
   }
 
@@ -692,11 +639,6 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
   static String? _blank(String? value) =>
       (value ?? '').trim().isEmpty ? null : value!.trim();
 
-  static void _showNotFound() {
-    final messenger = MessengerService.getInstance();
-    messenger.showMessage(messenger.notFound);
-  }
-
   String _code(DioException e) {
     var data = e.response?.data;
     return data is Map && data['code'] is String
@@ -707,20 +649,5 @@ class LivestreamEditDialogViewModel extends ChangeNotifier {
   /// Loads all groups from the server.
   Future<ModelList> getGroups() async {
     return await _groupService.getMediaGroups(null, 0, -1);
-  }
-
-  /// Clears the errors from the backend for the field with the passed
-  /// [fieldName].
-  void clearBackendErrors(String fieldName) {
-    errors.remove(fieldName);
-  }
-
-  String? _addBackendErrors(String fieldName, String? error) {
-    if (errors.containsKey(fieldName) && errors[fieldName]!.isNotEmpty) {
-      error = (error != null ? '$error\n' : '');
-      error += errors[fieldName]!.join("\n");
-    }
-
-    return error;
   }
 }

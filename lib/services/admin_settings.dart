@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:mml_admin/types/storage_key.dart';
 import 'package:mml_admin/services/api.dart';
 import 'package:mml_admin/services/appearance.dart';
 import 'package:mml_admin/services/secure_storage.dart';
@@ -34,13 +35,13 @@ class AdminSettingsService {
 
   /// Private constructor of the service.
   AdminSettingsService._(this._request) {
-    SecureStorageService.onPersonalSettingChanged = _onChanged;
+    _listen();
   }
 
   /// Creates a service, which sends its requests with [request].
   @visibleForTesting
   AdminSettingsService.test(this._request) {
-    SecureStorageService.onPersonalSettingChanged = _onChanged;
+    _listen();
   }
 
   /// Returns the singleton instance of the [AdminSettingsService].
@@ -73,15 +74,15 @@ class AdminSettingsService {
   /// Sends the current personal settings of this device to the server.
   Future<void> save() async {
     _timer?.cancel();
-    if (!await _storage.has(SecureStorageService.accessTokenStorageKey)) {
+    if (!await _storage.has(StorageKey.accessToken)) {
       return;
     }
 
     var settings = <String, String>{};
-    for (var key in SecureStorageService.personalSettingKeys) {
+    for (var key in _personal) {
       var value = await _storage.get(key);
       if (value != null) {
-        settings[key] = value;
+        settings[key.key] = value;
       }
     }
 
@@ -97,12 +98,15 @@ class AdminSettingsService {
   }
 
   Future<void> _apply(Map<String, dynamic> settings) async {
+    var unknown = false;
     _applying = true;
     try {
-      for (var key in SecureStorageService.personalSettingKeys) {
-        var value = settings[key];
+      for (var key in _personal) {
+        var value = settings[key.key];
         if (value != null) {
           await _storage.set(key, value.toString());
+        } else if (key.newOnServer && await _storage.has(key)) {
+          unknown = true;
         } else {
           await _storage.delete(key);
         }
@@ -112,6 +116,22 @@ class AdminSettingsService {
     }
 
     await AppearanceService.getInstance().reload();
+    if (unknown) {
+      await save();
+    }
+  }
+
+  static Iterable<StorageKey> get _personal =>
+      StorageKey.values.where((key) => key.personal);
+
+  // Only the newest service sends the changes, like the singleton does.
+  static StreamSubscription<StorageKey>? _subscription;
+
+  void _listen() {
+    _subscription?.cancel();
+    _subscription = _storage.changes
+        .where((key) => key.personal)
+        .listen((_) => _onChanged());
   }
 
   void _onChanged() {

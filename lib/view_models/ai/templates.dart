@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/delete_dialog.dart';
+import 'package:mml_admin/components/forms/side_sheet.dart';
+import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/ai_prompt_template.dart';
 import 'package:mml_admin/models/model_list.dart';
@@ -52,9 +53,8 @@ class AiTemplatesViewModel extends ChangeNotifier {
   /// Built-in templates are only shown. Returns whether the template was
   /// saved.
   Future<bool> edit(BuildContext context, [AiPromptTemplate? template]) async {
-    var result = await showDialog<AiPromptTemplate>(
+    var result = await showSideSheet<AiPromptTemplate>(
       context: context,
-      barrierDismissible: false,
       builder: (context) => PromptDialog(
         template: template ?? AiPromptTemplate(),
         readOnly: template?.builtIn ?? false,

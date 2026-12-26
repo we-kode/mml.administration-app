@@ -28,4 +28,18 @@ void main() {
     filter.clear(ClientTagFilters.online);
     expect(filter.online, isFalse);
   });
+
+  test('clearing all client filters notifies once', () {
+    var filter = ClientTagFilter(groups: ['a'], onlyNew: true);
+    filter.setInverted(ClientTagFilters.groups, true);
+    var notified = 0;
+    filter.addListener(() => notified++);
+
+    expect(filter.hasFilters, isTrue);
+    filter.clearFilters();
+
+    expect(notified, 1);
+    expect(filter.hasFilters, isFalse);
+    expect(filter.isInverted(ClientTagFilters.groups), isFalse);
+  });
 }

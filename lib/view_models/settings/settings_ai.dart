@@ -1,9 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/ai_settings.dart';
 import 'package:mml_admin/services/ai.dart';
-import 'package:mml_admin/services/router.dart';
 
 /// View model of the dialog, that edits the settings of the AI processing.
 class SettingsAiViewModel extends ChangeNotifier {
@@ -160,14 +158,11 @@ class SettingsAiViewModel extends ChangeNotifier {
       ..chatKey = keyToSend('chat')
       ..embeddingKey = keyToSend('embedding');
     var nav = Navigator.of(context);
-    showProgressIndicator();
     try {
       await _service.saveSettings(settings);
       nav.pop();
     } catch (_) {
       // Errors are shown by the api service.
-    } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
     }
   }
 

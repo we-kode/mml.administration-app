@@ -30,6 +30,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get password => 'Пароль';
 
   @override
+  String get showPassword => 'Показати пароль';
+
+  @override
+  String get hidePassword => 'Сховати пароль';
+
+  @override
   String get passwordUnchanged => 'Пароль (без змін)';
 
   @override
@@ -86,6 +92,21 @@ class AppLocalizationsUk extends AppLocalizations {
   String get logout => 'Вийти';
 
   @override
+  String get navLibrary => 'Бібліотека';
+
+  @override
+  String get navListeners => 'Слухачі';
+
+  @override
+  String get navAdministration => 'Керування';
+
+  @override
+  String get navOperations => 'Система';
+
+  @override
+  String get profile => 'Профіль';
+
+  @override
   String get relogin => 'Вас автоматично виведено із системи! Увійдіть знову!';
 
   @override
@@ -98,13 +119,387 @@ class AppLocalizationsUk extends AppLocalizations {
   String get remove => 'Видалити';
 
   @override
+  String get open => 'Відкрити';
+
+  @override
+  String get select => 'Вибрати';
+
+  @override
   String get cancel => 'Скасувати';
 
   @override
   String get filter => 'Фільтр';
 
   @override
-  String get save => 'Застосувати';
+  String get filterByGroup => 'Фільтрувати за цією групою';
+
+  @override
+  String get removeAllFilters => 'Видалити всі фільтри';
+
+  @override
+  String get play => 'Відтворити';
+
+  @override
+  String get pause => 'Пауза';
+
+  @override
+  String get playbackPosition => 'Позиція відтворення';
+
+  @override
+  String get settingsAccount => 'Обліковий запис';
+
+  @override
+  String get settingsAccountInfo => 'Користувач, пароль і сеанси';
+
+  @override
+  String get settingsAppearance => 'Вигляд і мова';
+
+  @override
+  String get settingsAppearanceInfo => 'Світла чи темна тема, кольори і мова';
+
+  @override
+  String get settingsRecordsInfo => 'Вигляд списку записів';
+
+  @override
+  String get groupingInfo => 'За якою ознакою групуються записи у списку';
+
+  @override
+  String get groupAlbumFirst => 'Показувати альбом перед датою';
+
+  @override
+  String get settingsUploadInfo => 'Бітрейти і перевірка завантаження';
+
+  @override
+  String get settingsShareInfo => 'Типові значення і ваші посилання';
+
+  @override
+  String get settingsSyncInfo => 'Зберігання журналу аудиту';
+
+  @override
+  String get settingsAiInfo => 'Обробка за допомогою ШІ';
+
+  @override
+  String get settingsStatisticsInfo => 'Збір і зберігання';
+
+  @override
+  String get settingsStorageInfo => 'Зайнятість і поріг попередження';
+
+  @override
+  String get settingsCacheInfo => 'Кешовані зображення';
+
+  @override
+  String get connectionSettingsInfo =>
+      'Адреса та QR-код для підключення застосунку';
+
+  @override
+  String get sessionsInfo => 'Пристрої, на яких ви увійшли';
+
+  @override
+  String get defaultBitrateInfo => 'Бітрейт для стиснення нових записів';
+
+  @override
+  String get genreBitratesInfo => 'Власний бітрейт для окремих жанрів';
+
+  @override
+  String get uploadValidationInfo =>
+      'Які MP3-теги мають бути задані під час завантаження';
+
+  @override
+  String get shareSettingsInfo => 'Термін дії та обмеження посилань';
+
+  @override
+  String get shareMyLinksInfo => 'Перегляд і видалення ваших посилань';
+
+  @override
+  String get themeModeInfo => 'Світла, темна або як у системі';
+
+  @override
+  String get colorsInfo => 'Колірна схема застосунку';
+
+  @override
+  String get languageInfo => 'Мова інтерфейсу';
+
+  @override
+  String get statisticsYearsInfo => 'Скільки років зберігається підсумок';
+
+  @override
+  String get cacheRemoveTimeInfo => 'Як довго зображення зберігаються в кеші';
+
+  @override
+  String get licensesInfo => 'Ліцензії використаних пакетів';
+
+  @override
+  String get versionInfo => 'Версія застосунку адміністратора';
+
+  @override
+  String get noSettingsFound => 'Немає відповідних налаштувань';
+
+  @override
+  String get shortcuts => 'Комбінації клавіш';
+
+  @override
+  String get shortcutsInfo => 'Керування з клавіатури';
+
+  @override
+  String get shortcutSearch => 'Перейти до пошуку';
+
+  @override
+  String get shortcutSettings => 'Відкрити налаштування';
+
+  @override
+  String get shortcutSave => 'Зберегти форму';
+
+  @override
+  String get shortcutClose => 'Закрити форму';
+
+  @override
+  String get shortcutReload => 'Перезавантажити список';
+
+  @override
+  String get keyControl => 'Ctrl';
+
+  @override
+  String get keyDelete => 'Del';
+
+  @override
+  String get addGroup => 'Група';
+
+  @override
+  String get cover => 'Обкладинка';
+
+  @override
+  String get enlargeCover => 'Збільшити обкладинку';
+
+  @override
+  String get enlargeQrCode => 'Збільшити QR-код';
+
+  @override
+  String stepOf(int step, int count) {
+    return 'Крок $step з $count';
+  }
+
+  @override
+  String uploadRunning(int count, int percent) {
+    return '$count триває · $percent %';
+  }
+
+  @override
+  String get uploadDone => 'Завантаження завершено';
+
+  @override
+  String get uploadOrPick => 'або виберіть';
+
+  @override
+  String get registerStepScan => 'Сканувати QR-код';
+
+  @override
+  String get registerStepCheck => 'Перевірити схожі';
+
+  @override
+  String get registerStepData => 'Назвати пристрій';
+
+  @override
+  String get registerStepDone => 'Зареєстровано';
+
+  @override
+  String get deleteQuestion => 'Видалити остаточно?';
+
+  @override
+  String get saveNow => 'Зберегти зараз';
+
+  @override
+  String get stepBack => 'Назад';
+
+  @override
+  String get uploadNavigation => 'Завантаження';
+
+  @override
+  String get uploads => 'Завантаження';
+
+  @override
+  String get uploadStart => 'Завантажити';
+
+  @override
+  String get uploadDrop => 'Перетягніть сюди файли MP3 або теки';
+
+  @override
+  String uploadOnlyMp3(Object files) {
+    return 'Завантажуються лише файли MP3, пропущено: $files';
+  }
+
+  @override
+  String get uploadQueueEmpty => 'Завантажень поки немає.';
+
+  @override
+  String get uploadCancel => 'Скасувати завантаження';
+
+  @override
+  String get uploadClear => 'Прибрати завершені';
+
+  @override
+  String get uploadOpen => 'Відкрити сторінку завантаження';
+
+  @override
+  String uploadProgress(int done, int total) {
+    return 'Готово $done з $total';
+  }
+
+  @override
+  String get uploadFileTooLarge => 'Файл завеликий.';
+
+  @override
+  String get uploadStateWaiting => 'Очікує';
+
+  @override
+  String get uploadStateUploading => 'Завантажується';
+
+  @override
+  String get uploadStateDone => 'Завантажено';
+
+  @override
+  String get uploadStateInvalid => 'Недійсний';
+
+  @override
+  String get uploadStateFailed => 'Помилка';
+
+  @override
+  String get uploadStateCancelled => 'Скасовано';
+
+  @override
+  String updateAvailable(String version) {
+    return 'Доступне оновлення $version';
+  }
+
+  @override
+  String selectedCount(int count) {
+    return 'Вибрано: $count';
+  }
+
+  @override
+  String get saved => 'Збережено';
+
+  @override
+  String get discardChanges => 'Скасувати зміни?';
+
+  @override
+  String get discardChangesInfo => 'Зміни в цій формі ще не збережено.';
+
+  @override
+  String get discard => 'Скасувати';
+
+  @override
+  String get apply => 'Застосувати';
+
+  @override
+  String get requiredHint => '* Обовʼязкове поле';
+
+  @override
+  String get grouping => 'Групування';
+
+  @override
+  String get groupingDateAlbum => 'Дата + альбом';
+
+  @override
+  String get groupingDate => 'Дата';
+
+  @override
+  String get groupingNone => 'Немає';
+
+  @override
+  String get groupingAlbum => 'Альбом';
+
+  @override
+  String get groupingArtist => 'Виконавець';
+
+  @override
+  String get groupingGenre => 'Жанр';
+
+  @override
+  String get groupingMonth => 'Місяць';
+
+  @override
+  String get groupingYear => 'Рік';
+
+  @override
+  String get groupingLanguage => 'Мова';
+
+  @override
+  String get withoutAlbum => 'Без альбому';
+
+  @override
+  String get withoutArtist => 'Без виконавця';
+
+  @override
+  String get withoutGenre => 'Без жанру';
+
+  @override
+  String get withoutLanguage => 'Без мови';
+
+  @override
+  String get shortcutNew => 'Створити';
+
+  @override
+  String get shortcutDelete => 'Видалити (з підтвердженням)';
+
+  @override
+  String get shortcutMove => 'Вибрати рядок';
+
+  @override
+  String get shortcutOpen => 'Відкрити рядок';
+
+  @override
+  String get shortcutArea => 'Відкрити розділ';
+
+  @override
+  String get shortcutsGeneral => 'Загальні';
+
+  @override
+  String get shortcutsList => 'Списки';
+
+  @override
+  String get shortcutsForm => 'Форма';
+
+  @override
+  String get moreActions => 'Інші дії';
+
+  @override
+  String get settingsInfo => 'Версія і ліцензії';
+
+  @override
+  String get general => 'Загальні';
+
+  @override
+  String get next => 'Далі';
+
+  @override
+  String get edit => 'Редагувати';
+
+  @override
+  String get secretStored => 'Збережено';
+
+  @override
+  String get transcriptSave => 'Зберегти транскрипт';
+
+  @override
+  String get transcriptSaved => 'Транскрипт збережено';
+
+  @override
+  String get transcriptTimed => 'З часом';
+
+  @override
+  String get transcriptSeek => 'Відтворити звідси';
+
+  @override
+  String get search => 'Пошук';
+
+  @override
+  String get clearSearch => 'Очистити пошук';
+
+  @override
+  String get save => 'Зберегти';
+
+  @override
+  String get noChanges => 'Немає змін';
 
   @override
   String get confirmAccount => 'Змініть пароль, щоб продовжити.';
@@ -135,7 +530,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get noData => 'Записів не знайдено!';
 
   @override
+  String get loadFailed => 'Не вдалося завантажити.';
+
+  @override
   String get reload => 'Оновити';
+
+  @override
+  String get folderUp => 'На рівень вище';
+
+  @override
+  String get fastActions => 'Швидке редагування';
 
   @override
   String get editClient => 'Редагувати пристрій';
@@ -435,7 +839,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get lock => 'Заблокувати';
 
   @override
-  String get newUpdate => 'Нове оновлення';
+  String get newUpdate => 'Встановити оновлення?';
 
   @override
   String get later => 'Пізніше';
@@ -543,6 +947,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get copy => 'Копіювати';
+
+  @override
+  String get copied => 'Скопійовано.';
 
   @override
   String get unlink => 'Видалити реєстрацію';
@@ -1109,6 +1516,19 @@ class AppLocalizationsUk extends AppLocalizations {
   String get validTo => 'Дійсне до';
 
   @override
+  String validFromDate(Object date) {
+    return 'з $date';
+  }
+
+  @override
+  String validToDate(Object date) {
+    return 'до $date';
+  }
+
+  @override
+  String get validAlways => 'Без обмежень';
+
+  @override
   String get invalidPeriod => 'Кінець має бути пізніше за початок.';
 
   @override
@@ -1171,7 +1591,7 @@ class AppLocalizationsUk extends AppLocalizations {
       'Клієнти вибраних груп можуть ділитися записами, що відповідають правилу. У межах критерію достатньо одного збігу, мають збігатися всі критерії. Без правила клієнти не можуть ділитися.';
 
   @override
-  String get addShareRule => 'Додати правило';
+  String get addShareRule => 'Створити правило';
 
   @override
   String get editShareRule => 'Редагувати правило';
@@ -1783,7 +2203,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get livestreamHelpWebRtcPush =>
-      'OBS, браузер або енкодер надсилає в MML через WHIP. Після збереження створіть тут дані доступу.';
+      'OBS, браузер або енкодер надсилає в MML через WHIP. Після збереження створіть дані доступу на вкладці «Надсилання в MML».';
 
   @override
   String get livestreamHelpRtspSrtPull =>
@@ -1791,11 +2211,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get livestreamHelpRtspSrtRtmpPush =>
-      'Енкодер надсилає в MML через RTMP або SRT. Після збереження створіть тут дані доступу.';
+      'Енкодер надсилає в MML через RTMP або SRT. Після збереження створіть дані доступу на вкладці «Надсилання в MML».';
 
   @override
   String get livestreamHelpIcecastPush =>
-      'Програма мовлення, наприклад BUTT або Mixxx, надсилає як на сервер Icecast. Після збереження створіть тут дані доступу.';
+      'Програма мовлення, наприклад BUTT або Mixxx, надсилає як на сервер Icecast. Після збереження створіть дані доступу на вкладці «Надсилання в MML».';
 
   @override
   String get livestreamDelayInstant => 'Затримка: миттєво (менше 0,2 с).';
@@ -1929,6 +2349,27 @@ class AppLocalizationsUk extends AppLocalizations {
   String get livestreamKindVideo => 'Відео зі звуком';
 
   @override
+  String get livestreamAudio => 'Аудіо';
+
+  @override
+  String get livestreamVideo => 'Відео';
+
+  @override
+  String livestreamListening(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count слухачів',
+      few: '$count слухачі',
+      one: '$count слухач',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get livestreamLiveBadge => 'LIVE';
+
+  @override
   String get livestreamTest => 'Перевірити з\'єднання';
 
   @override
@@ -2050,8 +2491,17 @@ class AppLocalizationsUk extends AppLocalizations {
   String get livestreamPushNone => 'Даних доступу для надсилання ще немає.';
 
   @override
-  String get livestreamPushExists =>
-      'Дані доступу для надсилання створено. Пароль показується лише під час створення.';
+  String get livestreamPushExists => 'Дані доступу для надсилання створено.';
+
+  @override
+  String get livestreamPushCredentials => 'Дані доступу';
+
+  @override
+  String get livestreamPushCredentialsInfo =>
+      'Пароль показується лише під час створення. Нові дані доступу замінюють попередні.';
+
+  @override
+  String get livestreamPushAddresses => 'Адреса в програмі надсилання';
 
   @override
   String get livestreamPushCreate => 'Створити дані доступу';
@@ -2098,9 +2548,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get livestreamNoIngest =>
       'Для цього способу на сервері нічого не ввімкнено. RTMP і SRT вмикаються в розгортанні.';
-
-  @override
-  String get livestreamCopy => 'Копіювати';
 
   @override
   String get livestreamDiagnostics => 'Стан';
@@ -2173,6 +2620,18 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get statisticsClients => 'Пристрої';
+
+  @override
+  String get statisticsOverview => 'Огляд';
+
+  @override
+  String get statisticsListening => 'Прослуховування';
+
+  @override
+  String get clientsCourse => 'Пристрої в часі';
+
+  @override
+  String get clientsChanges => 'Зареєстровані та видалені';
 
   @override
   String get clientsTotal => 'Зареєстровані пристрої';
@@ -2286,7 +2745,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get aiReasoning => 'Міркування';
 
   @override
-  String get aiReasoningDefault => 'Типово для моделі';
+  String get aiReasoningDefault => 'Як у моделі';
 
   @override
   String get aiReasoningEffort => 'Рівень';
@@ -2365,10 +2824,25 @@ class AppLocalizationsUk extends AppLocalizations {
   String get aiBuiltIn => 'Вбудований';
 
   @override
-  String get aiAddTemplate => 'Додати шаблон';
+  String get aiAddTemplate => 'Створити шаблон';
 
   @override
-  String get aiEditTemplate => 'Змінити шаблон';
+  String get aiEditTemplate => 'Редагувати шаблон';
+
+  @override
+  String get aiEditGenre => 'Редагувати жанр';
+
+  @override
+  String get showInstance => 'Показати інстанцію';
+
+  @override
+  String get createRule => 'Створити правило';
+
+  @override
+  String get editIncomingRule => 'Редагувати вхідне правило';
+
+  @override
+  String get editOutgoingRule => 'Редагувати вихідне правило';
 
   @override
   String get aiShowTemplate => 'Показати шаблон';
@@ -2404,6 +2878,15 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get aiJobPending => 'Очікує';
+
+  @override
+  String get aiJobRetrying => 'Повторюється';
+
+  @override
+  String get aiJobStateFilter => 'Статус';
+
+  @override
+  String get aiJobStepFilter => 'Крок';
 
   @override
   String get aiRetry => 'Повторити';
@@ -2699,4 +3182,55 @@ class AppLocalizationsUk extends AppLocalizations {
   String permissionRequires(String permissions) {
     return 'Потрібно: $permissions';
   }
+
+  @override
+  String rolesNotAssigned(String names) {
+    return 'Ролі $names не змінено, оскільки у вас немає прав на їх зміну.';
+  }
+
+  @override
+  String get livestreamFullscreen => 'Повноекранний режим';
+
+  @override
+  String get livestreamFullscreenExit => 'Вийти з повноекранного режиму';
+
+  @override
+  String get shareStepOptions => 'Налаштування';
+
+  @override
+  String get shareStepLink => 'Посилання';
+
+  @override
+  String get livestreamPlay => 'Відтворити';
+
+  @override
+  String get livestreamPause => 'Пауза';
+
+  @override
+  String get playOutcome => 'Завершення відтворень';
+
+  @override
+  String get playOutcomeHint => 'Як завершилися відтворення за період.';
+
+  @override
+  String get playCompleted => 'До кінця';
+
+  @override
+  String get playSkipped => 'Пропущено';
+
+  @override
+  String get playAborted => 'Перервано';
+
+  @override
+  String get clientsPlatforms => 'Пристрої за системою';
+
+  @override
+  String get clientsPlatformsHint =>
+      'Усі зареєстровані пристрої, незалежно від періоду.';
+
+  @override
+  String get platformIos => 'iOS';
+
+  @override
+  String get platformAndroid => 'Android';
 }

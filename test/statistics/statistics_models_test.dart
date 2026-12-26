@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mml_admin/components/heatmap_grid.dart';
+import 'package:mml_admin/components/statistics/heatmap_grid.dart';
 import 'package:mml_admin/models/statistics/statistics_heatmap_cell.dart';
 import 'package:mml_admin/models/statistics/statistics_kpis.dart';
 import 'package:mml_admin/models/statistics/statistics_period.dart';
@@ -24,6 +24,11 @@ void main() {
     expect(kpis.skipRate, 0.2);
     expect(kpis.coverage, 0.25);
     expect(StatisticsKpis().completionRate, 0);
+    expect(kpis.abortedPlays, 4);
+    expect(
+      StatisticsKpis(plays: 1, completedPlays: 1, skips: 1).abortedPlays,
+      0,
+    );
   });
 
   test('status parses optional ranges', () {

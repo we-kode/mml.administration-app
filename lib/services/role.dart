@@ -7,24 +7,16 @@ import 'package:mml_admin/services/api.dart';
 /// Service that handles the admin roles of the server.
 class RoleService {
   /// Instance of the role service.
-  static final RoleService _instance = RoleService._(
-    ApiService.getInstance().request,
-  );
+  static final RoleService _instance = RoleService._(ApiService.getInstance());
 
-  final Future<Response<dynamic>> Function(
-    String path, {
-    dynamic data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-  })
-  _request;
+  final ApiService _api;
 
   /// Private constructor of the service.
-  RoleService._(this._request);
+  RoleService._(this._api);
 
-  /// Creates a service, which sends its requests with [request].
+  /// Creates a service, which sends its requests with the [api].
   @visibleForTesting
-  RoleService.test(this._request);
+  RoleService.test(this._api);
 
   /// Returns the singleton instance of the [RoleService].
   static RoleService getInstance() {
@@ -33,28 +25,18 @@ class RoleService {
 
   /// Returns a list of roles with the amount of [take] that match the given
   /// [filter] starting from the [offset]. The superadmin role is first.
-  Future<ModelList> getRoles(String? filter, int? offset, int? take) async {
-    var response = await _request(
-      '/identity/role',
-      queryParameters: {'filter': filter, 'skip': offset, 'take': take},
-      options: Options(method: 'GET'),
-    );
-
-    return ModelList(
-      List<Role>.from(
-        response.data['items'].map((item) => Role.fromJson(item)),
-      ),
-      offset ?? 0,
-      response.data['totalCount'],
-    );
-  }
+  Future<ModelList> getRoles(String? filter, int? offset, int? take) =>
+      _api.page(
+        '/identity/role',
+        Role.fromJson,
+        filter: filter,
+        offset: offset,
+        take: take,
+      );
 
   /// Loads the role with the given [id].
   Future<Role> getRole(int id) async {
-    var response = await _request(
-      '/identity/role/$id',
-      options: Options(method: 'GET'),
-    );
+    var response = await _api.get('/identity/role/$id');
 
     return Role.fromJson(response.data);
   }
@@ -62,10 +44,7 @@ class RoleService {
   /// Loads all permissions that can be granted, in display order, each with
   /// the permissions it requires.
   Future<Map<String, List<String>>> getCatalog() async {
-    var response = await _request(
-      '/identity/role/catalog',
-      options: Options(method: 'GET'),
-    );
+    var response = await _api.get('/identity/role/catalog');
 
     return {
       for (var permission in response.data as List)
@@ -75,19 +54,19 @@ class RoleService {
 
   /// Creates the given [role] or updates it, if it has an id.
   Future<void> saveRole(Role role) async {
-    await _request(
+    await _api.post(
       '/identity/role${role.id == null ? '' : '/${role.id}'}',
       data: {'name': role.name, 'permissions': role.permissions},
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+      options: Options(contentType: Headers.jsonContentType),
     );
   }
 
   /// Deletes the roles with the given [ids].
   Future<void> deleteRoles(List<int> ids) async {
-    await _request(
+    await _api.post(
       '/identity/role/deleteList',
       data: ids,
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+      options: Options(contentType: Headers.jsonContentType),
     );
   }
 }

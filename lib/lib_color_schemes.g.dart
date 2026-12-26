@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/models/wkd_status_colors.dart';
+import 'package:mml_admin/theme/wkd_status_colors.dart';
 
 /// Light color scheme of the WeKoDe design system.
 const lightColorScheme = ColorScheme(

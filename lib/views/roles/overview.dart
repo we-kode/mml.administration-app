@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/async_list_view.dart';
+import 'package:mml_admin/components/forms/side_sheet.dart';
+import 'package:mml_admin/components/lists/async_list_view.dart';
 import 'package:mml_admin/models/model_base.dart';
 import 'package:mml_admin/models/role.dart';
 import 'package:mml_admin/models/subfilter.dart';
@@ -26,8 +27,7 @@ class RolesOverviewScreen extends StatelessWidget {
               : null,
           showAddButton: vm.canCreate,
           addItem: () async {
-            return await showDialog(
-              barrierDismissible: false,
+            return await showSideSheet(
               context: context,
               builder: (BuildContext context) {
                 return const RoleEditDialog(roleId: null);
@@ -35,9 +35,9 @@ class RolesOverviewScreen extends StatelessWidget {
             );
           },
           editItem: (ModelBase role, Subfilter? subfilter) async {
-            return await showDialog(
-              barrierDismissible: false,
+            return await showSideSheet(
               context: context,
+              reopen: true,
               builder: (BuildContext context) {
                 return RoleEditDialog(roleId: (role as Role).id);
               },

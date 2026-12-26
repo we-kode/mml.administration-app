@@ -1,25 +1,18 @@
-import 'dart:io';
-
-import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
+import 'package:mml_admin/view_models/backend_errors.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/announcement.dart';
 import 'package:mml_admin/models/client.dart';
+import 'package:mml_admin/models/model_base.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/services/announcements.dart';
 import 'package:mml_admin/services/clients.dart';
 import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/services/group.dart';
-import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/services/router.dart';
 
 /// View model of the dialog to create or edit an announcement.
-class AnnouncementEditViewModel extends ChangeNotifier {
-  final MessengerService _messengerService = MessengerService.getInstance();
-  final RouterService _routerService = RouterService.getInstance();
-
+class AnnouncementEditViewModel extends ChangeNotifier with BackendErrors {
   /// [AnnouncementService] used to load and store the announcement.
   final AnnouncementService _service = AnnouncementService.getInstance();
 
@@ -34,9 +27,6 @@ class AnnouncementEditViewModel extends ChangeNotifier {
 
   /// The announcement to be created or edited.
   late Announcement announcement;
-
-  /// Names of the clients loaded so far by their id.
-  final Map<String, String> _clientNames = {};
 
   /// Flag that indicates whether the announcement is successful loaded.
   bool loadedSuccessfully = false;
@@ -66,69 +56,44 @@ class AnnouncementEditViewModel extends ChangeNotifier {
     locales = AppLocalizations.of(context)!;
     _context = context;
 
-    // The dialog calls init while it is built, so listeners are notified
-    // after the build at the earliest.
-    await Future<void>.microtask(() {});
-
-    try {
+    return loadForm(context, () async {
       announcement = id == null
           ? Announcement()
           : await _service.getAnnouncement(id);
-      if (announcement.clientIds.isNotEmpty && _can(Permissions.clientsView)) {
-        await _loadAllClients();
-      }
       loadedSuccessfully = true;
       notifyListeners();
-      return true;
-    } catch (e) {
-      if (e is DioException && e.response?.statusCode == HttpStatus.notFound) {
-        _messengerService.showMessage(_messengerService.notFound);
-      }
-
-      if (context.mounted) Navigator.pop(context, true);
-      return false;
-    }
+    });
   }
 
-  /// Loads a chunk of the registered clients the announcement can be shown
-  /// to.
-  Future<ModelList> loadClients({
-    String? filter,
-    int? offset,
-    int? take,
-  }) async {
-    var page = await ClientService.getInstance().getClients(
-      filter,
-      offset,
-      take,
-      null,
-    );
-    for (var client in page.whereType<Client>()) {
-      _clientNames[client.clientId!] = client.displayName ?? client.clientId!;
-    }
-    return page;
-  }
-
-  /// Names of the selected clients or null, if no client is selected.
-  String? get selectedClientNames => announcement.clientIds.isEmpty
-      ? null
-      : announcement.clientIds.map((id) => _clientNames[id] ?? id).join(', ');
-
-  /// Sets the clients the announcement is shown to.
-  void setClients(List<dynamic> clientIds) {
-    announcement.clientIds = List<String>.from(clientIds);
-    notifyListeners();
-  }
-
-  // The client list of the identity service does not support loading all
-  // clients at once, so the names are loaded page by page.
-  Future<void> _loadAllClients() async {
-    var loaded = 0;
+  /// Loads all registered clients the announcement can be shown to.
+  Future<ModelList> getClients() async {
+    // The client list of the identity service does not support loading all
+    // clients at once, so they are loaded page by page.
+    final clients = <Client>[];
     ModelList page;
     do {
-      page = await loadClients(offset: loaded, take: 100);
-      loaded += page.whereType<Client>().length;
-    } while (loaded < page.totalCount && page.whereType<Client>().isNotEmpty);
+      page = await ClientService.getInstance().getClients(
+        null,
+        clients.length,
+        _clientsTake,
+        null,
+      );
+      clients.addAll(page.whereType<Client>());
+    } while (clients.length < page.totalCount &&
+        page.whereType<Client>().isNotEmpty);
+    return ModelList(clients, 0, clients.length);
+  }
+
+  /// The clients the announcement is shown to.
+  List<Client> get selectedClients => [
+    for (var id in announcement.clientIds) Client(clientId: id),
+  ];
+
+  /// Sets the [clients] the announcement is shown to.
+  void setClients(List<ModelBase> clients) {
+    announcement.clientIds = [
+      for (var client in clients) client.getIdentifier() as String,
+    ];
   }
 
   /// Validates the [title] of the announcement.
@@ -183,35 +148,15 @@ class AnnouncementEditViewModel extends ChangeNotifier {
   }
 
   /// Saves the announcement and closes the dialog.
-  void save() async {
+  Future<void> save() async {
     var nav = Navigator.of(_context);
-
-    showProgressIndicator();
-
-    if (!loadedSuccessfully ||
-        !formKey.currentState!.validate() ||
-        validatePeriod() != null) {
-      _routerService.navigatorKey.currentState!.pop();
-      return;
-    }
-
-    formKey.currentState!.save();
-
-    var shouldClose = false;
-    try {
-      await _service.update(announcement);
-      shouldClose = true;
-    } on DioException catch (e) {
-      if (e.response?.statusCode == HttpStatus.notFound) {
-        _messengerService.showMessage(_messengerService.notFound);
-        shouldClose = true;
-      }
-    } finally {
-      _routerService.navigatorKey.currentState!.pop();
-
-      if (shouldClose) {
-        nav.pop(true);
-      }
+    if (loadedSuccessfully &&
+        validatePeriod() == null &&
+        await saveForm(formKey, () => _service.update(announcement))) {
+      nav.pop(true);
     }
   }
 }
+
+/// Number of clients loaded per request.
+const int _clientsTake = 100;

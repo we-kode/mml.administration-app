@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_admin/models/id3_tag_filter.dart';
 import 'package:mml_admin/models/record.dart';
+import 'package:mml_admin/types/record_grouping.dart';
 
 class _FakeContext extends Fake implements BuildContext {}
 
@@ -25,6 +26,23 @@ void main() {
 
     expect(group, isNot(contains('null')));
     expect(group, isNot(contains(':')));
+  });
+
+  test('header shows the day first or the album first', () {
+    final item = record(album: 'Album', recordDate: date);
+    final group = item.getGroup(_FakeContext())!;
+
+    final (day, album) = item.getDateAndAlbumLines(group);
+    expect(group, '$day: $album');
+    expect(album, 'Album');
+    expect(item.getDateAndAlbumLines(group, albumFirst: true), ('Album', day));
+  });
+
+  test('header has one line without an album', () {
+    final item = record(recordDate: date);
+    final group = item.getGroup(_FakeContext())!;
+
+    expect(item.getDateAndAlbumLines(group, albumFirst: true), (group, null));
   });
 
   test('group filter contains the day and the album', () {
@@ -70,5 +88,35 @@ void main() {
     expect(filter.groups, isEmpty);
     expect(filter.instances, isEmpty);
     expect(filter.unassigned, isFalse);
+  });
+
+  test('filters the group of every grouping by its id', () {
+    final item = Record.fromJson({
+      'recordId': 'r1',
+      'title': 'Title',
+      'duration': 1000,
+      'groups': [],
+      'date': date.toIso8601String(),
+      'albumId': 'al',
+      'artistId': 'ar',
+      'genreId': 'ge',
+    });
+
+    ID3TagFilter of(RecordGrouping grouping) =>
+        item.getGroupFilterOf(grouping) as ID3TagFilter;
+
+    expect(of(RecordGrouping.album).albums, ['al']);
+    expect(of(RecordGrouping.artist).artists, ['ar']);
+    expect(of(RecordGrouping.genre).genres, ['ge']);
+    expect(of(RecordGrouping.date).startDate, DateTime.utc(2026, 11, 4));
+    expect(of(RecordGrouping.date).albums, isEmpty);
+    expect(item.getGroupFilterOf(RecordGrouping.none), isNull);
+  });
+
+  test('groups without a value cannot be filtered', () {
+    expect(
+      record(recordDate: date).getGroupFilterOf(RecordGrouping.artist),
+      isNull,
+    );
   });
 }

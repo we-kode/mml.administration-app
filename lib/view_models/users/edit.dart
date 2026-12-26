@@ -1,8 +1,6 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
+import 'package:mml_admin/extensions/required_label.dart';
 import 'package:mml_admin/extensions/permission_labels.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/role.dart';
@@ -13,13 +11,12 @@ import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/user.dart';
-import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/view_models/backend_errors.dart';
 
 /// ViewModel of the create/edit dialog for users.
-class UsersEditDialogViewModel extends ChangeNotifier {
+class UsersEditDialogViewModel extends ChangeNotifier with BackendErrors {
   final MessengerService _messengerService = MessengerService.getInstance();
   final PermissionService _permissions = PermissionService.getInstance();
-  final RouterService _routerService = RouterService.getInstance();
 
   /// [UserService] that handles the requests to the server.
   final UserService _userService = UserService.getInstance();
@@ -69,43 +66,26 @@ class UsersEditDialogViewModel extends ChangeNotifier {
     user.roles = roles;
   }
 
-  /// Map of errors from the server.
-  Map<String, List<String>> errors = {};
-
   /// Initializes the ViewModel and loads the user with the given [userId] or
   /// creates an new user model if the id is not passed.
   Future<bool> init(BuildContext context, int? userId) async {
     locales = AppLocalizations.of(context)!;
     _context = context;
 
-    if (userId == null) {
-      return Future.microtask(() {
-        user = User();
-        userLoadedSuccessfully = true;
-        notifyListeners();
-        return true;
-      });
-    }
-
-    try {
-      user = await _userService.getUser(userId);
+    return loadForm(context, () async {
+      user = userId == null ? User() : await _userService.getUser(userId);
       userLoadedSuccessfully = true;
       notifyListeners();
-    } catch (e) {
-      if (e is DioException && e.response?.statusCode == HttpStatus.notFound) {
-        _messengerService.showMessage(_messengerService.notFound);
-      }
-
-      if (context.mounted) Navigator.pop(context, true);
-      return false;
-    }
-
-    return true;
+    });
   }
 
   /// Label for the password field.
   String get passwordLabel {
-    return user.id != null && (user.password ?? '').isEmpty
+    if (user.id == null) {
+      return locales.password.required;
+    }
+
+    return (user.password ?? '').isEmpty
         ? locales.passwordUnchanged
         : locales.password;
   }
@@ -115,7 +95,7 @@ class UsersEditDialogViewModel extends ChangeNotifier {
   String? validateUsername(String? username) {
     var error = (username ?? '').isNotEmpty ? null : locales.invalidUsername;
 
-    return _addBackendErrors(nameField, error);
+    return withBackendErrors(nameField, error);
   }
 
   /// Validates the given [password] and returns an error message or null if
@@ -125,7 +105,7 @@ class UsersEditDialogViewModel extends ChangeNotifier {
         ? null
         : locales.invalidPassword;
 
-    return _addBackendErrors(passwordField, error);
+    return withBackendErrors(passwordField, error);
   }
 
   /// Sets the passed [password] to the user.
@@ -134,68 +114,25 @@ class UsersEditDialogViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Clears the errors from the backend for the field with the passed
-  /// [fieldName].
-  void clearBackendErrors(String fieldName) {
-    errors.remove(fieldName);
-  }
-
   /// Saves (creates or updates) the user and closes the user dialog on success.
-  void saveUser() async {
+  Future<void> saveUser() async {
     var nav = Navigator.of(_context);
-
-    showProgressIndicator();
-
-    if (!userLoadedSuccessfully || !formKey.currentState!.validate()) {
-      _routerService.navigatorKey.currentState!.pop();
-      return;
-    }
-
-    formKey.currentState!.save();
-
-    var shouldClose = false;
-
-    try {
-      await (user.id != null
-          ? _userService.updateUser(user)
-          : _userService.createUser(user));
-      shouldClose = true;
-    } on DioException catch (e) {
-      var statusCode = e.response?.statusCode;
-
-      if (statusCode == HttpStatus.notFound) {
-        _messengerService.showMessage(_messengerService.notFound);
-        shouldClose = true;
-      } else if (statusCode == HttpStatus.badRequest &&
-          e.response!.data is Map) {
-        errors = ((e.response!.data as Map)['errors'] as Map).map((key, value) {
-          return MapEntry(key.toString(), List<String>.from(value));
-        });
-
-        formKey.currentState!.validate();
-      } else {
-        var message = locales.adminChangeError(e.response?.data);
-        if (message != null) {
-          _messengerService.showMessage(message);
-        }
-      }
-    } finally {
-      _routerService.navigatorKey.currentState!.pop();
-
-      if (shouldClose) {
-        nav.pop(true);
-      }
+    if (userLoadedSuccessfully &&
+        await saveForm(
+          formKey,
+          () => user.id != null
+              ? _userService.updateUser(user)
+              : _userService.createUser(user),
+          onError: _showChangeError,
+        )) {
+      nav.pop(true);
     }
   }
 
-  /// Adds errors from backend for passed [fieldName] to the [error] string
-  /// divided by new lines and returns the extended error string.
-  String? _addBackendErrors(String fieldName, String? error) {
-    if (errors.containsKey(fieldName) && errors[fieldName]!.isNotEmpty) {
-      error = (error != null ? '$error\n' : '');
-      error += errors[fieldName]!.join("\n");
+  void _showChangeError(DioException e) {
+    var message = locales.adminChangeError(e.response?.data);
+    if (message != null) {
+      _messengerService.showMessage(message);
     }
-
-    return error;
   }
 }

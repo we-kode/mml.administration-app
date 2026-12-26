@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
+import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/route_arguments/change_password.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/user.dart';
@@ -55,9 +55,6 @@ class ChangePasswordViewModel extends ChangeNotifier {
   /// The validation of right entered new password.
   String? newConfirmPassword;
 
-  /// Whether the confirmed admin was redirected to the main page already.
-  bool _redirected = false;
-
   /// Initialize the change password view model.
   Future<bool> init(BuildContext context) async {
     return Future<bool>.microtask(() async {
@@ -72,20 +69,6 @@ class ChangePasswordViewModel extends ChangeNotifier {
       user = args.user;
       isCloseable = args.isManualTriggered;
       locales = AppLocalizations.of(_context)!;
-
-      // Redirect to main page, if the logged in user is confirmed.
-      if (user.isConfirmed == true && !args.isManualTriggered) {
-        // The screen is rebuilt while it is left, which must not open a second
-        // main page.
-        if (!_redirected) {
-          _redirected = true;
-          _routerService.navigatorKey.currentState!.pushReplacementNamed(
-            MainViewModel.route,
-            arguments: user,
-          );
-        }
-        return false;
-      }
 
       return true;
     });
@@ -153,21 +136,20 @@ class ChangePasswordViewModel extends ChangeNotifier {
       return;
     }
 
-    showProgressIndicator();
     formKey.currentState!.save();
 
     try {
-      await _userService.updateUser(
-        User(
-          name: user.name,
-          oldPassword: actualPassword,
-          newPassword: newPassword,
+      await withProgress(
+        () => _userService.updateUser(
+          User(
+            name: user.name,
+            oldPassword: actualPassword,
+            newPassword: newPassword,
+          ),
         ),
       );
-      _routerService.navigatorKey.currentState!.pop();
       await afterConfirmation();
     } on DioException catch (e) {
-      _routerService.navigatorKey.currentState!.pop();
       var errData = e.response!;
       if (errData.data is String && errData.data == 'USER_UPDATE_FAILED') {
         _messenger.showMessage(locales.updatePasswordFailed);

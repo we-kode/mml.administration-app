@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/models/announcement.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/services/announcements.dart';
@@ -83,5 +85,36 @@ void main() {
     );
     await supported.init();
     expect(supported.isSupported, isTrue);
+  });
+  testWidgets('the list shows only whether the announcement is active', (
+    tester,
+  ) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    final locales = lookupAppLocalizations(const Locale('en'));
+
+    expect(
+      Announcement(message: 'Long text').getSubtitle(context),
+      locales.announcementActive,
+    );
+    expect(
+      Announcement(
+        message: 'Long text',
+        validTo: DateTime.now().subtract(const Duration(days: 1)),
+      ).getSubtitle(context),
+      isNull,
+    );
   });
 }

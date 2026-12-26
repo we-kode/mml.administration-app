@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/services/api.dart';
+import 'package:mml_admin/components/common/wkd_switch_tile.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/admin_permissions.dart';
 import 'package:mml_admin/services/permission.dart';
@@ -8,6 +10,24 @@ import 'package:mml_admin/services/role.dart';
 import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/view_models/roles/edit.dart';
 import 'package:mml_admin/views/roles/edit.dart';
+
+/// Api, which answers each request with the response of the [answer].
+class _Api extends Fake implements ApiService {
+  final Future<Response<dynamic>> Function(String path) answer;
+
+  _Api(this.answer);
+
+  @override
+  Future<Response<T>> request<T>(
+    String path, {
+    data,
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+    Options? options,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async => await answer(path) as Response<T>;
+}
 
 void main() {
   const view = Permissions.recordsView;
@@ -19,24 +39,26 @@ void main() {
 
   Future<void> pump(WidgetTester tester) async {
     vm = RoleEditDialogViewModel(
-      service: RoleService.test((path, {data, queryParameters, options}) async {
-        return Response(
-          requestOptions: RequestOptions(),
-          data: path.endsWith('catalog')
-              ? [
-                  {'key': view, 'requires': <String>[]},
-                  {
-                    'key': edit,
-                    'requires': [view],
-                  },
-                  {
-                    'key': share,
-                    'requires': [view],
-                  },
-                ]
-              : role,
-        );
-      }),
+      service: RoleService.test(
+        _Api((path) async {
+          return Response(
+            requestOptions: RequestOptions(),
+            data: path.endsWith('catalog')
+                ? [
+                    {'key': view, 'requires': <String>[]},
+                    {
+                      'key': edit,
+                      'requires': [view],
+                    },
+                    {
+                      'key': share,
+                      'requires': [view],
+                    },
+                  ]
+                : role,
+          );
+        }),
+      ),
     );
     await tester.pumpWidget(
       MaterialApp(
@@ -93,7 +115,7 @@ void main() {
     PermissionService.getInstance().permissions.value = const AdminPermissions(
       permissions: [Permissions.rolesView, Permissions.rolesEdit],
     );
-    SwitchListTile fullAccess() => tester.widget(find.byType(SwitchListTile));
+    WkdSwitchTile fullAccess() => tester.widget(find.byType(WkdSwitchTile));
 
     await pump(tester);
     expect(vm.isEditable, isTrue);
@@ -124,7 +146,7 @@ void main() {
     expect(vm.isEditable, isFalse);
     expect(find.text('Save'), findsNothing);
     expect(
-      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).onChanged,
+      tester.widget<WkdSwitchTile>(find.byType(WkdSwitchTile)).onChanged,
       isNull,
     );
   });

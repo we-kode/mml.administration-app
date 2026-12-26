@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
 import 'package:mml_admin/extensions/federation_error.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/federation/rule.dart';
@@ -10,12 +9,9 @@ import 'package:mml_admin/services/federation.dart';
 import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/record.dart';
-import 'package:mml_admin/services/router.dart';
 
 /// View model of the dialog to create or change a rule.
 class RuleEditViewModel extends ChangeNotifier {
-  final RouterService _routerService = RouterService.getInstance();
-
   /// [FederationService] used to save the rule.
   final FederationService _service = FederationService.getInstance();
 
@@ -78,16 +74,13 @@ class RuleEditViewModel extends ChangeNotifier {
   Future<void> save(BuildContext context) async {
     var nav = Navigator.of(context);
     var locales = AppLocalizations.of(context)!;
-    showProgressIndicator();
     try {
       await _service.saveRule(rule);
-      _routerService.navigatorKey.currentState!.pop();
       nav.pop(true);
     } on FederationException catch (e) {
-      _routerService.navigatorKey.currentState!.pop();
       MessengerService.getInstance().showMessage(e.message(locales));
     } catch (_) {
-      _routerService.navigatorKey.currentState!.pop();
+      // Errors are shown by the api service.
     }
   }
 }

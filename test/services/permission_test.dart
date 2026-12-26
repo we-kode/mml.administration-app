@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mml_admin/types/storage_key.dart';
 import 'package:mml_admin/models/admin_permissions.dart';
 import 'package:mml_admin/models/role.dart';
 import 'package:mml_admin/models/user.dart';
@@ -145,12 +146,10 @@ void main() {
     setUp(() {
       requests = [];
       FlutterSecureStorage.setMockInitialValues({
-        SecureStorageService.accessTokenStorageKey: 'token',
-        SecureStorageService.languageStorageKey: AppLanguage.values.last.name,
+        StorageKey.accessToken.key: 'token',
+        StorageKey.language.key: AppLanguage.values.last.name,
       });
     });
-
-    tearDown(() => SecureStorageService.onPersonalSettingChanged = null);
 
     test('are applied from the server without sending them back', () async {
       var language = AppLanguage.values[1];
@@ -163,10 +162,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 1100));
 
       expect(AppearanceService.getInstance().language, language);
-      expect(
-        await storage.get(SecureStorageService.refreshTokenStorageKey),
-        isNull,
-      );
+      expect(await storage.get(StorageKey.refreshToken), isNull);
       expect(requests.map((r) => r.$1), ['GET']);
     });
 
@@ -178,11 +174,44 @@ void main() {
       );
       await service().load();
 
-      expect(
-        await storage.get(SecureStorageService.languageStorageKey),
-        isNull,
-      );
+      expect(await storage.get(StorageKey.language), isNull);
       expect(AppearanceService.getInstance().language, AppLanguage.system);
+      expect(requests.map((r) => r.$1), ['GET']);
+    });
+
+    test(
+      'the grouping, which older versions did not send, is kept and sent',
+      () async {
+        FlutterSecureStorage.setMockInitialValues({
+          StorageKey.accessToken.key: 'token',
+          StorageKey.recordGrouping.key: 'date',
+        });
+        stored = Response(
+          requestOptions: RequestOptions(),
+          statusCode: 200,
+          data: {'language': AppLanguage.values.last.name},
+        );
+        await service().load();
+
+        expect(await storage.get(StorageKey.recordGrouping), 'date');
+        expect(requests.last.$1, 'PUT');
+        expect((requests.last.$2 as Map)['recordGrouping'], 'date');
+      },
+    );
+
+    test('the grouping of the server is applied', () async {
+      FlutterSecureStorage.setMockInitialValues({
+        StorageKey.accessToken.key: 'token',
+        StorageKey.recordGrouping.key: 'date',
+      });
+      stored = Response(
+        requestOptions: RequestOptions(),
+        statusCode: 200,
+        data: {'recordGrouping': 'dateAndAlbum'},
+      );
+      await service().load();
+
+      expect(await storage.get(StorageKey.recordGrouping), 'dateAndAlbum');
       expect(requests.map((r) => r.$1), ['GET']);
     });
 
@@ -197,9 +226,9 @@ void main() {
     test('are sent once after several changes', () async {
       stored = Response(requestOptions: RequestOptions(), statusCode: 200);
       service();
-      await storage.set(SecureStorageService.folderViewStorageKey, 'true');
-      await storage.set(SecureStorageService.cacheDurationStorageKey, '30');
-      await storage.set(SecureStorageService.clientIdStorageKey, 'client');
+      await storage.set(StorageKey.folderView, 'true');
+      await storage.set(StorageKey.cacheDuration, '30');
+      await storage.set(StorageKey.clientId, 'client');
       await Future<void>.delayed(const Duration(milliseconds: 1100));
 
       expect(requests, hasLength(1));

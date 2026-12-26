@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/vertical_spacer.dart';
+import 'package:mml_admin/extensions/required_label.dart';
+import 'package:mml_admin/components/forms/form_pane.dart';
+import 'package:mml_admin/components/common/vertical_spacer.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/view_models/sync/register.dart';
 import 'package:provider/provider.dart';
@@ -17,10 +19,13 @@ class PeerRegisterDialog extends StatelessWidget {
         var vm = Provider.of<PeerRegisterViewModel>(context, listen: false);
         var locales = AppLocalizations.of(context)!;
 
-        return AlertDialog(
-          title: Text(locales.requestRegistration),
-          content: SizedBox(
-            width: 500,
+        return FormPane(
+          title: locales.requestRegistration,
+          onClose: () => Navigator.pop(context, false),
+          onSave: () => vm.request(context),
+          saveLabel: locales.requestRegistrationSend,
+          child: SizedBox(
+            width: double.infinity,
             child: Form(
               key: vm.formKey,
               child: Column(
@@ -33,9 +38,8 @@ class PeerRegisterDialog extends StatelessWidget {
                     onFieldSubmitted: (_) => vm.request(context),
                     autofocus: true,
                     decoration: InputDecoration(
-                      labelText: locales.peerUrl,
+                      labelText: locales.peerUrl.required,
                       hintText: 'https://',
-                      errorMaxLines: 3,
                     ),
                     keyboardType: TextInputType.url,
                     autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -46,9 +50,8 @@ class PeerRegisterDialog extends StatelessWidget {
                   TextFormField(
                     onFieldSubmitted: (_) => vm.request(context),
                     decoration: InputDecoration(
-                      labelText: locales.invitationCode,
+                      labelText: locales.invitationCode.required,
                       hintText: 'XXXXX-XXXXX-XXXXX-XXXXX',
-                      errorMaxLines: 3,
                     ),
                     autovalidateMode: AutovalidateMode.onUserInteraction,
                     validator: (value) => vm.validateCode(value, locales),
@@ -58,16 +61,6 @@ class PeerRegisterDialog extends StatelessWidget {
               ),
             ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(locales.cancel),
-            ),
-            TextButton(
-              onPressed: () => vm.request(context),
-              child: Text(locales.requestRegistrationSend),
-            ),
-          ],
         );
       },
     );

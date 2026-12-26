@@ -301,6 +301,11 @@ void main() {
     expect(vm.channels, isEmpty);
     expect(vm.sourceError, 'SOURCE_UNAUTHORIZED');
     expect(vm.loadingChannels, isFalse);
+
+    // An unreachable server is not asked again until the list is opened.
+    await vm.loadMoreChannels();
+    expect(vm.hasMoreChannels, isFalse);
+    expect(service.requested, [0, 50, 100, 0, 0]);
   });
 
   test('shows the name of the chosen channel instead of its id', () async {

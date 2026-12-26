@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/services/auth.dart';
 import 'package:mml_admin/extensions/permission_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/services/messenger.dart';
@@ -10,9 +11,8 @@ import 'package:mml_admin/models/user.dart';
 import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/role.dart';
 import 'package:mml_admin/services/user.dart';
-import 'package:mml_admin/components/delete_dialog.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
-import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/components/dialogs/delete_dialog.dart';
+import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/types/permissions.dart';
 
 /// View model for the users overview screen.
@@ -21,7 +21,6 @@ class UsersOverviewViewModel extends ChangeNotifier {
   static String route = '/users';
 
   final MessengerService _messengerService = MessengerService.getInstance();
-  final RouterService _routerService = RouterService.getInstance();
 
   final PermissionService _permissions = PermissionService.getInstance();
 
@@ -38,6 +37,7 @@ class UsersOverviewViewModel extends ChangeNotifier {
 
   /// [UserService] that handles the requests to the server.
   final UserService _userService = UserService.getInstance();
+  final AuthService _authService = AuthService.getInstance();
 
   /// Roles that can be assigned.
   ModelList roles = ModelList([], 0, 0);
@@ -48,7 +48,7 @@ class UsersOverviewViewModel extends ChangeNotifier {
   /// Initializes the view model.
   Future<bool> init() async {
     try {
-      ownId = (await _userService.getUserInfo())?.id;
+      ownId = (await _authService.getUserInfo())?.id;
       if (_permissions.rolesSupported) {
         roles = await RoleService.getInstance().getRoles(null, 0, -1);
       }
@@ -97,6 +97,45 @@ class UsersOverviewViewModel extends ChangeNotifier {
     }
   }
 
+  /// Returns the identifiers of the roles assigned to any of the [users].
+  Future<List<int>> loadAssignedRoles(List users) async => {
+    for (var user in users.cast<User>())
+      for (var role in user.roles ?? <Role>[]) ?role.id,
+  }.toList();
+
+  /// Assigns roles to the [users]: each keeps those of its roles, which are
+  /// in [kept], and gets the [selected] roles. Admins, whose roles the signed
+  /// in admin may not change, keep their roles and are named in a message.
+  Future<void> assignRoles(
+    List users,
+    List<int> kept,
+    List<int> selected,
+    AppLocalizations locales,
+  ) async {
+    var skipped = <String>[];
+    await withProgress(() async {
+      for (var user in users.cast<User>()) {
+        if (!canEditRoles(user)) {
+          skipped.add(user.getDisplayDescription());
+          continue;
+        }
+
+        var assigned = user.roles ?? [];
+        await rolesChanged(user, [
+          for (var role in roles.whereType<Role>())
+            if (selected.contains(role.id) ||
+                (kept.contains(role.id) && assigned.contains(role)))
+              role,
+        ], locales);
+      }
+    });
+    if (skipped.isNotEmpty) {
+      _messengerService.showMessage(
+        locales.rolesNotAssigned(skipped.join(', ')),
+      );
+    }
+  }
+
   /// Loads the user with the passing [filter] starting at [offset] and loading
   /// [take] data.
   Future<ModelList> loadUsers({
@@ -116,13 +155,12 @@ class UsersOverviewViewModel extends ChangeNotifier {
 
     if (shouldDelete) {
       try {
-        showProgressIndicator();
-        await _userService.deleteUsers(
-          users.map<int>((T e) => (e as User).getIdentifier()).toList(),
+        await withProgress(
+          () => _userService.deleteUsers(
+            users.map<int>((T e) => (e as User).getIdentifier()).toList(),
+          ),
         );
-        _routerService.navigatorKey.currentState!.pop();
       } catch (e) {
-        _routerService.navigatorKey.currentState!.pop();
         var message = e is DioException
             ? locales.adminChangeError(e.response?.data)
             : null;

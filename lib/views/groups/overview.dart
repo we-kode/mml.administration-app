@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/async_list_view.dart';
+import 'package:mml_admin/components/forms/side_sheet.dart';
+import 'package:mml_admin/components/lists/async_list_view.dart';
 import 'package:mml_admin/models/group.dart';
 import 'package:mml_admin/models/subfilter.dart';
 import 'package:mml_admin/view_models/groups/overview.dart';
@@ -26,8 +27,7 @@ class GroupsOverviewScreen extends StatelessWidget {
               : null,
           showAddButton: vm.canCreate,
           addItem: () async {
-            return await showDialog(
-              barrierDismissible: false,
+            return await showSideSheet(
               context: context,
               builder: (BuildContext context) {
                 return const GroupEditDialog(groupId: null);
@@ -37,9 +37,9 @@ class GroupsOverviewScreen extends StatelessWidget {
           editItem: !vm.canEdit
               ? null
               : (ModelBase group, Subfilter? subfilter) async {
-                  return await showDialog(
-                    barrierDismissible: false,
+                  return await showSideSheet(
                     context: context,
+                    reopen: true,
                     builder: (BuildContext context) {
                       return GroupEditDialog(groupId: (group as Group).id);
                     },

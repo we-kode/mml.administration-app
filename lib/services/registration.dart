@@ -1,5 +1,5 @@
+import 'package:mml_admin/services/server_connection.dart';
 import 'package:mml_admin/models/client_registration.dart';
-import 'package:mml_admin/services/secure_storage.dart';
 import 'package:signalr_pure/signalr_pure.dart';
 
 /// Function called when the actual registration token has been updated.
@@ -10,10 +10,6 @@ typedef ClientRegisteredFunction = void Function(String clientId);
 
 /// Service creating a socket connection to the server for getting registration tokens.
 class RegistrationService {
-  /// Instance of the [SecureStorageService] to handle data in the secure
-  /// storage.
-  final SecureStorageService _secureStore = SecureStorageService.getInstance();
-
   /// The SingalR connection.
   late HubConnection _connection;
 
@@ -28,25 +24,8 @@ class RegistrationService {
 
   /// Connects to the server socket.
   Future<void> connect() async {
-    final serverName = await _secureStore.get(
-      SecureStorageService.serverNameStorageKey,
-    );
-    final appKey = await _secureStore.get(
-      SecureStorageService.appKeyStorageKey,
-    );
-    final accessToken = await _secureStore.get(
-      SecureStorageService.accessTokenStorageKey,
-    );
-
-    final builder = HubConnectionBuilder()
-      ..url = 'https://$serverName/hub/client'
-      ..httpConnectionOptions = HttpConnectionOptions(
-        headers: {"App-Key": "$appKey", "Authorization": "Bearer $accessToken"},
-      )
-      ..logLevel = LogLevel.error
-      ..reconnect = true;
-
-    _connection = builder.build();
+    final serverName = await ServerConnection.server();
+    _connection = await ServerConnection.hub('hub/client', reconnect: true);
     _connection.on('REGISTER_TOKEN_UPDATED', (args) {
       if (args.isNotEmpty) {
         var info = args.first as Map<String, dynamic>;

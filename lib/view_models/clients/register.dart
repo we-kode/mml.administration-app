@@ -2,8 +2,10 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/delete_dialog.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
+import 'package:mml_admin/services/auth.dart';
+import 'package:mml_admin/view_models/backend_errors.dart';
+import 'package:mml_admin/components/dialogs/delete_dialog.dart';
+import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/models/client.dart';
 import 'package:mml_admin/models/client_registration.dart';
 import 'package:mml_admin/models/model_base.dart';
@@ -13,14 +15,12 @@ import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/services/registration.dart';
-import 'package:mml_admin/services/router.dart';
-import 'package:mml_admin/services/user.dart';
 import 'package:signalr_pure/signalr_pure.dart';
+import 'package:mml_admin/extensions/dio_exception.dart';
 
 /// View model for the register client dialog.
-class ClientsRegisterViewModel extends ChangeNotifier {
+class ClientsRegisterViewModel extends ChangeNotifier with BackendErrors {
   final MessengerService _messengerService = MessengerService.getInstance();
-  final RouterService _routerService = RouterService.getInstance();
 
   /// [ClientService] used to load data for the client registration dialog.
   final ClientService _service;
@@ -79,7 +79,7 @@ class ClientsRegisterViewModel extends ChangeNotifier {
         return false;
       }
 
-      await UserService.getInstance().refreshToken();
+      await AuthService.getInstance().refreshToken();
       try {
         await _socket!.connect();
       } catch (_) {
@@ -101,36 +101,11 @@ class ClientsRegisterViewModel extends ChangeNotifier {
   }
 
   /// Updates the registered client or aborts, if the user cancels the operation.
-  void saveClient() async {
+  Future<void> saveClient() async {
     var nav = Navigator.of(_context);
-
-    showProgressIndicator();
-
-    if (client == null || !formKey.currentState!.validate()) {
-      _routerService.navigatorKey.currentState!.pop();
-      return;
-    }
-
-    formKey.currentState!.save();
-
-    var shouldClose = false;
-
-    try {
-      await _service.updateClient(client!);
-      shouldClose = true;
-    } on DioException catch (e) {
-      var statusCode = e.response?.statusCode;
-
-      if (statusCode == HttpStatus.notFound) {
-        _messengerService.showMessage(_messengerService.notFound);
-        shouldClose = true;
-      }
-    } finally {
-      _routerService.navigatorKey.currentState!.pop();
-
-      if (shouldClose) {
-        nav.pop(true);
-      }
+    if (client != null &&
+        await saveForm(formKey, () => _service.updateClient(client!))) {
+      nav.pop(true);
     }
   }
 
@@ -142,9 +117,7 @@ class ClientsRegisterViewModel extends ChangeNotifier {
   /// Closes the view if user aborts registration view.
   void abort() async {
     var nav = Navigator.of(_context);
-    showProgressIndicator();
-    await _socket?.close();
-    _routerService.navigatorKey.currentState!.pop();
+    await withProgress(() async => _socket?.close());
     nav.pop(false);
   }
 
@@ -183,7 +156,7 @@ class ClientsRegisterViewModel extends ChangeNotifier {
       _state = RegistrationState.success;
       notifyListeners();
     } catch (e) {
-      if (e is DioException && e.response?.statusCode == HttpStatus.notFound) {
+      if (e is DioException && e.isNotFound) {
         _messengerService.showMessage(_messengerService.notFound);
       }
       _state = RegistrationState.error;
@@ -240,17 +213,16 @@ class ClientsRegisterViewModel extends ChangeNotifier {
 
     if (shouldDelete) {
       try {
-        showProgressIndicator();
         var client = similarClients[index];
-        await _service.deleteClients(
-          List<ModelBase>.of({client!})
-              .map<String>((ModelBase e) => (e as Client).getIdentifier())
-              .toList(),
+        await withProgress(
+          () => _service.deleteClients(
+            List<ModelBase>.of({client!})
+                .map<String>((ModelBase e) => (e as Client).getIdentifier())
+                .toList(),
+          ),
         );
         removeSimilarClient(index);
-        _routerService.navigatorKey.currentState!.pop();
       } catch (e) {
-        _routerService.navigatorKey.currentState!.pop();
         // Do not reload list on error!
         return false;
       }
@@ -265,17 +237,16 @@ class ClientsRegisterViewModel extends ChangeNotifier {
   /// independent of each other.
   Future<bool> assignClient(int index) async {
     try {
-      showProgressIndicator();
       var client = similarClients[index] as Client;
-      await _service.transferData(
-        client.getIdentifier(),
-        this.client!.getIdentifier(),
+      await withProgress(
+        () => _service.transferData(
+          client.getIdentifier(),
+          this.client!.getIdentifier(),
+        ),
       );
       this.client!.groups = client.groups;
       removeSimilarClient(index);
-      _routerService.navigatorKey.currentState!.pop();
     } catch (e) {
-      _routerService.navigatorKey.currentState!.pop();
       _messengerService.showMessage(locales.assignFailed);
       return false;
     }
@@ -295,17 +266,16 @@ class ClientsRegisterViewModel extends ChangeNotifier {
 
     if (shouldDelete) {
       try {
-        showProgressIndicator();
         var client = similarClients[index] as Client;
-        await _service.transferDataAndDelete(
-          client.getIdentifier(),
-          this.client!.getIdentifier(),
+        await withProgress(
+          () => _service.transferDataAndDelete(
+            client.getIdentifier(),
+            this.client!.getIdentifier(),
+          ),
         );
         this.client!.groups = client.groups;
         removeSimilarClient(index);
-        _routerService.navigatorKey.currentState!.pop();
       } catch (e) {
-        _routerService.navigatorKey.currentState!.pop();
         _messengerService.showMessage(locales.favoritesTransferFailed);
         // Do not reload list on error!
         return false;

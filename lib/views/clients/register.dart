@@ -1,13 +1,16 @@
-import 'package:barcode_widget/barcode_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:mml_admin/components/check_animation.dart';
-import 'package:mml_admin/components/chip_choices.dart';
-import 'package:mml_admin/components/error_animation.dart';
-import 'package:mml_admin/components/vertical_spacer.dart';
-import 'package:mml_admin/gen/assets.gen.dart';
+import 'package:mml_admin/extensions/required_label.dart';
+import 'package:mml_admin/theme/wkd_space.dart';
+import 'package:mml_admin/components/forms/form_pane.dart';
+import 'package:mml_admin/components/forms/form_section_title.dart';
+import 'package:mml_admin/components/common/check_animation.dart';
+import 'package:mml_admin/components/clients/connection_qr_code.dart';
+import 'package:mml_admin/components/common/zoomable_image.dart';
+import 'package:mml_admin/components/lists/selection_checklist.dart';
+import 'package:mml_admin/components/common/error_animation.dart';
+import 'package:mml_admin/components/common/vertical_spacer.dart';
 import 'package:mml_admin/models/group.dart';
-import 'package:mml_admin/services/appearance.dart';
 import 'package:mml_admin/view_models/clients/register.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
@@ -25,27 +28,48 @@ class ClientRegisterDialog extends StatelessWidget {
         var vm = Provider.of<ClientsRegisterViewModel>(context, listen: false);
         var locales = AppLocalizations.of(context)!;
 
-        return AlertDialog(
-          title: Consumer<ClientsRegisterViewModel>(
-            builder: (context, vm, child) {
-              return vm.state != RegistrationState.preCheck
-                  ? Text(locales.registerClient)
-                  : Text(locales.similarClients);
-            },
-          ),
-          content: FutureBuilder(
-            future: vm.init(context),
-            builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
-              if (!snapshot.hasData) {
-                return _connecting(locales);
-              }
+        var content = FutureBuilder(
+          future: vm.init(context),
+          builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
+            if (!snapshot.hasData) {
+              return _connecting(locales);
+            }
 
-              return snapshot.data!
-                  ? _createRegisterForm(context, vm)
-                  : Container();
-            },
+            return snapshot.data!
+                ? _createRegisterForm(context, vm)
+                : Container();
+          },
+        );
+        return Consumer<ClientsRegisterViewModel>(
+          builder: (context, vm, child) => FormPane(
+            title: vm.state != RegistrationState.preCheck
+                ? locales.registerClient
+                : locales.similarClients,
+            requireChange: false,
+            onClose:
+                vm.state == RegistrationState.register ||
+                    vm.state == RegistrationState.preCheck ||
+                    vm.state == RegistrationState.scan
+                ? vm.abort
+                : null,
+            onSave: vm.state == RegistrationState.register
+                ? vm.saveClient
+                : vm.state == RegistrationState.preCheck
+                ? vm.preCheckFinished
+                : null,
+            readOnly:
+                vm.state == RegistrationState.scan ||
+                vm.state == RegistrationState.success ||
+                vm.state == RegistrationState.error,
+            steps: [
+              locales.registerStepScan,
+              locales.registerStepCheck,
+              locales.registerStepData,
+            ],
+            currentStep: _step(vm),
+            child: child,
           ),
-          actions: _createActions(context, vm),
+          child: content,
         );
       },
     );
@@ -84,39 +108,22 @@ class ClientRegisterDialog extends StatelessWidget {
   Widget _actualState(BuildContext context, ClientsRegisterViewModel vm) {
     switch (vm.state) {
       case RegistrationState.scan:
-        final qrColors = AppearanceService.getInstance()
-            .theme(Brightness.light)
-            .colorScheme;
-        return Stack(
-          alignment: Alignment.center,
-          children: [
-            BarcodeWidget(
-              padding: const EdgeInsets.all(15),
-              barcode: Barcode.qrCode(),
-              color: qrColors.primary,
-              backgroundColor: qrColors.surfaceContainerLowest,
-              height: 264,
-              width: 264,
-              data: vm.registration.toString(),
-              errorBuilder: (context, error) => Center(child: Text(error)),
+        return Center(
+          child: SizedBox.square(
+            dimension: _qrSize,
+            child: ZoomableImage.live(
+              listenable: vm,
+              label: vm.locales.enlargeQrCode,
+              builder: (_) => vm.state == RegistrationState.scan
+                  ? ConnectionQrCode(data: vm.registration.toString())
+                  : null,
             ),
-            Container(
-              decoration: BoxDecoration(
-                color: qrColors.surfaceContainerLowest,
-                shape: BoxShape.circle,
-              ),
-              margin: const EdgeInsets.all(100.0),
-              width: 50,
-              height: 50,
-              child: Assets.images.logo.image(scale: 20),
-            ),
-          ],
+          ),
         );
       case RegistrationState.success:
         return Container(
           alignment: Alignment.center,
-          height: 264,
-          width: 264,
+          height: _qrSize,
           child: CheckAnimation(
             onStop: () async {
               await vm.stopAnimation();
@@ -125,8 +132,7 @@ class ClientRegisterDialog extends StatelessWidget {
         );
       case RegistrationState.preCheck:
         return SizedBox(
-          height: 400,
-          width: 400,
+          height: _qrSize * 1.5,
           child: Consumer<ClientsRegisterViewModel>(
             builder: (context, value, child) {
               return ListView.separated(
@@ -135,29 +141,26 @@ class ClientRegisterDialog extends StatelessWidget {
                 },
                 itemBuilder: (context, index) {
                   return ListTile(
-                    title: Wrap(
-                      children: [
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Text(
-                            vm.similarClients[index]!.getDisplayDescription(),
-                            overflow: TextOverflow.fade,
-                            maxLines: 1,
-                            softWrap: false,
+                    title: Text.rich(
+                      TextSpan(
+                        text: vm.similarClients[index]!.getDisplayDescription(),
+                        children: [
+                          TextSpan(
+                            text:
+                                ' (${vm.similarClients[index]!.getDisplayDescriptionSuffix(context)})',
+                            style: Theme.of(context).textTheme.bodySmall,
                           ),
-                        ),
-                        Text(
-                          " (${vm.similarClients[index]!.getDisplayDescriptionSuffix(context)})",
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
+                        ],
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.only(top: 5),
+                          padding: const EdgeInsets.only(top: WkdSpace.s1),
                           child: Text(
                             vm.similarClients[index]!.getSubtitle(context)!,
                             overflow: TextOverflow.fade,
@@ -213,12 +216,8 @@ class ClientRegisterDialog extends StatelessWidget {
                 onFieldSubmitted: (_) => vm.saveClient(),
                 initialValue: vm.client!.displayName,
                 decoration: InputDecoration(
-                  labelText: vm.locales.displayName,
-                  errorMaxLines: 5,
+                  labelText: vm.locales.displayName.required,
                 ),
-                onSaved: (String? displayName) {
-                  vm.client!.displayName = displayName!;
-                },
                 onChanged: (String? displayName) {
                   vm.client!.displayName = displayName;
                 },
@@ -230,29 +229,20 @@ class ClientRegisterDialog extends StatelessWidget {
                 onFieldSubmitted: (_) => vm.saveClient(),
                 initialValue: vm.client!.deviceIdentifier,
                 decoration: InputDecoration(
-                  labelText: vm.locales.deviceName,
-                  errorMaxLines: 5,
+                  labelText: vm.locales.deviceName.required,
                 ),
-                onSaved: (String? deviceIdentifier) {
-                  vm.client!.deviceIdentifier = deviceIdentifier!;
-                },
                 onChanged: (String? deviceIdentifier) {
                   vm.client!.deviceIdentifier = deviceIdentifier;
                 },
                 autovalidateMode: AutovalidateMode.onUserInteraction,
                 validator: vm.validateDeviceIdentifier,
               ),
-              verticalSpacer,
-              Text(
-                vm.locales.groups,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              verticalSpacer,
-              ChipChoices(
-                loadData: vm.getGroups,
-                initialSelectedItems: vm.client!.groups,
-                onSelectionChanged: (selectableItems) => vm.client!.groups =
-                    selectableItems.map((e) => e as Group).toList(),
+              FormSectionTitle(vm.locales.groups),
+              SelectionChecklist(
+                load: vm.getGroups,
+                selected: vm.client!.groups,
+                onChanged: (items) =>
+                    vm.client!.groups = items.map((e) => e as Group).toList(),
               ),
             ],
           ),
@@ -260,8 +250,7 @@ class ClientRegisterDialog extends StatelessWidget {
       case RegistrationState.error:
         return Container(
           alignment: Alignment.center,
-          height: 264,
-          width: 264,
+          height: _qrSize,
           child: ErrorAnimation(
             onStop: () async {
               vm.stopErrorAnimation();
@@ -271,39 +260,14 @@ class ClientRegisterDialog extends StatelessWidget {
     }
   }
 
-  /// Creates a list of action widgets that should be shown at the bottom of the
-  /// edit dialog.
-  List<Widget> _createActions(
-    BuildContext context,
-    ClientsRegisterViewModel vm,
-  ) {
-    var locales = AppLocalizations.of(context)!;
-
-    return [
-      Consumer<ClientsRegisterViewModel>(
-        builder: (context, value, child) {
-          return vm.state == RegistrationState.scan
-              ? TextButton(
-                  onPressed: vm.state == RegistrationState.register
-                      ? null
-                      : vm.abort,
-                  child: Text(locales.cancel),
-                )
-              : const SizedBox.shrink();
-        },
-      ),
-      Consumer<ClientsRegisterViewModel>(
-        builder: (context, value, child) {
-          return TextButton(
-            onPressed: vm.state == RegistrationState.register
-                ? vm.saveClient
-                : vm.state == RegistrationState.preCheck
-                ? vm.preCheckFinished
-                : null,
-            child: Text(locales.save),
-          );
-        },
-      ),
-    ];
-  }
+  /// Returns the current step of the registration.
+  int _step(ClientsRegisterViewModel vm) => switch (vm.state) {
+    RegistrationState.scan || RegistrationState.error => 0,
+    RegistrationState.preCheck => 1,
+    RegistrationState.register => 2,
+    RegistrationState.success => 3,
+  };
 }
+
+/// Size of the QR code (16.5rem).
+const double _qrSize = WkdSpace.s4 * 16.5;

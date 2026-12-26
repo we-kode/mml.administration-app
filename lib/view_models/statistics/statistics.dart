@@ -8,6 +8,7 @@ import 'package:mml_admin/models/client_tag_filter.dart';
 import 'package:mml_admin/models/model_base.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/statistics/client_statistics.dart';
+import 'package:mml_admin/models/statistics/statistics_genre_series.dart';
 import 'package:mml_admin/models/statistics/statistics_genre_trend.dart';
 import 'package:mml_admin/models/statistics/statistics_heatmap_cell.dart';
 import 'package:mml_admin/models/statistics/statistics_livestream_usage.dart';
@@ -104,6 +105,19 @@ class StatisticsViewModel extends ChangeNotifier {
 
   /// Plays of the most played genres per week, month or year.
   StatisticsGenreTrend genreTrend = StatisticsGenreTrend();
+
+  String? _genreId;
+
+  /// Genre highlighted in the genre course, the most played one by default.
+  StatisticsGenreSeries? get genre =>
+      genreTrend.genres.where((g) => g.id == _genreId).firstOrNull ??
+      genreTrend.genres.firstOrNull;
+
+  /// Highlights the [genre] in the genre course.
+  void selectGenre(StatisticsGenreSeries genre) {
+    _genreId = genre.id;
+    notifyListeners();
+  }
 
   /// Layout of the heatmap.
   HeatmapLayout layout = HeatmapLayout.weekdayHour;

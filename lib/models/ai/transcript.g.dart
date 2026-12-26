@@ -13,6 +13,11 @@ Transcript _$TranscriptFromJson(Map<String, dynamic> json) => Transcript(
   editedAt: json['editedAt'] == null
       ? null
       : DateTime.parse(json['editedAt'] as String),
+  segments:
+      (json['segments'] as List<dynamic>?)
+          ?.map((e) => TranscriptSegment.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
 );
 
 Map<String, dynamic> _$TranscriptToJson(Transcript instance) =>

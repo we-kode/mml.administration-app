@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/async_list_view.dart';
+import 'package:mml_admin/components/lists/async_content.dart';
+import 'package:mml_admin/components/forms/side_sheet.dart';
+import 'package:mml_admin/components/lists/async_list_view.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/announcement.dart';
 import 'package:mml_admin/models/model_base.dart';
@@ -20,13 +22,9 @@ class AnnouncementsScreen extends StatelessWidget {
       builder: (context, _) {
         var vm = Provider.of<AnnouncementsViewModel>(context, listen: false);
 
-        return FutureBuilder(
-          future: vm.init(),
-          builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
-            if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
-
+        return AsyncContent<bool>(
+          load: () => vm.init(),
+          builder: (context, result) {
             if (!vm.isSupported) {
               return Center(
                 child: Text(
@@ -41,8 +39,7 @@ class AnnouncementsScreen extends StatelessWidget {
                   : null,
               showAddButton: vm.canCreate,
               addItem: () async =>
-                  await showDialog<bool>(
-                    barrierDismissible: false,
+                  await showSideSheet<bool>(
                     context: context,
                     builder: (context) =>
                         const AnnouncementEditDialog(id: null),
@@ -51,9 +48,9 @@ class AnnouncementsScreen extends StatelessWidget {
               editItem: !vm.canEdit
                   ? null
                   : (ModelBase item, Subfilter? subfilter) async =>
-                        await showDialog<bool>(
-                          barrierDismissible: false,
+                        await showSideSheet<bool>(
                           context: context,
+                          reopen: true,
                           builder: (context) => AnnouncementEditDialog(
                             id: (item as Announcement).notificationId,
                           ),

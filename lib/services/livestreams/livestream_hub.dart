@@ -1,16 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:mml_admin/services/auth.dart';
+import 'package:mml_admin/services/server_connection.dart';
 import 'package:mml_admin/models/livestreams/livestream_level.dart';
-import 'package:mml_admin/services/secure_storage.dart';
-import 'package:mml_admin/services/user.dart';
 import 'package:mml_admin/types/livestream_state.dart';
 import 'package:signalr_pure/signalr_pure.dart' hide Stream;
 
 /// Keeps the state, listeners, diagnostics and loudness of livestreams up to
 /// date with the changes sent by the server, while a view retains it.
 class LivestreamHubService {
-  final UserService _userService = UserService.getInstance();
+  final AuthService _authService = AuthService.getInstance();
 
   static final LivestreamHubService _instance = LivestreamHubService._();
 
@@ -21,7 +21,6 @@ class LivestreamHubService {
   /// access token.
   static const Duration rejectedDelay = Duration(minutes: 1);
 
-  final SecureStorageService _secureStore = SecureStorageService.getInstance();
   final StreamController<(String, LivestreamState)> _statuses =
       StreamController.broadcast();
   final StreamController<(String, int, int)> _listeners =
@@ -99,29 +98,11 @@ class LivestreamHubService {
 
   Future<void> _connect(int session, {required bool refreshed}) async {
     _reconnectTimer?.cancel();
-    final server = await _secureStore.get(
-      SecureStorageService.serverNameStorageKey,
-    );
-    final appKey = await _secureStore.get(
-      SecureStorageService.appKeyStorageKey,
-    );
-    final token = await _userService.validAccessToken();
+    final connection = await ServerConnection.hub('hub/livestream');
     if (session != _session) {
       return;
     }
 
-    final connection =
-        (HubConnectionBuilder()
-              ..url = 'https://$server/hub/livestream'
-              ..httpConnectionOptions = HttpConnectionOptions(
-                headers: {
-                  "App-Key": "$appKey",
-                  "Authorization": "Bearer $token",
-                },
-              )
-              ..logLevel = LogLevel.error
-              ..reconnect = false)
-            .build();
     connection.on('LIVESTREAM_STATUS', (args) {
       if (_data(args) case final data?) {
         final state = LivestreamState.fromValue(
@@ -176,7 +157,7 @@ class LivestreamHubService {
 
       if (e.statusCode == 401 && !refreshed) {
         try {
-          await _userService.refreshToken();
+          await _authService.refreshToken();
         } catch (_) {
           _scheduleReconnect(rejectedDelay);
           return;
@@ -210,7 +191,7 @@ class LivestreamHubService {
 
     _connection = null;
     try {
-      await _userService.refreshToken();
+      await _authService.refreshToken();
     } catch (_) {
       _scheduleReconnect();
       return;

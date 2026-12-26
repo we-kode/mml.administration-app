@@ -71,6 +71,10 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/../cmake/libwebrtc.cmake")
 
 include(flutter/generated_plugins.cmake)
 
+# Replaces the memory allocator with mimalloc from media_kit_libs_linux, which
+# avoids memory leaks of libmpv in the record player.
+target_link_libraries(${BINARY_NAME} PRIVATE ${MIMALLOC_LIB})
+
 
 # === Installation ===
 # By default, "installing" just makes a relocatable bundle in the build

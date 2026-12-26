@@ -1,3 +1,5 @@
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:mml_admin/models/model_base.dart';
 
@@ -28,6 +30,9 @@ class Group extends ModelBase {
   String getDisplayDescription() {
     return "$name";
   }
+
+  @override
+  IconData? get tagIcon => Symbols.vibration;
 
   @override
   dynamic getIdentifier() {

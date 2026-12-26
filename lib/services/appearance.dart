@@ -1,6 +1,8 @@
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/types/storage_key.dart';
 import 'package:mml_admin/lib_color_schemes.g.dart';
+import 'package:mml_admin/theme/wkd_theme.dart';
 import 'package:mml_admin/services/secure_storage.dart';
 import 'package:mml_admin/types/app_language.dart';
 import 'package:mml_admin/types/color_palette.dart';
@@ -66,17 +68,13 @@ class AppearanceService extends ChangeNotifier {
   }
 
   Future<void> _loadChoices() async {
-    final mode = await _store.get(SecureStorageService.themeModeStorageKey);
+    final mode = await _store.get(StorageKey.themeMode);
     themeMode = ThemeMode.values.firstWhere(
       (value) => value.name == mode,
       orElse: () => ThemeMode.system,
     );
-    palette = ColorPalette.parse(
-      await _store.get(SecureStorageService.colorPaletteStorageKey),
-    );
-    language = AppLanguage.parse(
-      await _store.get(SecureStorageService.languageStorageKey),
-    );
+    palette = ColorPalette.parse(await _store.get(StorageKey.colorPalette));
+    language = AppLanguage.parse(await _store.get(StorageKey.language));
   }
 
   Future<void> _loadSystemColors() async {
@@ -109,38 +107,27 @@ class AppearanceService extends ChangeNotifier {
     if (dark) {
       scheme = scheme.copyWith(shadow: Colors.transparent);
     }
-    return ThemeData(
-      colorScheme: scheme,
-      useMaterial3: true,
-      extensions: [dark ? darkStatusColors : lightStatusColors],
-      inputDecorationTheme: const InputDecorationTheme(
-        border: OutlineInputBorder(),
-      ),
-      dialogTheme: DialogThemeData(
-        backgroundColor: scheme.surfaceContainerHighest,
-      ),
-      cardTheme: CardThemeData(color: scheme.surfaceContainer),
-    );
+    return wkdTheme(scheme, dark ? darkStatusColors : lightStatusColors);
   }
 
   /// Sets and stores the theme [mode].
   Future<void> setThemeMode(ThemeMode mode) async {
     themeMode = mode;
     notifyListeners();
-    await _store.set(SecureStorageService.themeModeStorageKey, mode.name);
+    await _store.set(StorageKey.themeMode, mode.name);
   }
 
   /// Sets and stores the color palette [value].
   Future<void> setPalette(ColorPalette value) async {
     palette = value;
     notifyListeners();
-    await _store.set(SecureStorageService.colorPaletteStorageKey, value.name);
+    await _store.set(StorageKey.colorPalette, value.name);
   }
 
   /// Sets and stores the language [value].
   Future<void> setLanguage(AppLanguage value) async {
     language = value;
     notifyListeners();
-    await _store.set(SecureStorageService.languageStorageKey, value.name);
+    await _store.set(StorageKey.language, value.name);
   }
 }

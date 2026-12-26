@@ -215,6 +215,48 @@ class ID3TagFilter extends Subfilter {
 
   /// Checks if the value of the [identifier] is not empty.
   bool isNotEmpty(String identifier) {
+    return _isSet(identifier);
+  }
+
+  /// Tag filters, which narrow the shown records. The date is one of them,
+  /// unless it is the shown folder.
+  List<String> get _valueFilters => [
+    ID3TagFilters.artists,
+    ID3TagFilters.genres,
+    ID3TagFilters.albums,
+    ID3TagFilters.languages,
+    ID3TagFilters.groups,
+    ID3TagFilters.unassigned,
+    ID3TagFilters.instances,
+    ID3TagFilters.syncStates,
+    if (!isGrouped) ID3TagFilters.date,
+  ];
+
+  /// Whether any filter narrows the shown records.
+  bool get hasFilters => _valueFilters.any(_isSet);
+
+  /// Clears all filters, which narrow the shown records, and keeps the folder
+  /// view. Listeners are notified once.
+  void clearFilters() {
+    for (var identifier in _valueFilters) {
+      setInverted(identifier, false);
+    }
+    artists.clear();
+    genres.clear();
+    albums.clear();
+    languages.clear();
+    groups.clear();
+    unassigned = false;
+    instances.clear();
+    syncStates.clear();
+    if (!isGrouped) {
+      startDate = null;
+      endDate = null;
+    }
+    notifyListeners();
+  }
+
+  bool _isSet(String identifier) {
     switch (identifier) {
       case ID3TagFilters.artists:
         return artists.isNotEmpty;

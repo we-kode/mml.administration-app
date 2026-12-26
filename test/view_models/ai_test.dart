@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mml_admin/types/ai_job_state.dart';
+import 'package:mml_admin/types/ai_job_step.dart';
 import 'package:mml_admin/models/admin_permissions.dart';
 import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/l10n/admin_app_localizations_en.dart';
@@ -152,7 +154,9 @@ void main() {
     tearDown(() => vm.dispose());
 
     test('loads the filtered page of jobs', () async {
-      vm.filter.failedOnly = true;
+      vm.filter
+        ..setStates([AiJobState.running, AiJobState.retrying])
+        ..setSteps([AiJobStep.title]);
       answers['/media/ai/jobs']['totalCount'] = 102;
 
       var jobs = await vm.load(filter: 'ser', offset: 100, take: 150);
@@ -160,11 +164,35 @@ void main() {
       expect(jobs.totalCount, 102);
       expect((jobs[100] as AiJobItem).job.recordId, 'r1');
       expect(requests.last.$2, {
-        'failedOnly': true,
+        'failedOnly': false,
+        'states': [AiJobState.running, AiJobState.retrying],
+        'steps': [AiJobStep.title],
         'filter': 'ser',
         'skip': 100,
         'take': 100,
       });
+    });
+
+    test('excluded states and steps load the other ones, all excluded '
+        'load nothing', () async {
+      vm.filter
+        ..setStates([AiJobState.failed], exclude: true)
+        ..setSteps([AiJobStep.transcribe, AiJobStep.embed], exclude: true);
+
+      await vm.load();
+
+      expect(requests.last.$2['states'], [
+        AiJobState.waiting,
+        AiJobState.running,
+        AiJobState.retrying,
+      ]);
+      expect(requests.last.$2['steps'], [AiJobStep.prepare, AiJobStep.title]);
+
+      var sent = requests.length;
+      vm.filter.setStates(AiJobState.all, exclude: true);
+      var jobs = await vm.load();
+      expect(jobs.totalCount, 0);
+      expect(requests.length, sent);
     });
 
     test('retries and cancels from the item and reloads', () async {

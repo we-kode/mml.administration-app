@@ -1,15 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
 import 'package:mml_admin/extensions/federation_error.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/services/federation.dart';
 import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/services/router.dart';
 
 /// View model of the dialog to request the registration at a partner.
 class PeerRegisterViewModel extends ChangeNotifier {
-  final RouterService _routerService = RouterService.getInstance();
-
   /// Pattern of a valid invitation code.
   static final RegExp _codePattern = RegExp(
     r'^[0-9A-Za-z]{5}(-?[0-9A-Za-z]{5}){3}$',
@@ -48,19 +44,16 @@ class PeerRegisterViewModel extends ChangeNotifier {
     formKey.currentState!.save();
     var nav = Navigator.of(context);
     var locales = AppLocalizations.of(context)!;
-    showProgressIndicator();
     try {
       await _service.requestRegistration(
         baseUrl.trim(),
         invitationCode.trim().toUpperCase(),
       );
-      _routerService.navigatorKey.currentState!.pop();
       nav.pop(true);
     } on FederationException catch (e) {
-      _routerService.navigatorKey.currentState!.pop();
       MessengerService.getInstance().showMessage(e.message(locales));
     } catch (_) {
-      _routerService.navigatorKey.currentState!.pop();
+      // Errors are shown by the api service.
     }
   }
 }

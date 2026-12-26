@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/lists/list_pill.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/ai_prompt_template.dart';
 import 'package:mml_admin/models/model_base.dart';
@@ -29,9 +30,9 @@ class AiTemplateItem extends ModelBase {
     }
 
     var colors = Theme.of(context).colorScheme;
-    return Badge(
-      label: Text(AppLocalizations.of(context)!.aiBuiltIn),
-      backgroundColor: colors.secondaryContainer,
+    return ListPill(
+      text: AppLocalizations.of(context)!.aiBuiltIn,
+      color: colors.secondaryContainer,
       textColor: colors.onSecondaryContainer,
     );
   }

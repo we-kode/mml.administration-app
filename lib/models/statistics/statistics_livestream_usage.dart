@@ -1,4 +1,9 @@
+import 'package:json_annotation/json_annotation.dart';
+
+part 'statistics_livestream_usage.g.dart';
+
 /// Usage of one livestream in the statistics period.
+@JsonSerializable(createToJson: false)
 class StatisticsLivestreamUsage {
   /// Id of the livestream.
   final String id;
@@ -7,21 +12,27 @@ class StatisticsLivestreamUsage {
   final String? name;
 
   /// Most clients, who listened at the same time.
+  @JsonKey(defaultValue: 0)
   final int peakListeners;
 
   /// Average clients, who listened at the same time, while it could be played.
+  @JsonKey(defaultValue: 0.0)
   final double averageListeners;
 
   /// Share of the listening time over HLS instead of WebRTC.
+  @JsonKey(defaultValue: 0.0)
   final double fallbackShare;
 
   /// Average number of different clients per day, on which it was started.
+  @JsonKey(defaultValue: 0.0)
   final double averageClientsPerDay;
 
   /// Average minutes a client listened per day.
+  @JsonKey(defaultValue: 0.0)
   final double averageMinutesPerClient;
 
   /// Share of the started time, in which it could be played.
+  @JsonKey(defaultValue: 0.0)
   final double availability;
 
   /// Initializes the usage.
@@ -37,17 +48,6 @@ class StatisticsLivestreamUsage {
   });
 
   /// Converts a json object/map to the model.
-  factory StatisticsLivestreamUsage.fromJson(Map<String, dynamic> json) {
-    double value(String key) => (json[key] as num?)?.toDouble() ?? 0;
-    return StatisticsLivestreamUsage(
-      id: json['id'] as String,
-      name: json['name'] as String?,
-      peakListeners: (json['peakListeners'] as num?)?.toInt() ?? 0,
-      averageListeners: value('averageListeners'),
-      fallbackShare: value('fallbackShare'),
-      averageClientsPerDay: value('averageClientsPerDay'),
-      averageMinutesPerClient: value('averageMinutesPerClient'),
-      availability: value('availability'),
-    );
-  }
+  factory StatisticsLivestreamUsage.fromJson(Map<String, dynamic> json) =>
+      _$StatisticsLivestreamUsageFromJson(json);
 }

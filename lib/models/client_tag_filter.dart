@@ -105,6 +105,19 @@ class ClientTagFilter extends Subfilter {
     notifyListeners();
   }
 
+  /// Whether any filter narrows the shown clients.
+  bool get hasFilters => groups.isNotEmpty || onlyNew || inactive || online;
+
+  /// Clears all filters. Listeners are notified once.
+  void clearFilters() {
+    inverted.clear();
+    groups = [];
+    onlyNew = false;
+    inactive = false;
+    online = false;
+    notifyListeners();
+  }
+
   /// Checks if the value of the [identifier] is not empty.
   bool isNotEmpty(String identifier) {
     switch (identifier) {

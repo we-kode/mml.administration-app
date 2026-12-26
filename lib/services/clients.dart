@@ -1,7 +1,6 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:mml_admin/types/storage_key.dart';
 import 'package:mml_admin/models/client.dart';
 import 'package:mml_admin/models/client_tag_filter.dart';
 import 'package:mml_admin/models/connection_settings.dart';
@@ -9,6 +8,7 @@ import 'package:mml_admin/models/group.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/services/api.dart';
 import 'package:mml_admin/services/secure_storage.dart';
+import 'package:mml_admin/extensions/dio_exception.dart';
 
 /// Service that handles the clients data of the server.
 class ClientService {
@@ -41,41 +41,23 @@ class ClientService {
     int? take,
     ClientTagFilter? tagfilter,
   ) async {
-    var params = <String, String?>{};
-    if (filter != null) {
-      params['filter'] = filter;
-    }
-
-    if (offset != null) {
-      params['skip'] = offset.toString();
-    }
-
-    if (take != null) {
-      params['take'] = take.toString();
-    }
-
-    var response = await _apiService.request(
+    return _apiService.page(
       '/identity/client/list',
-      queryParameters: params,
+      Client.fromJson,
+      filter: filter,
+      offset: offset,
+      take: take,
+      method: 'POST',
       data: tagfilter != null ? tagfilter.toJson() : <String, dynamic>{},
-      options: Options(method: 'POST'),
-    );
-
-    return ModelList(
-      List<Client>.from(
-        response.data['items'].map((item) => Client.fromJson(item)),
-      ),
-      offset ?? 0,
-      response.data["totalCount"],
     );
   }
 
   /// Deletes the clients with the given [clientIds] on the server.
   Future<void> deleteClients(List<String> clientIds) async {
-    await _apiService.request(
+    await _apiService.post(
       '/identity/client/deleteList',
       data: clientIds,
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+      options: Options(contentType: Headers.jsonContentType),
     );
   }
 
@@ -98,19 +80,16 @@ class ClientService {
   ) async {
     for (final path in transferPaths) {
       try {
-        await _apiService.request(
+        await _apiService.post(
           path,
           data: {
             'sourceClientId': sourceClientId,
             'targetClientId': targetClientId,
           },
-          options: Options(
-            method: 'POST',
-            contentType: Headers.jsonContentType,
-          ),
+          options: Options(contentType: Headers.jsonContentType),
         );
       } on DioException catch (e) {
-        if (e.response?.statusCode != HttpStatus.notFound) {
+        if (!e.isNotFound) {
           rethrow;
         }
       }
@@ -130,21 +109,14 @@ class ClientService {
 
   /// Updates the given [Client] on the server.
   Future<void> updateClient(Client client) async {
-    await _apiService.request(
-      '/identity/client',
-      data: client.toJson(),
-      options: Options(method: 'POST'),
-    );
+    await _apiService.post('/identity/client', data: client.toJson());
   }
 
   /// Loads the client with the given [id] from the server.
   ///
   /// Returns the [Client] instance or null if the client was not found.
   Future<Client> getClient(String id) async {
-    var response = await _apiService.request(
-      '/identity/client/$id',
-      options: Options(method: 'GET'),
-    );
+    var response = await _apiService.get('/identity/client/$id');
 
     return Client.fromJson(response.data);
   }
@@ -154,13 +126,12 @@ class ClientService {
   /// Uses the server name announced by the server or the server of the admin
   /// app, if none is announced.
   Future<ConnectionSettings> getConnectionSettings() async {
-    var response = await _apiService.request(
+    var response = await _apiService.get(
       '/identity/client/connection_settings',
-      options: Options(method: 'GET'),
     );
 
     response.data['serverName'] ??= await SecureStorageService.getInstance()
-        .get(SecureStorageService.serverNameStorageKey);
+        .get(StorageKey.serverName);
 
     return ConnectionSettings.fromJson(response.data);
   }
@@ -171,31 +142,25 @@ class ClientService {
     List<String> initialGroups,
     List<String> groups,
   ) async {
-    await _apiService.request(
+    await _apiService.post(
       '/identity/client/assign',
       data: <String, dynamic>{
         "items": clients,
         "groups": groups,
         "initGroups": initialGroups,
       },
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+      options: Options(contentType: Headers.jsonContentType),
     );
   }
 
   /// Loads assigend groups from clients
   Future<ModelList> assignedGroups(List<String> clients) async {
-    var response = await _apiService.request(
+    var response = await _apiService.post(
       '/identity/client/assignedGroups',
       data: clients,
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+      options: Options(contentType: Headers.jsonContentType),
     );
 
-    return ModelList(
-      List<Group>.from(
-        response.data['items'].map((item) => Group.fromJson(item)),
-      ),
-      0,
-      response.data["totalCount"],
-    );
+    return ApiService.toModelList(response.data, Group.fromJson);
   }
 }
