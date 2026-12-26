@@ -71,6 +71,14 @@ class StatisticsKpis {
   /// Share of the plays of the ten most played records between 0 and 1.
   double get topTenShare => plays == 0 ? 0 : topTenPlays / plays;
 
+  /// Share of the played records, which were played for the first time,
+  /// between 0 and 1 or null, if no statistics exist before the period.
+  double? get discoveredShare => discoveredRecords == null
+      ? null
+      : distinctRecords == 0
+      ? 0
+      : (discoveredRecords! / distinctRecords).clamp(0, 1).toDouble();
+
   /// Share of the available records played at least once between 0 and 1.
   double get coverage => catalogueRecords == 0
       ? 0

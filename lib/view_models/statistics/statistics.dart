@@ -123,7 +123,7 @@ class StatisticsViewModel extends ChangeNotifier {
   HeatmapLayout layout = HeatmapLayout.weekdayHour;
 
   /// Metric the heatmap is colored by.
-  StatisticsMetric heatmapMetric = StatisticsMetric.plays;
+  StatisticsMetric heatmapMetric = StatisticsMetric.listeners;
 
   /// Cells of the heatmap.
   List<StatisticsHeatmapCell> heatmap = [];
@@ -236,11 +236,13 @@ class StatisticsViewModel extends ChangeNotifier {
     return days < weeklyGenreDays ? GenreBucket.week : GenreBucket.month;
   }
 
-  /// Whether nothing was played in the period.
+  /// Whether nothing was played or streamed in the period.
   bool get isEmpty {
     var current = summary?.current;
     return current == null ||
-        current.plays == 0 && current.livestreamSeconds == 0;
+        current.plays == 0 &&
+            current.livestreamSeconds == 0 &&
+            current.averageActiveListeners == 0;
   }
 
   /// Selects a [range], which is not [StatisticsRange.custom], and loads it.
@@ -421,6 +423,7 @@ class StatisticsViewModel extends ChangeNotifier {
       discovered: discovered,
       genres: genreTrend,
       livestreams: livestreams,
+      sharingShare: clients?.sharingShare,
     );
   }
 }

@@ -1869,9 +1869,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get kpiListeners => 'Ø слушателей в день';
 
   @override
-  String get kpiDistinctRecords => 'Разные записи';
-
-  @override
   String get kpiCoverage => 'Прослушано из каталога';
 
   @override
@@ -1960,7 +1957,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String heatmapCell(String plays, String time, String listeners) {
-    return '$plays прослушиваний · $time · Ø $listeners слушателей';
+    return 'Прослушивания $plays · время $time · Ø $listeners слушателей';
   }
 
   @override
@@ -2014,11 +2011,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get trendsNone => 'Нет изменений по сравнению с прошлым периодом.';
 
   @override
-  String trendPlays(String plays, String previous) {
-    return '$plays вместо $previous';
-  }
-
-  @override
   String get discoveredTitle => 'Впервые прослушано';
 
   @override
@@ -2052,17 +2044,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get kpiOnlineNowInfo =>
-      'Устройства, подключённые к серверу сейчас, и сколько из них что-то воспроизводят.';
+      'Устройства, подключённые к серверу сейчас, и сколько из них что-то воспроизводят. Только устройства, которые делятся статусом в сети, поэтому их может быть больше.';
 
   @override
   String get kpiPlaysInfo =>
-      'Сколько раз записи транслировались не менее 10 секунд. Офлайн-плейлисты не учитываются.';
+      'Изменение числа прослушиваний от 10 секунд к прошлому периоду. Только устройства, которые делятся статистикой, без офлайн-плейлистов.';
 
   @override
-  String get kpiListeningTimeInfo => 'Общее время прослушивания записей.';
+  String get kpiListeningTimeInfo =>
+      'Изменение времени прослушивания записей к прошлому периоду. Только устройства, которые делятся статистикой.';
 
   @override
-  String get kpiAveragePlayInfo => 'Средняя длительность одного прослушивания.';
+  String get kpiAveragePlayInfo =>
+      'Средняя длительность одного прослушивания на устройствах, которые делятся статистикой.';
 
   @override
   String get kpiCompletedInfo =>
@@ -2074,11 +2068,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get kpiListenersInfo =>
-      'Среднее число разных устройств в день, которые что-то слушали, записи и трансляции вместе. Устройство учитывается один раз в день.';
+      'Среднее число разных устройств в день, которые что-то слушали с сервера, записи и трансляции вместе. Устройство учитывается один раз в день. Сервер считает их сам и полностью.';
 
   @override
   String get kpiDistinctRecordsInfo =>
-      'Сколько разных записей прослушано и какая это доля каталога.';
+      'Доля каталога, которую прослушали. Только устройства, которые делятся статистикой, настоящая доля может быть выше.';
 
   @override
   String get kpiLivestreamTimeInfo =>
@@ -2090,7 +2084,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get kpiDiscoveredInfo =>
-      'Записи, впервые прослушанные в этот период с начала сбора статистики.';
+      'Доля прослушанных записей, которые впервые прослушаны в этот период с начала сбора статистики. Только устройства, которые делятся статистикой.';
 
   @override
   String get livestreamServerTooOld =>
@@ -3235,4 +3229,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get platformAndroid => 'Android';
+
+  @override
+  String get kpiDiscoveredNote => 'от прослушанных записей';
+
+  @override
+  String get trendNew => 'новое';
+
+  @override
+  String get unplayedHint =>
+      'Без переданных прослушиваний. Устройства, которые не делятся статистикой, всё же могли их слушать.';
+
+  @override
+  String statisticsShared(String share) {
+    return 'Прослушивания, время и рейтинги поступают только с устройств, которые делятся статистикой (сейчас $share). Поэтому они показаны в долях, 100 % — наибольшее значение. Слушателей сервер считает полностью.';
+  }
+
+  @override
+  String get statisticsSharedUnknown =>
+      'Прослушивания, время и рейтинги поступают только с устройств, которые делятся статистикой. Поэтому они показаны в долях, 100 % — наибольшее значение. Слушателей сервер считает полностью.';
 }

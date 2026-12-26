@@ -29,6 +29,7 @@ void main() {
         listenedSeconds: 3725,
         topTenPlays: 4,
         discoveredRecords: 1,
+        distinctRecords: 2,
         livestreamSeconds: 120,
       ),
       previous: StatisticsKpis(plays: 2, listenedSeconds: 100),
@@ -59,6 +60,7 @@ void main() {
         averageLivestreamListeners: 2,
       ),
     ],
+    sharingShare: 0.6,
     trends: StatisticsTrends(
       rising: [StatisticsTopItem(name: 'Up', plays: 3, previousPlays: 1)],
     ),
@@ -75,23 +77,25 @@ void main() {
   test('the rows contain key figures, top lists, heatmap and timeline', () {
     var rows = export.rows(report);
 
-    expect(rows, contains(equals(['Plays', '4', '+100%'])));
-    expect(rows, contains(equals(['Listening time', '1 h 2 min', '+3,625%'])));
-    expect(rows, contains(equals(['Say "hi" · Band', '4', '0:00 min'])));
-    expect(rows, contains(equals(['Unknown', '1', '0:00 min'])));
+    expect(rows[1].single, contains('(currently 60%)'));
+
+    expect(rows, contains(equals(['Plays', '–', '+100%'])));
+    expect(rows, contains(equals(['Listening time', '–', '+3,625%'])));
+    expect(rows, contains(equals(['Say "hi" · Band', '100%', '0%'])));
+    expect(rows, contains(equals(['Unknown', '25%', '0%'])));
     expect(
       rows,
-      contains(equals(['Monday, 20:00 – 21:00', '4', '0:00 min', '0', '2'])),
+      contains(equals(['Monday, 20:00 – 21:00', '100%', '0%', '0', '2'])),
     );
-    expect(rows, contains(equals(['2026-11-02', '3', '0:00 min', '0', '5'])));
+    expect(rows, contains(equals(['2026-11-02', '100%', '0%', '0', '5'])));
     expect(rows, contains(equals(['Share of the top 10', '100%', '–'])));
-    expect(rows, contains(equals(['Newly discovered', '1', '–'])));
+    expect(rows, contains(equals(['Newly discovered', '50%', '–'])));
     expect(
       rows,
       contains(equals(['Livestream listening time', '2:00 min', '–'])),
     );
-    expect(rows, contains(equals(['Up', '3', '1'])));
-    expect(rows, contains(equals(['Fresh', '2'])));
+    expect(rows, contains(equals(['Up', '+200%'])));
+    expect(rows, contains(equals(['Fresh', '50%', '0%'])));
     expect(rows, contains(equals(['Rock', '100%', '0%'])));
   });
 
@@ -100,7 +104,7 @@ void main() {
 
     expect(bytes.take(3), [0xEF, 0xBB, 0xBF]);
     var text = utf8.decode(bytes.skip(3).toList());
-    expect(text, contains('"Say ""hi"" · Band";"4";"0:00 min"'));
+    expect(text, contains('"Say ""hi"" · Band";"100%";"0%"'));
     expect(text.split('\r\n').first, '"Statistics";"11/1/2026 – 11/2/2026"');
   });
 

@@ -8,7 +8,7 @@ import 'package:mml_admin/theme/wkd_space.dart';
 import 'package:mml_admin/theme/wkd_size.dart';
 
 /// Rising and falling entries side by side, each with the change of its plays
-/// and the plays of the period before.
+/// in percent.
 class TrendList extends StatelessWidget {
   /// The shown trends.
   final StatisticsTrends trends;
@@ -97,26 +97,11 @@ class TrendList extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: WkdSpace.s3),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      '${item.plays >= item.previousPlays ? '+' : '−'}'
-                      '${locales.number((item.plays - item.previousPlays).abs())}',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontFeatures: figures,
-                      ),
-                    ),
-                    Text(
-                      locales.trendPlays(
-                        locales.number(item.plays),
-                        locales.number(item.previousPlays),
-                      ),
-                      style: theme.textTheme.bodySmall
-                          ?.merge(muted)
-                          .copyWith(fontFeatures: figures),
-                    ),
-                  ],
+                Text(
+                  locales.trend(item),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontFeatures: figures,
+                  ),
                 ),
               ],
             ),

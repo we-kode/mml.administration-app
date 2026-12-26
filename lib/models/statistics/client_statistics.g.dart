@@ -23,4 +23,5 @@ ClientStatistics _$ClientStatisticsFromJson(Map<String, dynamic> json) =>
           [],
       ios: (json['ios'] as num?)?.toInt() ?? 0,
       android: (json['android'] as num?)?.toInt() ?? 0,
+      sharingStatistics: (json['sharingStatistics'] as num?)?.toInt(),
     );

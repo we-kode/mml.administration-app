@@ -31,6 +31,16 @@ class ClientStatistics {
   @JsonKey(defaultValue: 0)
   final int android;
 
+  /// Number of registered clients, which report their plays, or null for
+  /// servers, which do not count them.
+  final int? sharingStatistics;
+
+  /// Share of the registered clients, which report their plays, between 0
+  /// and 1 or null, if it is not known.
+  double? get sharingShare => sharingStatistics == null || total == 0
+      ? null
+      : (sharingStatistics! / total).clamp(0, 1).toDouble();
+
   /// Numbers of the clients per day of the period.
   @JsonKey(defaultValue: <ClientStatisticsDay>[])
   final List<ClientStatisticsDay> days;
@@ -44,6 +54,7 @@ class ClientStatistics {
     this.days = const [],
     this.ios = 0,
     this.android = 0,
+    this.sharingStatistics,
   });
 
   /// Number of clients registered in the period.

@@ -1866,9 +1866,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kpiListeners => 'Ø listeners per day';
 
   @override
-  String get kpiDistinctRecords => 'Different records';
-
-  @override
   String get kpiCoverage => 'Catalogue played';
 
   @override
@@ -1957,7 +1954,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String heatmapCell(String plays, String time, String listeners) {
-    return '$plays plays · $time · Ø $listeners listeners';
+    return 'Plays $plays · listening time $time · Ø $listeners listeners';
   }
 
   @override
@@ -2011,11 +2008,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trendsNone => 'No change compared to the previous period.';
 
   @override
-  String trendPlays(String plays, String previous) {
-    return '$plays instead of $previous';
-  }
-
-  @override
   String get discoveredTitle => 'Newly discovered';
 
   @override
@@ -2051,17 +2043,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kpiOnlineNowInfo =>
-      'Devices connected to the server right now and how many of them are playing something.';
+      'Devices connected to the server right now and how many of them are playing something. Only devices sharing their online status, so there can be more.';
 
   @override
   String get kpiPlaysInfo =>
-      'How often records were streamed for at least 10 seconds. Offline playlists are not counted.';
+      'Change of the plays of at least 10 seconds compared to the previous period. Only devices sharing their listening statistics, without offline playlists.';
 
   @override
-  String get kpiListeningTimeInfo => 'Total time records were listened to.';
+  String get kpiListeningTimeInfo =>
+      'Change of the listening time of records compared to the previous period. Only devices sharing their listening statistics.';
 
   @override
-  String get kpiAveragePlayInfo => 'Average listening time of one play.';
+  String get kpiAveragePlayInfo =>
+      'Average listening time of one play on devices sharing their listening statistics.';
 
   @override
   String get kpiCompletedInfo =>
@@ -2073,11 +2067,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kpiListenersInfo =>
-      'Average number of different devices per day that listened to something, records and livestreams together. A device counts once per day.';
+      'Average number of different devices per day that streamed something, records and livestreams together. A device counts once per day. The server counts all of them itself.';
 
   @override
   String get kpiDistinctRecordsInfo =>
-      'How many different records were played and which share of the catalogue that is.';
+      'Share of the catalogue that was played. Only devices sharing their listening statistics, the real share can be higher.';
 
   @override
   String get kpiLivestreamTimeInfo =>
@@ -2089,7 +2083,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kpiDiscoveredInfo =>
-      'Records played for the first time in this period since statistics exist.';
+      'Share of the played records, which were played for the first time in this period since statistics exist. Only devices sharing their listening statistics.';
 
   @override
   String get livestreamServerTooOld =>
@@ -3221,4 +3215,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get platformAndroid => 'Android';
+
+  @override
+  String get kpiDiscoveredNote => 'of the played records';
+
+  @override
+  String get trendNew => 'new';
+
+  @override
+  String get unplayedHint =>
+      'Without a reported play. Devices not sharing their listening statistics can still have played them.';
+
+  @override
+  String statisticsShared(String share) {
+    return 'Plays, listening time and rankings only come from devices sharing their listening statistics (currently $share). They are therefore shown as shares, 100% is the highest value. The server counts all listeners.';
+  }
+
+  @override
+  String get statisticsSharedUnknown =>
+      'Plays, listening time and rankings only come from devices sharing their listening statistics. They are therefore shown as shares, 100% is the highest value. The server counts all listeners.';
 }

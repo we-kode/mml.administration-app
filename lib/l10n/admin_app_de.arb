@@ -939,7 +939,6 @@
   "kpiCompleted": "Bis zum Ende gehört",
   "kpiSkipped": "Übersprungen",
   "kpiListeners": "Ø Hörer pro Tag",
-  "kpiDistinctRecords": "Verschiedene Aufnahmen",
   "kpiCoverage": "Katalog gehört",
   "kpiLivestreamTime": "Livestream-Hördauer",
   "kpiOnlineNow": "Gerade online",
@@ -988,7 +987,7 @@
   "exportCsv": "CSV (Excel)",
   "exportSaved": "Bericht gespeichert",
   "loadMore": "Mehr laden",
-  "heatmapCell": "{plays} Wiedergaben · {time} · Ø {listeners} Hörer",
+  "heatmapCell": "Wiedergaben {plays} · Hördauer {time} · Ø {listeners} Hörer",
   "@heatmapCell": {
     "placeholders": {
       "plays": {
@@ -1056,17 +1055,6 @@
   "trendsRising": "Aufsteiger",
   "trendsFalling": "Absteiger",
   "trendsNone": "Keine Veränderung zum Vorzeitraum.",
-  "trendPlays": "{plays} statt {previous}",
-  "@trendPlays": {
-    "placeholders": {
-      "plays": {
-        "type": "String"
-      },
-      "previous": {
-        "type": "String"
-      }
-    }
-  },
   "discoveredTitle": "Neu entdeckt",
   "discoveredHint": "Aufnahmen, die in diesem Zeitraum zum ersten Mal gehört wurden.",
   "discoveredUnknown": "Vor diesem Zeitraum gibt es noch keine Statistik.",
@@ -1084,17 +1072,17 @@
   "bucketWeek": "Woche",
   "bucketMonth": "Monat",
   "bucketYear": "Jahr",
-  "kpiOnlineNowInfo": "Geräte, die gerade mit dem Server verbunden sind, und wie viele davon gerade etwas abspielen.",
-  "kpiPlaysInfo": "Wie oft Aufnahmen mindestens 10 Sekunden lang gestreamt wurden. Offline-Playlists zählen nicht.",
-  "kpiListeningTimeInfo": "Gesamte Zeit, in der Aufnahmen gehört wurden.",
-  "kpiAveragePlayInfo": "Durchschnittliche Hördauer einer Wiedergabe.",
+  "kpiOnlineNowInfo": "Geräte, die gerade mit dem Server verbunden sind, und wie viele davon gerade etwas abspielen. Nur Geräte, die ihren Online-Status teilen, es können also mehr sein.",
+  "kpiPlaysInfo": "Veränderung der Wiedergaben von mindestens 10 Sekunden zum Vorzeitraum. Nur Geräte, die ihre Hörstatistik teilen, ohne Offline-Playlists.",
+  "kpiListeningTimeInfo": "Veränderung der Hördauer von Aufnahmen zum Vorzeitraum. Nur Geräte, die ihre Hörstatistik teilen.",
+  "kpiAveragePlayInfo": "Durchschnittliche Hördauer einer Wiedergabe auf Geräten, die ihre Hörstatistik teilen.",
   "kpiCompletedInfo": "Anteil der Wiedergaben, die bis zum Ende der Aufnahme liefen.",
   "kpiSkippedInfo": "Anteil der Wiedergaben, die zum nächsten Titel übersprungen wurden.",
-  "kpiListenersInfo": "Durchschnittliche Zahl verschiedener Geräte pro Tag, die etwas gehört haben, Aufnahmen und Livestreams zusammen. Ein Gerät zählt pro Tag einmal.",
-  "kpiDistinctRecordsInfo": "Wie viele verschiedene Aufnahmen gehört wurden und welcher Anteil des Katalogs das ist.",
+  "kpiListenersInfo": "Durchschnittliche Zahl verschiedener Geräte pro Tag, die etwas gestreamt haben, Aufnahmen und Livestreams zusammen. Ein Gerät zählt pro Tag einmal. Der Server zählt sie selbst und vollständig.",
+  "kpiDistinctRecordsInfo": "Anteil des Katalogs, der gehört wurde. Nur Geräte, die ihre Hörstatistik teilen, der wirkliche Anteil kann höher sein.",
   "kpiLivestreamTimeInfo": "Gesamte Zeit, in der Clients Livestreams gehört haben. Der Server misst sie jede Minute selbst.",
   "kpiTopTenShareInfo": "Anteil der Wiedergaben, der auf die zehn meistgehörten Aufnahmen entfällt. Hoch heißt: Es wird immer dasselbe gehört.",
-  "kpiDiscoveredInfo": "Aufnahmen, die in diesem Zeitraum zum ersten Mal gehört wurden, seit es Statistik gibt.",
+  "kpiDiscoveredInfo": "Anteil der gehörten Aufnahmen, die in diesem Zeitraum zum ersten Mal gehört wurden, seit es Statistik gibt. Nur Geräte, die ihre Hörstatistik teilen.",
   "livestreamServerTooOld": "Livestreams brauchen Media 4.1.0 oder neuer. Bitte aktualisiere den Server, um Livestreams zu bearbeiten.",
   "livestreamStart": "Livestream starten",
   "livestreamStop": "Livestream stoppen",
@@ -1536,5 +1524,11 @@
   "clientsPlatforms": "Geräte nach System",
   "clientsPlatformsHint": "Alle registrierten Geräte, unabhängig vom Zeitraum.",
   "platformIos": "iOS",
-  "platformAndroid": "Android"
+  "platformAndroid": "Android",
+  "kpiDiscoveredNote": "der gehörten Aufnahmen",
+  "trendNew": "neu",
+  "unplayedHint": "Ohne gemeldete Wiedergabe. Geräte, die ihre Hörstatistik nicht teilen, können sie trotzdem gehört haben.",
+  "statisticsShared": "Wiedergaben, Hördauer und Ranglisten stammen nur von Geräten, die ihre Hörstatistik teilen (zurzeit {share}). Sie stehen deshalb als Anteile da, 100 % ist der höchste Wert. Die Hörer zählt der Server vollständig.",
+  "statisticsSharedUnknown": "Wiedergaben, Hördauer und Ranglisten stammen nur von Geräten, die ihre Hörstatistik teilen. Sie stehen deshalb als Anteile da, 100 % ist der höchste Wert. Die Hörer zählt der Server vollständig.",
+  "@statisticsShared": {"placeholders": {"share": {"type": "String"}}}
 }

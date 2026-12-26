@@ -1870,9 +1870,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get kpiListeners => 'Ø слухачів на день';
 
   @override
-  String get kpiDistinctRecords => 'Різні записи';
-
-  @override
   String get kpiCoverage => 'Прослухано з каталогу';
 
   @override
@@ -1961,7 +1958,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String heatmapCell(String plays, String time, String listeners) {
-    return '$plays прослуховувань · $time · Ø $listeners слухачів';
+    return 'Прослуховування $plays · час $time · Ø $listeners слухачів';
   }
 
   @override
@@ -2015,11 +2012,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get trendsNone => 'Немає змін порівняно з попереднім періодом.';
 
   @override
-  String trendPlays(String plays, String previous) {
-    return '$plays замість $previous';
-  }
-
-  @override
   String get discoveredTitle => 'Вперше прослухано';
 
   @override
@@ -2053,17 +2045,19 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get kpiOnlineNowInfo =>
-      'Пристрої, підключені до сервера зараз, і скільки з них щось відтворюють.';
+      'Пристрої, підключені до сервера зараз, і скільки з них щось відтворюють. Лише пристрої, які діляться статусом у мережі, тож їх може бути більше.';
 
   @override
   String get kpiPlaysInfo =>
-      'Скільки разів записи транслювалися щонайменше 10 секунд. Офлайн-плейлисти не враховуються.';
+      'Зміна кількості прослуховувань від 10 секунд до попереднього періоду. Лише пристрої, які діляться статистикою, без офлайн-плейлистів.';
 
   @override
-  String get kpiListeningTimeInfo => 'Загальний час прослуховування записів.';
+  String get kpiListeningTimeInfo =>
+      'Зміна часу прослуховування записів до попереднього періоду. Лише пристрої, які діляться статистикою.';
 
   @override
-  String get kpiAveragePlayInfo => 'Середня тривалість одного прослуховування.';
+  String get kpiAveragePlayInfo =>
+      'Середня тривалість одного прослуховування на пристроях, які діляться статистикою.';
 
   @override
   String get kpiCompletedInfo =>
@@ -2075,11 +2069,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get kpiListenersInfo =>
-      'Середня кількість різних пристроїв на день, які щось слухали, записи й трансляції разом. Пристрій враховується один раз на день.';
+      'Середня кількість різних пристроїв на день, які щось слухали із сервера, записи й трансляції разом. Пристрій враховується один раз на день. Сервер рахує їх сам і повністю.';
 
   @override
   String get kpiDistinctRecordsInfo =>
-      'Скільки різних записів прослухано і яка це частка каталогу.';
+      'Частка каталогу, яку прослухали. Лише пристрої, які діляться статистикою, справжня частка може бути вищою.';
 
   @override
   String get kpiLivestreamTimeInfo =>
@@ -2091,7 +2085,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get kpiDiscoveredInfo =>
-      'Записи, вперше прослухані в цей період від початку збору статистики.';
+      'Частка прослуханих записів, які вперше прослухані в цей період від початку збору статистики. Лише пристрої, які діляться статистикою.';
 
   @override
   String get livestreamServerTooOld =>
@@ -3233,4 +3227,23 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get platformAndroid => 'Android';
+
+  @override
+  String get kpiDiscoveredNote => 'від прослуханих записів';
+
+  @override
+  String get trendNew => 'нове';
+
+  @override
+  String get unplayedHint =>
+      'Без переданих прослуховувань. Пристрої, які не діляться статистикою, усе ж могли їх слухати.';
+
+  @override
+  String statisticsShared(String share) {
+    return 'Прослуховування, час і рейтинги надходять лише з пристроїв, які діляться статистикою (зараз $share). Тому вони показані в частках, 100 % — найбільше значення. Слухачів сервер рахує повністю.';
+  }
+
+  @override
+  String get statisticsSharedUnknown =>
+      'Прослуховування, час і рейтинги надходять лише з пристроїв, які діляться статистикою. Тому вони показані в частках, 100 % — найбільше значення. Слухачів сервер рахує повністю.';
 }
