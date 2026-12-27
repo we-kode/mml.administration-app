@@ -6,6 +6,7 @@ import 'package:mml_admin/components/lists/async_content.dart';
 import 'package:mml_admin/components/common/wkd_switch_tile.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/form_section_title.dart';
+import 'package:mml_admin/components/forms/suggestion_field.dart';
 import 'package:mml_admin/components/common/info_title.dart';
 import 'package:mml_admin/components/forms/connection_test.dart';
 import 'package:mml_admin/components/common/inline_status.dart';
@@ -152,7 +153,6 @@ class SettingsAiScreen extends StatelessWidget {
           'transcription',
           settings.transcriptionEndpoint,
           (value) => settings.transcriptionEndpoint = value,
-          settings.transcriptionModel,
           (value) => settings.transcriptionModel = value,
         ),
         verticalSpacer,
@@ -181,7 +181,6 @@ class SettingsAiScreen extends StatelessWidget {
           'chat',
           settings.chatEndpoint,
           (value) => settings.chatEndpoint = value,
-          settings.chatModel,
           (value) => settings.chatModel = value,
         ),
         verticalSpacer,
@@ -263,7 +262,6 @@ class SettingsAiScreen extends StatelessWidget {
           'embedding',
           settings.embeddingEndpoint,
           (value) => settings.embeddingEndpoint = value,
-          settings.embeddingModel,
           (value) => settings.embeddingModel = value,
         ),
         verticalSpacer,
@@ -349,7 +347,6 @@ class SettingsAiScreen extends StatelessWidget {
     String api,
     String endpoint,
     void Function(String) saveEndpoint,
-    String model,
     void Function(String) saveModel,
   ) {
     var locales = vm.locales;
@@ -367,10 +364,26 @@ class SettingsAiScreen extends StatelessWidget {
           onSaved: (value) => saveEndpoint(value?.trim() ?? ''),
         ),
         verticalSpacer,
-        TextFormField(
-          initialValue: model,
-          decoration: InputDecoration(labelText: locales.aiModel),
-          onSaved: (value) => saveModel(value?.trim() ?? ''),
+        SuggestionField<String>(
+          controller: vm.models[api]!,
+          suggest: (text) => vm.suggestModels(api, text),
+          labelOf: (model) => model,
+          isNamed: (model, text) => model == text,
+          onSelected: (model) => vm.models[api]!.text = model,
+          suggestOnFocus: true,
+          builder: (context, focusNode) => TextFormField(
+            controller: vm.models[api],
+            focusNode: focusNode,
+            decoration: InputDecoration(
+              labelText: locales.aiModel,
+              helperText: switch (vm.modelErrors[api]) {
+                null || '' => null,
+                var error => locales.aiModelsFailed(error),
+              },
+              helperMaxLines: 3,
+            ),
+            onSaved: (value) => saveModel(value?.trim() ?? ''),
+          ),
         ),
         verticalSpacer,
         TextFormField(

@@ -23,6 +23,9 @@ class LanguageField extends StatefulWidget {
   /// Whether the languages can be changed.
   final bool enabled;
 
+  /// Button at the end of the field.
+  final Widget? suffix;
+
   /// Called with the changed languages or null without a language.
   final ValueChanged<String?> onChanged;
 
@@ -37,6 +40,7 @@ class LanguageField extends StatefulWidget {
     required this.load,
     required this.onChanged,
     this.enabled = true,
+    this.suffix,
     this.onSubmitted,
   });
 
@@ -144,6 +148,7 @@ class _LanguageFieldState extends State<LanguageField> {
             decoration: InputDecoration(
               labelText: widget.label,
               enabled: widget.enabled,
+              suffixIcon: widget.suffix,
             ),
             isFocused: focusNode.hasFocus,
             isEmpty: _selected.isEmpty && _controller.text.isEmpty,

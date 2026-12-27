@@ -20,14 +20,19 @@ void main() {
   late List<(String, dynamic)> requests;
   late Map<String, dynamic> answers;
 
-  AiService service() =>
-      AiService.test((path, {data, queryParameters, options}) async {
-        requests.add((path, data));
-        return Response(
-          requestOptions: RequestOptions(path: path),
-          data: answers[path],
-        );
-      });
+  AiService service() => AiService.test((
+    path, {
+    data,
+    queryParameters,
+    cancelToken,
+    options,
+  }) async {
+    requests.add((path, data));
+    return Response(
+      requestOptions: RequestOptions(path: path),
+      data: answers[path],
+    );
+  });
 
   setUp(() {
     PermissionService.getInstance().permissions.value = AdminPermissions.all;

@@ -1,5 +1,6 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:mml_admin/types/ai_prompt_mode.dart';
+import 'package:mml_admin/types/ai_title_mode.dart';
 
 part 'ai_genre_setting.g.dart';
 
@@ -26,6 +27,11 @@ class AiGenreSetting {
   /// How the text is prepared with the custom prompt, see [AiPromptMode].
   int customMode;
 
+  /// What the titles of the records are created from, see [AiTitleMode], or
+  /// null if the server does not support it.
+  @JsonKey(includeIfNull: false)
+  int? titleMode;
+
   /// Initializes the model.
   AiGenreSetting({
     this.genreId,
@@ -34,6 +40,7 @@ class AiGenreSetting {
     this.templateId,
     this.customPrompt,
     this.customMode = AiPromptMode.format,
+    this.titleMode,
   });
 
   /// Whether the text is prepared after the transcription.

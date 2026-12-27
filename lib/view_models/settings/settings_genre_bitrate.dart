@@ -48,6 +48,17 @@ class SettingsGenreBitrateViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Takes the ids of the [saved] genres, so new and renamed ones can be
+  /// removed while the form stays open.
+  @visibleForTesting
+  void assignGenreIds(List<GenreBitrate> saved) {
+    for (var bitrate in bitrates) {
+      bitrate.genreId =
+          saved.where((s) => s.name == bitrate.name).firstOrNull?.genreId ??
+          bitrate.genreId;
+    }
+  }
+
   /// Updates the registered client or aborts, if the user cancels the operation.
   Future<void> save() async {
     var nav = Navigator.of(_context);
@@ -57,6 +68,7 @@ class SettingsGenreBitrateViewModel extends ChangeNotifier {
     try {
       await _recordService.updateBitrates(bitrates);
       shouldClose = true;
+      assignGenreIds(await _recordService.loadBitrates());
     } catch (e) {
       // Catch all errors and do nothing, since handled by api service!
     } finally {

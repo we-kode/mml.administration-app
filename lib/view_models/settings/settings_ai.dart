@@ -27,6 +27,16 @@ class SettingsAiViewModel extends ChangeNotifier {
     for (var api in apis) api: TextEditingController(),
   };
 
+  /// The entered model by api.
+  final Map<String, TextEditingController> models = {
+    for (var api in apis) api: TextEditingController(),
+  };
+
+  /// The errors of loading the models by api.
+  final Map<String, String> modelErrors = {};
+
+  final Map<String, ({String source, List<String> models})> _loadedModels = {};
+
   /// The apis whose stored key is removed on saving.
   final Set<String> removedKeys = {};
 
@@ -49,6 +59,9 @@ class SettingsAiViewModel extends ChangeNotifier {
     locales = AppLocalizations.of(context)!;
     try {
       settings = await _service.settings();
+      models['transcription']!.text = settings.transcriptionModel;
+      models['chat']!.text = settings.chatModel;
+      models['embedding']!.text = settings.embeddingModel;
       return true;
     } catch (_) {
       // Errors are shown by the api service.
@@ -56,12 +69,61 @@ class SettingsAiViewModel extends ChangeNotifier {
     }
   }
 
+  bool _disposed = false;
+
   @override
   void dispose() {
-    for (var controller in keys.values) {
+    _disposed = true;
+    for (var controller in [...keys.values, ...models.values]) {
       controller.dispose();
     }
     super.dispose();
+  }
+
+  /// Returns the models of the [api] containing the [text] or all, if the text
+  /// already is the name of one. They are loaded once for each entered
+  /// endpoint and key; without them any model can be entered.
+  Future<List<String>> suggestModels(String api, String text) async {
+    formKey.currentState?.save();
+    _applyKeys();
+    var endpoint = switch (api) {
+      'transcription' => settings.transcriptionEndpoint,
+      'chat' => settings.chatEndpoint,
+      _ => settings.embeddingEndpoint,
+    };
+    if (endpoint.isEmpty || validateEndpoint(endpoint) != null) {
+      return [];
+    }
+
+    var source = '$endpoint ${keyToSend(api)}';
+    if (_loadedModels[api]?.source != source) {
+      var error = '';
+      try {
+        var loaded = await _service.models(api, settings);
+        error = loaded.error ?? '';
+        if (loaded.error == null) {
+          _loadedModels[api] = (source: source, models: loaded.models);
+        }
+      } catch (_) {
+        // Servers without the list of models or invalid other settings.
+      }
+      if (_disposed) {
+        return [];
+      }
+      if (error != (modelErrors[api] ?? '')) {
+        modelErrors[api] = error;
+        notifyListeners();
+      }
+      if (_loadedModels[api]?.source != source) {
+        return [];
+      }
+    }
+
+    var all = _loadedModels[api]!.models;
+    var searched = text.toLowerCase();
+    return all.contains(text)
+        ? all
+        : all.where((model) => model.toLowerCase().contains(searched)).toList();
   }
 
   /// Returns whether an API key of the [api] is stored and not removed.
@@ -146,6 +208,11 @@ class SettingsAiViewModel extends ChangeNotifier {
     return removedKeys.contains(api) ? '' : null;
   }
 
+  void _applyKeys() => settings
+    ..transcriptionKey = keyToSend('transcription')
+    ..chatKey = keyToSend('chat')
+    ..embeddingKey = keyToSend('embedding');
+
   /// Validates and saves the settings and closes the dialog.
   Future<void> save(BuildContext context) async {
     if (!(formKey.currentState?.validate() ?? false)) {
@@ -153,18 +220,33 @@ class SettingsAiViewModel extends ChangeNotifier {
     }
 
     formKey.currentState!.save();
-    settings
-      ..transcriptionKey = keyToSend('transcription')
-      ..chatKey = keyToSend('chat')
-      ..embeddingKey = keyToSend('embedding');
+    _applyKeys();
     var nav = Navigator.of(context);
     try {
       await _service.saveSettings(settings);
-      nav.pop();
+      _keysSaved();
+      nav.pop(true);
     } catch (_) {
       // Errors are shown by the api service.
     }
   }
+
+  /// Shows the entered keys as stored and the removed ones as missing, because
+  /// the form stays open after saving.
+  void _keysSaved() {
+    settings
+      ..hasTranscriptionKey = _isKeyStored('transcription')
+      ..hasChatKey = _isKeyStored('chat')
+      ..hasEmbeddingKey = _isKeyStored('embedding');
+    removedKeys.clear();
+    for (var controller in keys.values) {
+      controller.clear();
+    }
+    notifyListeners();
+  }
+
+  bool _isKeyStored(String api) =>
+      keys[api]!.text.trim().isNotEmpty || hasKey(api);
 
   /// Tests the entered settings of the [api] without saving them. The result
   /// is shown in the dialog.
@@ -175,10 +257,7 @@ class SettingsAiViewModel extends ChangeNotifier {
     }
 
     form.save();
-    settings
-      ..transcriptionKey = keyToSend('transcription')
-      ..chatKey = keyToSend('chat')
-      ..embeddingKey = keyToSend('embedding');
+    _applyKeys();
     testing.add(api);
     results.remove(api);
     notifyListeners();

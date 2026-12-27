@@ -14,6 +14,7 @@ AiGenreSetting _$AiGenreSettingFromJson(Map<String, dynamic> json) =>
       templateId: json['templateId'] as String?,
       customPrompt: json['customPrompt'] as String?,
       customMode: (json['customMode'] as num?)?.toInt() ?? AiPromptMode.format,
+      titleMode: (json['titleMode'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$AiGenreSettingToJson(AiGenreSetting instance) =>
@@ -23,4 +24,5 @@ Map<String, dynamic> _$AiGenreSettingToJson(AiGenreSetting instance) =>
       'templateId': instance.templateId,
       'customPrompt': instance.customPrompt,
       'customMode': instance.customMode,
+      'titleMode': ?instance.titleMode,
     };

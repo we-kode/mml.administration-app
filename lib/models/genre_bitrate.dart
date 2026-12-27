@@ -7,7 +7,7 @@ part 'genre_bitrate.g.dart';
 @JsonSerializable(includeIfNull: false, explicitToJson: true)
 class GenreBitrate extends ModelBase {
   /// Id of the genre.
-  final String? genreId;
+  String? genreId;
 
   /// Name of the genre.
   String? name;

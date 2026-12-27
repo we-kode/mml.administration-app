@@ -4,6 +4,7 @@ import 'package:mml_admin/components/common/wkd_switch_tile.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:mml_admin/components/lists/selection_checklist.dart';
+import 'package:mml_admin/components/forms/ai_suggestion_button.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/language_field.dart';
 import 'package:mml_admin/components/forms/tag_field.dart';
@@ -34,15 +35,18 @@ class RecordEditDialog extends StatelessWidget {
   /// Id of the record to be edited.
   final String? recordId;
 
+  /// View model of the form, created by the form if not set.
+  final RecordEditViewModel? viewModel;
+
   /// Initializes the instance.
-  const RecordEditDialog({super.key, required this.recordId});
+  const RecordEditDialog({super.key, required this.recordId, this.viewModel});
 
   static final AiService _aiService = AiService.getInstance();
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<RecordEditViewModel>(
-      create: (context) => RecordEditViewModel(),
+      create: (context) => viewModel ?? RecordEditViewModel(),
       builder: (context, _) {
         var vm = Provider.of<RecordEditViewModel>(context, listen: false);
         var locales = AppLocalizations.of(context)!;
@@ -59,6 +63,7 @@ class RecordEditDialog extends StatelessWidget {
                       key: vm.formKey,
                       child: FormPane(
                         title: locales.editRecord,
+                        reloads: vm.reloads,
                         onClose: vm.loadedSuccessfully
                             ? () => Navigator.pop(context, false)
                             : null,
@@ -93,7 +98,11 @@ class RecordEditDialog extends StatelessWidget {
   ) {
     var locales = vm.locales;
     return [
-      (Tab(text: locales.general), _createEditForm(context, vm)),
+      (
+        Tab(text: locales.general),
+        // The context below the form reports the changes made without typing.
+        Builder(builder: (context) => _createEditForm(context, vm)),
+      ),
       (
         Tab(text: locales.groups),
         SelectionChecklist(
@@ -147,11 +156,7 @@ class RecordEditDialog extends StatelessWidget {
             const SizedBox(width: WkdSpace.s4),
             Expanded(
               child: _column([
-                _textField(vm, vm.locales.title.required, vm.record.title, (
-                  value,
-                ) {
-                  vm.record.title = value;
-                }, validator: vm.validateTitle),
+                _titleField(context, vm),
                 _tagField(
                   vm,
                   vm.locales.artist,
@@ -177,14 +182,23 @@ class RecordEditDialog extends StatelessWidget {
           vm.locales.genre,
           vm.record.genre,
           vm.getGenres,
-          (value) => vm.record.genre = value,
+          vm.changeGenre,
         ),
         verticalSpacer,
         LanguageField(
+          key: ValueKey(vm.languageRevision),
           label: vm.locales.language,
           value: vm.record.language,
           load: vm.getLanguages,
           enabled: vm.canEditMetadata,
+          suffix: vm.suggestions.language
+              ? AiSuggestionButton(
+                  tooltip: vm.locales.aiSuggestLanguage,
+                  busyTooltip: vm.locales.aiSuggestingLanguage,
+                  busy: vm.suggestingLanguage,
+                  onPressed: () => _suggest(context, vm.suggestLanguage),
+                )
+              : null,
           onChanged: (value) => vm.record.language = value,
           onSubmitted: vm.saveRecord,
         ),
@@ -226,24 +240,38 @@ class RecordEditDialog extends StatelessWidget {
     onSubmitted: vm.saveRecord,
   );
 
-  Widget _textField(
-    RecordEditViewModel vm,
-    String label,
-    String? value,
-    void Function(String? value) onChanged, {
-    String? Function(String?)? validator,
-  }) => TextFormField(
-    onFieldSubmitted: (_) => vm.saveRecord(),
-    enabled: vm.canEditMetadata,
-    initialValue: value,
-    decoration: InputDecoration(labelText: label),
-    onSaved: onChanged,
-    onChanged: onChanged,
-    autovalidateMode: validator == null
-        ? null
-        : AutovalidateMode.onUserInteraction,
-    validator: validator,
-  );
+  Widget _titleField(BuildContext context, RecordEditViewModel vm) =>
+      TextFormField(
+        controller: vm.title,
+        onFieldSubmitted: (_) => vm.saveRecord(),
+        enabled: vm.canEditMetadata,
+        decoration: InputDecoration(
+          labelText: vm.locales.title.required,
+          suffixIcon: vm.suggestions.title
+              ? AiSuggestionButton(
+                  tooltip: vm.locales.aiSuggestTitle,
+                  busyTooltip: vm.locales.aiSuggestingTitle,
+                  busy: vm.suggestingTitle,
+                  onPressed: () => _suggest(context, vm.suggestTitle),
+                )
+              : null,
+        ),
+        onSaved: (value) => vm.record.title = value,
+        onChanged: (value) => vm.record.title = value,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        validator: vm.validateTitle,
+      );
+
+  /// Runs the [suggest] of the AI and marks the form as changed, if it filled
+  /// the field.
+  Future<void> _suggest(
+    BuildContext context,
+    Future<bool> Function() suggest,
+  ) async {
+    if (await suggest() && context.mounted) {
+      FormPane.markChanged(context);
+    }
+  }
 
   /// Runs the [change] of the cover and marks the form as changed.
   Future<void> _changeCover(

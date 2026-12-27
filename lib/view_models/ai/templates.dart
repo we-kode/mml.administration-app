@@ -53,19 +53,21 @@ class AiTemplatesViewModel extends ChangeNotifier {
   /// Built-in templates are only shown. Returns whether the template was
   /// saved.
   Future<bool> edit(BuildContext context, [AiPromptTemplate? template]) async {
-    var result = await showSideSheet<AiPromptTemplate>(
+    var saved = await showSideSheet<bool>(
       context: context,
+      reopen: template != null,
       builder: (context) => PromptDialog(
         template: template ?? AiPromptTemplate(),
         readOnly: template?.builtIn ?? false,
+        onSave: _save,
       ),
     );
-    if (result == null) {
-      return false;
-    }
+    return saved ?? false;
+  }
 
+  Future<bool> _save(AiPromptTemplate template) async {
     try {
-      await _service.saveTemplate(result);
+      await _service.saveTemplate(template);
       return true;
     } catch (_) {
       // Errors are shown by the api service.

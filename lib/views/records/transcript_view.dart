@@ -109,9 +109,11 @@ class _TranscriptViewState extends State<TranscriptView> {
               ),
             if (_vm.canReprocess)
               IconButton(
-                onPressed: () => _vm.reprocess(context),
+                onPressed: _vm.processing ? null : () => _vm.reprocess(context),
                 icon: const Icon(Symbols.autorenew),
-                tooltip: locales.transcriptReprocess,
+                tooltip: _vm.processing
+                    ? locales.transcriptProcessing
+                    : locales.transcriptReprocess,
               ),
           ],
         ),
@@ -141,7 +143,7 @@ class _TranscriptViewState extends State<TranscriptView> {
       keyboardType: TextInputType.multiline,
       decoration: InputDecoration(
         hintText: _vm.locales.transcriptNone,
-        helperText: info.isEmpty ? null : info,
+        helperText: info.isEmpty ? null : info,
       ),
     );
   }

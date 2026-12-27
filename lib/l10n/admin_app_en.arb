@@ -941,5 +941,22 @@
   "trendNew": "new",
   "unplayedHint": "Without a reported play. Devices not sharing their listening statistics can still have played them.",
   "statisticsShared": "Plays, listening time and rankings only come from devices sharing their listening statistics (currently {share}). They are therefore shown as shares, 100% is the highest value. The server counts all listeners.",
-  "statisticsSharedUnknown": "Plays, listening time and rankings only come from devices sharing their listening statistics. They are therefore shown as shares, 100% is the highest value. The server counts all listeners."
+  "statisticsSharedUnknown": "Plays, listening time and rankings only come from devices sharing their listening statistics. They are therefore shown as shares, 100% is the highest value. The server counts all listeners.",
+  "aiSuggestTitle": "Let the AI find the title",
+  "aiSuggestingTitle": "AI is finding the title …",
+  "aiSuggestLanguage": "Let the AI detect the language",
+  "aiSuggestingLanguage": "AI is detecting the language …",
+  "aiNoTitleFound": "The AI could not find a title",
+  "aiNoLanguageFound": "The AI could not detect the language",
+  "aiSuggestionFailed": "The AI did not answer: {message}",
+  "@aiSuggestionFailed": {"placeholders": {"message": {"type": "String"}}},
+  "aiModelsFailed": "Models could not be loaded: {message}",
+  "@aiModelsFailed": {"placeholders": {"message": {"type": "String"}}},
+  "aiTitleMode": "Title from",
+  "aiTitleModeBeginning": "Beginning of the text",
+  "aiTitleModeBeginningInfo": "The first words without punctuation, at most 7, e.g. for songs and poems",
+  "aiTitleModeContent": "Content",
+  "aiTitleModeContentInfo": "The chat model names the topic, e.g. for speeches",
+  "transcriptProcessing": "The record is being processed",
+  "transcriptChangesKept": "The record was processed again. Your unsaved changes of the transcript are kept."
 }

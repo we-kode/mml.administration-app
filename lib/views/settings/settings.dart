@@ -319,7 +319,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     var pane = Provider.of<SidePaneController?>(context, listen: false);
     var previous = _opened;
     setState(() => _opened = title);
-    await showSideSheet<void>(context: context, builder: (_) => form);
+    await showSideSheet<void>(
+      context: context,
+      reopen: true,
+      builder: (_) => form,
+    );
     if (mounted && _opened == title) {
       // The previous form stays, if its changes were not discarded.
       setState(() => _opened = (pane?.isOpen ?? false) ? previous : null);

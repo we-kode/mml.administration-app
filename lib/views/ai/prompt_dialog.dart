@@ -7,8 +7,8 @@ import 'package:mml_admin/models/ai/ai_prompt_template.dart';
 import 'package:mml_admin/types/ai_prompt_mode.dart';
 import 'package:mml_admin/views/ai/prompt_fields.dart';
 
-/// Form, shown in a side sheet, to edit a prompt template. Returns the edited template or null if
-/// cancelled.
+/// Form, shown in a side sheet, to edit a prompt template. Returns true after
+/// the template was saved.
 class PromptDialog extends StatefulWidget {
   /// The edited template.
   final AiPromptTemplate template;
@@ -16,10 +16,14 @@ class PromptDialog extends StatefulWidget {
   /// Whether the template is only shown, as built-in templates are.
   final bool readOnly;
 
+  /// Saves the edited template and returns whether it was saved.
+  final Future<bool> Function(AiPromptTemplate template) onSave;
+
   /// Initializes the form.
   const PromptDialog({
     super.key,
     required this.template,
+    required this.onSave,
     this.readOnly = false,
   });
 
@@ -83,13 +87,12 @@ class _PromptDialogState extends State<PromptDialog> {
     );
   }
 
-  void _save() {
+  Future<void> _save() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
-    Navigator.pop(
-      context,
+    var saved = await widget.onSave(
       AiPromptTemplate(
         templateId: widget.template.templateId,
         name: _name.text.trim(),
@@ -97,5 +100,8 @@ class _PromptDialogState extends State<PromptDialog> {
         mode: _summarize ? AiPromptMode.summarize : AiPromptMode.format,
       ),
     );
+    if (saved && mounted) {
+      Navigator.pop(context, true);
+    }
   }
 }

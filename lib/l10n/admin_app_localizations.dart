@@ -5747,6 +5747,96 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Wiedergaben, Hördauer und Ranglisten stammen nur von Geräten, die ihre Hörstatistik teilen. Sie stehen deshalb als Anteile da, 100 % ist der höchste Wert. Die Hörer zählt der Server vollständig.'**
   String get statisticsSharedUnknown;
+
+  /// No description provided for @aiSuggestTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Titel von der KI ermitteln'**
+  String get aiSuggestTitle;
+
+  /// No description provided for @aiSuggestingTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'KI ermittelt den Titel …'**
+  String get aiSuggestingTitle;
+
+  /// No description provided for @aiSuggestLanguage.
+  ///
+  /// In de, this message translates to:
+  /// **'Sprache von der KI ermitteln'**
+  String get aiSuggestLanguage;
+
+  /// No description provided for @aiSuggestingLanguage.
+  ///
+  /// In de, this message translates to:
+  /// **'KI ermittelt die Sprache …'**
+  String get aiSuggestingLanguage;
+
+  /// No description provided for @aiNoTitleFound.
+  ///
+  /// In de, this message translates to:
+  /// **'Die KI konnte keinen Titel ermitteln'**
+  String get aiNoTitleFound;
+
+  /// No description provided for @aiNoLanguageFound.
+  ///
+  /// In de, this message translates to:
+  /// **'Die KI konnte die Sprache nicht ermitteln'**
+  String get aiNoLanguageFound;
+
+  /// No description provided for @aiSuggestionFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die KI hat nicht geantwortet: {message}'**
+  String aiSuggestionFailed(String message);
+
+  /// No description provided for @aiModelsFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Modelle konnten nicht geladen werden: {message}'**
+  String aiModelsFailed(String message);
+
+  /// No description provided for @aiTitleMode.
+  ///
+  /// In de, this message translates to:
+  /// **'Titel aus'**
+  String get aiTitleMode;
+
+  /// No description provided for @aiTitleModeBeginning.
+  ///
+  /// In de, this message translates to:
+  /// **'Anfang des Textes'**
+  String get aiTitleModeBeginning;
+
+  /// No description provided for @aiTitleModeBeginningInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Die ersten Wörter ohne Satzzeichen, höchstens 7, z. B. für Lieder und Gedichte'**
+  String get aiTitleModeBeginningInfo;
+
+  /// No description provided for @aiTitleModeContent.
+  ///
+  /// In de, this message translates to:
+  /// **'Inhalt'**
+  String get aiTitleModeContent;
+
+  /// No description provided for @aiTitleModeContentInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Sprachmodell benennt das Thema, z. B. für Reden'**
+  String get aiTitleModeContentInfo;
+
+  /// No description provided for @transcriptProcessing.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Aufnahme wird gerade verarbeitet'**
+  String get transcriptProcessing;
+
+  /// No description provided for @transcriptChangesKept.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Aufnahme wurde neu verarbeitet. Ihre ungespeicherten Änderungen am Transkript bleiben erhalten.'**
+  String get transcriptChangesKept;
 }
 
 class _AppLocalizationsDelegate

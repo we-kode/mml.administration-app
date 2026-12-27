@@ -24,7 +24,13 @@ void main() {
   setUp(() {
     requests = [];
     answer = null;
-    service = AiService.test((path, {data, queryParameters, options}) async {
+    service = AiService.test((
+      path, {
+      data,
+      queryParameters,
+      cancelToken,
+      options,
+    }) async {
       requests.add((path, options?.method, queryParameters, data));
       if (answer is DioException) throw answer as DioException;
       return Response(
