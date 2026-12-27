@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/common/mouse_drag_scroll.dart';
 import 'package:mml_admin/components/lists/item_action.dart';
 import 'package:mml_admin/components/lists/list_group_header.dart';
 import 'package:mml_admin/components/lists/list_message.dart';
@@ -278,9 +279,6 @@ class _AsyncListViewState extends State<AsyncListView> {
 
   /// Side pane of the main screen, which shows the opened item, or null.
   SidePaneController? _pane;
-
-  /// Identifier of the item shown in the side pane.
-  dynamic _openId;
 
   @override
   void initState() {
@@ -816,6 +814,11 @@ class _AsyncListViewState extends State<AsyncListView> {
       count - 1,
     );
     setState(() => _focusIndex = index);
+    _scrollTo(index);
+  }
+
+  /// Scrolls the row at the [index] into view.
+  void _scrollTo(int index) {
     if (!_scrollController.hasClients || _offsets.length <= index + 1) {
       return;
     }
@@ -868,23 +871,34 @@ class _AsyncListViewState extends State<AsyncListView> {
     }
   }
 
-  /// Forgets the opened item and the row chosen with the arrow keys, when
-  /// the side pane was closed.
+  /// Marks the item, whose form the side pane shows, and scrolls it into
+  /// view. The arrow keys go on from its row.
   void _onPaneChanged() {
-    if (mounted && _openId != null && !(_pane?.isOpen ?? false)) {
-      setState(() {
-        _openId = null;
-        _focusIndex = null;
-      });
+    if (!mounted) {
+      return;
+    }
+
+    var openId = _pane?.openId;
+    var index = openId == null
+        ? -1
+        : _items?.indexWhere((item) => item?.getIdentifier() == openId) ?? -1;
+    setState(() => _focusIndex = index < 0 ? null : index);
+    if (index >= 0) {
+      _scrollTo(index);
     }
   }
 
   /// Opens the item at the [index] for editing.
   void _openItem(ModelBase item) {
-    if (_pane?.wide ?? false) {
-      setState(() => _openId = item.getIdentifier());
+    var id = item.getIdentifier();
+    if (_pane?.available ?? false) {
+      _pane!.nextId = id;
     }
     widget.editItem?.call(item, _subfilter?.filter).then((value) {
+      // The item was not shown in the side pane.
+      if (_pane?.nextId == id) {
+        _pane?.nextId = null;
+      }
       if (mounted && !(_pane?.isOpen ?? false)) {
         setState(() => _focusIndex = null);
       }
@@ -1565,9 +1579,9 @@ class _AsyncListViewState extends State<AsyncListView> {
   }
 
   bool _isOpened(ModelBase item) =>
-      _openId != null &&
+      _pane?.openId != null &&
       !_isInMultiSelectMode &&
-      item.getIdentifier() == _openId;
+      item.getIdentifier() == _pane!.openId;
 
   /// Creates one line of small chips of all available tags below the item,
   /// which marks the tags assigned to the [item]. With the fast actions, a
@@ -1595,20 +1609,22 @@ class _AsyncListViewState extends State<AsyncListView> {
       padding: const EdgeInsets.only(top: WkdSpace.s1),
       child: SizedBox(
         height: _tagHeight,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          children: [
-            for (var tag in all.isEmpty ? assigned : all)
-              Padding(
-                padding: const EdgeInsets.only(right: WkdSpace.s1),
-                child: TagChip(
-                  text: tag.getDisplayDescription(),
-                  icon: tag.tagIcon,
-                  active: isAssigned(tag),
-                  onTap: editable ? () => toggle(tag) : null,
+        child: MouseDragScroll(
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              for (var tag in all.isEmpty ? assigned : all)
+                Padding(
+                  padding: const EdgeInsets.only(right: WkdSpace.s1),
+                  child: TagChip(
+                    text: tag.getDisplayDescription(),
+                    icon: tag.tagIcon,
+                    active: isAssigned(tag),
+                    onTap: editable ? () => toggle(tag) : null,
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

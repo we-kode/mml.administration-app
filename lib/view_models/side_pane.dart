@@ -19,12 +19,23 @@ class SidePaneController extends ChangeNotifier {
   /// Whether the window is wide enough to show the pane next to the page.
   bool wide = false;
 
+  /// Whether forms are shown in the pane: while the window is wide enough or
+  /// a form is still open in it.
+  bool get available => wide || isOpen;
+
   /// Whether the shown form has unsaved changes.
   final ValueNotifier<bool> dirty = ValueNotifier(false);
 
   /// Number of saves of forms that stayed open. Lists listen to it to load
   /// the changes.
   final ValueNotifier<int> saves = ValueNotifier(0);
+
+  /// Identifier of the item, whose form is shown, or null. Lists mark it.
+  Object? get openId => _openId;
+  Object? _openId;
+
+  /// Identifier of the item, whose form is opened next.
+  Object? nextId;
 
   /// Whether a form is shown.
   bool get isOpen => _navigator != null;
@@ -36,12 +47,16 @@ class SidePaneController extends ChangeNotifier {
   /// form is closed with. With [reopen], saving with the result true keeps
   /// the form open, confirms the save and counts it in [saves]; the form is
   /// closed with true then, once it is closed. Returns null without opening
-  /// the form, if the admin keeps the unsaved changes of the shown form.
+  /// the form, if the admin keeps the unsaved changes of the shown form. The
+  /// [itemId] identifies the item of the form, [nextId] by default.
   Future<T?> open<T>(
     BuildContext context,
     WidgetBuilder builder, {
     bool reopen = false,
+    Object? itemId,
   }) async {
+    var id = itemId ?? nextId;
+    nextId = null;
     if (isOpen && dirty.value && !await showDiscardDialog(context)) {
       return null;
     }
@@ -52,6 +67,7 @@ class SidePaneController extends ChangeNotifier {
     _result = result;
     _builder = builder;
     _reopen = reopen;
+    _openId = id;
     dirty.value = false;
     _navigator = GlobalKey<NavigatorState>();
     _notify();
@@ -69,6 +85,17 @@ class SidePaneController extends ChangeNotifier {
     return [empty, _formRoute()];
   }
 
+  /// Closes the shown form before the page is left. Returns false and keeps
+  /// the form, if the admin keeps its unsaved changes.
+  Future<bool> leave(BuildContext context) async {
+    if (isOpen && dirty.value && !await showDiscardDialog(context)) {
+      return false;
+    }
+
+    close();
+    return true;
+  }
+
   /// Closes the shown form without asking.
   void close() {
     if (!isOpen) {
@@ -78,6 +105,7 @@ class SidePaneController extends ChangeNotifier {
     _complete(_saved ? true : null);
     _navigator = null;
     _builder = null;
+    _openId = null;
     dirty.value = false;
     _notify();
   }

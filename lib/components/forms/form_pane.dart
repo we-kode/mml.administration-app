@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/common/mouse_drag_scroll.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/components/dialogs/discard_dialog.dart';
 import 'package:mml_admin/components/forms/form_route.dart';
@@ -20,7 +22,8 @@ import 'package:mml_admin/models/shortcut_keys.dart';
 /// [title], further [actions] and the save button followed by the scrollable
 /// [child] or, if set, the [tabs]. The save button is enabled once the admin
 /// changed a value of the form and every field is valid; otherwise its
-/// tooltip names the reason. Closing asks to discard such changes.
+/// tooltip names the reason. Closing the form or the app asks to discard such
+/// changes.
 class FormPane extends StatefulWidget {
   /// Title of the form.
   final String title;
@@ -137,6 +140,8 @@ class _FormPaneState extends State<FormPane> with TickerProviderStateMixin {
   bool _checkScheduled = false;
   bool _checkAgain = false;
   final GlobalKey _content = GlobalKey();
+  late final AppLifecycleListener _lifecycle;
+  bool _exitRequested = false;
 
   @override
   void didChangeDependencies() {
@@ -318,9 +323,29 @@ class _FormPaneState extends State<FormPane> with TickerProviderStateMixin {
     widget.onClose?.call();
   }
 
+  /// Keeps the app open, if the admin keeps unsaved changes.
+  Future<AppExitResponse> _onExitRequested() async {
+    if (!_dirty) {
+      return AppExitResponse.exit;
+    }
+    if (_exitRequested) {
+      return AppExitResponse.cancel;
+    }
+
+    _exitRequested = true;
+    try {
+      return await showDiscardDialog(context)
+          ? AppExitResponse.exit
+          : AppExitResponse.cancel;
+    } finally {
+      _exitRequested = false;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onExitRequested: _onExitRequested);
     _updateTabs();
     GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
     HardwareKeyboard.instance.addHandler(_onKey);
@@ -350,6 +375,7 @@ class _FormPaneState extends State<FormPane> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
     HardwareKeyboard.instance.removeHandler(_onKey);
     widget.reloads?.removeListener(_onReloaded);
@@ -530,11 +556,13 @@ class _FormPaneState extends State<FormPane> with TickerProviderStateMixin {
               ),
               const Divider(height: 1),
             ] else if (_controller != null)
-              TabBar(
-                controller: _controller,
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                tabs: [for (var (tab, _) in widget.tabs) tab],
+              MouseDragScroll(
+                child: TabBar(
+                  controller: _controller,
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
+                  tabs: [for (var (tab, _) in widget.tabs) tab],
+                ),
               )
             else
               const Divider(height: 1),

@@ -60,24 +60,62 @@ void main() {
     expect(vm.selectedArea, isNull);
   });
 
-  test('the registration shortcut opens the clients with the registration', () {
+  test('stays on the page, while its changes are kept', () async {
+    permissions.permissions.value = AdminPermissions.all;
+    AiViewModel.selectedSection.value = AiSection.genres;
     ClientsViewModel.registerRequested.value = false;
-    permissions.permissions.value = const AdminPermissions(
-      permissions: [Permissions.clientsView],
-    );
     var vm = MainViewModel();
+    await vm.select(AiViewModel.route);
+    var asked = 0;
+    var leaves = false;
+    vm.confirmLeave = () async {
+      asked++;
+      return leaves;
+    };
 
-    vm.openRegistration();
+    expect(await vm.select(RecordsViewModel.route), isFalse);
+    await vm.selectArea(NavigationArea.administration);
+    await vm.openSettings();
+    await vm.openRegistration();
+    await vm.select(AiViewModel.route, section: AiSection.templates);
+    expect(asked, 5);
+    expect(vm.selectedRoute, AiViewModel.route);
+    expect(AiViewModel.selectedSection.value, AiSection.genres);
     expect(ClientsViewModel.registerRequested.value, isFalse);
 
-    permissions.permissions.value = const AdminPermissions(
-      permissions: [Permissions.clientsView, Permissions.clientsRegister],
+    // The shown page is not left.
+    expect(
+      await vm.select(AiViewModel.route, section: AiSection.genres),
+      isTrue,
     );
-    vm.openRegistration();
-    expect(vm.selectedRoute, ClientsViewModel.route);
-    expect(ClientsViewModel.registerRequested.value, isTrue);
-    ClientsViewModel.registerRequested.value = false;
+    expect(asked, 5);
+
+    leaves = true;
+    expect(await vm.select(RecordsViewModel.route), isTrue);
+    expect(vm.selectedRoute, RecordsViewModel.route);
   });
+
+  test(
+    'the registration shortcut opens the clients with the registration',
+    () async {
+      ClientsViewModel.registerRequested.value = false;
+      permissions.permissions.value = const AdminPermissions(
+        permissions: [Permissions.clientsView],
+      );
+      var vm = MainViewModel();
+
+      await vm.openRegistration();
+      expect(ClientsViewModel.registerRequested.value, isFalse);
+
+      permissions.permissions.value = const AdminPermissions(
+        permissions: [Permissions.clientsView, Permissions.clientsRegister],
+      );
+      await vm.openRegistration();
+      expect(vm.selectedRoute, ClientsViewModel.route);
+      expect(ClientsViewModel.registerRequested.value, isTrue);
+      ClientsViewModel.registerRequested.value = false;
+    },
+  );
 
   test('selecting a section chooses it on the AI and sync pages', () {
     permissions.permissions.value = AdminPermissions.all;

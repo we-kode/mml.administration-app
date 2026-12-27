@@ -6,7 +6,7 @@ import 'package:mml_admin/components/common/key_hint.dart';
 import 'package:mml_admin/components/filter/wkd_search_bar.dart';
 import 'package:mml_admin/components/dialogs/app_update_dialog.dart';
 import 'package:mml_admin/components/common/profile_button.dart';
-import 'package:mml_admin/components/forms/side_pane.dart';
+import 'package:mml_admin/components/forms/side_pane_layout.dart';
 import 'package:mml_admin/components/forms/side_sheet.dart';
 import 'package:mml_admin/components/upload/upload_indicator.dart';
 import 'package:mml_admin/gen/assets.gen.dart';
@@ -90,6 +90,8 @@ class MainScreen extends StatelessWidget {
   /// shortcuts to search and to open the settings.
   Widget _shell(BuildContext context, MainViewModel vm) {
     var header = Provider.of<PageHeaderViewModel>(context, listen: false);
+    var pane = Provider.of<SidePaneController>(context, listen: false);
+    vm.confirmLeave = () => pane.leave(context);
     return CallbackShortcuts(
       bindings: {
         ShortcutKeys.activator(LogicalKeyboardKey.keyS, alt: true):
@@ -141,13 +143,12 @@ class MainScreen extends StatelessWidget {
   void _upload(
     MainViewModel vm,
     Future<List<String>> Function(AppLocalizations) pick,
-  ) {
+  ) async {
     final open = vm.openUpload;
-    if (open == null) {
+    if (open == null || !await open()) {
       return;
     }
 
-    open();
     RecordUploadDialog.pickAndShow(pick(vm.locales));
   }
 
@@ -156,42 +157,29 @@ class MainScreen extends StatelessWidget {
   Widget _pages(BuildContext context, MainViewModel vm) {
     var pane = Provider.of<SidePaneController>(context, listen: false);
     var route = vm.selectedRoute;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        pane.wide = constraints.maxWidth >= sidePaneWidth + sidePanePageWidth;
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: Consumer<MainViewModel>(
-                builder: (context, vm, child) {
-                  if (vm.selectedRoute != route) {
-                    route = vm.selectedRoute;
-                    WidgetsBinding.instance.addPostFrameCallback(
-                      (_) => pane.close(),
-                    );
-                  }
-                  return child!;
-                },
-                // Keeps the route barriers from hiding the navigation and the
-                // header from screen readers.
-                child: Semantics(
-                  container: true,
-                  child: Navigator(
-                    key: vm.pageNavigatorKey,
-                    initialRoute: vm.routes.first,
-                    onGenerateRoute: (settings) {
-                      return RouterService.getInstance().nestedRoutes[settings
-                          .name];
-                    },
-                  ),
-                ),
-              ),
-            ),
-            if (pane.wide) SidePane(controller: pane),
-          ],
-        );
-      },
+    return SidePaneLayout(
+      controller: pane,
+      page: Consumer<MainViewModel>(
+        builder: (context, vm, child) {
+          if (vm.selectedRoute != route) {
+            route = vm.selectedRoute;
+            WidgetsBinding.instance.addPostFrameCallback((_) => pane.close());
+          }
+          return child!;
+        },
+        // Keeps the route barriers from hiding the navigation and the
+        // header from screen readers.
+        child: Semantics(
+          container: true,
+          child: Navigator(
+            key: vm.pageNavigatorKey,
+            initialRoute: vm.routes.first,
+            onGenerateRoute: (settings) {
+              return RouterService.getInstance().nestedRoutes[settings.name];
+            },
+          ),
+        ),
+      ),
     );
   }
 

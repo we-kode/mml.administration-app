@@ -129,6 +129,8 @@ class RecordEditDialog extends StatelessWidget {
             recordId: recordId!,
             onOpen: (record) => showSideSheet(
               context: context,
+              reopen: true,
+              itemId: record.getIdentifier(),
               builder: (context) =>
                   RecordEditDialog(recordId: record.recordId!),
             ),

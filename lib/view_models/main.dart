@@ -76,6 +76,10 @@ class MainViewModel extends ChangeNotifier {
   /// [RouterService].
   final RouterService _routerService = RouterService.getInstance();
 
+  /// Asks before the shown page or its form is left. Returns whether it is
+  /// left.
+  Future<bool> Function()? confirmLeave;
+
   /// The currently selected route of the navigation.
   String _selectedRoute = '';
 
@@ -311,8 +315,23 @@ class MainViewModel extends ChangeNotifier {
       route != StatisticsViewModel.route || (statistics?.enabled ?? false);
 
   /// Shows the page of the [route]. The [section] chooses the section of the
-  /// AI or sync page.
-  void select(String route, {Enum? section}) {
+  /// AI or sync page. Returns false and stays on the page, if the admin keeps
+  /// the unsaved changes of the shown form.
+  Future<bool> select(String route, {Enum? section}) async {
+    var stays =
+        route == _selectedRoute &&
+        (section == null ||
+            section == AiViewModel.selectedSection.value ||
+            section == SyncOverviewViewModel.selectedSection.value);
+    if (!stays && confirmLeave != null && !await confirmLeave!()) {
+      return false;
+    }
+
+    _show(route, section: section);
+    return true;
+  }
+
+  void _show(String route, {Enum? section}) {
     if (section is AiSection) {
       AiViewModel.selectedSection.value = section;
     } else if (section is SyncSection) {
@@ -334,26 +353,27 @@ class MainViewModel extends ChangeNotifier {
   }
 
   /// Shows the first page of the [area], which can be opened.
-  void selectArea(NavigationArea area) {
+  Future<void> selectArea(NavigationArea area) async {
     var route = areaPages(area).where(isEnabled).firstOrNull;
     if (route != null) {
-      select(route);
+      await select(route);
     }
   }
 
   /// Shows the settings.
-  void openSettings() => select(SettingsViewModel.route);
+  Future<void> openSettings() => select(SettingsViewModel.route);
 
   /// Shows the clients and opens the registration of a device, if the admin
   /// may register devices.
-  void openRegistration() {
+  Future<void> openRegistration() async {
     if (!routes.contains(ClientsViewModel.route) ||
         !_permissions.can([Permissions.clientsRegister])) {
       return;
     }
 
-    select(ClientsViewModel.route);
-    ClientsViewModel.registerRequested.value = true;
+    if (await select(ClientsViewModel.route)) {
+      ClientsViewModel.registerRequested.value = true;
+    }
   }
 
   /// Leaves the statistics, when they are disabled or not supported anymore,
@@ -362,7 +382,7 @@ class MainViewModel extends ChangeNotifier {
     var status = _statisticsService.status.value;
     if (_selectedRoute == StatisticsViewModel.route &&
         (status == null || !status.enabled)) {
-      select(routes.first);
+      _show(routes.first);
       return;
     }
 
@@ -373,7 +393,7 @@ class MainViewModel extends ChangeNotifier {
   /// navigation. The selected page is kept, although its index changes.
   void _onAiChanged() {
     if (_selectedRoute == AiViewModel.route && !isAiShown) {
-      select(routes.first);
+      _show(routes.first);
       return;
     }
 
@@ -395,7 +415,8 @@ class MainViewModel extends ChangeNotifier {
   }
 
   /// Opens the upload page or null, if the admin cannot open it.
-  VoidCallback? get openUpload => routes.contains(UploadViewModel.route)
+  Future<bool> Function()? get openUpload =>
+      routes.contains(UploadViewModel.route)
       ? () => select(UploadViewModel.route)
       : null;
 
@@ -404,6 +425,11 @@ class MainViewModel extends ChangeNotifier {
 
   /// Opens the form to change the password of the signed in admin.
   Future<void> changePassword() async {
+    // The main screen is loaded again after the change.
+    if (confirmLeave != null && !await confirmLeave!()) {
+      return;
+    }
+
     await _routerService.navigatorKey.currentState!.pushNamed(
       ChangePasswordViewModel.route,
       arguments: ChangePasswordArguments(user!, isManualTriggered: true),
@@ -412,6 +438,10 @@ class MainViewModel extends ChangeNotifier {
 
   /// Logouts the user.
   void logout() async {
+    if (confirmLeave != null && !await confirmLeave!()) {
+      return;
+    }
+
     // The overlay stays until the login replaces the app.
     showProgressIndicator();
     await RecordPlayerService.getInstance().stop();

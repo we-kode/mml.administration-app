@@ -119,11 +119,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// Shows the [category] and closes the form of the previous one.
-  void _select(BuildContext context, SettingsCategory category) {
-    Provider.of<SidePaneController?>(context, listen: false)?.close();
-    setState(() => _selected = category);
+  /// Shows the [category] and closes the form of the previous one, unless the
+  /// admin keeps its unsaved changes.
+  Future<void> _select(BuildContext context, SettingsCategory category) async {
+    if (await _leave(context) && mounted) {
+      setState(() => _selected = category);
+    }
   }
+
+  /// Closes the shown form. Returns false, if the admin keeps its unsaved
+  /// changes.
+  Future<bool> _leave(BuildContext context) async =>
+      await Provider.of<SidePaneController?>(
+        context,
+        listen: false,
+      )?.leave(context) ??
+      true;
 
   /// Categories the admin may see.
   List<SettingsCategory> _categories(SettingsViewModel vm) => [
@@ -202,7 +213,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       selected?.label(vm.locales),
       navigation: SubNavigation(
         selectedIndex: selected == null ? null : categories.indexOf(selected),
-        onDestinationSelected: (index) => _select(context, categories[index]),
+        onDestinationSelected: (index) {
+          if (categories[index] != selected) {
+            _select(context, categories[index]);
+          }
+        },
         children: [
           SubNavigation.title(context, vm.locales.settings),
           for (var category in categories)

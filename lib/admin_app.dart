@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/services/appearance.dart';
 import 'package:mml_admin/services/messenger.dart';
@@ -6,17 +5,6 @@ import 'package:mml_admin/types/app_language.dart';
 import 'services/router.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/view_models/records/overview.dart';
-
-/// Scroll behavior overrides default behavior, so drag scrolls can be made by mouse on windows system.
-class MMLAdminScrollBehavior extends MaterialScrollBehavior {
-  @override
-  Set<PointerDeviceKind> get dragDevices => {
-    PointerDeviceKind.touch,
-    PointerDeviceKind.mouse,
-    PointerDeviceKind.stylus,
-    PointerDeviceKind.unknown,
-  };
-}
 
 /// Administration application for My Media Lib.
 class AdminApp extends StatelessWidget {
@@ -66,8 +54,6 @@ class AdminApp extends StatelessWidget {
 
       // Specify key for the snackbar at the bottom of the app.
       scaffoldMessengerKey: MessengerService.getInstance().snackbarKey,
-
-      scrollBehavior: MMLAdminScrollBehavior(),
 
       // Configure theme data.
       theme: appearance.theme(Brightness.light),

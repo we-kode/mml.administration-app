@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:mml_admin/components/common/mouse_drag_scroll.dart';
 import 'package:mml_admin/extensions/required_label.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
@@ -158,14 +159,16 @@ class ClientRegisterDialog extends StatelessWidget {
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.only(top: WkdSpace.s1),
-                          child: Text(
-                            vm.similarClients[index]!.getSubtitle(context)!,
-                            overflow: TextOverflow.fade,
-                            maxLines: 1,
-                            softWrap: false,
+                        MouseDragScroll(
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            padding: const EdgeInsets.only(top: WkdSpace.s1),
+                            child: Text(
+                              vm.similarClients[index]!.getSubtitle(context)!,
+                              overflow: TextOverflow.fade,
+                              maxLines: 1,
+                              softWrap: false,
+                            ),
                           ),
                         ),
                       ],
