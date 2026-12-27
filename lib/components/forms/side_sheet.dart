@@ -7,11 +7,12 @@ import 'package:provider/provider.dart';
 import 'package:mml_admin/theme/wkd_size.dart';
 
 /// Shows the widget of the [builder] next to the page in the side pane of the
-/// main screen, while the window is wide enough for both. Otherwise it is
+/// main screen, while it is available. Otherwise it is
 /// shown in a modal sheet at the right side of the window, which fills the
 /// window below the expanded breakpoint. Returns the value the form is closed
 /// with. With [reopen] the side pane keeps the form open after it was saved,
-/// see [SidePaneController.open]. With [modal] the form is always shown in
+/// see [SidePaneController.open]. Lists mark the item with the [itemId], while
+/// its form is shown in the side pane. With [modal] the form is always shown in
 /// the modal sheet above everything, e.g. for an action on the selection of
 /// a list.
 Future<T?> showSideSheet<T>({
@@ -19,12 +20,13 @@ Future<T?> showSideSheet<T>({
   required WidgetBuilder builder,
   bool reopen = false,
   bool modal = false,
+  Object? itemId,
 }) {
   var pane = modal
       ? null
       : Provider.of<SidePaneController?>(context, listen: false);
-  if (pane != null && pane.wide) {
-    return pane.open<T>(context, builder, reopen: reopen);
+  if (pane != null && pane.available) {
+    return pane.open<T>(context, builder, reopen: reopen, itemId: itemId);
   }
 
   return showGeneralDialog<T>(

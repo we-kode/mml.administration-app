@@ -100,7 +100,11 @@ extension _SettingsCategories on _SettingsScreenState {
               ],
             ),
             FilledButton.tonalIcon(
-              onPressed: vm.changePassword,
+              onPressed: () async {
+                if (await _leave(context)) {
+                  await vm.changePassword();
+                }
+              },
               icon: const Icon(Symbols.lock),
               label: Text(vm.locales.changePassword),
             ),

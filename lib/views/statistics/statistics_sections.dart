@@ -514,9 +514,11 @@ extension _StatisticsSections on _StatisticsScreenState {
           ],
         );
         return constraints.maxWidth < 1000
-            ? SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: table,
+            ? MouseDragScroll(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: table,
+                ),
               )
             : table;
       },

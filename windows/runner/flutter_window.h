@@ -25,6 +25,12 @@ class FlutterWindow : public Win32Window {
                          LPARAM const lparam) noexcept override;
 
  private:
+  // Asks the app whether |window| may close and closes it on agreement.
+  void RequestClose(HWND window);
+
+  // Whether the app agreed to close the window.
+  bool close_confirmed_ = false;
+
   // The project to run.
   flutter::DartProject project_;
 

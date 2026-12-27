@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:mml_admin/components/common/mouse_drag_scroll.dart';
 import 'package:mml_admin/components/forms/side_sheet.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -145,12 +146,14 @@ class _AuditTableState extends State<AuditTable> {
                   var tableWidth = widths.fold(_checkboxWidth, (a, b) => a + b);
                   return Scrollbar(
                     controller: _horizontal,
-                    child: SingleChildScrollView(
-                      controller: _horizontal,
-                      scrollDirection: Axis.horizontal,
-                      child: SizedBox(
-                        width: tableWidth,
-                        child: _createTable(context, columns, widths),
+                    child: MouseDragScroll(
+                      child: SingleChildScrollView(
+                        controller: _horizontal,
+                        scrollDirection: Axis.horizontal,
+                        child: SizedBox(
+                          width: tableWidth,
+                          child: _createTable(context, columns, widths),
+                        ),
                       ),
                     ),
                   );

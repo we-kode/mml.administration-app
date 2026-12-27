@@ -100,10 +100,34 @@ void FlutterWindow::OnDestroy() {
   Win32Window::OnDestroy();
 }
 
+void FlutterWindow::RequestClose(HWND window) {
+  const std::string request =
+      R"({"method":"System.requestAppExit","args":{"type":"cancelable"}})";
+  flutter_controller_->engine()->messenger()->Send(
+      "flutter/platform", reinterpret_cast<const uint8_t*>(request.data()),
+      request.size(), [this, window](const uint8_t* reply, size_t size) {
+        const std::string response(reinterpret_cast<const char*>(reply), size);
+        if (response.find("\"cancel\"") == std::string::npos) {
+          close_confirmed_ = true;
+          ::PostMessage(window, WM_CLOSE, 0, 0);
+        }
+      });
+}
+
 LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  // Flutter only asks the app before closing the last window of the process,
+  // but plugins create hidden windows of their own.
+  if (message == WM_CLOSE && flutter_controller_) {
+    if (close_confirmed_) {
+      return Win32Window::MessageHandler(hwnd, message, wparam, lparam);
+    }
+    RequestClose(hwnd);
+    return 0;
+  }
+
   // Give Flutter, including plugins, an opportunity to handle window messages.
   if (flutter_controller_) {
     std::optional<LRESULT> result =

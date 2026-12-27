@@ -12,4 +12,11 @@ class MainFlutterWindow: NSWindow {
 
     super.awakeFromNib()
   }
+
+  // Terminates the app instead of closing the window first, so the app can
+  // still ask about unsaved changes in the window.
+  @objc func windowShouldClose(_ sender: NSWindow) -> Bool {
+    NSApp.terminate(sender)
+    return false
+  }
 }

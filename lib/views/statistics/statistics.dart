@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/common/mouse_drag_scroll.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
 import 'package:mml_admin/components/filter/date_range_dialog.dart';
 import 'package:mml_admin/components/statistics/donut_chart.dart';
@@ -148,27 +149,33 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   /// sideways in narrow windows.
   Widget _rangeControls(BuildContext context, StatisticsViewModel vm) {
     var locales = vm.locales;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        spacing: WkdSpace.s3,
-        children: [
-          SegmentedButton<StatisticsRange>(
-            showSelectedIcon: false,
-            segments: [
-              for (var range in StatisticsRange.values)
-                ButtonSegment(value: range, label: Text(locales.range(range))),
-            ],
-            selected: {vm.range},
-            onSelectionChanged: (ranges) =>
-                _selectRange(context, vm, ranges.single),
-          ),
-          TextButton.icon(
-            onPressed: () => _selectRange(context, vm, StatisticsRange.custom),
-            icon: const Icon(Symbols.calendar_today),
-            label: Text(vm.period.label(locales.localeName)),
-          ),
-        ],
+    return MouseDragScroll(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          spacing: WkdSpace.s3,
+          children: [
+            SegmentedButton<StatisticsRange>(
+              showSelectedIcon: false,
+              segments: [
+                for (var range in StatisticsRange.values)
+                  ButtonSegment(
+                    value: range,
+                    label: Text(locales.range(range)),
+                  ),
+              ],
+              selected: {vm.range},
+              onSelectionChanged: (ranges) =>
+                  _selectRange(context, vm, ranges.single),
+            ),
+            TextButton.icon(
+              onPressed: () =>
+                  _selectRange(context, vm, StatisticsRange.custom),
+              icon: const Icon(Symbols.calendar_today),
+              label: Text(vm.period.label(locales.localeName)),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -235,29 +242,31 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Jumps to the groups of sections.
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              // Like the filter chips of the lists below the page header.
-              padding: const EdgeInsets.fromLTRB(
-                WkdSpace.s6,
-                WkdSpace.s1,
-                WkdSpace.s6,
-                WkdSpace.s2,
-              ),
-              child: ValueListenableBuilder(
-                valueListenable: _active,
-                builder: (context, active, _) => Row(
-                  spacing: WkdSpace.s2,
-                  children: [
-                    for (var (title, icon) in groups)
-                      ChoiceChip(
-                        avatar: Icon(icon),
-                        label: Text(title),
-                        showCheckmark: false,
-                        selected: title == (active ?? groups.first.$1),
-                        onSelected: (_) => _jump(title),
-                      ),
-                  ],
+            MouseDragScroll(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                // Like the filter chips of the lists below the page header.
+                padding: const EdgeInsets.fromLTRB(
+                  WkdSpace.s6,
+                  WkdSpace.s1,
+                  WkdSpace.s6,
+                  WkdSpace.s2,
+                ),
+                child: ValueListenableBuilder(
+                  valueListenable: _active,
+                  builder: (context, active, _) => Row(
+                    spacing: WkdSpace.s2,
+                    children: [
+                      for (var (title, icon) in groups)
+                        ChoiceChip(
+                          avatar: Icon(icon),
+                          label: Text(title),
+                          showCheckmark: false,
+                          selected: title == (active ?? groups.first.$1),
+                          onSelected: (_) => _jump(title),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),

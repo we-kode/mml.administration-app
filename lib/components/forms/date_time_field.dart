@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:mml_admin/components/forms/form_pane.dart';
 
 /// Shows a date and time, which can be changed with a date and a time picker.
 class DateTimeField extends StatelessWidget {
@@ -57,5 +58,9 @@ class DateTimeField extends StatelessWidget {
     onChanged(
       DateTime(date.year, date.month, date.day, time.hour, time.minute),
     );
+    if (context.mounted) {
+      // The form does not see the text of the date.
+      FormPane.markChanged(context);
+    }
   }
 }

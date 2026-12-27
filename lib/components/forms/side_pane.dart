@@ -22,26 +22,28 @@ class SidePane extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
-        return Row(
-          children: [
-            const VerticalDivider(width: 1),
-            SizedBox(
-              width: sidePaneWidth,
-              child: Material(
-                color: Theme.of(context).colorScheme.surfaceContainerLow,
-                // Keeps the route barriers from hiding the page from screen
-                // readers.
-                child: Semantics(
-                  container: true,
-                  child: Navigator(
-                    key: navigator,
-                    onGenerateInitialRoutes: (_, _) =>
-                        controller.initialRoutes(),
+        return SizedBox(
+          width: sidePaneWidth,
+          child: Row(
+            children: [
+              const VerticalDivider(width: 1),
+              Expanded(
+                child: Material(
+                  color: Theme.of(context).colorScheme.surfaceContainerLow,
+                  // Keeps the route barriers from hiding the page from screen
+                  // readers.
+                  child: Semantics(
+                    container: true,
+                    child: Navigator(
+                      key: navigator,
+                      onGenerateInitialRoutes: (_, _) =>
+                          controller.initialRoutes(),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );
