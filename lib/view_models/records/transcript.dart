@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
@@ -56,17 +57,104 @@ class TranscriptViewModel extends ChangeNotifier {
   /// The edited original text.
   final TextEditingController raw = TextEditingController();
 
+  /// Interval in which the state of the processing is loaded.
+  static const Duration watchInterval = Duration(seconds: 3);
+
+  /// Whether the record is processed or waits for its processing.
+  bool processing = false;
+
+  /// Called after the record was processed and the texts are updated.
+  final Future<void> Function()? onProcessed;
+
+  /// Called directly after new texts of the server were shown.
+  final VoidCallback? onReloaded;
+
+  Timer? _timer;
+  bool _checking = false;
+  bool _disposed = false;
+
+  /// Number of processings started here, so an older state is ignored.
+  int _started = 0;
+
   /// Initializes the view model of the record with the [recordId].
-  TranscriptViewModel(this.recordId, {AiService? service})
-    : _service = service ?? AiService.getInstance();
+  TranscriptViewModel(
+    this.recordId, {
+    AiService? service,
+    this.onProcessed,
+    this.onReloaded,
+  }) : _service = service ?? AiService.getInstance();
+
+  /// Watches the processing of the record until the form is closed and shows
+  /// the new texts, when it is finished.
+  Future<void> watch() async {
+    _timer ??= Timer.periodic(watchInterval, (_) => checkProcessing());
+    await checkProcessing();
+  }
+
+  /// Loads whether the record is processed.
+  @visibleForTesting
+  Future<void> checkProcessing() async {
+    if (_checking || _disposed) {
+      return;
+    }
+
+    _checking = true;
+    try {
+      var started = _started;
+      var state = await _service.isProcessing(recordId);
+      if (_disposed || started != _started) {
+        return;
+      }
+
+      if (state == null) {
+        _timer?.cancel();
+      }
+      var finished = processing && state != true;
+      if (processing != (state ?? false)) {
+        processing = state ?? false;
+        notifyListeners();
+      }
+      if (finished) {
+        await _update();
+      }
+    } catch (_) {
+      // The state is loaded again.
+    } finally {
+      _checking = false;
+    }
+  }
+
+  /// Shows the texts of the processed record. Unsaved changes of the admin
+  /// are kept.
+  Future<void> _update() async {
+    if (loaded) {
+      var current = await _service.transcript(recordId);
+      if (_disposed) {
+        return;
+      }
+
+      if (changed) {
+        _messengerService.showMessage(locales.transcriptChangesKept);
+      } else {
+        _show(current);
+        onReloaded?.call();
+        notifyListeners();
+      }
+    }
+    await onProcessed?.call();
+  }
+
+  void _show(Transcript? current) {
+    transcript = current;
+    prepared.text = current?.preparedText ?? '';
+    raw.text = current?.rawText ?? '';
+  }
 
   /// Loads the transcript.
   Future<bool> init(BuildContext context) async {
     locales = AppLocalizations.of(context)!;
     try {
-      transcript = await _service.transcript(recordId);
-      prepared.text = transcript?.preparedText ?? '';
-      raw.text = transcript?.rawText ?? '';
+      _show(await _service.transcript(recordId));
       loaded = true;
       return true;
     } catch (_) {
@@ -77,6 +165,8 @@ class TranscriptViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
+    _timer?.cancel();
     prepared.dispose();
     raw.dispose();
     super.dispose();
@@ -146,6 +236,15 @@ class TranscriptViewModel extends ChangeNotifier {
 
     try {
       await _service.reprocess([recordId], force: edited);
+      if (_disposed) {
+        return;
+      }
+
+      _started++;
+      if (_timer?.isActive ?? false) {
+        processing = true;
+        notifyListeners();
+      }
       _messengerService.showMessage(locales.transcriptReprocessStarted);
     } catch (_) {
       // Errors are shown by the api service.

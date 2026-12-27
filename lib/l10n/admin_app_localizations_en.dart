@@ -3241,4 +3241,56 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get statisticsSharedUnknown =>
       'Plays, listening time and rankings only come from devices sharing their listening statistics. They are therefore shown as shares, 100% is the highest value. The server counts all listeners.';
+
+  @override
+  String get aiSuggestTitle => 'Let the AI find the title';
+
+  @override
+  String get aiSuggestingTitle => 'AI is finding the title …';
+
+  @override
+  String get aiSuggestLanguage => 'Let the AI detect the language';
+
+  @override
+  String get aiSuggestingLanguage => 'AI is detecting the language …';
+
+  @override
+  String get aiNoTitleFound => 'The AI could not find a title';
+
+  @override
+  String get aiNoLanguageFound => 'The AI could not detect the language';
+
+  @override
+  String aiSuggestionFailed(String message) {
+    return 'The AI did not answer: $message';
+  }
+
+  @override
+  String aiModelsFailed(String message) {
+    return 'Models could not be loaded: $message';
+  }
+
+  @override
+  String get aiTitleMode => 'Title from';
+
+  @override
+  String get aiTitleModeBeginning => 'Beginning of the text';
+
+  @override
+  String get aiTitleModeBeginningInfo =>
+      'The first words without punctuation, at most 7, e.g. for songs and poems';
+
+  @override
+  String get aiTitleModeContent => 'Content';
+
+  @override
+  String get aiTitleModeContentInfo =>
+      'The chat model names the topic, e.g. for speeches';
+
+  @override
+  String get transcriptProcessing => 'The record is being processed';
+
+  @override
+  String get transcriptChangesKept =>
+      'The record was processed again. Your unsaved changes of the transcript are kept.';
 }

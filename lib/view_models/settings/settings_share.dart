@@ -64,7 +64,7 @@ class SettingsShareViewModel extends ChangeNotifier {
       if (canChangeServerSettings) {
         await _service.saveSettings(serverSettings);
       }
-      nav.pop();
+      nav.pop(true);
     } catch (_) {
       // Errors are shown by the api service.
     }

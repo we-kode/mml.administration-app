@@ -59,7 +59,7 @@ class SettingsCompressionViewModel extends ChangeNotifier with BackendErrors {
       uploadSettingsKey,
       () => _recordService.saveSettings(settings),
     )) {
-      nav.pop(false);
+      nav.pop(true);
     }
   }
 

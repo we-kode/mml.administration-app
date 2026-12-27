@@ -5,8 +5,10 @@ import 'package:mml_admin/models/ai/ai_job.dart';
 import 'package:mml_admin/models/ai/ai_prompt_template.dart';
 import 'package:mml_admin/models/ai/ai_settings.dart';
 import 'package:mml_admin/models/ai/ai_status.dart';
+import 'package:mml_admin/models/ai/ai_suggestions.dart';
 import 'package:mml_admin/models/ai/transcript.dart';
 import 'package:mml_admin/models/record.dart';
+import 'package:mml_admin/services/ai_suggestion_exception.dart';
 import 'package:mml_admin/services/api.dart';
 import 'package:mml_admin/types/ai_job_state.dart';
 import 'package:mml_admin/extensions/dio_exception.dart';
@@ -17,6 +19,8 @@ class AiService {
   /// Number of jobs loaded at once.
   static const int jobPageSize = 100;
 
+  static const Map<String, dynamic> _silent = {ApiService.silentKey: true};
+
   static final AiService _instance = AiService._(
     ApiService.getInstance().request,
   );
@@ -25,6 +29,7 @@ class AiService {
     String path, {
     dynamic data,
     Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
     Options? options,
   })
   _request;
@@ -101,6 +106,77 @@ class AiService {
     );
   }
 
+  /// Loads the names of the models the [api] (transcription, chat or
+  /// embedding) offers with the [settings], which are not saved, or the error.
+  Future<({List<String> models, String? error})> models(
+    String api,
+    AiSettings settings,
+  ) async {
+    var response = await _request(
+      '/media/ai/models/$api',
+      data: settings.toJson(),
+      options: Options(
+        method: 'POST',
+        contentType: Headers.jsonContentType,
+        extra: _silent,
+      ),
+    );
+    return (
+      models: [for (var model in response.data['models']) model as String],
+      error: response.data['success'] == true
+          ? null
+          : response.data['message'] as String? ?? '',
+    );
+  }
+
+  /// Loads which values the AI can suggest for the record with the [recordId]
+  /// and the [genre]. Servers without suggestions offer none.
+  Future<AiSuggestions> suggestions(String recordId, String? genre) async {
+    try {
+      var response = await _request(
+        '/media/ai/suggestions/$recordId',
+        queryParameters: {'genre': genre},
+        options: Options(method: 'GET', extra: _silent),
+      );
+      return AiSuggestions.fromJson(response.data);
+    } on DioException {
+      return const AiSuggestions();
+    }
+  }
+
+  /// Returns a title for the record with the [recordId] and the [genre] or
+  /// null if its content is not recognisable.
+  Future<String?> suggestTitle(
+    String recordId,
+    String? genre, {
+    CancelToken? cancelToken,
+  }) => _suggest('$recordId/title', {'genre': genre}, cancelToken);
+
+  /// Returns the languages of the record with the [recordId] as stored in
+  /// records or null if they are not recognisable.
+  Future<String?> suggestLanguage(
+    String recordId, {
+    CancelToken? cancelToken,
+  }) => _suggest('$recordId/language', null, cancelToken);
+
+  Future<String?> _suggest(
+    String path,
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+  ) async {
+    var response = await _request(
+      '/media/ai/suggestions/$path',
+      queryParameters: queryParameters,
+      cancelToken: cancelToken,
+      options: Options(method: 'POST', extra: _silent),
+    );
+    if (response.data['success'] != true) {
+      throw AiSuggestionException(response.data['message'] as String? ?? '');
+    }
+
+    return response.data['value'] as String?;
+  }
+
   /// Loads the built-in and the admin defined prompt templates.
   Future<List<AiPromptTemplate>> templates() async {
     var response = await _request(
@@ -174,6 +250,26 @@ class AiService {
       [for (var item in response.data['items']) AiJob.fromJson(item)],
       response.data['totalCount'] as int,
     );
+  }
+
+  /// Returns whether the record with the [recordId] is processed or waits for
+  /// its processing, or null if the server does not tell it.
+  Future<bool?> isProcessing(String recordId) async {
+    try {
+      var response = await _request(
+        '/media/ai/jobs/$recordId',
+        options: Options(method: 'GET', extra: _silent),
+      );
+      return response.data['processing'] == true;
+    } on DioException catch (e) {
+      // Older servers know the path only to delete jobs, revoked permissions
+      // do not come back while the form is open.
+      var status = e.response?.statusCode ?? 0;
+      if (status >= 400 && status < 500) {
+        return null;
+      }
+      rethrow;
+    }
   }
 
   /// Makes the failed job of the record with the [recordId] due again.

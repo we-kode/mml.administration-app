@@ -23,6 +23,10 @@ class AiGenresViewModel extends ChangeNotifier {
   /// Notifies when the genres should be loaded again.
   final ValueNotifier<int> refresh = ValueNotifier(0);
 
+  /// The last loaded settings, by which an open form knows the current state
+  /// of the switch in the list.
+  List<AiGenreSetting> _settings = [];
+
   /// The templates loaded with the genres.
   List<AiPromptTemplate> templates = [];
 
@@ -47,7 +51,8 @@ class AiGenresViewModel extends ChangeNotifier {
   }) async {
     templates = await _service.templates();
     var search = filter?.trim().toLowerCase() ?? '';
-    var items = (await _service.genres())
+    _settings = await _service.genres();
+    var items = _settings
         .map((g) => g..genreName ??= locales.aiWithoutGenre)
         .where(
           (g) => search.isEmpty || g.genreName!.toLowerCase().contains(search),
@@ -63,21 +68,30 @@ class AiGenresViewModel extends ChangeNotifier {
   Future<void> setTranscribe(AiGenreSetting setting, bool value) async {
     setting.transcribe = value;
     await _save(setting);
+    refresh.value++;
   }
 
   /// Edits how the text of the genre of the [setting] is prepared. Returns
   /// whether it was saved.
   Future<bool> edit(BuildContext context, AiGenreSetting setting) async {
-    var result = await showSideSheet<AiGenreSetting>(
+    var saved = await showSideSheet<bool>(
       context: context,
-      builder: (context) =>
-          AiGenreDialog(setting: setting, templates: templates),
+      reopen: true,
+      builder: (context) => AiGenreDialog(
+        setting: setting,
+        templates: templates,
+        onSave: (changed) => _save(
+          changed
+            ..transcribe =
+                _settings
+                    .where((s) => s.genreId == changed.genreId)
+                    .firstOrNull
+                    ?.transcribe ??
+                changed.transcribe,
+        ),
+      ),
     );
-    if (result == null) {
-      return false;
-    }
-
-    return _save(result);
+    return saved ?? false;
   }
 
   Future<bool> _save(AiGenreSetting setting) async {
@@ -87,8 +101,6 @@ class AiGenresViewModel extends ChangeNotifier {
     } catch (_) {
       // Errors are shown by the api service.
       return false;
-    } finally {
-      refresh.value++;
     }
   }
 }

@@ -3255,4 +3255,56 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get statisticsSharedUnknown =>
       'Прослушивания, время и рейтинги поступают только с устройств, которые делятся статистикой. Поэтому они показаны в долях, 100 % — наибольшее значение. Слушателей сервер считает полностью.';
+
+  @override
+  String get aiSuggestTitle => 'Определить название с помощью ИИ';
+
+  @override
+  String get aiSuggestingTitle => 'ИИ определяет название …';
+
+  @override
+  String get aiSuggestLanguage => 'Определить язык с помощью ИИ';
+
+  @override
+  String get aiSuggestingLanguage => 'ИИ определяет язык …';
+
+  @override
+  String get aiNoTitleFound => 'ИИ не смог определить название';
+
+  @override
+  String get aiNoLanguageFound => 'ИИ не смог определить язык';
+
+  @override
+  String aiSuggestionFailed(String message) {
+    return 'ИИ не ответил: $message';
+  }
+
+  @override
+  String aiModelsFailed(String message) {
+    return 'Не удалось загрузить модели: $message';
+  }
+
+  @override
+  String get aiTitleMode => 'Название из';
+
+  @override
+  String get aiTitleModeBeginning => 'Начало текста';
+
+  @override
+  String get aiTitleModeBeginningInfo =>
+      'Первые слова без знаков препинания, не более 7, например для песен и стихов';
+
+  @override
+  String get aiTitleModeContent => 'Содержание';
+
+  @override
+  String get aiTitleModeContentInfo =>
+      'Языковая модель называет тему, например для речей';
+
+  @override
+  String get transcriptProcessing => 'Запись сейчас обрабатывается';
+
+  @override
+  String get transcriptChangesKept =>
+      'Запись обработана заново. Ваши несохранённые изменения расшифровки сохранены.';
 }

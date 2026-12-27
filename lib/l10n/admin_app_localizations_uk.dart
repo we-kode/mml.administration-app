@@ -3253,4 +3253,56 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get statisticsSharedUnknown =>
       'Прослуховування, час і рейтинги надходять лише з пристроїв, які діляться статистикою. Тому вони показані в частках, 100 % — найбільше значення. Слухачів сервер рахує повністю.';
+
+  @override
+  String get aiSuggestTitle => 'Визначити назву за допомогою ШІ';
+
+  @override
+  String get aiSuggestingTitle => 'ШІ визначає назву …';
+
+  @override
+  String get aiSuggestLanguage => 'Визначити мову за допомогою ШІ';
+
+  @override
+  String get aiSuggestingLanguage => 'ШІ визначає мову …';
+
+  @override
+  String get aiNoTitleFound => 'ШІ не зміг визначити назву';
+
+  @override
+  String get aiNoLanguageFound => 'ШІ не зміг визначити мову';
+
+  @override
+  String aiSuggestionFailed(String message) {
+    return 'ШІ не відповів: $message';
+  }
+
+  @override
+  String aiModelsFailed(String message) {
+    return 'Не вдалося завантажити моделі: $message';
+  }
+
+  @override
+  String get aiTitleMode => 'Назва з';
+
+  @override
+  String get aiTitleModeBeginning => 'Початок тексту';
+
+  @override
+  String get aiTitleModeBeginningInfo =>
+      'Перші слова без розділових знаків, не більше 7, наприклад для пісень і віршів';
+
+  @override
+  String get aiTitleModeContent => 'Зміст';
+
+  @override
+  String get aiTitleModeContentInfo =>
+      'Мовна модель називає тему, наприклад для промов';
+
+  @override
+  String get transcriptProcessing => 'Запис зараз обробляється';
+
+  @override
+  String get transcriptChangesKept =>
+      'Запис оброблено знову. Ваші незбережені зміни транскрипту збережено.';
 }

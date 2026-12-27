@@ -82,6 +82,10 @@ class FormPane extends StatefulWidget {
   /// list.
   final bool fill;
 
+  /// Notifies directly after fields got new values from the server, which are
+  /// no changes of the admin.
+  final Listenable? reloads;
+
   /// Marks the form around the [context] as changed, for changes the form
   /// cannot see in its fields, like a chosen image.
   static void markChanged(BuildContext context) =>
@@ -105,6 +109,7 @@ class FormPane extends StatefulWidget {
     this.autofocus = true,
     this.fill = false,
     this.steps = const [],
+    this.reloads,
     this.currentStep = 0,
   });
 
@@ -167,6 +172,20 @@ class _FormPaneState extends State<FormPane> with TickerProviderStateMixin {
     _takeBaseline();
     _changes++;
     _scheduleCheck();
+  }
+
+  /// Takes the new values as unchanged, if the admin changed nothing before.
+  void _onReloaded() {
+    if (_dirty || _baseline == null) {
+      return;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _onSaved();
+      }
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   void _onSaved() {
@@ -305,6 +324,7 @@ class _FormPaneState extends State<FormPane> with TickerProviderStateMixin {
     _updateTabs();
     GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
     HardwareKeyboard.instance.addHandler(_onKey);
+    widget.reloads?.addListener(_onReloaded);
     if (!widget.requireChange) {
       _scheduleCheck();
     }
@@ -313,6 +333,10 @@ class _FormPaneState extends State<FormPane> with TickerProviderStateMixin {
   @override
   void didUpdateWidget(FormPane oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.reloads != widget.reloads) {
+      oldWidget.reloads?.removeListener(_onReloaded);
+      widget.reloads?.addListener(_onReloaded);
+    }
     if (oldWidget.tabs.length != widget.tabs.length) {
       _updateTabs();
     }
@@ -328,6 +352,7 @@ class _FormPaneState extends State<FormPane> with TickerProviderStateMixin {
   void dispose() {
     GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
     HardwareKeyboard.instance.removeHandler(_onKey);
+    widget.reloads?.removeListener(_onReloaded);
     _route?.saves.removeListener(_onSaved);
     _controller?.dispose();
     super.dispose();

@@ -6,10 +6,13 @@ import 'package:dio/dio.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/models/ai/ai_suggestions.dart';
 import 'package:mml_admin/models/federation/record_sync_info.dart';
 import 'package:mml_admin/models/federation/sync_direction.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/record.dart';
+import 'package:mml_admin/services/ai.dart';
+import 'package:mml_admin/services/ai_suggestion_exception.dart';
 import 'package:mml_admin/services/federation.dart';
 import 'package:mml_admin/services/federation_events.dart';
 import 'package:mml_admin/services/group.dart';
@@ -31,11 +34,47 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
   /// [Recordservice] used to load data for the record editing screen.
   final RecordService _service = RecordService.getInstance();
 
+  final AiService _aiService;
+
+  final CancelToken _suggestionToken = CancelToken();
+
+  Timer? _suggestionsTimer;
+
+  /// The values the AI can suggest for the record and its genre.
+  AiSuggestions suggestions = const AiSuggestions();
+
+  /// Whether the AI creates a title at the moment.
+  bool suggestingTitle = false;
+
+  /// Whether the AI detects the languages at the moment.
+  bool suggestingLanguage = false;
+
+  /// Controller of the title.
+  final TextEditingController title = TextEditingController();
+
+  /// Number of the languages set by the AI, by which the field knows, that it
+  /// has to show other languages.
+  int languageRevision = 0;
+
+  /// Initializes the view model with the [aiService] to use.
+  RecordEditViewModel({AiService? aiService})
+    : _aiService = aiService ?? AiService.getInstance();
+
   TranscriptViewModel? _transcript;
 
   /// Transcript of the record, which is saved with the record.
-  TranscriptViewModel get transcript =>
-      _transcript ??= TranscriptViewModel(record.recordId!);
+  TranscriptViewModel get transcript => _transcript ??= TranscriptViewModel(
+    record.recordId!,
+    service: _aiService,
+    onProcessed: updateProcessed,
+    onReloaded: () => reloads.value++,
+  );
+
+  /// Notifies after fields got new values from the server.
+  final ValueNotifier<int> reloads = ValueNotifier(0);
+
+  /// The title as stored on the server.
+  String? _storedTitle;
 
   /// [GroupService] used to load data for the groups of the client editing
   /// screen.
@@ -114,6 +153,12 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
     return loadForm(context, () async {
       instance = await SyncService.getInstance().get();
       record = await _service.getRecord(recordId!);
+      _storedTitle = record.title;
+      title.text = record.title ?? '';
+      unawaited(loadSuggestions());
+      if (canViewTranscript && (_aiService.status.value?.enabled ?? false)) {
+        unawaited(transcript.watch());
+      }
       if (isSyncSupported) {
         try {
           sync = await _federationService.getRecordSync(recordId);
@@ -171,6 +216,143 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
         nav.pop(true);
       }
     }
+  }
+
+  /// Shows the title the processing created, unless the admin changed it, and
+  /// the texts of the transcript.
+  @visibleForTesting
+  Future<void> updateProcessed() async {
+    try {
+      var stored = (await _service.getRecord(record.recordId!)).title;
+      if (_suggestionToken.isCancelled) {
+        return;
+      }
+
+      if (record.title == _storedTitle) {
+        record.title = stored;
+        title.text = stored ?? '';
+      }
+      _storedTitle = stored;
+    } catch (_) {
+      // The shown title is kept.
+    }
+    if (_suggestionToken.isCancelled) {
+      return;
+    }
+
+    reloads.value++;
+    notifyListeners();
+    await loadSuggestions();
+  }
+
+  /// Loads which values the AI can suggest for the genre of the form.
+  Future<void> loadSuggestions() async {
+    if (!canEditMetadata || !(_aiService.status.value?.enabled ?? false)) {
+      return;
+    }
+
+    var genre = record.genre;
+    var loaded = await _aiService.suggestions(record.recordId!, genre);
+    if (!_suggestionToken.isCancelled && genre == record.genre) {
+      suggestions = loaded;
+      notifyListeners();
+    }
+  }
+
+  /// Changes the genre, by which the AI creates the title.
+  void changeGenre(String value) {
+    record.genre = value;
+    _suggestionsTimer?.cancel();
+    _suggestionsTimer = Timer(_suggestionsDelay, loadSuggestions);
+  }
+
+  /// Fills the title with a suggestion of the AI, unless the admin changes it
+  /// meanwhile. Returns whether it was changed.
+  Future<bool> suggestTitle() async {
+    if (suggestingTitle) {
+      return false;
+    }
+
+    var before = record.title;
+    suggestingTitle = true;
+    notifyListeners();
+    var value = await _suggested(
+      () => _aiService.suggestTitle(
+        record.recordId!,
+        record.genre,
+        cancelToken: _suggestionToken,
+      ),
+      locales.aiNoTitleFound,
+    );
+    if (_suggestionToken.isCancelled) {
+      return false;
+    }
+
+    suggestingTitle = false;
+    var changed = value != null && record.title == before && value != before;
+    if (changed) {
+      record.title = value;
+      title.text = value;
+    }
+    notifyListeners();
+    return changed;
+  }
+
+  /// Fills the languages with those the AI detects, unless the admin changes
+  /// them meanwhile. Returns whether they were changed.
+  Future<bool> suggestLanguage() async {
+    if (suggestingLanguage) {
+      return false;
+    }
+
+    var before = record.language;
+    suggestingLanguage = true;
+    notifyListeners();
+    var value = await _suggested(
+      () => _aiService.suggestLanguage(
+        record.recordId!,
+        cancelToken: _suggestionToken,
+      ),
+      locales.aiNoLanguageFound,
+    );
+    if (_suggestionToken.isCancelled) {
+      return false;
+    }
+
+    suggestingLanguage = false;
+    var changed = value != null && record.language == before && value != before;
+    if (changed) {
+      record.language = value;
+      languageRevision++;
+    }
+    notifyListeners();
+    return changed;
+  }
+
+  /// Returns the suggested value. Without a value the [notFound] message or
+  /// the error is shown.
+  Future<String?> _suggested(
+    Future<String?> Function() suggest,
+    String notFound,
+  ) async {
+    try {
+      var value = await suggest();
+      if (value == null) {
+        _messengerService.showMessage(notFound);
+      }
+      return value;
+    } on AiSuggestionException catch (e) {
+      _messengerService.showMessage(locales.aiSuggestionFailed(e.message));
+    } on DioException catch (e) {
+      if (!CancelToken.isCancel(e)) {
+        _messengerService.showMessage(
+          locales.aiSuggestionFailed(
+            '${e.response?.statusCode ?? e.message ?? ''}',
+          ),
+        );
+      }
+    }
+    return null;
   }
 
   /// Lets the user choose a JPEG or PNG image as new cover.
@@ -253,6 +435,10 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
 
   @override
   void dispose() {
+    _suggestionsTimer?.cancel();
+    _suggestionToken.cancel();
+    title.dispose();
+    reloads.dispose();
     _events?.cancel();
     _transcript?.dispose();
     super.dispose();
@@ -293,6 +479,9 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
     notifyListeners();
   }
 }
+
+/// Time without typing a genre, after which the suggestions are loaded.
+const Duration _suggestionsDelay = Duration(milliseconds: 400);
 
 /// Number of artists, albums or genres suggested in the form.
 const int _suggestionsTake = 50;

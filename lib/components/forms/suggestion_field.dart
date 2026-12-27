@@ -32,6 +32,10 @@ class SuggestionField<T extends Object> extends StatefulWidget {
   /// Called when the input loses the focus.
   final VoidCallback? onLeft;
 
+  /// Whether the suggestions are also shown when a field with text gets the
+  /// focus.
+  final bool suggestOnFocus;
+
   /// Time without typing, after which the suggestions are loaded.
   final Duration delay;
 
@@ -49,6 +53,7 @@ class SuggestionField<T extends Object> extends StatefulWidget {
     required this.builder,
     this.leadingOf,
     this.onLeft,
+    this.suggestOnFocus = false,
     this.delay = Duration.zero,
   });
 
@@ -98,7 +103,7 @@ class _SuggestionFieldState<T extends Object>
     if (!_focusNode.hasFocus) {
       _close();
       widget.onLeft?.call();
-    } else if (_text.isEmpty) {
+    } else if (_text.isEmpty || widget.suggestOnFocus) {
       _load(Duration.zero);
     }
   }
@@ -161,6 +166,9 @@ class _SuggestionFieldState<T extends Object>
     widget.onSelected(option);
     // A chosen text is no typed one, so it is not searched again.
     _text = widget.controller.text;
+    if (widget.suggestOnFocus) {
+      _close();
+    }
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {

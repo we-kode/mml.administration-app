@@ -3259,4 +3259,56 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get statisticsSharedUnknown =>
       'Wiedergaben, Hördauer und Ranglisten stammen nur von Geräten, die ihre Hörstatistik teilen. Sie stehen deshalb als Anteile da, 100 % ist der höchste Wert. Die Hörer zählt der Server vollständig.';
+
+  @override
+  String get aiSuggestTitle => 'Titel von der KI ermitteln';
+
+  @override
+  String get aiSuggestingTitle => 'KI ermittelt den Titel …';
+
+  @override
+  String get aiSuggestLanguage => 'Sprache von der KI ermitteln';
+
+  @override
+  String get aiSuggestingLanguage => 'KI ermittelt die Sprache …';
+
+  @override
+  String get aiNoTitleFound => 'Die KI konnte keinen Titel ermitteln';
+
+  @override
+  String get aiNoLanguageFound => 'Die KI konnte die Sprache nicht ermitteln';
+
+  @override
+  String aiSuggestionFailed(String message) {
+    return 'Die KI hat nicht geantwortet: $message';
+  }
+
+  @override
+  String aiModelsFailed(String message) {
+    return 'Modelle konnten nicht geladen werden: $message';
+  }
+
+  @override
+  String get aiTitleMode => 'Titel aus';
+
+  @override
+  String get aiTitleModeBeginning => 'Anfang des Textes';
+
+  @override
+  String get aiTitleModeBeginningInfo =>
+      'Die ersten Wörter ohne Satzzeichen, höchstens 7, z. B. für Lieder und Gedichte';
+
+  @override
+  String get aiTitleModeContent => 'Inhalt';
+
+  @override
+  String get aiTitleModeContentInfo =>
+      'Das Sprachmodell benennt das Thema, z. B. für Reden';
+
+  @override
+  String get transcriptProcessing => 'Die Aufnahme wird gerade verarbeitet';
+
+  @override
+  String get transcriptChangesKept =>
+      'Die Aufnahme wurde neu verarbeitet. Ihre ungespeicherten Änderungen am Transkript bleiben erhalten.';
 }

@@ -1532,5 +1532,22 @@
   "unplayedHint": "Ohne gemeldete Wiedergabe. Geräte, die ihre Hörstatistik nicht teilen, können sie trotzdem gehört haben.",
   "statisticsShared": "Wiedergaben, Hördauer und Ranglisten stammen nur von Geräten, die ihre Hörstatistik teilen (zurzeit {share}). Sie stehen deshalb als Anteile da, 100 % ist der höchste Wert. Die Hörer zählt der Server vollständig.",
   "statisticsSharedUnknown": "Wiedergaben, Hördauer und Ranglisten stammen nur von Geräten, die ihre Hörstatistik teilen. Sie stehen deshalb als Anteile da, 100 % ist der höchste Wert. Die Hörer zählt der Server vollständig.",
-  "@statisticsShared": {"placeholders": {"share": {"type": "String"}}}
+  "@statisticsShared": {"placeholders": {"share": {"type": "String"}}},
+  "aiSuggestTitle": "Titel von der KI ermitteln",
+  "aiSuggestingTitle": "KI ermittelt den Titel …",
+  "aiSuggestLanguage": "Sprache von der KI ermitteln",
+  "aiSuggestingLanguage": "KI ermittelt die Sprache …",
+  "aiNoTitleFound": "Die KI konnte keinen Titel ermitteln",
+  "aiNoLanguageFound": "Die KI konnte die Sprache nicht ermitteln",
+  "aiSuggestionFailed": "Die KI hat nicht geantwortet: {message}",
+  "@aiSuggestionFailed": {"placeholders": {"message": {"type": "String"}}},
+  "aiModelsFailed": "Modelle konnten nicht geladen werden: {message}",
+  "@aiModelsFailed": {"placeholders": {"message": {"type": "String"}}},
+  "aiTitleMode": "Titel aus",
+  "aiTitleModeBeginning": "Anfang des Textes",
+  "aiTitleModeBeginningInfo": "Die ersten Wörter ohne Satzzeichen, höchstens 7, z. B. für Lieder und Gedichte",
+  "aiTitleModeContent": "Inhalt",
+  "aiTitleModeContentInfo": "Das Sprachmodell benennt das Thema, z. B. für Reden",
+  "transcriptProcessing": "Die Aufnahme wird gerade verarbeitet",
+  "transcriptChangesKept": "Die Aufnahme wurde neu verarbeitet. Ihre ungespeicherten Änderungen am Transkript bleiben erhalten."
 }
