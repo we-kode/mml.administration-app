@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/models/ai/ai_genre_setting.dart';
@@ -181,6 +183,28 @@ class AiService {
     }
 
     return response.data['value'] as String?;
+  }
+
+  /// Returns the image of a cover for the [description].
+  Future<Uint8List> designCover(
+    String description, {
+    CancelToken? cancelToken,
+  }) async {
+    var response = await _request(
+      '/media/ai/cover',
+      data: {'description': description},
+      cancelToken: cancelToken,
+      options: Options(
+        method: 'POST',
+        contentType: Headers.jsonContentType,
+        extra: _silent,
+      ),
+    );
+    if (response.data['success'] != true) {
+      throw AiSuggestionException(response.data['message'] as String? ?? '');
+    }
+
+    return base64Decode(response.data['image']);
   }
 
   /// Loads the built-in and the admin defined prompt templates.

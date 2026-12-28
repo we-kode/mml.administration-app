@@ -1,6 +1,13 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/components/forms/tag_field.dart';
+import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/record_validation.dart';
+import 'package:mml_admin/services/messenger.dart';
+import 'package:mml_admin/services/record.dart';
 import 'package:mml_admin/services/record_settings.dart';
 import 'package:mml_admin/types/record_validation_state.dart';
 
@@ -38,6 +45,25 @@ class SettingsUploadValidationViewModel extends ChangeNotifier {
       }
       return true;
     });
+  }
+
+  /// Returns the known albums, whose names contain the [text].
+  Future<ModelList> getAlbums(String text) =>
+      RecordService.getInstance().getAlbums(text, 0, suggestionsTake);
+
+  /// Returns the known genres, whose names contain the [text].
+  Future<ModelList> getGenres(String text) =>
+      RecordService.getInstance().getGenres(text, 0, suggestionsTake);
+
+  /// Returns the error of the [format] of file names or null, if it is a
+  /// valid regular expression.
+  String? validateFileName(String? format) {
+    try {
+      RegExp(format ?? '');
+      return null;
+    } on FormatException {
+      return locales.invalidFilenameFormat;
+    }
   }
 
   /// Updates the view model state
@@ -78,6 +104,13 @@ class SettingsUploadValidationViewModel extends ChangeNotifier {
     try {
       await _recordService.saveValidationSettings(model);
       shouldClose = true;
+    } on DioException catch (e) {
+      // Other errors are handled by the api service.
+      if (e.response?.statusCode == HttpStatus.badRequest) {
+        MessengerService.getInstance().showMessage(
+          locales.invalidFilenameFormat,
+        );
+      }
     } catch (e) {
       // Catch all errors and do nothing, since handled by api service!
     } finally {

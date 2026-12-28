@@ -1,17 +1,15 @@
 import 'dart:convert';
 
 import 'package:mml_admin/components/player/record_play_time.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:mml_admin/components/lists/shimmer_cover.dart';
+import 'package:mml_admin/components/common/cover_image.dart';
 import 'package:mml_admin/components/upload/transfer_indicator.dart';
 import 'package:mml_admin/extensions/datetime.dart';
 import 'package:mml_admin/extensions/flag.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/manager/image_cache_manager.dart';
 import 'package:mml_admin/models/federation/record_sync_state.dart';
 import 'package:mml_admin/models/federation/sync_direction.dart';
 import 'package:mml_admin/models/group.dart';
@@ -303,13 +301,7 @@ class Record extends ModelBase {
         }
       }
 
-      return CachedNetworkImage(
-        cacheKey: cover,
-        imageUrl: cover!,
-        placeholder: (context, url) => const ShimmerCover(),
-        errorWidget: (context, url, error) => const Icon(Symbols.music_note_2),
-        cacheManager: ImageCacheManager(),
-      );
+      return CoverImage(cover!);
     }
     return const Icon(Symbols.music_note);
   }

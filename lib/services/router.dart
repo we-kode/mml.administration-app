@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/types/library_section.dart';
 import 'package:mml_admin/types/permissions.dart';
+import 'package:mml_admin/view_models/library/library.dart';
+import 'package:mml_admin/views/library/library.dart';
 import 'package:mml_admin/view_models/ai/ai.dart';
 import 'package:mml_admin/views/ai/ai.dart';
 import 'package:mml_admin/view_models/announcements/overview.dart';
@@ -113,6 +116,10 @@ class RouterService {
             const AnnouncementsScreen(),
         transitionDuration: const Duration(seconds: 0),
       ),
+      LibraryViewModel.route: PageRouteBuilder(
+        pageBuilder: (context, animation1, animation2) => const LibraryScreen(),
+        transitionDuration: const Duration(seconds: 0),
+      ),
       AiViewModel.route: PageRouteBuilder(
         pageBuilder: (context, animation1, animation2) => const AiScreen(),
         transitionDuration: const Duration(seconds: 0),
@@ -148,6 +155,9 @@ class RouterService {
     ],
     ShareRulesViewModel.route: [Permissions.shareRulesView],
     AnnouncementsViewModel.route: [Permissions.announcementsView],
+    LibraryViewModel.route: [
+      for (var section in LibrarySection.values) section.view,
+    ],
     AiViewModel.route: [
       Permissions.aiJobsView,
       Permissions.aiTemplatesView,

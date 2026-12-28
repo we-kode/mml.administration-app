@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_admin/models/record_validation.dart';
+import 'package:mml_admin/models/upload_defaults.dart';
 import 'package:mml_admin/models/upload_item.dart';
 import 'package:mml_admin/services/record.dart';
 import 'package:mml_admin/services/record_settings.dart';
@@ -17,7 +18,16 @@ class _Validation extends RecordValidation {
   _Validation(this.valid);
 
   @override
-  Future<bool> isValid(String fileName, File file) async {
+  Future<bool> isValid(
+    String fileName,
+    File file, {
+    Future<UploadDefaults> Function(
+      String? genre,
+      String? artist,
+      String? album,
+    )?
+    defaults,
+  }) async {
     validationErrors = valid ? [] : [RecordValidationErrors.title];
     return valid;
   }

@@ -243,9 +243,9 @@
   "uploadValidAlbum": "Альбом вказано",
   "uploadValidGenre": "Жанр вказано",
   "uploadValidAlbums": "Дозволені альбоми",
-  "uploadValidAlbumInfo": "Назви альбомів через кому. Якщо порожньо, альбоми не обмежуються.",
+  "uploadValidAlbumInfo": "Виберіть відомі альбоми або введіть інші. Без вибору дійсні всі альбоми.",
   "uploadValidGenres": "Дозволені жанри",
-  "uploadValidGenreInfo": "Назви жанрів через кому. Якщо порожньо, жанри не обмежуються.",
+  "uploadValidGenreInfo": "Виберіть відомі жанри або введіть інші. Без вибору дійсні всі жанри.",
   "uploadValidFilename": "Шаблон назви файлу",
   "uploadValidFilenameInfo": "Назва файлу має відповідати певному формату. Регулярний вираз. За замовчуванням без обмежень.",
   "uploadInvalidLanguage": "Мову не вказано або вона невідома.",
@@ -959,5 +959,159 @@
   "aiTitleModeContent": "Зміст",
   "aiTitleModeContentInfo": "Мовна модель називає тему, наприклад для промов",
   "transcriptProcessing": "Запис зараз обробляється",
-  "transcriptChangesKept": "Запис оброблено знову. Ваші незбережені зміни транскрипту збережено."
+  "transcriptChangesKept": "Запис оброблено знову. Ваші незбережені зміни транскрипту збережено.",
+  "catalog": "Каталог",
+  "covers": "Обкладинки",
+  "trackNumber": "Номер треку",
+  "invalidTrackNumber": "Введіть число від 0 до 2147483647.",
+  "usageRecords": "{count, plural, one{{count} запис} few{{count} записи} many{{count} записів} other{{count} запису}}",
+  "@usageRecords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usageShareRules": "{count, plural, one{{count} правило доступу} few{{count} правила доступу} many{{count} правил доступу} other{{count} правила доступу}}",
+  "@usageShareRules": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usageSyncRules": "{count, plural, one{{count} правило синхронізації} few{{count} правила синхронізації} many{{count} правил синхронізації} other{{count} правила синхронізації}}",
+  "@usageSyncRules": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usageCovers": "{count, plural, one{{count} типова обкладинка} few{{count} типові обкладинки} many{{count} типових обкладинок} other{{count} типової обкладинки}}",
+  "@usageCovers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usageAi": "1 налаштування ШІ",
+  "usageBitrate": "1 бітрейт",
+  "usageValidation": "1 перевірка MP3-тегів",
+  "usageDefault": "Типово: {values}",
+  "@usageDefault": {"placeholders": {"values": {"type": "String"}}},
+  "usageGenres": "{count, plural, one{{count} жанр} few{{count} жанри} many{{count} жанрів} other{{count} жанру}}",
+  "@usageGenres": {"placeholders": {"count": {"type": "int"}}},
+  "usageArtists": "{count, plural, one{{count} виконавець} few{{count} виконавці} many{{count} виконавців} other{{count} виконавця}}",
+  "@usageArtists": {"placeholders": {"count": {"type": "int"}}},
+  "usageAlbums": "{count, plural, one{{count} альбом} few{{count} альбоми} many{{count} альбомів} other{{count} альбому}}",
+  "@usageAlbums": {"placeholders": {"count": {"type": "int"}}},
+  "stillUsed": "Видалення неможливе, ще використовується: {usage}",
+  "@stillUsed": {
+    "placeholders": {
+      "usage": {
+        "type": "String"
+      }
+    }
+  },
+  "usage": "Використання",
+  "usageHidden": "У вас немає прав на ці прив’язки, тому вони не показані окремо.",
+  "libraryName": "Назва",
+  "invalidLibraryName": "Потрібно вказати назву.",
+  "createGenre": "Створити жанр",
+  "createArtist": "Створити виконавця",
+  "createAlbum": "Створити альбом",
+  "libraryNameExists": "Така назва вже існує.",
+  "editGenre": "Редагувати жанр",
+  "editArtist": "Редагувати виконавця",
+  "editAlbum": "Редагувати альбом",
+  "editCover": "Редагувати обкладинку",
+  "createCover": "Створити обкладинку",
+  "merge": "Об’єднати",
+  "mergeQuestion": "Об’єднати з «{name}»?",
+  "@mergeQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mergeMessage": "«{target}» вже існує. Усі прив’язки «{source}» буде переведено на «{target}» ({usage}). Після цього «{source}» буде видалено. Цю дію не можна скасувати.",
+  "@mergeMessage": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "usage": {
+        "type": "String"
+      }
+    }
+  },
+  "mergeRulesHint": "Правила для «{source}» діятимуть для всіх записів «{target}». Тому може бути доступно або передано більше записів.",
+  "@mergeRulesHint": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "coverExists": "Це зображення вже є в бібліотеці.",
+  "mergeCoverQuestion": "Об’єднати обкладинки?",
+  "mergeCoverMessage": "Це зображення вже є в бібліотеці. Усі прив’язки цієї обкладинки буде переведено на нього ({usage}), потім обкладинку буде видалено. Інші зміни у формі буде втрачено. Цю дію не можна скасувати.",
+  "@mergeCoverMessage": {
+    "placeholders": {
+      "usage": {
+        "type": "String"
+      }
+    }
+  },
+  "coverFromLibrary": "Вибрати з бібліотеки",
+  "selectCover": "Вибрати обкладинку",
+  "uploadImage": "Завантажити зображення",
+  "invalidCoverMissing": "Виберіть зображення.",
+  "coverDefaultInfo": "Призначається під час завантаження записам без обкладинки. Жанр, виконавець і альбом мають підходити, порожній вибір підходить завжди.",
+  "coverWithoutName": "Без назви",
+  "coverDrop": "Перетягніть зображення сюди, щоб завантажити їх",
+  "coversUploaded": "{count, plural, one{Завантажено {count} обкладинку} few{Завантажено {count} обкладинки} many{Завантажено {count} обкладинок} other{Завантажено {count} обкладинки}}",
+  "@coversUploaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coversSkipped": "{count, plural, one{{count} зображення вже є або недійсне} few{{count} зображення вже є або недійсні} many{{count} зображень вже є або недійсні} other{{count} зображення вже є або недійсні}}",
+  "@coversSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiImageInfo": "Створює обкладинки за описом. Без API зображень функція недоступна.",
+  "download": "Завантажити",
+  "coversDownloaded": "{count, plural, one{Збережено {count} обкладинку} few{Збережено {count} обкладинки} many{Збережено {count} обкладинок} other{Збережено {count} обкладинки}}",
+  "@coversDownloaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coverAi": "Створити за допомогою ШІ",
+  "coverAiDescription": "Опис",
+  "coverAiInfo": "ШІ створює обкладинку за вашим описом. Вона використовується лише після «Застосувати».",
+  "coverAiCreate": "Створити",
+  "coverAiBusy": "Обкладинка створюється",
+  "coverAiApply": "Застосувати",
+  "invalidFilenameFormat": "Формат не є дійсним регулярним виразом.",
+  "selectedStillUsed": "{count, plural, one{Видалення неможливе: {count} вибраний елемент ще використовується} few{Видалення неможливе: {count} вибрані елементи ще використовуються} many{Видалення неможливе: {count} вибраних елементів ще використовуються} other{Видалення неможливе: {count} вибраного елемента ще використовуються}}",
+  "@selectedStillUsed": {"placeholders": {"count": {"type": "int"}}}
 }

@@ -3,9 +3,17 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/forms/tag_field.dart';
+import 'package:mml_admin/extensions/required_label.dart';
+import 'package:mml_admin/extensions/upload_error.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/models/library/cover.dart';
+import 'package:mml_admin/models/record_validation.dart';
+import 'package:mml_admin/services/library.dart';
+import 'package:mml_admin/services/record_settings.dart';
+import 'package:mml_admin/types/record_validation_state.dart';
+import 'package:mml_admin/view_models/library/cover_actions.dart';
 import 'package:mml_admin/models/ai/ai_suggestions.dart';
 import 'package:mml_admin/models/federation/record_sync_info.dart';
 import 'package:mml_admin/models/federation/sync_direction.dart';
@@ -23,7 +31,6 @@ import 'package:mml_admin/view_models/backend_errors.dart';
 import 'package:mml_admin/view_models/records/transcript.dart';
 import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/services/sync.dart';
-import 'package:mml_admin/view_models/records/overview.dart';
 import 'package:mml_admin/view_models/sync/overview.dart';
 
 /// View model for the edit record screen.
@@ -92,6 +99,9 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
   /// The record to be edited
   late Record record;
 
+  /// The rules of the metadata.
+  RecordValidation validation = RecordValidation();
+
   /// Flag that indicates whether the record is successful loaded.
   bool loadedSuccessfully = false;
 
@@ -135,6 +145,9 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
   /// The new cover chosen by the user or null, if the cover is not replaced.
   Uint8List? newCover;
 
+  /// The cover chosen from the cover library or null.
+  Cover? chosenCover;
+
   /// Whether the user removed the cover.
   bool coverRemoved = false;
 
@@ -144,6 +157,7 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
   /// Returns whether the record has a cover after saving.
   bool get hasCover =>
       newCover != null ||
+      chosenCover != null ||
       (!coverRemoved && (record.cover?.isNotEmpty ?? false));
 
   /// Initialize the edit record view model.
@@ -153,6 +167,7 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
     return loadForm(context, () async {
       instance = await SyncService.getInstance().get();
       record = await _service.getRecord(recordId!);
+      validation = await _loadValidation();
       _storedTitle = record.title;
       title.text = record.title ?? '';
       unawaited(loadSuggestions());
@@ -174,10 +189,55 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
     });
   }
 
+  /// Loads the validation of uploads. Without it only the title is required.
+  Future<RecordValidation> _loadValidation() async {
+    try {
+      return await RecordSettingsService.getInstance().getValidationSettings();
+    } catch (_) {
+      return RecordValidation();
+    }
+  }
+
   /// Validates the given [title] and returns an error message or null if
   /// the [title] is valid.
   String? validateTitle(String? title) {
-    return (record.title ?? '').isNotEmpty ? null : locales.invalidTitle;
+    return (record.title ?? '').isNotEmpty
+        ? withBackendErrors(RecordValidationKeys.title, null)
+        : locales.invalidTitle;
+  }
+
+  /// Returns the message of the error of the [value] of the property [key],
+  /// see [RecordValidationKeys], or null, if it is valid. An error of the
+  /// server is shown until the value changes. Values, which the admin cannot
+  /// change, are not validated.
+  String? validate(String key, String? value) {
+    if (!canEditMetadata) {
+      return null;
+    }
+
+    var error = validation.errorOf(key, value);
+    return error != null
+        ? locales.uploadError(error)
+        : withBackendErrors(key, null);
+  }
+
+  /// Returns the [label] of the property [key] marked, if it is required.
+  String label(String key, String label) =>
+      validation[key] == RecordValidationState.required
+      ? label.required
+      : label;
+
+  /// Whether the server stores changed track numbers.
+  bool get canChangeTrackNumber =>
+      canEditMetadata && LibraryService.getInstance().supported.value;
+
+  /// Returns the error of the entered track number or null.
+  String? validateTrackNumber(String? value) {
+    var number = value?.trim() ?? '';
+    return number.isNotEmpty &&
+            (int.tryParse(number) ?? _maxTrack + 1) > _maxTrack
+        ? locales.invalidTrackNumber
+        : validate(RecordValidationKeys.number, number);
   }
 
   /// Updates the record or aborts, if the user cancels the operation.
@@ -196,6 +256,7 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
       await _service.updateRecord(
         record,
         cover: newCover,
+        coverId: chosenCover?.coverId,
         removeCover: coverRemoved,
       );
       if (_transcript?.changed ?? false) {
@@ -207,6 +268,8 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
 
       if (statusCode == HttpStatus.badRequest) {
         _messengerService.showMessage(locales.invalidCover);
+      } else if (statusCode == HttpStatus.unprocessableEntity) {
+        _showErrors(e.response!.data);
       } else if (statusCode == HttpStatus.notFound) {
         _messengerService.showMessage(_messengerService.notFound);
         shouldClose = true;
@@ -216,6 +279,18 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
         nav.pop(true);
       }
     }
+  }
+
+  /// Shows the errors of the fields, which the server rejected.
+  void _showErrors(dynamic data) {
+    errors = {
+      for (var entry in (data['errors'] as Map).entries)
+        entry.key as String: [
+          for (var code in entry.value) locales.uploadError(code as String),
+        ],
+    };
+    formKey.currentState?.validate();
+    notifyListeners();
   }
 
   /// Shows the title the processing created, unless the admin changed it, and
@@ -357,46 +432,47 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
 
   /// Lets the user choose a JPEG or PNG image as new cover.
   Future<void> pickCover() async {
-    var file = await RecordsViewModel.pick(
-      () => openFile(
-        acceptedTypeGroups: const [
-          XTypeGroup(
-            label: 'JPEG/PNG',
-            extensions: ['jpg', 'jpeg', 'png'],
-            uniformTypeIdentifiers: ['public.jpeg', 'public.png'],
-            mimeTypes: ['image/jpeg', 'image/png'],
-          ),
-        ],
-        confirmButtonText: locales.changeCover,
-      ),
-    );
-    if (file == null) {
+    var image = await CoverActions.pickImage(locales);
+    if (image == null) {
       return;
     }
 
-    newCover = await file.readAsBytes();
+    clearBackendErrors(RecordValidationKeys.cover);
+    newCover = image;
+    chosenCover = null;
+    coverRemoved = false;
+    notifyListeners();
+  }
+
+  /// Uses the [cover] of the cover library.
+  void chooseCover(Cover cover) {
+    clearBackendErrors(RecordValidationKeys.cover);
+    chosenCover = cover;
+    newCover = null;
     coverRemoved = false;
     notifyListeners();
   }
 
   /// Removes the cover of the record when saving.
   Future<void> removeCover() async {
+    clearBackendErrors(RecordValidationKeys.cover);
     newCover = null;
+    chosenCover = null;
     coverRemoved = true;
     notifyListeners();
   }
 
   /// Returns the artists of the records, whose names contain the [text].
   Future<ModelList> getArtists(String text) =>
-      _service.getArtists(text, 0, _suggestionsTake);
+      _service.getArtists(text, 0, suggestionsTake);
 
   /// Returns the albums of the records, whose names contain the [text].
   Future<ModelList> getAlbums(String text) =>
-      _service.getAlbums(text, 0, _suggestionsTake);
+      _service.getAlbums(text, 0, suggestionsTake);
 
   /// Returns the genres of the records, whose names contain the [text].
   Future<ModelList> getGenres(String text) =>
-      _service.getGenres(text, 0, _suggestionsTake);
+      _service.getGenres(text, 0, suggestionsTake);
 
   /// Returns the languages of the records.
   Future<ModelList> getLanguages() =>
@@ -483,8 +559,8 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
 /// Time without typing a genre, after which the suggestions are loaded.
 const Duration _suggestionsDelay = Duration(milliseconds: 400);
 
-/// Number of artists, albums or genres suggested in the form.
-const int _suggestionsTake = 50;
+/// Largest track number.
+const int _maxTrack = 2147483647;
 
 /// Number of languages of the records loaded for the form.
 const int _languagesTake = 200;

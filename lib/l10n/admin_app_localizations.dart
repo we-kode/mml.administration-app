@@ -1563,7 +1563,7 @@ abstract class AppLocalizations {
   /// No description provided for @uploadValidAlbumInfo.
   ///
   /// In de, this message translates to:
-  /// **'Alben-Namen getrennt mit einem Komma. Wenn leer, dann keine Eingrenzung der Alben.'**
+  /// **'Bekannte Alben auswählen oder andere eintippen. Ohne Auswahl sind alle Alben gültig.'**
   String get uploadValidAlbumInfo;
 
   /// No description provided for @uploadValidGenres.
@@ -1575,7 +1575,7 @@ abstract class AppLocalizations {
   /// No description provided for @uploadValidGenreInfo.
   ///
   /// In de, this message translates to:
-  /// **'Genre-Namen getrennt mit einem Komma. Wenn leer, dann keine Eingrenzung der Genres.'**
+  /// **'Bekannte Genres auswählen oder andere eintippen. Ohne Auswahl sind alle Genres gültig.'**
   String get uploadValidGenreInfo;
 
   /// No description provided for @uploadValidFilename.
@@ -5843,6 +5843,342 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Die Aufnahme wurde neu verarbeitet. Ihre ungespeicherten Änderungen am Transkript bleiben erhalten.'**
   String get transcriptChangesKept;
+
+  /// No description provided for @catalog.
+  ///
+  /// In de, this message translates to:
+  /// **'Katalog'**
+  String get catalog;
+
+  /// No description provided for @covers.
+  ///
+  /// In de, this message translates to:
+  /// **'Cover'**
+  String get covers;
+
+  /// No description provided for @trackNumber.
+  ///
+  /// In de, this message translates to:
+  /// **'Tracknummer'**
+  String get trackNumber;
+
+  /// No description provided for @invalidTrackNumber.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Zahl von 0 bis 2147483647 eingeben.'**
+  String get invalidTrackNumber;
+
+  /// No description provided for @usageRecords.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Aufnahme} other{{count} Aufnahmen}}'**
+  String usageRecords(int count);
+
+  /// No description provided for @usageShareRules.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Freigaberegel} other{{count} Freigaberegeln}}'**
+  String usageShareRules(int count);
+
+  /// No description provided for @usageSyncRules.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Synchronisationsregel} other{{count} Synchronisationsregeln}}'**
+  String usageSyncRules(int count);
+
+  /// No description provided for @usageCovers.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Standardcover} other{{count} Standardcover}}'**
+  String usageCovers(int count);
+
+  /// No description provided for @usageAi.
+  ///
+  /// In de, this message translates to:
+  /// **'1 KI-Einstellung'**
+  String get usageAi;
+
+  /// No description provided for @usageBitrate.
+  ///
+  /// In de, this message translates to:
+  /// **'1 Bitrate'**
+  String get usageBitrate;
+
+  /// No description provided for @usageValidation.
+  ///
+  /// In de, this message translates to:
+  /// **'1 MP3-Tag Validierung'**
+  String get usageValidation;
+
+  /// No description provided for @usageDefault.
+  ///
+  /// In de, this message translates to:
+  /// **'Standard für {values}'**
+  String usageDefault(String values);
+
+  /// No description provided for @usageGenres.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Genre} other{{count} Genres}}'**
+  String usageGenres(int count);
+
+  /// No description provided for @usageArtists.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Interpret} other{{count} Interpreten}}'**
+  String usageArtists(int count);
+
+  /// No description provided for @usageAlbums.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Album} other{{count} Alben}}'**
+  String usageAlbums(int count);
+
+  /// No description provided for @stillUsed.
+  ///
+  /// In de, this message translates to:
+  /// **'Löschen nicht möglich, noch zugeordnet: {usage}'**
+  String stillUsed(String usage);
+
+  /// No description provided for @usage.
+  ///
+  /// In de, this message translates to:
+  /// **'Verwendung'**
+  String get usage;
+
+  /// No description provided for @usageHidden.
+  ///
+  /// In de, this message translates to:
+  /// **'Für diese Zuordnungen fehlt Ihnen die Berechtigung. Sie werden daher nicht einzeln angezeigt.'**
+  String get usageHidden;
+
+  /// No description provided for @libraryName.
+  ///
+  /// In de, this message translates to:
+  /// **'Bezeichnung'**
+  String get libraryName;
+
+  /// No description provided for @invalidLibraryName.
+  ///
+  /// In de, this message translates to:
+  /// **'Eine Bezeichnung muss angegeben werden.'**
+  String get invalidLibraryName;
+
+  /// No description provided for @createGenre.
+  ///
+  /// In de, this message translates to:
+  /// **'Genre erstellen'**
+  String get createGenre;
+
+  /// No description provided for @createArtist.
+  ///
+  /// In de, this message translates to:
+  /// **'Interpret erstellen'**
+  String get createArtist;
+
+  /// No description provided for @createAlbum.
+  ///
+  /// In de, this message translates to:
+  /// **'Album erstellen'**
+  String get createAlbum;
+
+  /// No description provided for @libraryNameExists.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Bezeichnung gibt es bereits.'**
+  String get libraryNameExists;
+
+  /// No description provided for @editGenre.
+  ///
+  /// In de, this message translates to:
+  /// **'Genre bearbeiten'**
+  String get editGenre;
+
+  /// No description provided for @editArtist.
+  ///
+  /// In de, this message translates to:
+  /// **'Interpret bearbeiten'**
+  String get editArtist;
+
+  /// No description provided for @editAlbum.
+  ///
+  /// In de, this message translates to:
+  /// **'Album bearbeiten'**
+  String get editAlbum;
+
+  /// No description provided for @editCover.
+  ///
+  /// In de, this message translates to:
+  /// **'Cover bearbeiten'**
+  String get editCover;
+
+  /// No description provided for @createCover.
+  ///
+  /// In de, this message translates to:
+  /// **'Cover erstellen'**
+  String get createCover;
+
+  /// No description provided for @merge.
+  ///
+  /// In de, this message translates to:
+  /// **'Zusammenführen'**
+  String get merge;
+
+  /// No description provided for @mergeQuestion.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit „{name}“ zusammenführen?'**
+  String mergeQuestion(String name);
+
+  /// No description provided for @mergeMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'„{target}“ gibt es bereits. Alle Zuordnungen von „{source}“ werden auf „{target}“ umgestellt ({usage}). „{source}“ wird danach gelöscht. Das kann nicht rückgängig gemacht werden.'**
+  String mergeMessage(String source, String target, String usage);
+
+  /// No description provided for @mergeRulesHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Regeln für „{source}“ gelten danach für alle Aufnahmen von „{target}“. Dadurch können mehr Aufnahmen geteilt oder übertragen werden.'**
+  String mergeRulesHint(String source, String target);
+
+  /// No description provided for @coverExists.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Bild ist bereits in der Bibliothek.'**
+  String get coverExists;
+
+  /// No description provided for @mergeCoverQuestion.
+  ///
+  /// In de, this message translates to:
+  /// **'Cover zusammenführen?'**
+  String get mergeCoverQuestion;
+
+  /// No description provided for @mergeCoverMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Bild gibt es bereits in der Bibliothek. Alle Zuordnungen dieses Covers werden darauf umgestellt ({usage}), danach wird dieses Cover gelöscht. Andere Änderungen im Formular gehen verloren. Das kann nicht rückgängig gemacht werden.'**
+  String mergeCoverMessage(String usage);
+
+  /// No description provided for @coverFromLibrary.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus Bibliothek wählen'**
+  String get coverFromLibrary;
+
+  /// No description provided for @selectCover.
+  ///
+  /// In de, this message translates to:
+  /// **'Cover wählen'**
+  String get selectCover;
+
+  /// No description provided for @uploadImage.
+  ///
+  /// In de, this message translates to:
+  /// **'Bild hochladen'**
+  String get uploadImage;
+
+  /// No description provided for @invalidCoverMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte ein Bild wählen.'**
+  String get invalidCoverMissing;
+
+  /// No description provided for @coverDefaultInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird beim Hochladen zugeordnet, wenn die Aufnahme kein Cover hat. Genre, Interpret und Album müssen passen, eine leere Auswahl passt immer.'**
+  String get coverDefaultInfo;
+
+  /// No description provided for @coverWithoutName.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Bezeichnung'**
+  String get coverWithoutName;
+
+  /// No description provided for @coverDrop.
+  ///
+  /// In de, this message translates to:
+  /// **'Bilder hier ablegen, um sie hochzuladen'**
+  String get coverDrop;
+
+  /// No description provided for @coversUploaded.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Cover hochgeladen} other{{count} Cover hochgeladen}}'**
+  String coversUploaded(int count);
+
+  /// No description provided for @coversSkipped.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Bild war schon vorhanden oder ungültig} other{{count} Bilder waren schon vorhanden oder ungültig}}'**
+  String coversSkipped(int count);
+
+  /// No description provided for @aiImageInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Erstellt Cover aus einer Beschreibung. Ohne Bild-API wird die Funktion nicht angeboten.'**
+  String get aiImageInfo;
+
+  /// No description provided for @download.
+  ///
+  /// In de, this message translates to:
+  /// **'Herunterladen'**
+  String get download;
+
+  /// No description provided for @coversDownloaded.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Cover gespeichert} other{{count} Cover gespeichert}}'**
+  String coversDownloaded(int count);
+
+  /// No description provided for @coverAi.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit KI entwerfen'**
+  String get coverAi;
+
+  /// No description provided for @coverAiDescription.
+  ///
+  /// In de, this message translates to:
+  /// **'Beschreibung'**
+  String get coverAiDescription;
+
+  /// No description provided for @coverAiInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Die KI erstellt das Cover nach Ihrer Beschreibung. Es wird erst mit „Übernehmen“ verwendet.'**
+  String get coverAiInfo;
+
+  /// No description provided for @coverAiCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Entwerfen'**
+  String get coverAiCreate;
+
+  /// No description provided for @coverAiBusy.
+  ///
+  /// In de, this message translates to:
+  /// **'Cover wird erstellt'**
+  String get coverAiBusy;
+
+  /// No description provided for @coverAiApply.
+  ///
+  /// In de, this message translates to:
+  /// **'Übernehmen'**
+  String get coverAiApply;
+
+  /// No description provided for @invalidFilenameFormat.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Format ist kein gültiger regulärer Ausdruck.'**
+  String get invalidFilenameFormat;
+
+  /// No description provided for @selectedStillUsed.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Löschen nicht möglich: 1 gewählter Eintrag ist noch zugeordnet} other{Löschen nicht möglich: {count} gewählte Einträge sind noch zugeordnet}}'**
+  String selectedStillUsed(int count);
 }
 
 class _AppLocalizationsDelegate

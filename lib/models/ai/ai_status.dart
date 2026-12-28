@@ -11,6 +11,9 @@ class AiStatus {
   /// Whether the semantic search is available.
   final bool semanticSearch;
 
+  /// Whether covers can be designed.
+  final bool coverDesign;
+
   /// Whether the database supports the semantic search.
   final bool vectorStoreAvailable;
 
@@ -18,6 +21,7 @@ class AiStatus {
   const AiStatus({
     required this.enabled,
     this.semanticSearch = false,
+    this.coverDesign = false,
     this.vectorStoreAvailable = false,
   });
 

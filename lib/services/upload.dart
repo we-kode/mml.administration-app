@@ -169,7 +169,11 @@ class UploadService extends ChangeNotifier {
       var file = File(item.path);
       if (validation == null) {
         _fail(item, [UploadErrors.unexpected]);
-      } else if (!await validation.isValid(item.name, file)) {
+      } else if (!await validation.isValid(
+        item.name,
+        file,
+        defaults: _service.uploadDefaults,
+      )) {
         item.state = UploadState.invalid;
         item.errors = List.of(validation.validationErrors);
       } else if (!token.isCancelled) {

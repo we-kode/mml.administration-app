@@ -72,6 +72,10 @@ class SettingsAiScreen extends StatelessWidget {
                     Tab(text: locales.aiSemanticSearch),
                     tab((vm) => _semanticSearch(context, vm)),
                   ),
+                  (
+                    Tab(text: locales.covers),
+                    tab((vm) => _covers(context, vm)),
+                  ),
                 ],
               ),
             );
@@ -265,6 +269,31 @@ class SettingsAiScreen extends StatelessWidget {
               settings.semanticThreshold,
         ),
         _test(context, vm, 'embedding'),
+      ],
+    );
+  }
+
+  Widget _covers(BuildContext context, SettingsAiViewModel vm) {
+    var settings = vm.settings;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          vm.locales.aiImageInfo,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        verticalSpacer,
+        _endpointFields(
+          vm,
+          'image',
+          settings.imageEndpoint,
+          (value) => settings.imageEndpoint = value,
+          (value) => settings.imageModel = value,
+        ),
+        _test(context, vm, 'image'),
       ],
     );
   }

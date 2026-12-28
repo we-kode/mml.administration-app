@@ -21,6 +21,10 @@ class TagField extends StatefulWidget {
   /// Called with the typed or chosen value.
   final ValueChanged<String> onChanged;
 
+  /// Returns the error of the text, which is also shown for the first value,
+  /// or null, if it is valid.
+  final FormFieldValidator<String>? validator;
+
   /// Called when enter is pressed without choosing a suggestion.
   final VoidCallback? onSubmitted;
 
@@ -32,6 +36,7 @@ class TagField extends StatefulWidget {
     required this.load,
     required this.onChanged,
     this.enabled = true,
+    this.validator,
     this.onSubmitted,
   });
 
@@ -84,11 +89,16 @@ class _TagFieldState extends State<TagField> {
         enabled: widget.enabled,
         decoration: InputDecoration(labelText: widget.label),
         onChanged: widget.onChanged,
+        validator: widget.validator,
+        autovalidateMode: AutovalidateMode.always,
         onFieldSubmitted: (_) => widget.onSubmitted?.call(),
       ),
     );
   }
 }
+
+/// Number of known values suggested in a field.
+const int suggestionsTake = 50;
 
 /// Time without typing, after which the server is asked.
 const Duration _delay = Duration(milliseconds: 250);

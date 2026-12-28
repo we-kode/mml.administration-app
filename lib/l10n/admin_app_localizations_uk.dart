@@ -766,14 +766,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get uploadValidAlbumInfo =>
-      'Назви альбомів через кому. Якщо порожньо, альбоми не обмежуються.';
+      'Виберіть відомі альбоми або введіть інші. Без вибору дійсні всі альбоми.';
 
   @override
   String get uploadValidGenres => 'Дозволені жанри';
 
   @override
   String get uploadValidGenreInfo =>
-      'Назви жанрів через кому. Якщо порожньо, жанри не обмежуються.';
+      'Виберіть відомі жанри або введіть інші. Без вибору дійсні всі жанри.';
 
   @override
   String get uploadValidFilename => 'Шаблон назви файлу';
@@ -3309,4 +3309,300 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get transcriptChangesKept =>
       'Запис оброблено знову. Ваші незбережені зміни транскрипту збережено.';
+
+  @override
+  String get catalog => 'Каталог';
+
+  @override
+  String get covers => 'Обкладинки';
+
+  @override
+  String get trackNumber => 'Номер треку';
+
+  @override
+  String get invalidTrackNumber => 'Введіть число від 0 до 2147483647.';
+
+  @override
+  String usageRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count запису',
+      many: '$count записів',
+      few: '$count записи',
+      one: '$count запис',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String usageShareRules(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count правила доступу',
+      many: '$count правил доступу',
+      few: '$count правила доступу',
+      one: '$count правило доступу',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String usageSyncRules(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count правила синхронізації',
+      many: '$count правил синхронізації',
+      few: '$count правила синхронізації',
+      one: '$count правило синхронізації',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String usageCovers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count типової обкладинки',
+      many: '$count типових обкладинок',
+      few: '$count типові обкладинки',
+      one: '$count типова обкладинка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get usageAi => '1 налаштування ШІ';
+
+  @override
+  String get usageBitrate => '1 бітрейт';
+
+  @override
+  String get usageValidation => '1 перевірка MP3-тегів';
+
+  @override
+  String usageDefault(String values) {
+    return 'Типово: $values';
+  }
+
+  @override
+  String usageGenres(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count жанру',
+      many: '$count жанрів',
+      few: '$count жанри',
+      one: '$count жанр',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String usageArtists(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count виконавця',
+      many: '$count виконавців',
+      few: '$count виконавці',
+      one: '$count виконавець',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String usageAlbums(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count альбому',
+      many: '$count альбомів',
+      few: '$count альбоми',
+      one: '$count альбом',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stillUsed(String usage) {
+    return 'Видалення неможливе, ще використовується: $usage';
+  }
+
+  @override
+  String get usage => 'Використання';
+
+  @override
+  String get usageHidden =>
+      'У вас немає прав на ці прив’язки, тому вони не показані окремо.';
+
+  @override
+  String get libraryName => 'Назва';
+
+  @override
+  String get invalidLibraryName => 'Потрібно вказати назву.';
+
+  @override
+  String get createGenre => 'Створити жанр';
+
+  @override
+  String get createArtist => 'Створити виконавця';
+
+  @override
+  String get createAlbum => 'Створити альбом';
+
+  @override
+  String get libraryNameExists => 'Така назва вже існує.';
+
+  @override
+  String get editGenre => 'Редагувати жанр';
+
+  @override
+  String get editArtist => 'Редагувати виконавця';
+
+  @override
+  String get editAlbum => 'Редагувати альбом';
+
+  @override
+  String get editCover => 'Редагувати обкладинку';
+
+  @override
+  String get createCover => 'Створити обкладинку';
+
+  @override
+  String get merge => 'Об’єднати';
+
+  @override
+  String mergeQuestion(String name) {
+    return 'Об’єднати з «$name»?';
+  }
+
+  @override
+  String mergeMessage(String source, String target, String usage) {
+    return '«$target» вже існує. Усі прив’язки «$source» буде переведено на «$target» ($usage). Після цього «$source» буде видалено. Цю дію не можна скасувати.';
+  }
+
+  @override
+  String mergeRulesHint(String source, String target) {
+    return 'Правила для «$source» діятимуть для всіх записів «$target». Тому може бути доступно або передано більше записів.';
+  }
+
+  @override
+  String get coverExists => 'Це зображення вже є в бібліотеці.';
+
+  @override
+  String get mergeCoverQuestion => 'Об’єднати обкладинки?';
+
+  @override
+  String mergeCoverMessage(String usage) {
+    return 'Це зображення вже є в бібліотеці. Усі прив’язки цієї обкладинки буде переведено на нього ($usage), потім обкладинку буде видалено. Інші зміни у формі буде втрачено. Цю дію не можна скасувати.';
+  }
+
+  @override
+  String get coverFromLibrary => 'Вибрати з бібліотеки';
+
+  @override
+  String get selectCover => 'Вибрати обкладинку';
+
+  @override
+  String get uploadImage => 'Завантажити зображення';
+
+  @override
+  String get invalidCoverMissing => 'Виберіть зображення.';
+
+  @override
+  String get coverDefaultInfo =>
+      'Призначається під час завантаження записам без обкладинки. Жанр, виконавець і альбом мають підходити, порожній вибір підходить завжди.';
+
+  @override
+  String get coverWithoutName => 'Без назви';
+
+  @override
+  String get coverDrop => 'Перетягніть зображення сюди, щоб завантажити їх';
+
+  @override
+  String coversUploaded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Завантажено $count обкладинки',
+      many: 'Завантажено $count обкладинок',
+      few: 'Завантажено $count обкладинки',
+      one: 'Завантажено $count обкладинку',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String coversSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count зображення вже є або недійсні',
+      many: '$count зображень вже є або недійсні',
+      few: '$count зображення вже є або недійсні',
+      one: '$count зображення вже є або недійсне',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiImageInfo =>
+      'Створює обкладинки за описом. Без API зображень функція недоступна.';
+
+  @override
+  String get download => 'Завантажити';
+
+  @override
+  String coversDownloaded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Збережено $count обкладинки',
+      many: 'Збережено $count обкладинок',
+      few: 'Збережено $count обкладинки',
+      one: 'Збережено $count обкладинку',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coverAi => 'Створити за допомогою ШІ';
+
+  @override
+  String get coverAiDescription => 'Опис';
+
+  @override
+  String get coverAiInfo =>
+      'ШІ створює обкладинку за вашим описом. Вона використовується лише після «Застосувати».';
+
+  @override
+  String get coverAiCreate => 'Створити';
+
+  @override
+  String get coverAiBusy => 'Обкладинка створюється';
+
+  @override
+  String get coverAiApply => 'Застосувати';
+
+  @override
+  String get invalidFilenameFormat => 'Формат не є дійсним регулярним виразом.';
+
+  @override
+  String selectedStillUsed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Видалення неможливе: $count вибраного елемента ще використовуються',
+      many:
+          'Видалення неможливе: $count вибраних елементів ще використовуються',
+      few: 'Видалення неможливе: $count вибрані елементи ще використовуються',
+      one: 'Видалення неможливе: $count вибраний елемент ще використовується',
+    );
+    return '$_temp0';
+  }
 }

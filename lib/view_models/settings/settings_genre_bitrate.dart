@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/forms/tag_field.dart';
 import 'package:mml_admin/models/genre_bitrate.dart';
+import 'package:mml_admin/models/model_list.dart';
+import 'package:mml_admin/services/record.dart';
 import 'package:mml_admin/services/record_settings.dart';
 
 class SettingsGenreBitrateViewModel extends ChangeNotifier {
@@ -41,6 +44,10 @@ class SettingsGenreBitrateViewModel extends ChangeNotifier {
     bitrates.removeAt(index);
     notifyListeners();
   }
+
+  /// Returns the known genres, whose names contain the [text].
+  Future<ModelList> getGenres(String text) =>
+      RecordService.getInstance().getGenres(text, 0, suggestionsTake);
 
   /// Adds one new element.
   Future<void> add() async {

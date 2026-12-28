@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:mml_admin/extensions/dio_exception.dart';
 import 'package:mml_admin/extensions/multipartfile.dart';
 import 'package:mml_admin/models/album.dart';
 import 'package:mml_admin/models/artist.dart';
@@ -13,6 +14,7 @@ import 'package:mml_admin/models/language.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/record.dart';
 import 'package:mml_admin/models/record_folder.dart';
+import 'package:mml_admin/models/upload_defaults.dart';
 import 'package:mml_admin/services/api.dart';
 
 /// Service that handles the records data of the server.
@@ -57,15 +59,40 @@ class RecordService {
     );
   }
 
+  /// Returns which missing tags of a file with the [genre], [artist] and
+  /// [album] the server adds after the upload. Older servers add none.
+  Future<UploadDefaults> uploadDefaults(
+    String? genre,
+    String? artist,
+    String? album,
+  ) async {
+    try {
+      var response = await _apiService.post(
+        '/media/upload/defaults',
+        data: {'genre': genre, 'artist': artist, 'album': album},
+      );
+      return UploadDefaults.fromJson(response.data);
+    } on DioException catch (e) {
+      if (e.isNotFound ||
+          e.response?.statusCode == HttpStatus.methodNotAllowed) {
+        return const UploadDefaults();
+      }
+
+      rethrow;
+    }
+  }
+
   /// Returns a list of records with the amount of [take] that match the given
   /// [filter] starting from the [offset], sorted in the order [sort] (0 by
-  /// date, 1 by album, 2 by artist, 3 by genre).
+  /// date, 1 by album, 2 by artist, 3 by genre). With [cover] only records
+  /// with the cover of this file name are loaded.
   Future<ModelList> getRecords(
     String? filter,
     int? offset,
     int? take,
     ID3TagFilter? tagFilter, {
     int sort = 0,
+    String? cover,
   }) async {
     return _apiService.page(
       '/media/record/list',
@@ -74,7 +101,11 @@ class RecordService {
       offset: offset,
       take: take,
       method: 'POST',
-      data: {...?tagFilter?.toJson(), if (sort != 0) 'sort': sort},
+      data: {
+        ...?tagFilter?.toJson(),
+        if (sort != 0) 'sort': sort,
+        if (cover != null) 'covers': [cover],
+      },
     );
   }
 
@@ -141,10 +172,12 @@ class RecordService {
   }
 
   /// Updates the given [Record] on the server. A given [cover] replaces the
-  /// cover of the record, [removeCover] removes it.
+  /// cover of the record, [coverId] chooses a cover of the library and
+  /// [removeCover] removes it.
   Future<void> updateRecord(
     Record record, {
     Uint8List? cover,
+    String? coverId,
     bool removeCover = false,
   }) async {
     await _apiService.post(
@@ -152,6 +185,7 @@ class RecordService {
       data: {
         ...record.toJson(),
         if (cover != null) 'cover': base64Encode(cover),
+        'coverId': ?coverId,
         if (removeCover) 'removeCover': true,
       },
     );

@@ -6,6 +6,7 @@ import 'package:mml_admin/models/ai/ai_settings.dart';
 import 'package:mml_admin/models/ai/transcript.dart';
 import 'package:mml_admin/models/record.dart';
 import 'package:mml_admin/services/ai.dart';
+import 'package:mml_admin/services/ai_suggestion_exception.dart';
 import 'package:mml_admin/types/ai_reasoning_mode.dart';
 
 void main() {
@@ -99,6 +100,17 @@ void main() {
     expect(json.containsKey('chatKey'), isFalse);
     expect(json['embeddingKey'], '');
     expect(json['reasoningEffort'], 'low');
+  });
+
+  test('returns the image of a created cover or the error', () async {
+    answer = {'success': true, 'image': 'AQID'};
+    expect(await service.designCover('Summer'), [1, 2, 3]);
+
+    answer = {'success': false, 'message': 'Timeout'};
+    expect(
+      () => service.designCover('Summer'),
+      throwsA(isA<AiSuggestionException>()),
+    );
   });
 
   test('saves the settings and reloads the status', () async {

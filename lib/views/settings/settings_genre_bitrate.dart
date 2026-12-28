@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
+import 'package:mml_admin/components/forms/tag_field.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 import 'package:mml_admin/view_models/settings/settings_genre_bitrate.dart';
 import 'package:provider/provider.dart';
@@ -78,12 +79,12 @@ class SettingsGenreBitrate extends StatelessWidget {
       spacing: WkdSpace.s3,
       children: [
         Expanded(
-          child: TextFormField(
-            onFieldSubmitted: (_) => vm.save(),
-            decoration: InputDecoration(labelText: locales.genre),
-            initialValue: bitrate.name ?? '',
-            onSaved: (String? name) => bitrate.name = name,
-            onChanged: (String? name) => bitrate.name = name,
+          child: TagField(
+            label: locales.genre,
+            value: bitrate.name,
+            load: vm.getGenres,
+            onChanged: (name) => bitrate.name = name,
+            onSubmitted: vm.save,
           ),
         ),
         SizedBox(

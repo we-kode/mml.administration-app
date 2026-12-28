@@ -29,6 +29,9 @@ class LanguageField extends StatefulWidget {
   /// Called with the changed languages or null without a language.
   final ValueChanged<String?> onChanged;
 
+  /// Returns the error of the languages or null, if they are valid.
+  final FormFieldValidator<String>? validator;
+
   /// Called when enter is pressed without a typed text.
   final VoidCallback? onSubmitted;
 
@@ -41,6 +44,7 @@ class LanguageField extends StatefulWidget {
     required this.onChanged,
     this.enabled = true,
     this.suffix,
+    this.validator,
     this.onSubmitted,
   });
 
@@ -54,6 +58,8 @@ class _LanguageFieldState extends State<LanguageField> {
     widget.value,
   );
   Set<RecordLanguage> _used = {};
+
+  final GlobalKey<FormFieldState<String>> _field = GlobalKey();
 
   String get _languageCode => Localizations.localeOf(context).languageCode;
 
@@ -119,7 +125,9 @@ class _LanguageFieldState extends State<LanguageField> {
 
   void _change(VoidCallback change) {
     setState(change);
-    widget.onChanged(RecordLanguage.format(_selected));
+    var value = RecordLanguage.format(_selected);
+    widget.onChanged(value);
+    _field.currentState?.didChange(value);
     // The form does not see the text of the chips.
     FormPane.markChanged(context);
   }
@@ -132,6 +140,17 @@ class _LanguageFieldState extends State<LanguageField> {
 
   @override
   Widget build(BuildContext context) {
+    return FormField<String>(
+      key: _field,
+      initialValue: widget.value,
+      enabled: widget.enabled,
+      validator: widget.validator,
+      autovalidateMode: AutovalidateMode.always,
+      builder: (field) => _createField(context, field.errorText),
+    );
+  }
+
+  Widget _createField(BuildContext context, String? error) {
     return SuggestionField<RecordLanguage>(
       controller: _controller,
       suggest: _suggest,
@@ -147,6 +166,7 @@ class _LanguageFieldState extends State<LanguageField> {
           child: InputDecorator(
             decoration: InputDecoration(
               labelText: widget.label,
+              errorText: error,
               enabled: widget.enabled,
               suffixIcon: widget.suffix,
             ),

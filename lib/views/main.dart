@@ -26,6 +26,9 @@ import 'package:mml_admin/view_models/clients/overview.dart';
 import 'package:mml_admin/view_models/groups/overview.dart';
 import 'package:mml_admin/view_models/livestreams/overview.dart';
 import 'package:mml_admin/view_models/main.dart';
+import 'package:mml_admin/extensions/library_labels.dart';
+import 'package:mml_admin/types/library_section.dart';
+import 'package:mml_admin/view_models/library/library.dart';
 import 'package:mml_admin/view_models/page_header.dart';
 import 'package:mml_admin/view_models/roles/overview.dart';
 import 'package:mml_admin/view_models/settings/settings.dart';
@@ -258,6 +261,7 @@ class MainScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: Listenable.merge([
         AiViewModel.selectedSection,
+        LibraryViewModel.selectedSection,
         SyncOverviewViewModel.selectedSection,
         vm.syncUpdateAvailable,
       ]),
@@ -297,6 +301,18 @@ class MainScreen extends StatelessWidget {
                 icon,
                 vm.selectedRoute == route &&
                     AiViewModel.selectedSection.value == section,
+                () => vm.select(route, section: section),
+              );
+            }
+          } else if (route == LibraryViewModel.route) {
+            children.add(SubNavigation.title(context, vm.locales.catalog));
+            for (var section in LibraryViewModel.allowedSections) {
+              var (label, icon) = vm.locales.librarySection(section);
+              add(
+                label,
+                icon,
+                vm.selectedRoute == route &&
+                    LibraryViewModel.selectedSection.value == section,
                 () => vm.select(route, section: section),
               );
             }
@@ -409,6 +425,14 @@ class MainScreen extends StatelessWidget {
         valueListenable: AiViewModel.selectedSection,
         builder: (context, section, _) =>
             _titleText(context, _aiInfo(vm, section).$1, count),
+      );
+    }
+
+    if (route == LibraryViewModel.route) {
+      return ValueListenableBuilder<LibrarySection>(
+        valueListenable: LibraryViewModel.selectedSection,
+        builder: (context, section, _) =>
+            _titleText(context, vm.locales.librarySection(section).$1, count),
       );
     }
 

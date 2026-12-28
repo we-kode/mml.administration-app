@@ -85,6 +85,20 @@ class AiSettings {
   @JsonKey(includeToJson: false)
   bool hasEmbeddingKey;
 
+  /// Base URL of the image API.
+  String imageEndpoint;
+
+  /// The image model.
+  String imageModel;
+
+  /// The new API key of the image API or null to keep it.
+  @JsonKey(includeFromJson: false, includeToJson: true)
+  String? imageKey;
+
+  /// Whether an API key of the image API is stored.
+  @JsonKey(includeToJson: false)
+  bool hasImageKey;
+
   /// Minimum cosine similarity of semantic search hits.
   double semanticThreshold;
 
@@ -113,6 +127,9 @@ class AiSettings {
     this.embeddingEndpoint = '',
     this.embeddingModel = '',
     this.hasEmbeddingKey = false,
+    this.imageEndpoint = '',
+    this.imageModel = '',
+    this.hasImageKey = false,
     this.semanticThreshold = 0.5,
     this.vectorStoreAvailable = false,
   });
