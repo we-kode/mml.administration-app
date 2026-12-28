@@ -304,9 +304,9 @@
   "uploadValidAlbum": "Album ist gesetzt",
   "uploadValidGenre": "Genre ist gesetzt",
   "uploadValidAlbums": "Gültige Alben",
-  "uploadValidAlbumInfo": "Alben-Namen getrennt mit einem Komma. Wenn leer, dann keine Eingrenzung der Alben.",
+  "uploadValidAlbumInfo": "Bekannte Alben auswählen oder andere eintippen. Ohne Auswahl sind alle Alben gültig.",
   "uploadValidGenres": "Gültige Genres",
-  "uploadValidGenreInfo": "Genre-Namen getrennt mit einem Komma. Wenn leer, dann keine Eingrenzung der Genres.",
+  "uploadValidGenreInfo": "Bekannte Genres auswählen oder andere eintippen. Ohne Auswahl sind alle Genres gültig.",
   "uploadValidFilename": "Dateinamen Format",
   "uploadValidFilenameInfo": "Dateiname muss spezielles Format erfüllen. Regex. Standard keine Begrenzung.",
   "uploadInvalidLanguage": "Sprache ist nicht gesetzt oder unbekannt.",
@@ -1550,5 +1550,159 @@
   "aiTitleModeContent": "Inhalt",
   "aiTitleModeContentInfo": "Das Sprachmodell benennt das Thema, z. B. für Reden",
   "transcriptProcessing": "Die Aufnahme wird gerade verarbeitet",
-  "transcriptChangesKept": "Die Aufnahme wurde neu verarbeitet. Ihre ungespeicherten Änderungen am Transkript bleiben erhalten."
+  "transcriptChangesKept": "Die Aufnahme wurde neu verarbeitet. Ihre ungespeicherten Änderungen am Transkript bleiben erhalten.",
+  "catalog": "Katalog",
+  "covers": "Cover",
+  "trackNumber": "Tracknummer",
+  "invalidTrackNumber": "Bitte eine Zahl von 0 bis 2147483647 eingeben.",
+  "usageRecords": "{count, plural, =1{1 Aufnahme} other{{count} Aufnahmen}}",
+  "@usageRecords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usageShareRules": "{count, plural, =1{1 Freigaberegel} other{{count} Freigaberegeln}}",
+  "@usageShareRules": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usageSyncRules": "{count, plural, =1{1 Synchronisationsregel} other{{count} Synchronisationsregeln}}",
+  "@usageSyncRules": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usageCovers": "{count, plural, =1{1 Standardcover} other{{count} Standardcover}}",
+  "@usageCovers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usageAi": "1 KI-Einstellung",
+  "usageBitrate": "1 Bitrate",
+  "usageValidation": "1 MP3-Tag Validierung",
+  "usageDefault": "Standard für {values}",
+  "@usageDefault": {"placeholders": {"values": {"type": "String"}}},
+  "usageGenres": "{count, plural, =1{1 Genre} other{{count} Genres}}",
+  "@usageGenres": {"placeholders": {"count": {"type": "int"}}},
+  "usageArtists": "{count, plural, =1{1 Interpret} other{{count} Interpreten}}",
+  "@usageArtists": {"placeholders": {"count": {"type": "int"}}},
+  "usageAlbums": "{count, plural, =1{1 Album} other{{count} Alben}}",
+  "@usageAlbums": {"placeholders": {"count": {"type": "int"}}},
+  "stillUsed": "Löschen nicht möglich, noch zugeordnet: {usage}",
+  "@stillUsed": {
+    "placeholders": {
+      "usage": {
+        "type": "String"
+      }
+    }
+  },
+  "usage": "Verwendung",
+  "usageHidden": "Für diese Zuordnungen fehlt Ihnen die Berechtigung. Sie werden daher nicht einzeln angezeigt.",
+  "libraryName": "Bezeichnung",
+  "invalidLibraryName": "Eine Bezeichnung muss angegeben werden.",
+  "createGenre": "Genre erstellen",
+  "createArtist": "Interpret erstellen",
+  "createAlbum": "Album erstellen",
+  "libraryNameExists": "Diese Bezeichnung gibt es bereits.",
+  "editGenre": "Genre bearbeiten",
+  "editArtist": "Interpret bearbeiten",
+  "editAlbum": "Album bearbeiten",
+  "editCover": "Cover bearbeiten",
+  "createCover": "Cover erstellen",
+  "merge": "Zusammenführen",
+  "mergeQuestion": "Mit „{name}“ zusammenführen?",
+  "@mergeQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mergeMessage": "„{target}“ gibt es bereits. Alle Zuordnungen von „{source}“ werden auf „{target}“ umgestellt ({usage}). „{source}“ wird danach gelöscht. Das kann nicht rückgängig gemacht werden.",
+  "@mergeMessage": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "usage": {
+        "type": "String"
+      }
+    }
+  },
+  "mergeRulesHint": "Regeln für „{source}“ gelten danach für alle Aufnahmen von „{target}“. Dadurch können mehr Aufnahmen geteilt oder übertragen werden.",
+  "@mergeRulesHint": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "coverExists": "Dieses Bild ist bereits in der Bibliothek.",
+  "mergeCoverQuestion": "Cover zusammenführen?",
+  "mergeCoverMessage": "Dieses Bild gibt es bereits in der Bibliothek. Alle Zuordnungen dieses Covers werden darauf umgestellt ({usage}), danach wird dieses Cover gelöscht. Andere Änderungen im Formular gehen verloren. Das kann nicht rückgängig gemacht werden.",
+  "@mergeCoverMessage": {
+    "placeholders": {
+      "usage": {
+        "type": "String"
+      }
+    }
+  },
+  "coverFromLibrary": "Aus Bibliothek wählen",
+  "selectCover": "Cover wählen",
+  "uploadImage": "Bild hochladen",
+  "invalidCoverMissing": "Bitte ein Bild wählen.",
+  "coverDefaultInfo": "Wird beim Hochladen zugeordnet, wenn die Aufnahme kein Cover hat. Genre, Interpret und Album müssen passen, eine leere Auswahl passt immer.",
+  "coverWithoutName": "Ohne Bezeichnung",
+  "coverDrop": "Bilder hier ablegen, um sie hochzuladen",
+  "coversUploaded": "{count, plural, =1{1 Cover hochgeladen} other{{count} Cover hochgeladen}}",
+  "@coversUploaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coversSkipped": "{count, plural, =1{1 Bild war schon vorhanden oder ungültig} other{{count} Bilder waren schon vorhanden oder ungültig}}",
+  "@coversSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiImageInfo": "Erstellt Cover aus einer Beschreibung. Ohne Bild-API wird die Funktion nicht angeboten.",
+  "download": "Herunterladen",
+  "coversDownloaded": "{count, plural, =1{1 Cover gespeichert} other{{count} Cover gespeichert}}",
+  "@coversDownloaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coverAi": "Mit KI entwerfen",
+  "coverAiDescription": "Beschreibung",
+  "coverAiInfo": "Die KI erstellt das Cover nach Ihrer Beschreibung. Es wird erst mit „Übernehmen“ verwendet.",
+  "coverAiCreate": "Entwerfen",
+  "coverAiBusy": "Cover wird erstellt",
+  "coverAiApply": "Übernehmen",
+  "invalidFilenameFormat": "Das Format ist kein gültiger regulärer Ausdruck.",
+  "selectedStillUsed": "{count, plural, =1{Löschen nicht möglich: 1 gewählter Eintrag ist noch zugeordnet} other{Löschen nicht möglich: {count} gewählte Einträge sind noch zugeordnet}}",
+  "@selectedStillUsed": {"placeholders": {"count": {"type": "int"}}}
 }

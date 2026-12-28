@@ -770,14 +770,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get uploadValidAlbumInfo =>
-      'Названия альбомов, разделенные запятой. Если пусто, то альбомы не ограничиваются.';
+      'Выберите известные альбомы или введите другие. Без выбора допустимы все альбомы.';
 
   @override
   String get uploadValidGenres => 'Допустимые жанры';
 
   @override
   String get uploadValidGenreInfo =>
-      'Названия жанров, разделенные запятой. Если пусто, то жанры не ограничиваются.';
+      'Выберите известные жанры или введите другие. Без выбора допустимы все жанры.';
 
   @override
   String get uploadValidFilename => 'Формат названия файла';
@@ -3311,4 +3311,299 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get transcriptChangesKept =>
       'Запись обработана заново. Ваши несохранённые изменения расшифровки сохранены.';
+
+  @override
+  String get catalog => 'Каталог';
+
+  @override
+  String get covers => 'Обложки';
+
+  @override
+  String get trackNumber => 'Номер трека';
+
+  @override
+  String get invalidTrackNumber => 'Введите число от 0 до 2147483647.';
+
+  @override
+  String usageRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count записи',
+      many: '$count записей',
+      few: '$count записи',
+      one: '$count запись',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String usageShareRules(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count правила доступа',
+      many: '$count правил доступа',
+      few: '$count правила доступа',
+      one: '$count правило доступа',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String usageSyncRules(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count правила синхронизации',
+      many: '$count правил синхронизации',
+      few: '$count правила синхронизации',
+      one: '$count правило синхронизации',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String usageCovers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count обложки по умолчанию',
+      many: '$count обложек по умолчанию',
+      few: '$count обложки по умолчанию',
+      one: '$count обложка по умолчанию',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get usageAi => '1 настройка ИИ';
+
+  @override
+  String get usageBitrate => '1 битрейт';
+
+  @override
+  String get usageValidation => '1 проверка MP3-тегов';
+
+  @override
+  String usageDefault(String values) {
+    return 'По умолчанию: $values';
+  }
+
+  @override
+  String usageGenres(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count жанра',
+      many: '$count жанров',
+      few: '$count жанра',
+      one: '$count жанр',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String usageArtists(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count исполнителя',
+      many: '$count исполнителей',
+      few: '$count исполнителя',
+      one: '$count исполнитель',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String usageAlbums(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count альбома',
+      many: '$count альбомов',
+      few: '$count альбома',
+      one: '$count альбом',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stillUsed(String usage) {
+    return 'Удаление невозможно, ещё используется: $usage';
+  }
+
+  @override
+  String get usage => 'Использование';
+
+  @override
+  String get usageHidden =>
+      'У вас нет прав на эти привязки, поэтому они не показаны по отдельности.';
+
+  @override
+  String get libraryName => 'Название';
+
+  @override
+  String get invalidLibraryName => 'Необходимо указать название.';
+
+  @override
+  String get createGenre => 'Создать жанр';
+
+  @override
+  String get createArtist => 'Создать исполнителя';
+
+  @override
+  String get createAlbum => 'Создать альбом';
+
+  @override
+  String get libraryNameExists => 'Такое название уже существует.';
+
+  @override
+  String get editGenre => 'Изменить жанр';
+
+  @override
+  String get editArtist => 'Изменить исполнителя';
+
+  @override
+  String get editAlbum => 'Изменить альбом';
+
+  @override
+  String get editCover => 'Изменить обложку';
+
+  @override
+  String get createCover => 'Создать обложку';
+
+  @override
+  String get merge => 'Объединить';
+
+  @override
+  String mergeQuestion(String name) {
+    return 'Объединить с «$name»?';
+  }
+
+  @override
+  String mergeMessage(String source, String target, String usage) {
+    return '«$target» уже существует. Все привязки «$source» будут переведены на «$target» ($usage). Затем «$source» будет удалено. Это действие нельзя отменить.';
+  }
+
+  @override
+  String mergeRulesHint(String source, String target) {
+    return 'Правила для «$source» будут действовать для всех записей «$target». Поэтому может быть доступно или передано больше записей.';
+  }
+
+  @override
+  String get coverExists => 'Это изображение уже есть в библиотеке.';
+
+  @override
+  String get mergeCoverQuestion => 'Объединить обложки?';
+
+  @override
+  String mergeCoverMessage(String usage) {
+    return 'Это изображение уже есть в библиотеке. Все привязки этой обложки будут переведены на него ($usage), затем обложка будет удалена. Другие изменения в форме будут потеряны. Это действие нельзя отменить.';
+  }
+
+  @override
+  String get coverFromLibrary => 'Выбрать из библиотеки';
+
+  @override
+  String get selectCover => 'Выбрать обложку';
+
+  @override
+  String get uploadImage => 'Загрузить изображение';
+
+  @override
+  String get invalidCoverMissing => 'Выберите изображение.';
+
+  @override
+  String get coverDefaultInfo =>
+      'Назначается при загрузке записям без обложки. Жанр, исполнитель и альбом должны подходить, пустой выбор подходит всегда.';
+
+  @override
+  String get coverWithoutName => 'Без названия';
+
+  @override
+  String get coverDrop => 'Перетащите изображения сюда, чтобы загрузить их';
+
+  @override
+  String coversUploaded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Загружено $count обложки',
+      many: 'Загружено $count обложек',
+      few: 'Загружены $count обложки',
+      one: 'Загружена $count обложка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String coversSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count изображения уже есть или недопустимы',
+      many: '$count изображений уже есть или недопустимы',
+      few: '$count изображения уже есть или недопустимы',
+      one: '$count изображение уже есть или недопустимо',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiImageInfo =>
+      'Создаёт обложки по описанию. Без API изображений функция недоступна.';
+
+  @override
+  String get download => 'Скачать';
+
+  @override
+  String coversDownloaded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Сохранено $count обложки',
+      many: 'Сохранено $count обложек',
+      few: 'Сохранены $count обложки',
+      one: 'Сохранена $count обложка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coverAi => 'Создать с помощью ИИ';
+
+  @override
+  String get coverAiDescription => 'Описание';
+
+  @override
+  String get coverAiInfo =>
+      'ИИ создаёт обложку по вашему описанию. Она используется только после «Применить».';
+
+  @override
+  String get coverAiCreate => 'Создать';
+
+  @override
+  String get coverAiBusy => 'Обложка создаётся';
+
+  @override
+  String get coverAiApply => 'Применить';
+
+  @override
+  String get invalidFilenameFormat =>
+      'Формат не является допустимым регулярным выражением.';
+
+  @override
+  String selectedStillUsed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Удаление невозможно: $count выбранных элемента ещё используются',
+      many: 'Удаление невозможно: $count выбранных элементов ещё используются',
+      few: 'Удаление невозможно: $count выбранных элемента ещё используются',
+      one: 'Удаление невозможно: $count выбранный элемент ещё используется',
+    );
+    return '$_temp0';
+  }
 }

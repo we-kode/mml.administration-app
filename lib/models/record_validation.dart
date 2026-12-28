@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:id3tag/id3tag.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:mml_admin/extensions/flag.dart';
+import 'package:mml_admin/models/upload_defaults.dart';
 import 'package:mml_admin/types/record_validation_state.dart';
 
 part 'record_validation.g.dart';
@@ -112,154 +113,125 @@ class RecordValidation {
     }
   }
 
-  /// Validates file by set required properties.
+  /// Returns the error of the [value] of the property [key] or null, if it is
+  /// valid. The value is the text of the tag, for the cover its name. A track
+  /// number of 0 counts as missing.
+  String? errorOf(String key, String? value) {
+    var state = this[key];
+    var text = value?.trim() ?? '';
+    if (state == RecordValidationState.doNotValidate) {
+      return null;
+    }
+
+    if (text.isEmpty || (key == RecordValidationKeys.number && text == '0')) {
+      return state == RecordValidationState.required ? _missing[key] : null;
+    }
+
+    return switch (key) {
+      RecordValidationKeys.album when !_accepts(albums, text) =>
+        RecordValidationErrors.albums,
+      RecordValidationKeys.genre when !_accepts(genres, text) =>
+        RecordValidationErrors.genres,
+      RecordValidationKeys.language
+          when state == RecordValidationState.validate && !_isKnown(text) =>
+        RecordValidationErrors.language,
+      _ => null,
+    };
+  }
+
+  /// Validates the tags of the [file] and its [fileName] and keeps the errors
+  /// in [validationErrors]. [defaults] tells, which missing tags the server
+  /// adds after the upload; it is only asked, if the title or the cover is
+  /// missing although required.
   ///
   /// Returns true, if all required properties matches.
-  Future<bool> isValid(String fileName, File file) async {
-    final parser = ID3TagReader(file);
-    final metadata = parser.readTagSync();
-    bool isValid = true;
-    validationErrors.clear();
+  Future<bool> isValid(
+    String fileName,
+    File file, {
+    Future<UploadDefaults> Function(
+      String? genre,
+      String? artist,
+      String? album,
+    )?
+    defaults,
+  }) async {
+    final metadata = ID3TagReader(file).readTagSync();
+    String? frame(String name) => metadata.frames
+        .where((element) => element.frameName == name)
+        .whereType<TextInformation>()
+        .firstOrNull
+        ?.value;
+    final genre = frame('TCON');
 
-    // Check if language is required and language is part of known languages.
-    if (validateLanguage != null &&
-        validateLanguage != RecordValidationState.doNotValidate) {
-      final isAnyLanguage = metadata.frames.any(
-        (element) => element.frameName == "TLAN",
-      );
-      var isValidLanguage = validateLanguage == RecordValidationState.required
-          ? isAnyLanguage
-          : true;
-
-      if (isAnyLanguage) {
-        final language =
-            metadata.frames.firstWhere((element) => element.frameName == "TLAN")
-                as TextInformation;
-        final languages = language.value.asFlag();
-        isValidLanguage &=
-            (validateLanguage == RecordValidationState.required &&
-                language.value.isNotEmpty) ||
-            languages.isNotEmpty && !languages.contains('🏁');
-      }
-
-      isValid &= isValidLanguage;
-
-      if (!isValidLanguage) {
-        validationErrors.add(RecordValidationErrors.language);
-      }
-    }
-
-    // Check if title is required and set.
-    if (validateTitle != null &&
-        validateTitle == RecordValidationState.required) {
-      final isValidTitle = metadata.title?.isNotEmpty ?? false;
-      isValid &= isValidTitle;
-      if (!isValidTitle) {
-        validationErrors.add(RecordValidationErrors.title);
-      }
-    }
-
-    // Check if number is required and set.
-    if (validateTrackNumber != null &&
-        validateTrackNumber == RecordValidationState.required) {
-      final isValidTrackNumber = metadata.track?.isNotEmpty ?? false;
-      isValid &= isValidTrackNumber;
-      if (!isValidTrackNumber) {
-        validationErrors.add(RecordValidationErrors.number);
-      }
-    }
-
-    // Check if cover is required and at least one is set.
-    if (validateCover != null &&
-        validateCover == RecordValidationState.required) {
-      final isValidPictures = metadata.pictures.isNotEmpty;
-      isValid &= isValidPictures;
-      if (!isValidPictures) {
-        validationErrors.add(RecordValidationErrors.cover);
-      }
-    }
-
-    // Check if artist is required and set.
-    if (validateArtist != null &&
-        validateArtist == RecordValidationState.required) {
-      final isValidArtist = metadata.artist?.isNotEmpty ?? false;
-      isValid &= isValidArtist;
-      if (!isValidArtist) {
-        validationErrors.add(RecordValidationErrors.artist);
-      }
-    }
-
-    // Check if album is required and one is set. If albums string is not empty check if is part of accepted albums.
-    if (validateAlbum != null &&
-        validateAlbum != RecordValidationState.doNotValidate) {
-      var isAnyAlbum = metadata.album?.isNotEmpty ?? false;
-      isValid &= validateAlbum == RecordValidationState.required
-          ? isAnyAlbum
-          : true;
-      if (validateAlbum == RecordValidationState.required && !isAnyAlbum) {
-        validationErrors.add(RecordValidationErrors.album);
-      }
-
-      if (albums != null) {
-        final albumsList = albums!.split(',');
-        final isValidAlbums =
-            albumsList.isEmpty ||
-            albumsList.contains(metadata.album) ||
-            validateAlbum == RecordValidationState.validate &&
-                (metadata.album == null || metadata.album!.isEmpty);
-        isValid &= isValidAlbums;
-        if (!isValidAlbums) {
-          validationErrors.add(RecordValidationErrors.albums);
-        }
-      }
-    }
-
-    // Check if genre is required and one is set. If genres string is not empty check if is part of accepted genres.
-    if (validateGenre != null &&
-        validateGenre != RecordValidationState.doNotValidate) {
-      final isAnyGenre = metadata.frames.any(
-        (element) => element.frameName == "TCON",
-      );
-      var isValidGenre = validateGenre == RecordValidationState.required
-          ? isAnyGenre
-          : true;
-      TextInformation? genre;
-      if (isAnyGenre) {
-        genre =
-            metadata.frames.firstWhere((element) => element.frameName == "TCON")
-                as TextInformation;
-        isValidGenre &= validateGenre == RecordValidationState.required
-            ? genre.value.isNotEmpty
-            : true;
-      }
-
-      isValid &= isValidGenre;
-      if (!isValidGenre) {
-        validationErrors.add(RecordValidationErrors.genre);
-      }
-
-      if (genres != null) {
-        final genreList = genres!.split(',');
-        final isValidGenres =
-            genreList.isEmpty ||
-            genreList.contains(genre?.value) ||
-            validateGenre == RecordValidationState.validate && genre == null;
-        isValid &= isValidGenres;
-        if (!isValidGenres) {
-          validationErrors.add(RecordValidationErrors.genres);
-        }
-      }
-    }
-
-    // Check if file name matches accepted file name template.
-    final fileNameCheck = RegExp(fileNameTemplate ?? '.*');
-    final isValidFileName = fileNameCheck.hasMatch(fileName);
-    isValid &= isValidFileName;
-    if (!isValidFileName) {
-      validationErrors.add(RecordValidationErrors.filename);
-    }
-    return isValid;
+    validationErrors = [
+      ?errorOf(RecordValidationKeys.language, frame('TLAN')),
+      ?errorOf(RecordValidationKeys.title, metadata.title),
+      ?errorOf(RecordValidationKeys.number, metadata.track),
+      ?errorOf(
+        RecordValidationKeys.cover,
+        metadata.pictures.isEmpty ? null : 'cover',
+      ),
+      ?errorOf(RecordValidationKeys.artist, metadata.artist),
+      ?errorOf(RecordValidationKeys.album, metadata.album),
+      ?errorOf(RecordValidationKeys.genre, genre),
+      if (!RegExp(fileNameTemplate ?? '.*').hasMatch(fileName))
+        RecordValidationErrors.filename,
+    ];
+    await _removeDefaults(defaults, genre, metadata.artist, metadata.album);
+    return validationErrors.isEmpty;
   }
+
+  Future<void> _removeDefaults(
+    Future<UploadDefaults> Function(
+      String? genre,
+      String? artist,
+      String? album,
+    )?
+    defaults,
+    String? genre,
+    String? artist,
+    String? album,
+  ) async {
+    const added = {RecordValidationErrors.title, RecordValidationErrors.cover};
+    if (defaults == null ||
+        validationErrors.isEmpty ||
+        !added.containsAll(validationErrors)) {
+      return;
+    }
+
+    var known = await defaults(genre, artist, album);
+    validationErrors.removeWhere(
+      (error) =>
+          error == RecordValidationErrors.title ? known.title : known.cover,
+    );
+  }
+
+  /// Returns the single names of an accepted list like [genres].
+  static List<String> namesOf(String? accepted) => [
+    for (var name in (accepted ?? '').split(','))
+      if (name.trim().isNotEmpty) name.trim(),
+  ];
+
+  static bool _accepts(String? accepted, String value) {
+    var names = namesOf(accepted);
+    return names.isEmpty ||
+        names.any((name) => name.toLowerCase() == value.toLowerCase());
+  }
+
+  static bool _isKnown(String language) {
+    var flags = language.asFlag();
+    return flags.isNotEmpty && !flags.contains('🏁');
+  }
+
+  static const Map<String, String> _missing = {
+    RecordValidationKeys.language: RecordValidationErrors.language,
+    RecordValidationKeys.title: RecordValidationErrors.title,
+    RecordValidationKeys.number: RecordValidationErrors.number,
+    RecordValidationKeys.cover: RecordValidationErrors.cover,
+    RecordValidationKeys.artist: RecordValidationErrors.artist,
+    RecordValidationKeys.album: RecordValidationErrors.album,
+    RecordValidationKeys.genre: RecordValidationErrors.genre,
+  };
 }
 
 /// Holds the identifiers on which records can be validated.

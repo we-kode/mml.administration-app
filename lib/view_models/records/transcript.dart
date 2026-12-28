@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/lib_color_schemes.g.dart';
 import 'package:mml_admin/components/common/progress_indicator.dart';
+import 'package:mml_admin/extensions/file_name.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/transcript.dart';
 import 'package:mml_admin/services/ai.dart';
@@ -205,10 +206,7 @@ class TranscriptViewModel extends ChangeNotifier {
       return;
     }
 
-    var name = title.replaceAll(
-      RegExp(r'[^\p{L}\p{N}_-]+', unicode: true),
-      '_',
-    );
+    var name = title.toFileName();
     var location = await getSaveLocation(
       suggestedName: '${name.isEmpty ? locales.transcript : name}.pdf',
     );

@@ -13,6 +13,10 @@ extension PermissionLabels on AppLocalizations {
   static IconData areaIcon(String area) => switch (area) {
     'records' => Symbols.music_note,
     'transcripts' => Symbols.subject,
+    'genres' => Symbols.genres,
+    'artists' => Symbols.person,
+    'albums' => Symbols.library_music,
+    'covers' => Symbols.imagesmode,
     'share' || 'shareRules' => Symbols.share,
     'groups' => Symbols.vibration,
     'clients' => Symbols.phone_android_rounded,
@@ -31,6 +35,10 @@ extension PermissionLabels on AppLocalizations {
   String permissionArea(String area) => switch (area) {
     'records' => records,
     'transcripts' => permissionAreaTranscripts,
+    'genres' => genres,
+    'artists' => artists,
+    'albums' => albums,
+    'covers' => covers,
     'share' => share,
     'groups' => groups,
     'clients' => devices,

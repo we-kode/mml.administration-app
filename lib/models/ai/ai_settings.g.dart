@@ -33,6 +33,9 @@ AiSettings _$AiSettingsFromJson(Map<String, dynamic> json) => AiSettings(
   embeddingEndpoint: json['embeddingEndpoint'] as String? ?? '',
   embeddingModel: json['embeddingModel'] as String? ?? '',
   hasEmbeddingKey: json['hasEmbeddingKey'] as bool? ?? false,
+  imageEndpoint: json['imageEndpoint'] as String? ?? '',
+  imageModel: json['imageModel'] as String? ?? '',
+  hasImageKey: json['hasImageKey'] as bool? ?? false,
   semanticThreshold: (json['semanticThreshold'] as num?)?.toDouble() ?? 0.5,
   vectorStoreAvailable: json['vectorStoreAvailable'] as bool? ?? false,
 );
@@ -57,5 +60,8 @@ Map<String, dynamic> _$AiSettingsToJson(AiSettings instance) =>
       'embeddingEndpoint': instance.embeddingEndpoint,
       'embeddingModel': instance.embeddingModel,
       'embeddingKey': ?instance.embeddingKey,
+      'imageEndpoint': instance.imageEndpoint,
+      'imageModel': instance.imageModel,
+      'imageKey': ?instance.imageKey,
       'semanticThreshold': instance.semanticThreshold,
     };

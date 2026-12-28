@@ -36,6 +36,54 @@ class Permissions {
   /// Permission `transcripts.export`.
   static const String transcriptsExport = 'transcripts.export';
 
+  /// Permission `genres.view`.
+  static const String genresView = 'genres.view';
+
+  /// Permission `genres.create`.
+  static const String genresCreate = 'genres.create';
+
+  /// Permission `genres.edit`.
+  static const String genresEdit = 'genres.edit';
+
+  /// Permission `genres.delete`.
+  static const String genresDelete = 'genres.delete';
+
+  /// Permission `artists.view`.
+  static const String artistsView = 'artists.view';
+
+  /// Permission `artists.create`.
+  static const String artistsCreate = 'artists.create';
+
+  /// Permission `artists.edit`.
+  static const String artistsEdit = 'artists.edit';
+
+  /// Permission `artists.delete`.
+  static const String artistsDelete = 'artists.delete';
+
+  /// Permission `albums.view`.
+  static const String albumsView = 'albums.view';
+
+  /// Permission `albums.create`.
+  static const String albumsCreate = 'albums.create';
+
+  /// Permission `albums.edit`.
+  static const String albumsEdit = 'albums.edit';
+
+  /// Permission `albums.delete`.
+  static const String albumsDelete = 'albums.delete';
+
+  /// Permission `covers.view`.
+  static const String coversView = 'covers.view';
+
+  /// Permission `covers.create`.
+  static const String coversCreate = 'covers.create';
+
+  /// Permission `covers.edit`.
+  static const String coversEdit = 'covers.edit';
+
+  /// Permission `covers.delete`.
+  static const String coversDelete = 'covers.delete';
+
   /// Permission `share.create`.
   static const String shareCreate = 'share.create';
 

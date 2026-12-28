@@ -243,9 +243,9 @@
   "uploadValidAlbum": "Album is set",
   "uploadValidGenre": "Genre is set",
   "uploadValidAlbums": "Valid albums",
-  "uploadValidAlbumInfo": "Album names separated by a comma. If empty, then no limitation of albums.",
+  "uploadValidAlbumInfo": "Choose known albums or type others. Without a choice all albums are valid.",
   "uploadValidGenres": "Valid genres",
-  "uploadValidGenreInfo": "Genre names separated with a comma. If empty, then no limitation of genres.",
+  "uploadValidGenreInfo": "Choose known genres or type others. Without a choice all genres are valid.",
   "uploadValidFilename": "File name template",
   "uploadValidFilenameInfo": "File name must meet special format. Regex. Standard no restriction.",
   "uploadInvalidLanguage": "Language is not set or unknown.",
@@ -959,5 +959,159 @@
   "aiTitleModeContent": "Content",
   "aiTitleModeContentInfo": "The chat model names the topic, e.g. for speeches",
   "transcriptProcessing": "The record is being processed",
-  "transcriptChangesKept": "The record was processed again. Your unsaved changes of the transcript are kept."
+  "transcriptChangesKept": "The record was processed again. Your unsaved changes of the transcript are kept.",
+  "catalog": "Catalog",
+  "covers": "Covers",
+  "trackNumber": "Track number",
+  "invalidTrackNumber": "Enter a number from 0 to 2147483647.",
+  "usageRecords": "{count, plural, =1{1 record} other{{count} records}}",
+  "@usageRecords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usageShareRules": "{count, plural, =1{1 share rule} other{{count} share rules}}",
+  "@usageShareRules": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usageSyncRules": "{count, plural, =1{1 synchronization rule} other{{count} synchronization rules}}",
+  "@usageSyncRules": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usageCovers": "{count, plural, =1{1 default cover} other{{count} default covers}}",
+  "@usageCovers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usageAi": "1 AI setting",
+  "usageBitrate": "1 bitrate",
+  "usageValidation": "1 MP3 tag validation",
+  "usageDefault": "Default for {values}",
+  "@usageDefault": {"placeholders": {"values": {"type": "String"}}},
+  "usageGenres": "{count, plural, =1{1 genre} other{{count} genres}}",
+  "@usageGenres": {"placeholders": {"count": {"type": "int"}}},
+  "usageArtists": "{count, plural, =1{1 artist} other{{count} artists}}",
+  "@usageArtists": {"placeholders": {"count": {"type": "int"}}},
+  "usageAlbums": "{count, plural, =1{1 album} other{{count} albums}}",
+  "@usageAlbums": {"placeholders": {"count": {"type": "int"}}},
+  "stillUsed": "Cannot be deleted, still assigned: {usage}",
+  "@stillUsed": {
+    "placeholders": {
+      "usage": {
+        "type": "String"
+      }
+    }
+  },
+  "usage": "Usage",
+  "usageHidden": "You lack the permission for these assignments, so they are not listed.",
+  "libraryName": "Name",
+  "invalidLibraryName": "A name is required.",
+  "createGenre": "Create genre",
+  "createArtist": "Create artist",
+  "createAlbum": "Create album",
+  "libraryNameExists": "This name already exists.",
+  "editGenre": "Edit genre",
+  "editArtist": "Edit artist",
+  "editAlbum": "Edit album",
+  "editCover": "Edit cover",
+  "createCover": "Create cover",
+  "merge": "Merge",
+  "mergeQuestion": "Merge with “{name}”?",
+  "@mergeQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mergeMessage": "“{target}” already exists. All assignments of “{source}” change to “{target}” ({usage}). “{source}” is deleted afterwards. This cannot be undone.",
+  "@mergeMessage": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "usage": {
+        "type": "String"
+      }
+    }
+  },
+  "mergeRulesHint": "Rules for “{source}” then apply to all records of “{target}”. More records may be shared or synchronized as a result.",
+  "@mergeRulesHint": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "coverExists": "This image is already in the library.",
+  "mergeCoverQuestion": "Merge covers?",
+  "mergeCoverMessage": "This image is already in the library. All assignments of this cover change to it ({usage}), then this cover is deleted. Other changes in the form are lost. This cannot be undone.",
+  "@mergeCoverMessage": {
+    "placeholders": {
+      "usage": {
+        "type": "String"
+      }
+    }
+  },
+  "coverFromLibrary": "Choose from library",
+  "selectCover": "Choose cover",
+  "uploadImage": "Upload image",
+  "invalidCoverMissing": "Choose an image.",
+  "coverDefaultInfo": "Assigned to uploaded records without cover. Genre, artist and album must match, an empty choice always matches.",
+  "coverWithoutName": "Without name",
+  "coverDrop": "Drop images here to upload them",
+  "coversUploaded": "{count, plural, =1{1 cover uploaded} other{{count} covers uploaded}}",
+  "@coversUploaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coversSkipped": "{count, plural, =1{1 image already existed or was invalid} other{{count} images already existed or were invalid}}",
+  "@coversSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiImageInfo": "Creates covers from a description. Without an image API the function is not offered.",
+  "download": "Download",
+  "coversDownloaded": "{count, plural, =1{1 cover saved} other{{count} covers saved}}",
+  "@coversDownloaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coverAi": "Design with AI",
+  "coverAiDescription": "Description",
+  "coverAiInfo": "The AI creates the cover by your description. It is only used after “Apply”.",
+  "coverAiCreate": "Design",
+  "coverAiBusy": "Creating the cover",
+  "coverAiApply": "Apply",
+  "invalidFilenameFormat": "The format is no valid regular expression.",
+  "selectedStillUsed": "{count, plural, =1{Cannot be deleted: 1 selected entry is still assigned} other{Cannot be deleted: {count} selected entries are still assigned}}",
+  "@selectedStillUsed": {"placeholders": {"count": {"type": "int"}}}
 }

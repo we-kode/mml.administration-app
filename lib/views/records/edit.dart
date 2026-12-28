@@ -13,7 +13,13 @@ import 'package:mml_admin/components/player/record_play_button.dart';
 import 'package:mml_admin/components/player/record_player_bar.dart';
 import 'package:mml_admin/components/forms/side_sheet.dart';
 import 'package:mml_admin/components/common/vertical_spacer.dart';
-import 'package:mml_admin/components/common/zoomable_image.dart';
+import 'package:mml_admin/components/common/cover_image.dart';
+import 'package:mml_admin/components/library/cover_frame.dart';
+import 'package:mml_admin/models/library/cover.dart';
+import 'package:mml_admin/models/record_validation.dart';
+import 'package:mml_admin/services/library.dart';
+import 'package:mml_admin/views/library/select_cover_dialog.dart';
+import 'package:flutter/services.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/federation/sync_direction.dart';
 import 'package:mml_admin/models/federation/transfer_progress.dart';
@@ -157,22 +163,23 @@ class RecordEditDialog extends StatelessWidget {
             _cover(context, vm),
             const SizedBox(width: WkdSpace.s4),
             Expanded(
-              child: _column([
-                _titleField(context, vm),
-                _tagField(
-                  vm,
-                  vm.locales.artist,
-                  vm.record.artist,
-                  vm.getArtists,
-                  (value) => vm.record.artist = value,
-                ),
-              ]),
+              child: _column([_trackField(vm), _titleField(context, vm)]),
             ),
           ],
         ),
         verticalSpacer,
         _tagField(
           vm,
+          RecordValidationKeys.artist,
+          vm.locales.artist,
+          vm.record.artist,
+          vm.getArtists,
+          (value) => vm.record.artist = value,
+        ),
+        verticalSpacer,
+        _tagField(
+          vm,
+          RecordValidationKeys.album,
           vm.locales.album,
           vm.record.album,
           vm.getAlbums,
@@ -181,6 +188,7 @@ class RecordEditDialog extends StatelessWidget {
         verticalSpacer,
         _tagField(
           vm,
+          RecordValidationKeys.genre,
           vm.locales.genre,
           vm.record.genre,
           vm.getGenres,
@@ -189,7 +197,9 @@ class RecordEditDialog extends StatelessWidget {
         verticalSpacer,
         LanguageField(
           key: ValueKey(vm.languageRevision),
-          label: vm.locales.language,
+          label: vm.label(RecordValidationKeys.language, vm.locales.language),
+          validator: (value) =>
+              vm.validate(RecordValidationKeys.language, value),
           value: vm.record.language,
           load: vm.getLanguages,
           enabled: vm.canEditMetadata,
@@ -201,7 +211,10 @@ class RecordEditDialog extends StatelessWidget {
                   onPressed: () => _suggest(context, vm.suggestLanguage),
                 )
               : null,
-          onChanged: (value) => vm.record.language = value,
+          onChanged: (value) {
+            vm.clearBackendErrors(RecordValidationKeys.language);
+            vm.record.language = value;
+          },
           onSubmitted: vm.saveRecord,
         ),
         WkdSwitchTile(
@@ -229,17 +242,41 @@ class RecordEditDialog extends StatelessWidget {
 
   Widget _tagField(
     RecordEditViewModel vm,
+    String key,
     String label,
     String? value,
     Future<ModelList> Function(String text) load,
     ValueChanged<String> onChanged,
   ) => TagField(
-    label: label,
+    label: vm.label(key, label),
+    validator: (value) => vm.validate(key, value),
     value: value,
     load: load,
     enabled: vm.canEditMetadata,
-    onChanged: onChanged,
+    onChanged: (value) {
+      vm.clearBackendErrors(key);
+      onChanged(value);
+    },
     onSubmitted: vm.saveRecord,
+  );
+
+  Widget _trackField(RecordEditViewModel vm) => TextFormField(
+    initialValue: (vm.record.trackNumber ?? 0) > 0
+        ? '${vm.record.trackNumber}'
+        : '',
+    enabled: vm.canChangeTrackNumber,
+    keyboardType: TextInputType.number,
+    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+    decoration: InputDecoration(
+      labelText: vm.label(RecordValidationKeys.number, vm.locales.trackNumber),
+    ),
+    autovalidateMode: AutovalidateMode.always,
+    validator: vm.validateTrackNumber,
+    onChanged: (value) {
+      vm.clearBackendErrors(RecordValidationKeys.number);
+      vm.record.trackNumber = int.tryParse(value) ?? 0;
+    },
+    onFieldSubmitted: (_) => vm.saveRecord(),
   );
 
   Widget _titleField(BuildContext context, RecordEditViewModel vm) =>
@@ -259,7 +296,10 @@ class RecordEditDialog extends StatelessWidget {
               : null,
         ),
         onSaved: (value) => vm.record.title = value,
-        onChanged: (value) => vm.record.title = value,
+        onChanged: (value) {
+          vm.clearBackendErrors(RecordValidationKeys.title);
+          vm.record.title = value;
+        },
         autovalidateMode: AutovalidateMode.onUserInteraction,
         validator: vm.validateTitle,
       );
@@ -289,53 +329,35 @@ class RecordEditDialog extends StatelessWidget {
   Widget _coverImage(BuildContext context, RecordEditViewModel vm) =>
       vm.newCover != null
       ? Image.memory(vm.newCover!, fit: BoxFit.cover)
+      : vm.chosenCover != null
+      ? CoverImage(vm.chosenCover!.fileName, fit: BoxFit.cover)
       : vm.record.getAvatar(context)!;
 
   /// Creates the cover with the menu to change or remove it.
   Widget _cover(BuildContext context, RecordEditViewModel vm) {
-    var colors = Theme.of(context).colorScheme;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(WkdShape.medium),
-      child: Container(
-        height: _coverSize,
+    String? validate(Object? _) => vm.canChangeCover
+        ? vm.validate(RecordValidationKeys.cover, vm.hasCover ? 'cover' : null)
+        : null;
+    var error = validate(null);
+    return FormField<Object>(
+      validator: validate,
+      builder: (field) => SizedBox(
         width: _coverSize,
-        color: colors.surfaceContainerHighest,
-        child: Stack(
-          fit: StackFit.expand,
+        child: Column(
+          spacing: WkdSpace.s1,
           children: [
-            vm.hasCover
-                ? ZoomableImage(image: _coverImage(context, vm))
-                : const Icon(Symbols.music_note),
-            if (vm.canChangeCover)
-              Positioned(
-                right: WkdSpace.s1,
-                bottom: WkdSpace.s1,
-                child: MenuAnchor(
-                  menuChildren: [
-                    MenuItemButton(
-                      leadingIcon: const Icon(Symbols.image),
-                      onPressed: () => _changeCover(context, vm.pickCover),
-                      child: Text(vm.locales.changeCover),
-                    ),
-                    if (vm.hasCover)
-                      MenuItemButton(
-                        leadingIcon: const Icon(Symbols.hide_image),
-                        onPressed: () => _changeCover(context, vm.removeCover),
-                        child: Text(vm.locales.removeCover),
-                      ),
-                  ],
-                  builder: (context, controller, _) => ActionChip(
-                    backgroundColor: colors.secondaryContainer,
-                    side: BorderSide.none,
-                    visualDensity: VisualDensity.compact,
-                    label: Text(
-                      '${vm.locales.cover} ▾',
-                      style: TextStyle(color: colors.onSecondaryContainer),
-                    ),
-                    onPressed: () => controller.isOpen
-                        ? controller.close()
-                        : controller.open(),
-                  ),
+            CoverFrame(
+              image: vm.hasCover ? _coverImage(context, vm) : null,
+              size: _coverSize,
+              actions: vm.canChangeCover
+                  ? _coverActions(context, vm)
+                  : const [],
+            ),
+            if (error != null)
+              Text(
+                error,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.error,
                 ),
               ),
           ],
@@ -343,6 +365,37 @@ class RecordEditDialog extends StatelessWidget {
       ),
     );
   }
+
+  List<(IconData, String, VoidCallback)> _coverActions(
+    BuildContext context,
+    RecordEditViewModel vm,
+  ) => [
+    if (LibraryService.getInstance().supported.value)
+      (
+        Symbols.imagesmode,
+        vm.locales.coverFromLibrary,
+        () async {
+          var cover = await showDialog<Cover>(
+            context: context,
+            builder: (context) => const SelectCoverDialog(),
+          );
+          if (cover != null && context.mounted) {
+            await _changeCover(context, () async => vm.chooseCover(cover));
+          }
+        },
+      ),
+    (
+      Symbols.upload,
+      vm.locales.uploadImage,
+      () => _changeCover(context, vm.pickCover),
+    ),
+    if (vm.hasCover)
+      (
+        Symbols.hide_image,
+        vm.locales.removeCover,
+        () => _changeCover(context, vm.removeCover),
+      ),
+  ];
 
   Widget _notOwnedBanner(BuildContext context, RecordEditViewModel vm) {
     var status = Theme.of(context).extension<WkdStatusColors>()!;

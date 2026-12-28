@@ -9,6 +9,8 @@ import 'package:mml_admin/models/share_response.dart';
 import 'package:mml_admin/models/share_rule.dart';
 import 'package:mml_admin/models/share_settings.dart';
 import 'package:mml_admin/services/api.dart';
+import 'package:mml_admin/services/covers.dart';
+import 'package:mml_admin/types/library_section.dart';
 import 'package:mml_admin/services/secure_storage.dart';
 import 'package:mml_admin/extensions/dio_exception.dart';
 
@@ -146,13 +148,20 @@ class ShareService {
   }
 
   /// Loads a list of share rules filtered by [filter] with given [offset].
-  Future<ModelList> getRules(String? filter, int? offset, int? take) async {
+  /// With [reference] only rules with this entry of the catalog are loaded.
+  Future<ModelList> getRules(
+    String? filter,
+    int? offset,
+    int? take, {
+    (LibrarySection, String)? reference,
+  }) async {
     var response = await _apiService.get(
       '/media/shareRule',
       queryParameters: {
         'filter': ?filter,
         'skip': ?offset?.toString(),
         'take': ?take?.toString(),
+        ...?CoverService.referenceQuery(reference),
       },
     );
 

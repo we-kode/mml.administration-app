@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/common/mouse_drag_scroll.dart';
+import 'package:mml_admin/components/lists/delete_selected_button.dart';
 import 'package:mml_admin/components/lists/item_action.dart';
 import 'package:mml_admin/components/lists/list_group_header.dart';
 import 'package:mml_admin/components/lists/list_message.dart';
@@ -21,6 +22,7 @@ import 'package:mml_admin/components/filter/tag_chip.dart';
 import 'package:mml_admin/components/common/measure_size.dart';
 import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/components/lists/sliver_offset_list.dart';
+import 'package:mml_admin/components/lists/undeletable_hint.dart';
 import 'package:mml_admin/components/common/storage_warning_banner.dart';
 import 'package:mml_admin/components/common/vertical_spacer.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
@@ -277,6 +279,9 @@ class _AsyncListViewState extends State<AsyncListView> {
   /// or null, if the list shows them itself.
   PageHeaderViewModel? _header;
 
+  /// Whether the item of the open form is marked with the next loaded items.
+  bool _marksOpenItem = true;
+
   /// Side pane of the main screen, which shows the opened item, or null.
   SidePaneController? _pane;
 
@@ -449,6 +454,17 @@ class _AsyncListViewState extends State<AsyncListView> {
       _computeOffsets();
     });
     _restoreScrollAnchor(anchor);
+    if (!_marksOpenItem || _loader.isLoading) {
+      return;
+    }
+
+    // A form can be opened together with the page, before its item is loaded.
+    _marksOpenItem = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _pane?.openId != null) {
+        _onPaneChanged();
+      }
+    });
   }
 
   /// Show a floating action button or an expanding fab.
@@ -758,7 +774,6 @@ class _AsyncListViewState extends State<AsyncListView> {
   /// Creates the bar of the multi select mode with the number of selected
   /// items and the actions on them.
   Widget _selectionBar() {
-    var locales = AppLocalizations.of(context)!;
     return ListSelectionBar(
       count: _selectedItems.length,
       onCancel: () => setState(() {
@@ -784,10 +799,12 @@ class _AsyncListViewState extends State<AsyncListView> {
             tooltip: action.label,
           ),
         if (widget.deleteItems != null)
-          IconButton(
+          DeleteSelectedButton(
+            undeletable: [
+              for (var item in _selectedItems.whereType<ModelBase>())
+                ?item.getUndeletableReason(context),
+            ],
             onPressed: () => _deleteItems(_selectedItems),
-            icon: const Icon(Symbols.delete),
-            tooltip: locales.remove,
           ),
       ],
     );
@@ -849,7 +866,10 @@ class _AsyncListViewState extends State<AsyncListView> {
     }
 
     if (_isInMultiSelectMode) {
-      if (_selectedItems.isNotEmpty) {
+      if (_selectedItems.isNotEmpty &&
+          _selectedItems.whereType<ModelBase>().every(
+            (item) => item.getUndeletableReason(context) == null,
+          )) {
         _deleteItems(_selectedItems);
       }
       return;
@@ -931,7 +951,7 @@ class _AsyncListViewState extends State<AsyncListView> {
         Navigator.of(context).overlay!.context.findRenderObject() as RenderBox;
     var local = overlay.globalToLocal(position);
     var deletable = item.isDeletable && widget.deleteItems != null;
-    var actions = item.isDeletable ? _itemActions([item]) : <ItemAction>[];
+    var actions = item.isSelectable ? _itemActions([item]) : <ItemAction>[];
     var own = item.getItemActions(context);
     if (!_hasMenu(item)) {
       return;
@@ -946,17 +966,24 @@ class _AsyncListViewState extends State<AsyncListView> {
       items: [
         for (var (i, (icon, label, _)) in own.indexed)
           _menuItem(_ownActionOffset + i, icon, label),
-        if (own.isNotEmpty && (widget.editItem != null || item.isDeletable))
+        if (own.isNotEmpty && (widget.editItem != null || item.isSelectable))
           const PopupMenuDivider(),
         if (widget.editItem != null) _menuItem(-1, Symbols.edit, locales.edit),
-        if (item.isDeletable) _menuItem(-2, Symbols.check_box, locales.select),
+        if (item.isSelectable) _menuItem(-2, Symbols.check_box, locales.select),
         if (actions.isNotEmpty) const PopupMenuDivider(),
         for (var (i, action) in actions.indexed)
           _menuItem(i, action.icon, action.label),
         if (deletable) ...[
           const PopupMenuDivider(),
           _menuItem(-3, Symbols.delete, locales.remove, destructive: true),
-        ],
+        ] else if (widget.deleteItems != null)
+          if (item.getUndeletableReason(context) case var reason?) ...[
+            const PopupMenuDivider(),
+            PopupMenuItem<int>(
+              enabled: false,
+              child: UndeletableHint(reason: reason),
+            ),
+          ],
       ],
     );
     if (!mounted || choice == null) {
@@ -981,7 +1008,7 @@ class _AsyncListViewState extends State<AsyncListView> {
   /// Whether the context menu of the [item] offers anything.
   bool _hasMenu(ModelBase item) =>
       widget.editItem != null ||
-      item.isDeletable ||
+      item.isSelectable ||
       item.getItemActions(context).isNotEmpty;
 
   PopupMenuItem<int> _menuItem(
@@ -1522,7 +1549,7 @@ class _AsyncListViewState extends State<AsyncListView> {
             : () {
                 // The arrow keys go on from the clicked row.
                 setState(() => _focusIndex = index);
-                if (!item.isDeletable && _isInMultiSelectMode) {
+                if (!item.isSelectable && _isInMultiSelectMode) {
                   return;
                 }
 
@@ -1533,7 +1560,7 @@ class _AsyncListViewState extends State<AsyncListView> {
                 }
               },
         onLongPress: () {
-          if (!item.isDeletable) {
+          if (!item.isSelectable) {
             return;
           }
 

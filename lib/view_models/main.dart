@@ -11,6 +11,9 @@ import 'package:mml_admin/services/record_player.dart';
 import 'package:mml_admin/services/ai.dart';
 import 'package:mml_admin/services/client_status.dart';
 import 'package:mml_admin/services/federation_events.dart';
+import 'package:mml_admin/services/library.dart';
+import 'package:mml_admin/types/library_section.dart';
+import 'package:mml_admin/view_models/library/library.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/admin_settings.dart';
@@ -49,6 +52,7 @@ class MainViewModel extends ChangeNotifier {
       ClientStatusService.getInstance();
   final FederationEventService _federationEventService =
       FederationEventService.getInstance();
+  final LibraryService _libraryService = LibraryService.getInstance();
   final PermissionService _permissions = PermissionService.getInstance();
   final StatisticsService _statisticsService = StatisticsService.getInstance();
   final StorageService _storageService = StorageService.getInstance();
@@ -93,6 +97,7 @@ class MainViewModel extends ChangeNotifier {
       UploadViewModel.route,
       LiveStreamsViewModel.route,
       ShareRulesViewModel.route,
+      LibraryViewModel.route,
       AiViewModel.route,
     ],
     NavigationArea.listeners: [
@@ -159,6 +164,8 @@ class MainViewModel extends ChangeNotifier {
     _statisticsService.refresh();
     _aiService.status.addListener(_onAiChanged);
     _aiService.refresh();
+    _libraryService.supported.addListener(_onLibraryChanged);
+    _libraryService.refresh();
     _loadProfile();
   }
 
@@ -219,6 +226,7 @@ class MainViewModel extends ChangeNotifier {
     _clientStatusService.close();
     _statisticsService.status.removeListener(_onStatisticsChanged);
     _aiService.status.removeListener(_onAiChanged);
+    _libraryService.supported.removeListener(_onLibraryChanged);
     _permissions.permissions.removeListener(_onPermissionsChanged);
     syncUpdateAvailable.dispose();
     super.dispose();
@@ -266,6 +274,10 @@ class MainViewModel extends ChangeNotifier {
     }
 
     if (route == AiViewModel.route && !isAiShown) {
+      return false;
+    }
+
+    if (route == LibraryViewModel.route && !_libraryService.supported.value) {
       return false;
     }
 
@@ -322,6 +334,7 @@ class MainViewModel extends ChangeNotifier {
         route == _selectedRoute &&
         (section == null ||
             section == AiViewModel.selectedSection.value ||
+            section == LibraryViewModel.selectedSection.value ||
             section == SyncOverviewViewModel.selectedSection.value);
     if (!stays && confirmLeave != null && !await confirmLeave!()) {
       return false;
@@ -334,6 +347,8 @@ class MainViewModel extends ChangeNotifier {
   void _show(String route, {Enum? section}) {
     if (section is AiSection) {
       AiViewModel.selectedSection.value = section;
+    } else if (section is LibrarySection) {
+      LibraryViewModel.selectedSection.value = section;
     } else if (section is SyncSection) {
       SyncOverviewViewModel.selectedSection.value = section;
     }
@@ -400,10 +415,23 @@ class MainViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Leaves the catalog, when the server does not support it, and updates the
+  /// navigation.
+  void _onLibraryChanged() {
+    if (_selectedRoute == LibraryViewModel.route &&
+        !_libraryService.supported.value) {
+      _show(routes.first);
+      return;
+    }
+
+    notifyListeners();
+  }
+
   /// Leaves the selected page, when the admin lost the permission for it, and
   /// updates the navigation.
   void _onPermissionsChanged() {
     _updateServices();
+    _libraryService.refresh();
     if (!routes.contains(_selectedRoute)) {
       _selectedRoute = routes.first;
       notifyListeners();

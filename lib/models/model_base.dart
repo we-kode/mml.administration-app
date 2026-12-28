@@ -22,6 +22,17 @@ abstract class ModelBase {
     return null;
   }
 
+  /// Whether lists offer the model object for the selection of several items.
+  /// Objects, which can be selected but not deleted, name the reason, see
+  /// [getUndeletableReason].
+  bool get isSelectable => isDeletable;
+
+  /// Returns why the model object cannot be deleted or null, if there is no
+  /// reason to show.
+  String? getUndeletableReason(BuildContext context) {
+    return null;
+  }
+
   /// Returns the unique identifier of the model object.
   dynamic getIdentifier();
 

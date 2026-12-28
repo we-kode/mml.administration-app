@@ -48,7 +48,12 @@ class SettingsAiViewModel extends ChangeNotifier {
       {};
 
   /// The apis of the AI processing.
-  static const List<String> apis = ['transcription', 'chat', 'embedding'];
+  static const List<String> apis = [
+    'transcription',
+    'chat',
+    'embedding',
+    'image',
+  ];
 
   /// Initializes the view model with the [service] to use.
   SettingsAiViewModel({AiService? service})
@@ -62,6 +67,7 @@ class SettingsAiViewModel extends ChangeNotifier {
       models['transcription']!.text = settings.transcriptionModel;
       models['chat']!.text = settings.chatModel;
       models['embedding']!.text = settings.embeddingModel;
+      models['image']!.text = settings.imageModel;
       return true;
     } catch (_) {
       // Errors are shown by the api service.
@@ -89,6 +95,7 @@ class SettingsAiViewModel extends ChangeNotifier {
     var endpoint = switch (api) {
       'transcription' => settings.transcriptionEndpoint,
       'chat' => settings.chatEndpoint,
+      'image' => settings.imageEndpoint,
       _ => settings.embeddingEndpoint,
     };
     if (endpoint.isEmpty || validateEndpoint(endpoint) != null) {
@@ -132,6 +139,7 @@ class SettingsAiViewModel extends ChangeNotifier {
       switch (api) {
         'transcription' => settings.hasTranscriptionKey,
         'chat' => settings.hasChatKey,
+        'image' => settings.hasImageKey,
         _ => settings.hasEmbeddingKey,
       };
 
@@ -211,7 +219,8 @@ class SettingsAiViewModel extends ChangeNotifier {
   void _applyKeys() => settings
     ..transcriptionKey = keyToSend('transcription')
     ..chatKey = keyToSend('chat')
-    ..embeddingKey = keyToSend('embedding');
+    ..embeddingKey = keyToSend('embedding')
+    ..imageKey = keyToSend('image');
 
   /// Validates and saves the settings and closes the dialog.
   Future<void> save(BuildContext context) async {
@@ -237,7 +246,8 @@ class SettingsAiViewModel extends ChangeNotifier {
     settings
       ..hasTranscriptionKey = _isKeyStored('transcription')
       ..hasChatKey = _isKeyStored('chat')
-      ..hasEmbeddingKey = _isKeyStored('embedding');
+      ..hasEmbeddingKey = _isKeyStored('embedding')
+      ..hasImageKey = _isKeyStored('image');
     removedKeys.clear();
     for (var controller in keys.values) {
       controller.clear();

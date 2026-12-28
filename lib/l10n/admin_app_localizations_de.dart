@@ -777,14 +777,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get uploadValidAlbumInfo =>
-      'Alben-Namen getrennt mit einem Komma. Wenn leer, dann keine Eingrenzung der Alben.';
+      'Bekannte Alben auswählen oder andere eintippen. Ohne Auswahl sind alle Alben gültig.';
 
   @override
   String get uploadValidGenres => 'Gültige Genres';
 
   @override
   String get uploadValidGenreInfo =>
-      'Genre-Namen getrennt mit einem Komma. Wenn leer, dann keine Eingrenzung der Genres.';
+      'Bekannte Genres auswählen oder andere eintippen. Ohne Auswahl sind alle Genres gültig.';
 
   @override
   String get uploadValidFilename => 'Dateinamen Format';
@@ -3315,4 +3315,279 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get transcriptChangesKept =>
       'Die Aufnahme wurde neu verarbeitet. Ihre ungespeicherten Änderungen am Transkript bleiben erhalten.';
+
+  @override
+  String get catalog => 'Katalog';
+
+  @override
+  String get covers => 'Cover';
+
+  @override
+  String get trackNumber => 'Tracknummer';
+
+  @override
+  String get invalidTrackNumber =>
+      'Bitte eine Zahl von 0 bis 2147483647 eingeben.';
+
+  @override
+  String usageRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Aufnahmen',
+      one: '1 Aufnahme',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String usageShareRules(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Freigaberegeln',
+      one: '1 Freigaberegel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String usageSyncRules(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Synchronisationsregeln',
+      one: '1 Synchronisationsregel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String usageCovers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Standardcover',
+      one: '1 Standardcover',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get usageAi => '1 KI-Einstellung';
+
+  @override
+  String get usageBitrate => '1 Bitrate';
+
+  @override
+  String get usageValidation => '1 MP3-Tag Validierung';
+
+  @override
+  String usageDefault(String values) {
+    return 'Standard für $values';
+  }
+
+  @override
+  String usageGenres(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Genres',
+      one: '1 Genre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String usageArtists(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Interpreten',
+      one: '1 Interpret',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String usageAlbums(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Alben',
+      one: '1 Album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stillUsed(String usage) {
+    return 'Löschen nicht möglich, noch zugeordnet: $usage';
+  }
+
+  @override
+  String get usage => 'Verwendung';
+
+  @override
+  String get usageHidden =>
+      'Für diese Zuordnungen fehlt Ihnen die Berechtigung. Sie werden daher nicht einzeln angezeigt.';
+
+  @override
+  String get libraryName => 'Bezeichnung';
+
+  @override
+  String get invalidLibraryName => 'Eine Bezeichnung muss angegeben werden.';
+
+  @override
+  String get createGenre => 'Genre erstellen';
+
+  @override
+  String get createArtist => 'Interpret erstellen';
+
+  @override
+  String get createAlbum => 'Album erstellen';
+
+  @override
+  String get libraryNameExists => 'Diese Bezeichnung gibt es bereits.';
+
+  @override
+  String get editGenre => 'Genre bearbeiten';
+
+  @override
+  String get editArtist => 'Interpret bearbeiten';
+
+  @override
+  String get editAlbum => 'Album bearbeiten';
+
+  @override
+  String get editCover => 'Cover bearbeiten';
+
+  @override
+  String get createCover => 'Cover erstellen';
+
+  @override
+  String get merge => 'Zusammenführen';
+
+  @override
+  String mergeQuestion(String name) {
+    return 'Mit „$name“ zusammenführen?';
+  }
+
+  @override
+  String mergeMessage(String source, String target, String usage) {
+    return '„$target“ gibt es bereits. Alle Zuordnungen von „$source“ werden auf „$target“ umgestellt ($usage). „$source“ wird danach gelöscht. Das kann nicht rückgängig gemacht werden.';
+  }
+
+  @override
+  String mergeRulesHint(String source, String target) {
+    return 'Regeln für „$source“ gelten danach für alle Aufnahmen von „$target“. Dadurch können mehr Aufnahmen geteilt oder übertragen werden.';
+  }
+
+  @override
+  String get coverExists => 'Dieses Bild ist bereits in der Bibliothek.';
+
+  @override
+  String get mergeCoverQuestion => 'Cover zusammenführen?';
+
+  @override
+  String mergeCoverMessage(String usage) {
+    return 'Dieses Bild gibt es bereits in der Bibliothek. Alle Zuordnungen dieses Covers werden darauf umgestellt ($usage), danach wird dieses Cover gelöscht. Andere Änderungen im Formular gehen verloren. Das kann nicht rückgängig gemacht werden.';
+  }
+
+  @override
+  String get coverFromLibrary => 'Aus Bibliothek wählen';
+
+  @override
+  String get selectCover => 'Cover wählen';
+
+  @override
+  String get uploadImage => 'Bild hochladen';
+
+  @override
+  String get invalidCoverMissing => 'Bitte ein Bild wählen.';
+
+  @override
+  String get coverDefaultInfo =>
+      'Wird beim Hochladen zugeordnet, wenn die Aufnahme kein Cover hat. Genre, Interpret und Album müssen passen, eine leere Auswahl passt immer.';
+
+  @override
+  String get coverWithoutName => 'Ohne Bezeichnung';
+
+  @override
+  String get coverDrop => 'Bilder hier ablegen, um sie hochzuladen';
+
+  @override
+  String coversUploaded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Cover hochgeladen',
+      one: '1 Cover hochgeladen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String coversSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Bilder waren schon vorhanden oder ungültig',
+      one: '1 Bild war schon vorhanden oder ungültig',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiImageInfo =>
+      'Erstellt Cover aus einer Beschreibung. Ohne Bild-API wird die Funktion nicht angeboten.';
+
+  @override
+  String get download => 'Herunterladen';
+
+  @override
+  String coversDownloaded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Cover gespeichert',
+      one: '1 Cover gespeichert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coverAi => 'Mit KI entwerfen';
+
+  @override
+  String get coverAiDescription => 'Beschreibung';
+
+  @override
+  String get coverAiInfo =>
+      'Die KI erstellt das Cover nach Ihrer Beschreibung. Es wird erst mit „Übernehmen“ verwendet.';
+
+  @override
+  String get coverAiCreate => 'Entwerfen';
+
+  @override
+  String get coverAiBusy => 'Cover wird erstellt';
+
+  @override
+  String get coverAiApply => 'Übernehmen';
+
+  @override
+  String get invalidFilenameFormat =>
+      'Das Format ist kein gültiger regulärer Ausdruck.';
+
+  @override
+  String selectedStillUsed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Löschen nicht möglich: $count gewählte Einträge sind noch zugeordnet',
+      one: 'Löschen nicht möglich: 1 gewählter Eintrag ist noch zugeordnet',
+    );
+    return '$_temp0';
+  }
 }

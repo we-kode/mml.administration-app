@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/extensions/file_name.dart';
 import 'package:mml_admin/components/common/mouse_drag_scroll.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
 import 'package:mml_admin/components/filter/date_range_dialog.dart';
@@ -426,7 +427,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
     var name =
         '${locales.statistics}_${report.period.label(locales.localeName)}'
-            .replaceAll(RegExp(r'[^\p{L}\p{N}_-]+', unicode: true), '_');
+            .toFileName();
     var location = await getSaveLocation(
       suggestedName: '$name.${pdf ? 'pdf' : 'csv'}',
     );

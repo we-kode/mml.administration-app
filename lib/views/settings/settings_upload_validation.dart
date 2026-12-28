@@ -2,6 +2,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
+import 'package:mml_admin/components/forms/tag_list_field.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/record_validation.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
@@ -11,14 +12,17 @@ import 'package:provider/provider.dart';
 
 /// Form to edit the validation of uploaded records, shown in a side sheet.
 class SettingsUploadValidationScreen extends StatelessWidget {
+  /// View model of the form, created by the form if not set.
+  final SettingsUploadValidationViewModel? viewModel;
+
   /// Initializes the instance.
-  const SettingsUploadValidationScreen({super.key});
+  const SettingsUploadValidationScreen({super.key, this.viewModel});
 
   /// Builds the form.
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<SettingsUploadValidationViewModel>(
-      create: (context) => SettingsUploadValidationViewModel(),
+      create: (context) => viewModel ?? SettingsUploadValidationViewModel(),
       builder: (context, _) {
         var vm = Provider.of<SettingsUploadValidationViewModel>(
           context,
@@ -71,59 +75,41 @@ class SettingsUploadValidationScreen extends StatelessWidget {
                             Symbols.image,
                             RecordValidationKeys.cover,
                           ),
-                          _switchFormField(
-                            vm,
-                            vm.locales.uploadValidAlbum,
-                            Symbols.library_music,
-                            RecordValidationKeys.album,
+                          _namesFormField(
+                            switchField: _switchFormField(
+                              vm,
+                              vm.locales.uploadValidAlbum,
+                              Symbols.library_music,
+                              RecordValidationKeys.album,
+                            ),
+                            modelValue: RecordValidationKeys.album,
+                            namesField: () => TagListField(
+                              label: vm.locales.uploadValidAlbums,
+                              helper: vm.locales.uploadValidAlbumInfo,
+                              values: RecordValidation.namesOf(vm.model.albums),
+                              load: vm.getAlbums,
+                              onChanged: (values) =>
+                                  vm.model.albums = values.join(','),
+                              onSubmitted: vm.save,
+                            ),
                           ),
-                          Consumer<SettingsUploadValidationViewModel>(
-                            builder: (context, vm, _) {
-                              return TextFormField(
-                                onFieldSubmitted: (_) => vm.save(),
-                                enabled:
-                                    vm.model.validateAlbum != null &&
-                                    vm.model.validateAlbum !=
-                                        RecordValidationState.doNotValidate,
-                                decoration: InputDecoration(
-                                  labelText: vm.locales.uploadValidAlbums,
-                                  helperText: vm.locales.uploadValidAlbumInfo,
-                                ),
-                                initialValue: vm.model.albums ?? '',
-                                onChanged: (String? value) {
-                                  vm.model.albums = value;
-                                },
-                                autovalidateMode:
-                                    AutovalidateMode.onUserInteraction,
-                              );
-                            },
-                          ),
-                          _switchFormField(
-                            vm,
-                            vm.locales.uploadValidGenre,
-                            Symbols.genres,
-                            RecordValidationKeys.genre,
-                          ),
-                          Consumer<SettingsUploadValidationViewModel>(
-                            builder: (context, vm, _) {
-                              return TextFormField(
-                                onFieldSubmitted: (_) => vm.save(),
-                                enabled:
-                                    vm.model.validateGenre != null &&
-                                    vm.model.validateGenre !=
-                                        RecordValidationState.doNotValidate,
-                                decoration: InputDecoration(
-                                  labelText: vm.locales.uploadValidGenres,
-                                  helperText: vm.locales.uploadValidGenreInfo,
-                                ),
-                                initialValue: vm.model.genres ?? '',
-                                onChanged: (String? value) {
-                                  vm.model.genres = value;
-                                },
-                                autovalidateMode:
-                                    AutovalidateMode.onUserInteraction,
-                              );
-                            },
+                          _namesFormField(
+                            switchField: _switchFormField(
+                              vm,
+                              vm.locales.uploadValidGenre,
+                              Symbols.genres,
+                              RecordValidationKeys.genre,
+                            ),
+                            modelValue: RecordValidationKeys.genre,
+                            namesField: () => TagListField(
+                              label: vm.locales.uploadValidGenres,
+                              helper: vm.locales.uploadValidGenreInfo,
+                              values: RecordValidation.namesOf(vm.model.genres),
+                              load: vm.getGenres,
+                              onChanged: (values) =>
+                                  vm.model.genres = values.join(','),
+                              onSubmitted: vm.save,
+                            ),
                           ),
                           TextFormField(
                             onFieldSubmitted: (_) => vm.save(),
@@ -142,6 +128,7 @@ class SettingsUploadValidationScreen extends StatelessWidget {
                                   ? '(.*)'
                                   : value;
                             },
+                            validator: vm.validateFileName,
                             autovalidateMode:
                                 AutovalidateMode.onUserInteraction,
                           ),
@@ -153,6 +140,26 @@ class SettingsUploadValidationScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  /// Creates the switch and, only if the tag is validated, the field of its
+  /// valid names. Hidden names are kept.
+  Widget _namesFormField({
+    required Widget switchField,
+    required String modelValue,
+    required Widget Function() namesField,
+  }) {
+    return Consumer<SettingsUploadValidationViewModel>(
+      builder: (context, vm, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: WkdSpace.s3,
+        children: [
+          switchField,
+          if (vm.model[modelValue] != RecordValidationState.doNotValidate)
+            namesField(),
+        ],
+      ),
     );
   }
 

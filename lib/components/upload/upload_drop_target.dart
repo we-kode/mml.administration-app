@@ -17,12 +17,16 @@ class UploadDropTarget extends StatefulWidget {
   /// Whether files can be dropped.
   final bool enabled;
 
+  /// Hint shown while files are dragged, the one for MP3 files by default.
+  final String? hint;
+
   /// Initializes the area.
   const UploadDropTarget({
     super.key,
     required this.child,
     required this.onDrop,
     this.enabled = true,
+    this.hint,
   });
 
   @override
@@ -73,7 +77,8 @@ class _UploadDropTargetState extends State<UploadDropTarget> {
                         ),
                         const SizedBox(height: WkdSpace.s2),
                         Text(
-                          AppLocalizations.of(context)!.uploadDrop,
+                          widget.hint ??
+                              AppLocalizations.of(context)!.uploadDrop,
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(color: colors.onPrimaryContainer),

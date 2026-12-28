@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/upload/upload_indicator.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/record_validation.dart';
+import 'package:mml_admin/models/upload_defaults.dart';
 import 'package:mml_admin/lib_color_schemes.g.dart';
 import 'package:mml_admin/services/record.dart';
 import 'package:mml_admin/services/record_settings.dart';
@@ -13,7 +14,16 @@ import 'package:mml_admin/services/upload.dart';
 
 class _Valid extends RecordValidation {
   @override
-  Future<bool> isValid(String fileName, File file) async => true;
+  Future<bool> isValid(
+    String fileName,
+    File file, {
+    Future<UploadDefaults> Function(
+      String? genre,
+      String? artist,
+      String? album,
+    )?
+    defaults,
+  }) async => true;
 }
 
 class _FakeRecordService implements RecordService, RecordSettingsService {

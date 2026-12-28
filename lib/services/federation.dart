@@ -13,6 +13,8 @@ import 'package:mml_admin/models/federation/sync_result.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/record_folder.dart';
 import 'package:mml_admin/services/api.dart';
+import 'package:mml_admin/services/covers.dart';
+import 'package:mml_admin/types/library_section.dart';
 
 /// Error codes returned by the federation endpoints of the server.
 abstract class FederationErrors {
@@ -195,11 +197,17 @@ class FederationService {
 
   /// Returns all rules or, if [peerId] is set, the rules which apply to the
   /// partner with the [peerId].
-  Future<List<Rule>> getRules({String? peerId}) async {
+  Future<List<Rule>> getRules({
+    String? peerId,
+    (LibrarySection, String)? reference,
+  }) async {
     var response = await _request(
       'rules',
       'GET',
-      queryParameters: {'peerId': peerId},
+      queryParameters: {
+        'peerId': peerId,
+        ...?CoverService.referenceQuery(reference),
+      },
     );
     return List<Rule>.from(
       response.data['items'].map((item) => Rule.fromJson(item)),
