@@ -39,6 +39,7 @@ import 'package:mml_admin/view_models/upload/upload.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/view_models/records/overview.dart';
 import 'package:mml_admin/views/records/upload.dart';
+import 'package:mml_admin/views/upload/tagging.dart';
 import 'package:mml_admin/view_models/sync/overview.dart';
 import 'package:mml_admin/view_models/users/overview.dart';
 import 'package:provider/provider.dart';
@@ -107,6 +108,8 @@ class MainScreen extends StatelessWidget {
             _upload(vm, RecordsViewModel.pickFiles),
         ShortcutKeys.activator(LogicalKeyboardKey.keyD, alt: true): () =>
             _upload(vm, RecordsViewModel.pickFolder),
+        ShortcutKeys.activator(LogicalKeyboardKey.keyA, alt: true): () =>
+            TaggingScreen.open(vm),
         for (var (index, key) in _areaKeys.indexed)
           SingleActivator(key, alt: true): () {
             var areas = vm.areas;
@@ -153,6 +156,24 @@ class MainScreen extends StatelessWidget {
     }
 
     RecordUploadDialog.pickAndShow(pick(vm.locales));
+  }
+
+  /// Returns the action, which shows the queue of the uploads instead of the
+  /// tagging session, or null, if the admin cannot open it.
+  Future<bool> Function()? _openQueue(MainViewModel vm) {
+    final open = vm.openUpload;
+    if (open == null) {
+      return null;
+    }
+
+    return () async {
+      if (!(await vm.confirmLeave?.call() ?? true) || !await open()) {
+        return false;
+      }
+
+      UploadViewModel.showsTagging.value = false;
+      return true;
+    };
   }
 
   /// Returns the pages next to the side pane, which is closed when another
@@ -522,7 +543,9 @@ class MainScreen extends StatelessWidget {
           children: [
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: _titleWidth),
-              child: header.title == null
+              child: header.heading != null
+                  ? header.heading!
+                  : header.title == null
                   ? _title(vm, header.count)
                   : _titleText(context, header.title!, header.count),
             ),
@@ -535,7 +558,7 @@ class MainScreen extends StatelessWidget {
                       : _search(context, vm, header)),
             ),
             ...header.actions,
-            UploadIndicator(onOpen: vm.openUpload),
+            UploadIndicator(onOpen: _openQueue(vm)),
             ListenableBuilder(
               listenable: appearance,
               builder: (context, _) => ProfileButton(

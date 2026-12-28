@@ -1,3 +1,4 @@
+import 'package:mml_admin/models/upload_tags.dart';
 import 'package:mml_admin/types/upload_state.dart';
 
 /// File in the upload queue.
@@ -7,6 +8,12 @@ class UploadItem {
 
   /// Ids of the groups the uploaded record is assigned to.
   final List<String> groups;
+
+  /// Metadata, which replace the tags of the file, or null.
+  final UploadTags? tags;
+
+  /// Called when the upload is finished, also if it failed or was cancelled.
+  final void Function(UploadItem item)? onFinished;
 
   /// State of the upload.
   UploadState state = UploadState.waiting;
@@ -18,7 +25,7 @@ class UploadItem {
   List<String> errors = const [];
 
   /// Initializes the item of the file at [path].
-  UploadItem(this.path, this.groups);
+  UploadItem(this.path, this.groups, {this.tags, this.onFinished});
 
   /// Name of the file.
   String get name => path.split(RegExp(r'[\\/]')).last;

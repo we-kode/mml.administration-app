@@ -642,12 +642,6 @@ abstract class AppLocalizations {
   /// **'Uploads fertig'**
   String get uploadDone;
 
-  /// No description provided for @uploadOrPick.
-  ///
-  /// In de, this message translates to:
-  /// **'oder auswählen'**
-  String get uploadOrPick;
-
   /// No description provided for @registerStepScan.
   ///
   /// In de, this message translates to:
@@ -711,14 +705,14 @@ abstract class AppLocalizations {
   /// No description provided for @uploadDrop.
   ///
   /// In de, this message translates to:
-  /// **'MP3-Dateien oder Ordner hier ablegen'**
+  /// **'Audiodateien oder Ordner hier ablegen'**
   String get uploadDrop;
 
-  /// No description provided for @uploadOnlyMp3.
+  /// No description provided for @uploadUnsupported.
   ///
   /// In de, this message translates to:
-  /// **'Nur MP3-Dateien werden hochgeladen, übersprungen: {files}'**
-  String uploadOnlyMp3(Object files);
+  /// **'Format wird nicht unterstützt, übersprungen: {files}'**
+  String uploadUnsupported(Object files);
 
   /// No description provided for @uploadQueueEmpty.
   ///
@@ -1317,7 +1311,7 @@ abstract class AppLocalizations {
   /// No description provided for @invalidMp3File.
   ///
   /// In de, this message translates to:
-  /// **'Datei ist keine gültige MP3-Datei.'**
+  /// **'Datei ist keine gültige Audiodatei.'**
   String get invalidMp3File;
 
   /// No description provided for @invalidFileNoContent.
@@ -1389,7 +1383,7 @@ abstract class AppLocalizations {
   /// No description provided for @compressionInfo.
   ///
   /// In de, this message translates to:
-  /// **'Kompression erfolgt beim nächsten Upload. Bei leerer Bitrate erfolgt keine Kompression.'**
+  /// **'Kompression erfolgt beim nächsten Upload. Bei leerer Bitrate gelten 192 kbit/s.'**
   String get compressionInfo;
 
   /// No description provided for @invalidCompressionRate.
@@ -6179,6 +6173,192 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{count, plural, =1{Löschen nicht möglich: 1 gewählter Eintrag ist noch zugeordnet} other{Löschen nicht möglich: {count} gewählte Einträge sind noch zugeordnet}}'**
   String selectedStillUsed(int count);
+
+  /// No description provided for @tagUpload.
+  ///
+  /// In de, this message translates to:
+  /// **'Rohdateien hochladen'**
+  String get tagUpload;
+
+  /// No description provided for @tagUploadInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufnahmen ohne Tags aus einem Ordner nacheinander ausfüllen und hochladen.'**
+  String get tagUploadInfo;
+
+  /// No description provided for @uploadFilesInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Dateien hochladen, die schon Tags haben.'**
+  String get uploadFilesInfo;
+
+  /// No description provided for @uploadFolderInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Audiodateien eines Ordners und seiner Unterordner hochladen.'**
+  String get uploadFolderInfo;
+
+  /// No description provided for @uploadFormats.
+  ///
+  /// In de, this message translates to:
+  /// **'Formate: {formats}'**
+  String uploadFormats(String formats);
+
+  /// No description provided for @uploadBack.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück zu den Uploads'**
+  String get uploadBack;
+
+  /// No description provided for @uploadFileExists.
+  ///
+  /// In de, this message translates to:
+  /// **'Datei ist bereits in der Bibliothek vorhanden.'**
+  String get uploadFileExists;
+
+  /// No description provided for @taggingNew.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Sitzung'**
+  String get taggingNew;
+
+  /// No description provided for @taggingSource.
+  ///
+  /// In de, this message translates to:
+  /// **'Quellverzeichnis'**
+  String get taggingSource;
+
+  /// No description provided for @taggingSourceMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte ein Verzeichnis auswählen.'**
+  String get taggingSourceMissing;
+
+  /// No description provided for @taggingChooseSource.
+  ///
+  /// In de, this message translates to:
+  /// **'Verzeichnis auswählen'**
+  String get taggingChooseSource;
+
+  /// No description provided for @taggingDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Datum der Aufnahmen'**
+  String get taggingDate;
+
+  /// No description provided for @taggingDateFile.
+  ///
+  /// In de, this message translates to:
+  /// **'Dateidatum'**
+  String get taggingDateFile;
+
+  /// No description provided for @taggingDateSession.
+  ///
+  /// In de, this message translates to:
+  /// **'Datum der Sitzung'**
+  String get taggingDateSession;
+
+  /// No description provided for @taggingStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Starten'**
+  String get taggingStart;
+
+  /// No description provided for @taggingOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Offen'**
+  String get taggingOpen;
+
+  /// No description provided for @taggingProgress.
+  ///
+  /// In de, this message translates to:
+  /// **'{done} von {total} bearbeitet'**
+  String taggingProgress(int done, int total);
+
+  /// No description provided for @taggingStateOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Offen'**
+  String get taggingStateOpen;
+
+  /// No description provided for @taggingStateDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Bearbeitet'**
+  String get taggingStateDone;
+
+  /// No description provided for @taggingNoSession.
+  ///
+  /// In de, this message translates to:
+  /// **'Wähle ein Verzeichnis mit Rohdateien, um sie zu taggen und hochzuladen.'**
+  String get taggingNoSession;
+
+  /// No description provided for @taggingFolderFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Verzeichnis kann nicht gelesen werden: {folder}'**
+  String taggingFolderFailed(String folder);
+
+  /// No description provided for @taggingFinished.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Dateien sind bearbeitet.'**
+  String get taggingFinished;
+
+  /// No description provided for @taggingFileChanged.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei hat sich geändert oder fehlt. Ist die Aufnahme beendet, bitte erneut speichern.'**
+  String get taggingFileChanged;
+
+  /// No description provided for @taggingKeep.
+  ///
+  /// In de, this message translates to:
+  /// **'Für die Sitzung übernehmen'**
+  String get taggingKeep;
+
+  /// No description provided for @taggingKept.
+  ///
+  /// In de, this message translates to:
+  /// **'Gilt für die Sitzung'**
+  String get taggingKept;
+
+  /// No description provided for @taggingTitleAi.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Titel wird er nach dem Hochladen automatisch im Hintergrund erzeugt.'**
+  String get taggingTitleAi;
+
+  /// No description provided for @taggingTitleFile.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Titel wird der Dateiname verwendet.'**
+  String get taggingTitleFile;
+
+  /// No description provided for @taggingCoverAuto.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus der Bibliothek'**
+  String get taggingCoverAuto;
+
+  /// No description provided for @taggingTrackMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Zahl ab 1 eingeben.'**
+  String get taggingTrackMissing;
+
+  /// No description provided for @taggingReopen.
+  ///
+  /// In de, this message translates to:
+  /// **'Als offen markieren'**
+  String get taggingReopen;
+
+  /// No description provided for @taggingReopenHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Datei ist bearbeitet. Zum erneuten Hochladen im Menü „Als offen markieren“ wählen.'**
+  String get taggingReopenHint;
 }
 
 class _AppLocalizationsDelegate

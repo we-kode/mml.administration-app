@@ -75,6 +75,13 @@ class SidePaneController extends ChangeNotifier {
     return value is T ? value : null;
   }
 
+  /// Marks the item with the [id] as the shown one, after the open form
+  /// changed to it itself.
+  void mark(Object id) {
+    _openId = id;
+    _notify();
+  }
+
   /// Returns the routes of a newly shown form: an empty route below the
   /// route of the form, so the form can close itself by popping its route.
   List<Route<dynamic>> initialRoutes() {

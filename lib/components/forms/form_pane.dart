@@ -89,6 +89,10 @@ class FormPane extends StatefulWidget {
   /// no changes of the admin.
   final Listenable? reloads;
 
+  /// Returns whether the form has unsaved values, for forms, which keep them,
+  /// when they are left. Then only closing the form asks to discard them.
+  final bool Function()? hasUnsaved;
+
   /// Marks the form around the [context] as changed, for changes the form
   /// cannot see in its fields, like a chosen image.
   static void markChanged(BuildContext context) =>
@@ -113,6 +117,7 @@ class FormPane extends StatefulWidget {
     this.fill = false,
     this.steps = const [],
     this.reloads,
+    this.hasUnsaved,
     this.currentStep = 0,
   });
 
@@ -179,9 +184,11 @@ class _FormPaneState extends State<FormPane> with TickerProviderStateMixin {
     _scheduleCheck();
   }
 
-  /// Takes the new values as unchanged, if the admin changed nothing before.
+  /// Takes the new values as unchanged, if the admin changed nothing before,
+  /// and checks, whether the fields are valid with them.
   void _onReloaded() {
     if (_dirty || _baseline == null) {
+      _scheduleCheck();
       return;
     }
 
@@ -241,8 +248,9 @@ class _FormPaneState extends State<FormPane> with TickerProviderStateMixin {
     var invalid = baseline != null || !widget.requireChange
         ? _firstError()
         : null;
-    _pane?.dirty.value = dirty;
-    _route?.dirty = dirty;
+    var asks = dirty && widget.hasUnsaved == null;
+    _pane?.dirty.value = asks;
+    _route?.dirty = asks;
     if (dirty != _dirty || invalid != _invalid) {
       setState(() {
         _dirty = dirty;
@@ -312,9 +320,11 @@ class _FormPaneState extends State<FormPane> with TickerProviderStateMixin {
     return error;
   }
 
+  bool get _hasUnsaved => widget.hasUnsaved?.call() ?? _dirty;
+
   /// Closes the form after the admin agreed to discard unsaved changes.
   Future<void> _close() async {
-    if (_dirty && !await showDiscardDialog(context)) {
+    if (_hasUnsaved && !await showDiscardDialog(context)) {
       return;
     }
 
@@ -325,7 +335,7 @@ class _FormPaneState extends State<FormPane> with TickerProviderStateMixin {
 
   /// Keeps the app open, if the admin keeps unsaved changes.
   Future<AppExitResponse> _onExitRequested() async {
-    if (!_dirty) {
+    if (!_hasUnsaved) {
       return AppExitResponse.exit;
     }
     if (_exitRequested) {

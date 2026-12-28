@@ -17,7 +17,7 @@ class UploadDropTarget extends StatefulWidget {
   /// Whether files can be dropped.
   final bool enabled;
 
-  /// Hint shown while files are dragged, the one for MP3 files by default.
+  /// Hint shown while files are dragged, the one for audio files by default.
   final String? hint;
 
   /// Initializes the area.

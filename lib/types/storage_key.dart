@@ -19,6 +19,9 @@ enum StorageKey {
   /// Refresh token of the admin.
   refreshToken('r'),
 
+  /// Source folder of the last tagging session, which belongs to the device.
+  taggingFolder('taggingFolder'),
+
   /// Whether the records are shown in folders.
   folderView('isFolderView', personal: true),
 

@@ -5,129 +5,172 @@ import 'package:mml_admin/components/upload/upload_drop_target.dart';
 import 'package:mml_admin/components/lists/async_list_view.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/view_models/upload/upload_list_item.dart';
-import 'package:mml_admin/components/upload/uploading_animation.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/theme/wkd_shape.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 import 'package:mml_admin/services/upload.dart';
 import 'package:mml_admin/view_models/records/overview.dart';
+import 'package:mml_admin/components/upload/upload_option_card.dart';
+import 'package:mml_admin/models/shortcut_keys.dart';
+import 'package:mml_admin/services/upload_formats.dart';
+import 'package:mml_admin/theme/wkd_breakpoint.dart';
+import 'package:mml_admin/view_models/main.dart';
+import 'package:mml_admin/view_models/upload/upload.dart';
+import 'package:mml_admin/views/upload/tagging.dart';
+import 'package:provider/provider.dart';
 import 'package:mml_admin/views/records/upload.dart';
 
-/// Page with an area to drop or pick MP3 files and folders and the queue of
-/// the uploads.
+/// Page with the ways to upload files, an area to drop them and the queue of
+/// the uploads, or with the tagging session.
 class UploadScreen extends StatelessWidget {
   /// Initializes the page.
   const UploadScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Scaffold(
+    body: ValueListenableBuilder(
+      valueListenable: UploadViewModel.showsTagging,
+      builder: (context, showsTagging, _) =>
+          showsTagging ? const TaggingScreen() : _uploads(context),
+    ),
+  );
+
+  Widget _uploads(BuildContext context) {
     var service = UploadService.getInstance();
-    return Scaffold(
-      body: ListenableBuilder(
-        listenable: service,
-        builder: (context, _) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                WkdSpace.s6,
-                WkdSpace.s2,
-                WkdSpace.s6,
-                WkdSpace.s4,
-              ),
-              child: UploadDropTarget(
-                onDrop: RecordUploadDialog.showDropped,
-                child: _dropzone(context, service.running),
-              ),
+    var formats = UploadFormatsService.getInstance();
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        service,
+        formats.extensions,
+        formats.supportsTagging,
+      ]),
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              WkdSpace.s6,
+              WkdSpace.s2,
+              WkdSpace.s6,
+              WkdSpace.s4,
             ),
-            if (service.items.isEmpty)
-              _empty(context)
-            else ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: WkdSpace.s6),
-                child: _queueHeader(context, service),
-              ),
-              Expanded(
-                child: AsyncListView(
-                  refresh: service,
-                  deleteItems: null,
-                  editItem: null,
-                  loadData: ({filter, offset, take, subfilter}) async {
-                    var search = filter?.trim().toLowerCase() ?? '';
-                    var items = [
-                      for (var item in service.items)
-                        if (item.name.toLowerCase().contains(search))
-                          UploadListItem(item),
-                    ];
-                    return ModelList(items, 0, items.length);
-                  },
+            child: UploadDropTarget(
+              onDrop: RecordUploadDialog.showDropped,
+              child: DashedBorder(
+                color: Theme.of(context).colorScheme.outline,
+                radius: WkdShape.large,
+                child: Padding(
+                  padding: const EdgeInsets.all(WkdSpace.s4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: WkdSpace.s4,
+                    children: [
+                      _options(context, formats.supportsTagging.value),
+                      _dropHint(context, formats.extensions.value),
+                    ],
+                  ),
                 ),
               ),
-            ],
+            ),
+          ),
+          if (service.items.isEmpty)
+            _empty(context)
+          else ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: WkdSpace.s6),
+              child: _queueHeader(context, service),
+            ),
+            Expanded(
+              child: AsyncListView(
+                refresh: service,
+                isLocal: true,
+                showAddButton: false,
+                deleteItems: null,
+                editItem: null,
+                loadData: ({filter, offset, take, subfilter}) async {
+                  var search = filter?.trim().toLowerCase() ?? '';
+                  var items = [
+                    for (var item in service.items)
+                      if (item.name.toLowerCase().contains(search))
+                        UploadListItem(item),
+                  ];
+                  return ModelList(items, 0, items.length);
+                },
+              ),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
 
-  Widget _dropzone(BuildContext context, bool running) {
+  /// Returns the ways to upload next to each other or, in a narrow window,
+  /// below each other.
+  Widget _options(BuildContext context, bool supportsTagging) {
     var locales = AppLocalizations.of(context)!;
-    var theme = Theme.of(context);
-    return DashedBorder(
-      color: theme.colorScheme.outline,
-      radius: WkdShape.large,
-      child: Padding(
-        padding: const EdgeInsets.all(WkdSpace.s8),
-        child: Column(
-          children: [
-            SizedBox.square(
-              dimension: WkdSpace.s16,
-              child: running
-                  ? const UploadAnimation()
-                  : Icon(
-                      Symbols.upload,
-                      size: WkdSpace.s12,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-            ),
-            const SizedBox(height: WkdSpace.s3),
-            Text(
-              locales.uploadDrop,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge,
-            ),
-            Text(
-              locales.uploadOrPick,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: WkdSpace.s4),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: WkdSpace.s2,
-              runSpacing: WkdSpace.s2,
-              children: [
-                FilledButton.tonalIcon(
-                  onPressed: () => RecordUploadDialog.pickAndShow(
-                    RecordsViewModel.pickFiles(locales),
-                  ),
-                  icon: const Icon(Symbols.file_upload),
-                  label: Text(locales.uploadFiles),
-                ),
-                TextButton.icon(
-                  onPressed: () => RecordUploadDialog.pickAndShow(
-                    RecordsViewModel.pickFolder(locales),
-                  ),
-                  icon: const Icon(Symbols.drive_folder_upload),
-                  label: Text(locales.uploadFolder),
-                ),
-              ],
-            ),
-          ],
+    var keys = '${ShortcutKeys.primary(locales)} ${ShortcutKeys.alt}';
+    var cards = [
+      UploadOptionCard(
+        icon: Symbols.file_upload,
+        title: locales.uploadFiles,
+        info: locales.uploadFilesInfo,
+        keys: '$keys U',
+        onPressed: () =>
+            RecordUploadDialog.pickAndShow(RecordsViewModel.pickFiles(locales)),
+      ),
+      UploadOptionCard(
+        icon: Symbols.drive_folder_upload,
+        title: locales.uploadFolder,
+        info: locales.uploadFolderInfo,
+        keys: '$keys D',
+        onPressed: () => RecordUploadDialog.pickAndShow(
+          RecordsViewModel.pickFolder(locales),
         ),
       ),
+      if (supportsTagging)
+        UploadOptionCard(
+          icon: Symbols.sell,
+          title: locales.tagUpload,
+          info: locales.tagUploadInfo,
+          keys: '$keys A',
+          onPressed: () => TaggingScreen.open(
+            Provider.of<MainViewModel>(context, listen: false),
+          ),
+        ),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) =>
+          constraints.maxWidth < WkdBreakpoint.medium
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: WkdSpace.s2,
+              children: cards,
+            )
+          : IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: WkdSpace.s4,
+                children: [for (var card in cards) Expanded(child: card)],
+              ),
+            ),
+    );
+  }
+
+  /// Returns the hint, that files can be dropped on the area.
+  Widget _dropHint(BuildContext context, List<String> formats) {
+    var locales = AppLocalizations.of(context)!;
+    var theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(locales.uploadDrop, style: theme.textTheme.bodyLarge),
+        Text(
+          locales.uploadFormats(formats.join(', ')),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
     );
   }
 

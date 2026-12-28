@@ -22,6 +22,7 @@ import 'package:mml_admin/services/record.dart';
 import 'package:mml_admin/services/secure_storage.dart';
 import 'package:mml_admin/services/share.dart';
 import 'package:mml_admin/services/sync.dart';
+import 'package:mml_admin/services/upload_formats.dart';
 import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/types/record_grouping.dart';
 import 'package:mml_admin/view_models/records/share.dart';
@@ -127,16 +128,15 @@ class RecordsViewModel extends ChangeNotifier {
     return [?folder];
   }
 
-  /// Lets the admin pick MP3 files to upload. Returns their paths.
+  /// Lets the admin pick audio files to upload. Returns their paths.
   static Future<List<String>> pickFiles(AppLocalizations locales) async {
     var files = await pick(
       () => openFiles(
-        acceptedTypeGroups: const [
+        acceptedTypeGroups: [
           XTypeGroup(
-            label: 'MP3',
-            extensions: ['mp3'],
-            uniformTypeIdentifiers: ['public.mp3'],
-            mimeTypes: ['audio/mpeg'],
+            label: 'Audio',
+            extensions: UploadFormatsService.getInstance().extensions.value,
+            uniformTypeIdentifiers: const ['public.audio'],
           ),
         ],
         confirmButtonText: locales.uploadFiles,

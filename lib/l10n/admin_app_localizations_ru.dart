@@ -289,9 +289,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get uploadDone => 'Загрузки завершены';
 
   @override
-  String get uploadOrPick => 'или выберите';
-
-  @override
   String get registerStepScan => 'Сканировать QR-код';
 
   @override
@@ -322,11 +319,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get uploadStart => 'Загрузить';
 
   @override
-  String get uploadDrop => 'Перетащите сюда файлы MP3 или папки';
+  String get uploadDrop => 'Перетащите сюда аудиофайлы или папки';
 
   @override
-  String uploadOnlyMp3(Object files) {
-    return 'Загружаются только файлы MP3, пропущено: $files';
+  String uploadUnsupported(Object files) {
+    return 'Формат не поддерживается, пропущено: $files';
   }
 
   @override
@@ -644,7 +641,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get invalidMp3File => 'Файл не является допустимым файлом MP3.';
+  String get invalidMp3File => 'Файл не является допустимым аудиофайлом.';
 
   @override
   String get invalidFileNoContent => 'В файле нет содержимого.';
@@ -681,7 +678,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get compressionInfo =>
-      'Сжатие происходит при следующей загрузке. При пустом битрейте сжатие не происходит.';
+      'Сжатие происходит при следующей загрузке. При пустом битрейте действует 192 кбит/с.';
 
   @override
   String get invalidCompressionRate => 'Значение должно быть больше нуля.';
@@ -3606,4 +3603,109 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get tagUpload => 'Загрузить исходные файлы';
+
+  @override
+  String get tagUploadInfo =>
+      'Заполнить данные записей без тегов из папки и загрузить их по очереди.';
+
+  @override
+  String get uploadFilesInfo => 'Загрузить файлы, у которых уже есть теги.';
+
+  @override
+  String get uploadFolderInfo =>
+      'Загрузить все аудиофайлы папки и её подпапок.';
+
+  @override
+  String uploadFormats(String formats) {
+    return 'Форматы: $formats';
+  }
+
+  @override
+  String get uploadBack => 'Назад к загрузкам';
+
+  @override
+  String get uploadFileExists => 'Файл уже есть в библиотеке.';
+
+  @override
+  String get taggingNew => 'Новый сеанс';
+
+  @override
+  String get taggingSource => 'Исходная папка';
+
+  @override
+  String get taggingSourceMissing => 'Выберите папку.';
+
+  @override
+  String get taggingChooseSource => 'Выбрать папку';
+
+  @override
+  String get taggingDate => 'Дата записей';
+
+  @override
+  String get taggingDateFile => 'Дата файла';
+
+  @override
+  String get taggingDateSession => 'Дата сеанса';
+
+  @override
+  String get taggingStart => 'Начать';
+
+  @override
+  String get taggingOpen => 'Открытые';
+
+  @override
+  String taggingProgress(int done, int total) {
+    return 'Обработано $done из $total';
+  }
+
+  @override
+  String get taggingStateOpen => 'Открыт';
+
+  @override
+  String get taggingStateDone => 'Обработан';
+
+  @override
+  String get taggingNoSession =>
+      'Выберите папку с исходными файлами, чтобы задать теги и загрузить их.';
+
+  @override
+  String taggingFolderFailed(String folder) {
+    return 'Не удаётся прочитать папку: $folder';
+  }
+
+  @override
+  String get taggingFinished => 'Все файлы обработаны.';
+
+  @override
+  String get taggingFileChanged =>
+      'Файл изменился или отсутствует. Если запись завершена, сохраните ещё раз.';
+
+  @override
+  String get taggingKeep => 'Использовать для всего сеанса';
+
+  @override
+  String get taggingKept => 'Действует для всего сеанса';
+
+  @override
+  String get taggingTitleAi =>
+      'Без названия оно создаётся автоматически в фоне после загрузки.';
+
+  @override
+  String get taggingTitleFile => 'Без названия используется имя файла.';
+
+  @override
+  String get taggingCoverAuto => 'Из библиотеки';
+
+  @override
+  String get taggingTrackMissing => 'Введите число от 1.';
+
+  @override
+  String get taggingReopen => 'Отметить как открытый';
+
+  @override
+  String get taggingReopenHint =>
+      'Файл обработан. Чтобы загрузить его снова, выберите в меню «Отметить как открытый».';
 }

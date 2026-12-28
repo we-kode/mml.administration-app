@@ -9,7 +9,7 @@ import 'package:mml_admin/models/group.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/router.dart';
-import 'package:mml_admin/services/upload.dart';
+import 'package:mml_admin/services/upload_formats.dart';
 import 'package:mml_admin/view_models/records/upload.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
@@ -39,19 +39,19 @@ class RecordUploadDialog extends StatelessWidget {
     );
   }
 
-  /// Shows the form for the dropped [paths] of folders and MP3 files. Other
+  /// Shows the form for the dropped [paths] of folders and audio files. Other
   /// files are skipped with a message.
   static Future<void> showDropped(List<String> paths) async {
     var skipped = [
       for (var path in paths)
         if (!FileSystemEntity.isDirectorySync(path) &&
-            !UploadService.isMp3(path))
+            !UploadFormatsService.getInstance().accepts(path))
           path,
     ];
     if (skipped.isNotEmpty) {
       var context = RouterService.getInstance().navigatorKey.currentContext!;
       MessengerService.getInstance().showMessage(
-        AppLocalizations.of(context)!.uploadOnlyMp3(
+        AppLocalizations.of(context)!.uploadUnsupported(
           skipped.map((path) => path.split(RegExp(r'[\\/]')).last).join(', '),
         ),
       );

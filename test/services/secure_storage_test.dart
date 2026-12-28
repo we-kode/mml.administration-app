@@ -28,6 +28,7 @@ void main() {
         'accessToken': 'a',
         'accessTokenExpires': 'ae',
         'refreshToken': 'r',
+        'taggingFolder': 'taggingFolder',
         'folderView': 'isFolderView',
         'recordGrouping': 'recordGrouping',
         'groupAlbumFirst': 'groupAlbumFirst',

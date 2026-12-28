@@ -15,6 +15,7 @@ class PageHeaderViewModel extends ChangeNotifier {
   Widget? _content;
   int? _count;
   String? _title;
+  Widget? _heading;
   Widget? _navigation;
   bool _disposed = false;
 
@@ -38,11 +39,15 @@ class PageHeaderViewModel extends ChangeNotifier {
   /// shown part of the page.
   String? get title => _title;
 
+  /// Content of the shown page in place of the title and the [count], e.g. to
+  /// go back from a part of the page.
+  Widget? get heading => _heading;
+
   /// Navigation of the parts of the shown page, shown in place of the
   /// navigation of the main area, e.g. the categories of the settings.
   Widget? get navigation => _navigation;
 
-  /// Shows the [title], the [navigation], the [search] or the [content], the
+  /// Shows the [title] or the [heading], the [navigation], the [search] or the [content], the
   /// [actions] and the [count] of the entries of the page of the [owner]. The
   /// header is updated after the current frame, so pages may call this while
   /// they are built.
@@ -54,6 +59,7 @@ class PageHeaderViewModel extends ChangeNotifier {
     Widget? content,
     int? count,
     String? title,
+    Widget? heading,
     Widget? navigation,
   }) {
     scheduleMicrotask(() {
@@ -68,6 +74,7 @@ class PageHeaderViewModel extends ChangeNotifier {
       _content = content;
       _count = count;
       _title = title;
+      _heading = heading;
       _navigation = navigation;
       notifyListeners();
     });
@@ -88,6 +95,7 @@ class PageHeaderViewModel extends ChangeNotifier {
       _content = null;
       _count = null;
       _title = null;
+      _heading = null;
       _navigation = null;
       notifyListeners();
     });

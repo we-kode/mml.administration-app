@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:id3tag/id3tag.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:mml_admin/extensions/flag.dart';
+import 'package:mml_admin/models/audio_tags.dart';
 import 'package:mml_admin/models/upload_defaults.dart';
 import 'package:mml_admin/types/record_validation_state.dart';
 
@@ -155,29 +155,24 @@ class RecordValidation {
     )?
     defaults,
   }) async {
-    final metadata = ID3TagReader(file).readTagSync();
-    String? frame(String name) => metadata.frames
-        .where((element) => element.frameName == name)
-        .whereType<TextInformation>()
-        .firstOrNull
-        ?.value;
-    final genre = frame('TCON');
+    final tags = AudioTags.read(file);
+    final values = {
+      RecordValidationKeys.language: tags.language,
+      RecordValidationKeys.title: tags.title,
+      RecordValidationKeys.number: tags.track?.toString(),
+      RecordValidationKeys.cover: tags.hasCover ? 'cover' : null,
+      RecordValidationKeys.artist: tags.artist,
+      RecordValidationKeys.album: tags.album,
+      RecordValidationKeys.genre: tags.genre,
+    };
 
     validationErrors = [
-      ?errorOf(RecordValidationKeys.language, frame('TLAN')),
-      ?errorOf(RecordValidationKeys.title, metadata.title),
-      ?errorOf(RecordValidationKeys.number, metadata.track),
-      ?errorOf(
-        RecordValidationKeys.cover,
-        metadata.pictures.isEmpty ? null : 'cover',
-      ),
-      ?errorOf(RecordValidationKeys.artist, metadata.artist),
-      ?errorOf(RecordValidationKeys.album, metadata.album),
-      ?errorOf(RecordValidationKeys.genre, genre),
+      for (var MapEntry(:key, :value) in values.entries)
+        if (!tags.unreadable.contains(key)) ?errorOf(key, value),
       if (!RegExp(fileNameTemplate ?? '.*').hasMatch(fileName))
         RecordValidationErrors.filename,
     ];
-    await _removeDefaults(defaults, genre, metadata.artist, metadata.album);
+    await _removeDefaults(defaults, tags.genre, tags.artist, tags.album);
     return validationErrors.isEmpty;
   }
 

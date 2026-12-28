@@ -157,6 +157,20 @@ class AsyncListView extends StatefulWidget {
   /// Buttons shown next to the filter input.
   final List<Widget>? actions;
 
+  /// Content shown in the page header in place of the title of the page.
+  final Widget? heading;
+
+  /// Whether [loadData] returns all items at once from the memory of the app
+  /// and all rows have the same height. Then the shown rows stay until the
+  /// new ones replace them, and only one row is measured.
+  final bool isLocal;
+
+  /// Text shown, while the list has no items.
+  final String? emptyText;
+
+  /// Called before the admin reloads the list, e.g. to read the data again.
+  final Future<void> Function()? onReload;
+
   /// Notifies when the data changed on the server. The list is reloaded
   /// without a loading indicator.
   final Listenable? refresh;
@@ -200,6 +214,10 @@ class AsyncListView extends StatefulWidget {
     this.enableFastActionSwitch = false,
     this.actions,
     this.refresh,
+    this.heading,
+    this.emptyText,
+    this.isLocal = false,
+    this.onReload,
     this.groupOf,
     this.groupFilterOf,
     this.groupLinesOf,
@@ -346,10 +364,11 @@ class _AsyncListViewState extends State<AsyncListView> {
       onSearch: _onFilterChanged,
       actions: _isInMultiSelectMode ? const [] : _createHeaderActions(),
       count: _items?.totalCount,
+      heading: widget.heading,
     );
     return CallbackShortcuts(
       bindings: {
-        const SingleActivator(LogicalKeyboardKey.f5): _reloadData,
+        const SingleActivator(LogicalKeyboardKey.f5): _reload,
         const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
             _moveFocus(1),
         const SingleActivator(LogicalKeyboardKey.arrowUp): () => _moveFocus(-1),
@@ -416,13 +435,21 @@ class _AsyncListViewState extends State<AsyncListView> {
     });
   }
 
+  /// Reloads the data on request of the admin.
+  Future<void> _reload() async {
+    await widget.onReload?.call();
+    if (mounted) {
+      _reloadData();
+    }
+  }
+
   /// Reloads the data starting from the beginning.
   void _reloadData() {
     if (!mounted) {
       return;
     }
 
-    _loader.reload();
+    _loader.reload(quiet: widget.isLocal);
   }
 
   /// Reloads the data and keeps the shown items until it is loaded.
@@ -444,7 +471,8 @@ class _AsyncListViewState extends State<AsyncListView> {
     final anchor = _scrollAnchor();
     setState(() {
       apply();
-      _needsMeasure = true;
+      // The height of the rows of a local list is known after the first load.
+      _needsMeasure = !widget.isLocal || _rowExtent == null || _remeasure;
       if (_loader.isLoading) {
         _rowExtent = null;
         _tagsExtent = null;
@@ -526,7 +554,7 @@ class _AsyncListViewState extends State<AsyncListView> {
     var locales = AppLocalizations.of(context)!;
     return [
       IconButton(
-        onPressed: () => _reloadData(),
+        onPressed: _reload,
         icon: const Icon(Symbols.refresh),
         tooltip: locales.reload,
       ),
@@ -1059,7 +1087,7 @@ class _AsyncListViewState extends State<AsyncListView> {
   Widget _createMeasureWidget() {
     final items = _items!;
     _measuring = [];
-    for (var i = 0; i < items.length && _measuring.length < 150; i++) {
+    for (var i = 0; i < items.length && _measuring.length < _maxMeasured; i++) {
       if (items[i] != null && _measured[items[i]!] == null) {
         _measuring.add(i);
       }
@@ -1107,6 +1135,9 @@ class _AsyncListViewState extends State<AsyncListView> {
     }
   }
 
+  /// Number of rows measured in one frame.
+  int get _maxMeasured => widget.isLocal ? 1 : 150;
+
   /// Takes over the measured [height] of the rows. The row height only grows,
   /// unless all rows are measured again.
   void _onRowsMeasured(double height) {
@@ -1122,7 +1153,7 @@ class _AsyncListViewState extends State<AsyncListView> {
           _measured[item] = true;
         }
       }
-      _needsMeasure = _measuring.length == 150;
+      _needsMeasure = !widget.isLocal && _measuring.length == _maxMeasured;
       _rowExtent = _remeasure || _rowExtent == null
           ? height + 1
           : max(_rowExtent!, height + 1);
@@ -1320,7 +1351,8 @@ class _AsyncListViewState extends State<AsyncListView> {
 
   /// Creates a widget that will be shown, if no data were loaded or an error
   /// occurred during loading of data.
-  Widget _createNoDataWidget() => ListMessage(onReload: _reloadData);
+  Widget _createNoDataWidget() =>
+      ListMessage(onReload: _reload, text: widget.emptyText);
 
   /// Creates a tile widget for one list item at the given [index]. Content of
   /// known size is left out, if the tile [isMeasured] only.

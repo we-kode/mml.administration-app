@@ -287,9 +287,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uploadDone => 'Uploads done';
 
   @override
-  String get uploadOrPick => 'or choose';
-
-  @override
   String get registerStepScan => 'Scan the QR code';
 
   @override
@@ -320,11 +317,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uploadStart => 'Upload';
 
   @override
-  String get uploadDrop => 'Drop MP3 files or folders here';
+  String get uploadDrop => 'Drop audio files or folders here';
 
   @override
-  String uploadOnlyMp3(Object files) {
-    return 'Only MP3 files are uploaded, skipped: $files';
+  String uploadUnsupported(Object files) {
+    return 'Format is not supported, skipped: $files';
   }
 
   @override
@@ -642,7 +639,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get invalidMp3File => 'File is not a valid MP3 file.';
+  String get invalidMp3File => 'The file is no valid audio file.';
 
   @override
   String get invalidFileNoContent => 'File has no content.';
@@ -679,7 +676,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get compressionInfo =>
-      'Compression occurs at the next upload. With an empty bitrate, there is no compression.';
+      'Compression occurs at the next upload. With an empty bitrate 192 kbit/s apply.';
 
   @override
   String get invalidCompressionRate => 'The value must be greater than zero.';
@@ -3569,4 +3566,109 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get tagUpload => 'Upload raw files';
+
+  @override
+  String get tagUploadInfo =>
+      'Fill in and upload the recordings without tags of a folder one after another.';
+
+  @override
+  String get uploadFilesInfo => 'Upload files, which already have tags.';
+
+  @override
+  String get uploadFolderInfo =>
+      'Upload all audio files of a folder and its subfolders.';
+
+  @override
+  String uploadFormats(String formats) {
+    return 'Formats: $formats';
+  }
+
+  @override
+  String get uploadBack => 'Back to the uploads';
+
+  @override
+  String get uploadFileExists => 'The library already contains the file.';
+
+  @override
+  String get taggingNew => 'New session';
+
+  @override
+  String get taggingSource => 'Source folder';
+
+  @override
+  String get taggingSourceMissing => 'Please choose a folder.';
+
+  @override
+  String get taggingChooseSource => 'Choose folder';
+
+  @override
+  String get taggingDate => 'Date of the records';
+
+  @override
+  String get taggingDateFile => 'File date';
+
+  @override
+  String get taggingDateSession => 'Session date';
+
+  @override
+  String get taggingStart => 'Start';
+
+  @override
+  String get taggingOpen => 'Open';
+
+  @override
+  String taggingProgress(int done, int total) {
+    return '$done of $total processed';
+  }
+
+  @override
+  String get taggingStateOpen => 'Open';
+
+  @override
+  String get taggingStateDone => 'Processed';
+
+  @override
+  String get taggingNoSession =>
+      'Choose a folder with raw files to tag and upload them.';
+
+  @override
+  String taggingFolderFailed(String folder) {
+    return 'The folder cannot be read: $folder';
+  }
+
+  @override
+  String get taggingFinished => 'All files are processed.';
+
+  @override
+  String get taggingFileChanged =>
+      'The file has changed or is missing. If the recording is finished, please save again.';
+
+  @override
+  String get taggingKeep => 'Keep for the session';
+
+  @override
+  String get taggingKept => 'Kept for the session';
+
+  @override
+  String get taggingTitleAi =>
+      'Without a title it is created automatically in the background after the upload.';
+
+  @override
+  String get taggingTitleFile => 'Without a title the file name is used.';
+
+  @override
+  String get taggingCoverAuto => 'From the library';
+
+  @override
+  String get taggingTrackMissing => 'Please enter a number from 1.';
+
+  @override
+  String get taggingReopen => 'Mark as open';
+
+  @override
+  String get taggingReopenHint =>
+      'The file is processed. Choose “Mark as open” in its menu to upload it again.';
 }

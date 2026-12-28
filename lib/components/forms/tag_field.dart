@@ -25,6 +25,9 @@ class TagField extends StatefulWidget {
   /// or null, if it is valid.
   final FormFieldValidator<String>? validator;
 
+  /// Button at the end of the field.
+  final Widget? suffix;
+
   /// Called when enter is pressed without choosing a suggestion.
   final VoidCallback? onSubmitted;
 
@@ -36,6 +39,7 @@ class TagField extends StatefulWidget {
     required this.load,
     required this.onChanged,
     this.enabled = true,
+    this.suffix,
     this.validator,
     this.onSubmitted,
   });
@@ -87,7 +91,10 @@ class _TagFieldState extends State<TagField> {
         controller: _controller,
         focusNode: focusNode,
         enabled: widget.enabled,
-        decoration: InputDecoration(labelText: widget.label),
+        decoration: InputDecoration(
+          labelText: widget.label,
+          suffixIcon: widget.suffix,
+        ),
         onChanged: widget.onChanged,
         validator: widget.validator,
         autovalidateMode: AutovalidateMode.always,

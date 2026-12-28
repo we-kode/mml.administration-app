@@ -3,7 +3,10 @@ abstract final class UploadErrors {
   /// The server rejected the file as too large.
   static const String tooLarge = 'FILE_TOO_LARGE';
 
-  /// The file is no valid MP3 file.
+  /// The library contains the file already.
+  static const String exists = 'FILE_EXISTS';
+
+  /// The file is no valid audio file.
   static const String invalidMp3 = 'INVALID_FORMAT_MP3';
 
   /// The file is empty.
