@@ -51,7 +51,7 @@ class RecordsUploadDialogViewModel extends ChangeNotifier {
     return await _groupService.getGroups(null, 0, -1);
   }
 
-  /// Adds the MP3 files of the [paths] with the selected groups to the
+  /// Adds the audio files of the [paths] with the selected groups to the
   /// upload queue.
   Future<void> upload(List<String> paths) => _uploadService.add(
     paths,

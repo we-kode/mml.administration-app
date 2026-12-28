@@ -20,6 +20,7 @@ extension UploadTexts on AppLocalizations {
     RecordValidationErrors.number => uploadInvalidNumber,
     UploadErrors.tooLarge => uploadFileTooLarge,
     UploadErrors.invalidMp3 => invalidMp3File,
+    UploadErrors.exists => uploadFileExists,
     UploadErrors.empty => invalidFileNoContent,
     _ => uploadValidFailed,
   };

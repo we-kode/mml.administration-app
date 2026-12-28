@@ -152,7 +152,7 @@ class RecordPlayerService {
     }
 
     position.value = target;
-    if (await _accessToken(seekMargin) != _token) {
+    if (!_isFile(recordId) && await _accessToken(seekMargin) != _token) {
       await _open(recordId, target);
       return;
     }
@@ -175,6 +175,11 @@ class RecordPlayerService {
 
   Future<void> _open(String recordId, Duration start) async {
     var player = _ensurePlayer();
+    if (_isFile(recordId)) {
+      await _openFile(player, recordId, start);
+      return;
+    }
+
     var server = await _read(StorageKey.serverName);
     var token = await _accessToken(openMargin);
     var appKey = await _read(StorageKey.appKey);
@@ -195,6 +200,32 @@ class RecordPlayerService {
     }
 
     if (current.value == recordId) {
+      unawaited(player.play());
+    }
+  }
+
+  /// Returns the id, under which the local file at the [path] is played like
+  /// a record.
+  static String fileId(String path) => Uri.file(path).toString();
+
+  static bool _isFile(String recordId) => recordId.startsWith('file:');
+
+  Future<void> _openFile(
+    AudioPlayer player,
+    String fileId,
+    Duration start,
+  ) async {
+    try {
+      await player.setFilePath(
+        Uri.parse(fileId).toFilePath(),
+        initialPosition: start,
+      );
+    } catch (e) {
+      _onError(e);
+      return;
+    }
+
+    if (current.value == fileId) {
       unawaited(player.play());
     }
   }

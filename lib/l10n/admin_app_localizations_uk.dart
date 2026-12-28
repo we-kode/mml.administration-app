@@ -287,9 +287,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get uploadDone => 'Завантаження завершено';
 
   @override
-  String get uploadOrPick => 'або виберіть';
-
-  @override
   String get registerStepScan => 'Сканувати QR-код';
 
   @override
@@ -320,11 +317,11 @@ class AppLocalizationsUk extends AppLocalizations {
   String get uploadStart => 'Завантажити';
 
   @override
-  String get uploadDrop => 'Перетягніть сюди файли MP3 або теки';
+  String get uploadDrop => 'Перетягніть сюди аудіофайли або теки';
 
   @override
-  String uploadOnlyMp3(Object files) {
-    return 'Завантажуються лише файли MP3, пропущено: $files';
+  String uploadUnsupported(Object files) {
+    return 'Формат не підтримується, пропущено: $files';
   }
 
   @override
@@ -640,7 +637,7 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get invalidMp3File => 'Файл не є дійсним MP3-файлом.';
+  String get invalidMp3File => 'Файл не є дійсним аудіофайлом.';
 
   @override
   String get invalidFileNoContent => 'Файл порожній.';
@@ -677,7 +674,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get compressionInfo =>
-      'Стиснення виконується під час наступного завантаження. Якщо бітрейт порожній, стиснення немає.';
+      'Стиснення виконується під час наступного завантаження. Якщо бітрейт порожній, діє 192 кбіт/с.';
 
   @override
   String get invalidCompressionRate => 'Значення має бути більшим за нуль.';
@@ -3605,4 +3602,109 @@ class AppLocalizationsUk extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get tagUpload => 'Завантажити вихідні файли';
+
+  @override
+  String get tagUploadInfo =>
+      'Заповнити дані записів без тегів із теки й завантажити їх по черзі.';
+
+  @override
+  String get uploadFilesInfo => 'Завантажити файли, які вже мають теги.';
+
+  @override
+  String get uploadFolderInfo =>
+      'Завантажити всі аудіофайли теки та її підтек.';
+
+  @override
+  String uploadFormats(String formats) {
+    return 'Формати: $formats';
+  }
+
+  @override
+  String get uploadBack => 'Назад до завантажень';
+
+  @override
+  String get uploadFileExists => 'Файл уже є в бібліотеці.';
+
+  @override
+  String get taggingNew => 'Новий сеанс';
+
+  @override
+  String get taggingSource => 'Вихідна тека';
+
+  @override
+  String get taggingSourceMissing => 'Виберіть теку.';
+
+  @override
+  String get taggingChooseSource => 'Вибрати теку';
+
+  @override
+  String get taggingDate => 'Дата записів';
+
+  @override
+  String get taggingDateFile => 'Дата файлу';
+
+  @override
+  String get taggingDateSession => 'Дата сеансу';
+
+  @override
+  String get taggingStart => 'Почати';
+
+  @override
+  String get taggingOpen => 'Відкриті';
+
+  @override
+  String taggingProgress(int done, int total) {
+    return 'Оброблено $done з $total';
+  }
+
+  @override
+  String get taggingStateOpen => 'Відкритий';
+
+  @override
+  String get taggingStateDone => 'Оброблено';
+
+  @override
+  String get taggingNoSession =>
+      'Виберіть теку з вихідними файлами, щоб задати теги й завантажити їх.';
+
+  @override
+  String taggingFolderFailed(String folder) {
+    return 'Не вдається прочитати теку: $folder';
+  }
+
+  @override
+  String get taggingFinished => 'Усі файли оброблено.';
+
+  @override
+  String get taggingFileChanged =>
+      'Файл змінився або відсутній. Якщо запис завершено, збережіть ще раз.';
+
+  @override
+  String get taggingKeep => 'Використовувати для всього сеансу';
+
+  @override
+  String get taggingKept => 'Діє для всього сеансу';
+
+  @override
+  String get taggingTitleAi =>
+      'Без назви вона створюється автоматично у фоні після завантаження.';
+
+  @override
+  String get taggingTitleFile => 'Без назви використовується ім’я файлу.';
+
+  @override
+  String get taggingCoverAuto => 'З бібліотеки';
+
+  @override
+  String get taggingTrackMissing => 'Введіть число від 1.';
+
+  @override
+  String get taggingReopen => 'Позначити як відкритий';
+
+  @override
+  String get taggingReopenHint =>
+      'Файл оброблено. Щоб завантажити його знову, виберіть у меню «Позначити як відкритий».';
 }

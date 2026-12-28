@@ -15,6 +15,7 @@ import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/record.dart';
 import 'package:mml_admin/models/record_folder.dart';
 import 'package:mml_admin/models/upload_defaults.dart';
+import 'package:mml_admin/models/upload_tags.dart';
 import 'package:mml_admin/services/api.dart';
 
 /// Service that handles the records data of the server.
@@ -40,6 +41,7 @@ class RecordService {
     File file,
     String fileName,
     List<String> groups, {
+    UploadTags? tags,
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,
   }) async {
@@ -50,6 +52,17 @@ class RecordService {
     formData.fields.add(MapEntry('LastModifiedDate', lastModified.toString()));
     for (String group in groups) {
       formData.fields.add(MapEntry('Groups', group));
+    }
+    if (tags != null) {
+      formData.fields.add(MapEntry('Tags', jsonEncode(tags)));
+      if (tags.image != null) {
+        formData.files.add(
+          MapEntry(
+            'Cover',
+            MultipartFile.fromBytes(tags.image!, filename: 'cover'),
+          ),
+        );
+      }
     }
     await _apiService.post(
       '/media/upload',

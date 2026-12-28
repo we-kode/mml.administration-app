@@ -295,9 +295,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get uploadDone => 'Uploads fertig';
 
   @override
-  String get uploadOrPick => 'oder auswählen';
-
-  @override
   String get registerStepScan => 'QR-Code scannen';
 
   @override
@@ -328,11 +325,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get uploadStart => 'Hochladen';
 
   @override
-  String get uploadDrop => 'MP3-Dateien oder Ordner hier ablegen';
+  String get uploadDrop => 'Audiodateien oder Ordner hier ablegen';
 
   @override
-  String uploadOnlyMp3(Object files) {
-    return 'Nur MP3-Dateien werden hochgeladen, übersprungen: $files';
+  String uploadUnsupported(Object files) {
+    return 'Format wird nicht unterstützt, übersprungen: $files';
   }
 
   @override
@@ -651,7 +648,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get invalidMp3File => 'Datei ist keine gültige MP3-Datei.';
+  String get invalidMp3File => 'Datei ist keine gültige Audiodatei.';
 
   @override
   String get invalidFileNoContent => 'Datei hat keinen Inhalt.';
@@ -688,7 +685,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get compressionInfo =>
-      'Kompression erfolgt beim nächsten Upload. Bei leerer Bitrate erfolgt keine Kompression.';
+      'Kompression erfolgt beim nächsten Upload. Bei leerer Bitrate gelten 192 kbit/s.';
 
   @override
   String get invalidCompressionRate => 'Der Wert muss größer als Null sein.';
@@ -3590,4 +3587,110 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get tagUpload => 'Rohdateien hochladen';
+
+  @override
+  String get tagUploadInfo =>
+      'Aufnahmen ohne Tags aus einem Ordner nacheinander ausfüllen und hochladen.';
+
+  @override
+  String get uploadFilesInfo => 'Dateien hochladen, die schon Tags haben.';
+
+  @override
+  String get uploadFolderInfo =>
+      'Alle Audiodateien eines Ordners und seiner Unterordner hochladen.';
+
+  @override
+  String uploadFormats(String formats) {
+    return 'Formate: $formats';
+  }
+
+  @override
+  String get uploadBack => 'Zurück zu den Uploads';
+
+  @override
+  String get uploadFileExists =>
+      'Datei ist bereits in der Bibliothek vorhanden.';
+
+  @override
+  String get taggingNew => 'Neue Sitzung';
+
+  @override
+  String get taggingSource => 'Quellverzeichnis';
+
+  @override
+  String get taggingSourceMissing => 'Bitte ein Verzeichnis auswählen.';
+
+  @override
+  String get taggingChooseSource => 'Verzeichnis auswählen';
+
+  @override
+  String get taggingDate => 'Datum der Aufnahmen';
+
+  @override
+  String get taggingDateFile => 'Dateidatum';
+
+  @override
+  String get taggingDateSession => 'Datum der Sitzung';
+
+  @override
+  String get taggingStart => 'Starten';
+
+  @override
+  String get taggingOpen => 'Offen';
+
+  @override
+  String taggingProgress(int done, int total) {
+    return '$done von $total bearbeitet';
+  }
+
+  @override
+  String get taggingStateOpen => 'Offen';
+
+  @override
+  String get taggingStateDone => 'Bearbeitet';
+
+  @override
+  String get taggingNoSession =>
+      'Wähle ein Verzeichnis mit Rohdateien, um sie zu taggen und hochzuladen.';
+
+  @override
+  String taggingFolderFailed(String folder) {
+    return 'Das Verzeichnis kann nicht gelesen werden: $folder';
+  }
+
+  @override
+  String get taggingFinished => 'Alle Dateien sind bearbeitet.';
+
+  @override
+  String get taggingFileChanged =>
+      'Die Datei hat sich geändert oder fehlt. Ist die Aufnahme beendet, bitte erneut speichern.';
+
+  @override
+  String get taggingKeep => 'Für die Sitzung übernehmen';
+
+  @override
+  String get taggingKept => 'Gilt für die Sitzung';
+
+  @override
+  String get taggingTitleAi =>
+      'Ohne Titel wird er nach dem Hochladen automatisch im Hintergrund erzeugt.';
+
+  @override
+  String get taggingTitleFile => 'Ohne Titel wird der Dateiname verwendet.';
+
+  @override
+  String get taggingCoverAuto => 'Aus der Bibliothek';
+
+  @override
+  String get taggingTrackMissing => 'Bitte eine Zahl ab 1 eingeben.';
+
+  @override
+  String get taggingReopen => 'Als offen markieren';
+
+  @override
+  String get taggingReopenHint =>
+      'Datei ist bearbeitet. Zum erneuten Hochladen im Menü „Als offen markieren“ wählen.';
 }

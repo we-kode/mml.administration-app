@@ -8,6 +8,7 @@ import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/record_validation.dart';
 import 'package:mml_admin/models/upload_defaults.dart';
 import 'package:mml_admin/lib_color_schemes.g.dart';
+import 'package:mml_admin/models/upload_tags.dart';
 import 'package:mml_admin/services/record.dart';
 import 'package:mml_admin/services/record_settings.dart';
 import 'package:mml_admin/services/upload.dart';
@@ -35,6 +36,7 @@ class _FakeRecordService implements RecordService, RecordSettingsService {
     File file,
     String fileName,
     List<String> groups, {
+    UploadTags? tags,
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,
   }) async {}

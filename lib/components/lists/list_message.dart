@@ -12,8 +12,11 @@ class ListMessage extends StatelessWidget {
   /// Loads the list again.
   final VoidCallback? onReload;
 
+  /// Text for a list without items, by default that there are no data.
+  final String? text;
+
   /// Initializes the message.
-  const ListMessage({super.key, this.failed = false, this.onReload});
+  const ListMessage({super.key, this.failed = false, this.onReload, this.text});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +31,7 @@ class ListMessage extends StatelessWidget {
           spacing: WkdSpace.s2,
           children: [
             Text(
-              failed ? locales.loadFailed : locales.noData,
+              failed ? locales.loadFailed : text ?? locales.noData,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: failed

@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mime/mime.dart';
 import 'package:mml_admin/extensions/upload_error.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/record_validation.dart';
@@ -10,10 +9,11 @@ import 'package:mml_admin/models/upload_item.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/record.dart';
 import 'package:mml_admin/services/record_settings.dart';
+import 'package:mml_admin/services/upload_formats.dart';
 import 'package:mml_admin/types/upload_errors.dart';
 import 'package:mml_admin/types/upload_state.dart';
 
-/// Uploads MP3 files one after another in the background, so admins can go
+/// Uploads audio files one after another in the background, so admins can go
 /// on working while the files upload.
 class UploadService extends ChangeNotifier {
   static final UploadService _instance = UploadService.withDependencies(
@@ -40,6 +40,7 @@ class UploadService extends ChangeNotifier {
 
   final RecordService _service;
   final RecordSettingsService _settings;
+  final UploadFormatsService _formats;
   final void Function(UploadItem item) _onFailed;
   final List<UploadItem> _items = [];
   CancelToken _cancelToken = CancelToken();
@@ -47,14 +48,16 @@ class UploadService extends ChangeNotifier {
 
   /// Initializes the service, which uploads with the [service] and reports
   /// failed uploads to [onFailed]. The [settings] tell, which files are
-  /// valid.
+  /// valid, and the [formats], which files the server accepts.
   @visibleForTesting
   UploadService.withDependencies({
     required RecordService service,
     required RecordSettingsService settings,
     required void Function(UploadItem item) onFailed,
+    UploadFormatsService? formats,
   }) : _service = service,
        _settings = settings,
+       _formats = formats ?? UploadFormatsService.getInstance(),
        _onFailed = onFailed;
 
   /// Number of finished queues, which uploaded at least one file. Lists
@@ -90,17 +93,17 @@ class UploadService extends ChangeNotifier {
       )
       .length;
 
-  /// Adds the MP3 files of the [paths] to the queue and uploads them with
-  /// the [groups]. Folders are searched for MP3 files recursively.
+  /// Adds the audio files of the [paths] to the queue and uploads them with
+  /// the [groups]. Folders are searched for audio files recursively.
   Future<void> add(List<String> paths, List<String> groups) async {
     for (var path in paths) {
       if (await FileSystemEntity.isDirectory(path)) {
         await for (var entity in Directory(path).list(recursive: true)) {
-          if (entity is File && isMp3(entity.path)) {
+          if (entity is File && _formats.accepts(entity.path)) {
             _items.add(UploadItem(entity.path, groups));
           }
         }
-      } else if (isMp3(path)) {
+      } else if (_formats.accepts(path)) {
         _items.add(UploadItem(path, groups));
       }
     }
@@ -109,15 +112,30 @@ class UploadService extends ChangeNotifier {
     await _run();
   }
 
+  /// Adds the [item] to the queue and uploads it.
+  Future<void> addItem(UploadItem item) async {
+    _items.add(item);
+    notifyListeners();
+    await _run();
+  }
+
   /// Stops the upload and cancels the waiting files.
   void cancel() {
     _cancelToken.cancel();
     _cancelToken = CancelToken();
+    var waiting = [
+      for (var item in _items)
+        if (item.state == UploadState.waiting) item,
+    ];
     for (var item in _items.where((item) => !item.state.finished)) {
       item.state = UploadState.cancelled;
     }
 
     notifyListeners();
+    // The running upload finishes itself.
+    for (var item in waiting) {
+      item.onFinished?.call(item);
+    }
   }
 
   /// Removes the finished files from the queue.
@@ -137,8 +155,10 @@ class UploadService extends ChangeNotifier {
       RecordValidation? validation;
       UploadItem? item;
       while ((item = _next()) != null) {
-        validation ??= await _validation();
-        await _upload(item!, validation);
+        if (item!.tags == null) {
+          validation ??= await _validation();
+        }
+        await _upload(item, validation);
         done |= item.state == UploadState.done;
       }
     } finally {
@@ -167,13 +187,14 @@ class UploadService extends ChangeNotifier {
     notifyListeners();
     try {
       var file = File(item.path);
-      if (validation == null) {
+      if (item.tags == null && validation == null) {
         _fail(item, [UploadErrors.unexpected]);
-      } else if (!await validation.isValid(
-        item.name,
-        file,
-        defaults: _service.uploadDefaults,
-      )) {
+      } else if (item.tags == null &&
+          !await validation!.isValid(
+            item.name,
+            file,
+            defaults: _service.uploadDefaults,
+          )) {
         item.state = UploadState.invalid;
         item.errors = List.of(validation.validationErrors);
       } else if (!token.isCancelled) {
@@ -181,6 +202,7 @@ class UploadService extends ChangeNotifier {
           file,
           item.name,
           item.groups,
+          tags: item.tags,
           cancelToken: token,
           onSendProgress: (sent, total) {
             var progress = total <= 0 ? 0.0 : sent / total;
@@ -201,6 +223,7 @@ class UploadService extends ChangeNotifier {
         _fail(item, [
           switch (e.response?.statusCode) {
             HttpStatus.requestEntityTooLarge => UploadErrors.tooLarge,
+            HttpStatus.conflict => UploadErrors.exists,
             HttpStatus.badRequest when data is String => data,
             _ => UploadErrors.unexpected,
           },
@@ -211,6 +234,7 @@ class UploadService extends ChangeNotifier {
     }
 
     notifyListeners();
+    item.onFinished?.call(item);
   }
 
   void _fail(UploadItem item, List<String> errors) {
@@ -218,9 +242,6 @@ class UploadService extends ChangeNotifier {
     item.errors = errors;
     _onFailed(item);
   }
-
-  /// Whether the file at the [path] is an MP3 file by its extension.
-  static bool isMp3(String path) => lookupMimeType(path) == 'audio/mpeg';
 }
 
 /// Change of the progress of a file, from which listeners are notified.

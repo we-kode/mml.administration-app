@@ -100,30 +100,33 @@ void main() {
     expect(vm.uploads.single.$2, ['1']);
     expect(find.byType(RecordUploadDialog), findsNothing);
   });
-  testWidgets('dropped files, which are no MP3 files, are skipped with a '
-      'message instead of opening the form', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        navigatorKey: RouterService.getInstance().navigatorKey,
-        scaffoldMessengerKey: MessengerService.getInstance().snackbarKey,
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: const Scaffold(body: Text('page')),
-      ),
-    );
+  testWidgets(
+    'dropped files, whose format is not supported, are skipped with a '
+    'message instead of opening the form',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: RouterService.getInstance().navigatorKey,
+          scaffoldMessengerKey: MessengerService.getInstance().snackbarKey,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(body: Text('page')),
+        ),
+      );
 
-    RecordUploadDialog.showDropped([r'F:\Downloads\Recording 8.m4a']);
-    await tester.pump();
+      RecordUploadDialog.showDropped([r'F:\Downloads\Recording 8.wma']);
+      await tester.pump();
 
-    expect(find.byType(RecordUploadDialog), findsNothing);
-    expect(
-      find.text(
-        lookupAppLocalizations(
-          const Locale('en'),
-        ).uploadOnlyMp3('Recording 8.m4a'),
-      ),
-      findsOneWidget,
-    );
-  });
+      expect(find.byType(RecordUploadDialog), findsNothing);
+      expect(
+        find.text(
+          lookupAppLocalizations(
+            const Locale('en'),
+          ).uploadUnsupported('Recording 8.wma'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 }

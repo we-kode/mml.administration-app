@@ -38,7 +38,9 @@ import 'package:mml_admin/view_models/settings/settings.dart';
 import 'package:mml_admin/view_models/share_rules/overview.dart';
 import 'package:mml_admin/view_models/statistics/statistics.dart';
 import 'package:mml_admin/view_models/upload/upload.dart';
+import 'package:mml_admin/services/tagging.dart';
 import 'package:mml_admin/services/upload.dart';
+import 'package:mml_admin/services/upload_formats.dart';
 import 'package:mml_admin/view_models/sync/overview.dart';
 import 'package:mml_admin/view_models/users/overview.dart';
 
@@ -166,6 +168,7 @@ class MainViewModel extends ChangeNotifier {
     _aiService.refresh();
     _libraryService.supported.addListener(_onLibraryChanged);
     _libraryService.refresh();
+    UploadFormatsService.getInstance().refresh();
     _loadProfile();
   }
 
@@ -432,6 +435,7 @@ class MainViewModel extends ChangeNotifier {
   void _onPermissionsChanged() {
     _updateServices();
     _libraryService.refresh();
+    UploadFormatsService.getInstance().refresh();
     if (!routes.contains(_selectedRoute)) {
       _selectedRoute = routes.first;
       notifyListeners();
@@ -476,6 +480,8 @@ class MainViewModel extends ChangeNotifier {
     UploadService.getInstance()
       ..cancel()
       ..clear();
+    TaggingService.getInstance().session.value = null;
+    UploadViewModel.showsTagging.value = false;
     await AuthService.getInstance().logout();
   }
 
