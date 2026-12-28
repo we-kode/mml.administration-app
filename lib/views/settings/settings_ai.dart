@@ -7,7 +7,6 @@ import 'package:mml_admin/components/common/wkd_switch_tile.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/form_section_title.dart';
 import 'package:mml_admin/components/forms/suggestion_field.dart';
-import 'package:mml_admin/components/common/info_title.dart';
 import 'package:mml_admin/components/forms/connection_test.dart';
 import 'package:mml_admin/components/common/inline_status.dart';
 import 'package:mml_admin/types/inline_status_kind.dart';
@@ -91,22 +90,8 @@ class SettingsAiScreen extends StatelessWidget {
       children: [
         WkdSwitchTile(
           contentPadding: EdgeInsets.zero,
-          title: InfoTitle(
-            title: locales.aiEnabled,
-            info: locales.aiEnabledInfo,
-          ),
-          value: settings.enabled,
-          onChanged: (value) {
-            settings.enabled = value;
-            vm.changed();
-          },
-        ),
-        WkdSwitchTile(
-          contentPadding: EdgeInsets.zero,
-          title: InfoTitle(
-            title: locales.aiTitleGeneration,
-            info: locales.aiTitleGenerationInfo,
-          ),
+          title: Text(locales.aiTitleGeneration),
+          subtitle: Text(locales.aiTitleGenerationInfo),
           value: settings.titleGeneration,
           onChanged: (value) {
             settings.titleGeneration = value;
@@ -115,10 +100,8 @@ class SettingsAiScreen extends StatelessWidget {
         ),
         WkdSwitchTile(
           contentPadding: EdgeInsets.zero,
-          title: InfoTitle(
-            title: locales.aiParallelProcessing,
-            info: locales.aiParallelProcessingInfo,
-          ),
+          title: Text(locales.aiParallelProcessing),
+          subtitle: Text(locales.aiParallelProcessingInfo),
           value: settings.parallelProcessing,
           onChanged: (value) {
             settings.parallelProcessing = value;
@@ -127,10 +110,8 @@ class SettingsAiScreen extends StatelessWidget {
         ),
         WkdSwitchTile(
           contentPadding: EdgeInsets.zero,
-          title: InfoTitle(
-            title: locales.aiStagedProcessing,
-            info: locales.aiStagedProcessingInfo,
-          ),
+          title: Text(locales.aiStagedProcessing),
+          subtitle: Text(locales.aiStagedProcessingInfo),
           value: settings.stagedProcessing,
           onChanged: (value) {
             settings.stagedProcessing = value;
@@ -196,7 +177,14 @@ class SettingsAiScreen extends StatelessWidget {
           onSaved: (value) => settings.contextTokens =
               int.tryParse(value ?? '') ?? settings.contextTokens,
         ),
-        FormSectionTitle(locales.aiReasoning, info: locales.aiReasoningInfo),
+        FormSectionTitle(locales.aiReasoning),
+        Text(
+          locales.aiReasoningInfo,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        verticalSpacer,
         SegmentedButton<int>(
           segments: [
             ButtonSegment(

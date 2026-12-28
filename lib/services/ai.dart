@@ -86,6 +86,12 @@ class AiService {
     await refresh();
   }
 
+  /// Switches the AI features on or off and keeps all other settings.
+  Future<void> setEnabled(bool enabled) async => saveSettings(
+    await settings()
+      ..enabled = enabled,
+  );
+
   /// Tests the [settings] of the [api] (transcription, chat or embedding)
   /// without saving them. Returns whether the API answered, otherwise the
   /// error and the status code of the answer, e.g. 429 if the provider limits

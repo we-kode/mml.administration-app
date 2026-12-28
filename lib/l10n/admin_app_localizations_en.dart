@@ -2684,18 +2684,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiProcessing => 'AI processing';
 
   @override
-  String get aiEnabled => 'Enable AI processing';
+  String get aiProcessingInfo => 'Set models, titles and semantic search';
+
+  @override
+  String get aiEnabled => 'Use AI features';
 
   @override
   String get aiEnabledInfo =>
-      'Records of the configured genres are transcribed and prepared in the background after the upload. Audio and text are sent to the configured endpoints.';
+      'Transcription, preparation, suggestions and semantic search. Audio and text are sent to the configured endpoints.';
 
   @override
   String get aiTitleGeneration => 'Generate titles';
 
   @override
   String get aiTitleGenerationInfo =>
-      'Creates a title of at most 7 words from the content, if the file has no title and the file name would be used otherwise.';
+      'For files without title, with at most 7 words from the content instead of the file name.';
 
   @override
   String get aiTranscription => 'Transcription';
@@ -2994,14 +2997,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiParallelProcessingInfo =>
-      'Transcribes one record while another one is prepared. Only switch it on if transcription and chat model do not share one GPU, e.g. on separate servers or with a cloud provider. Otherwise they slow each other down.';
+      'Only switch it on if transcription and chat model do not share one GPU, otherwise they slow each other down.';
 
   @override
   String get aiStagedProcessing => 'Process step by step';
 
   @override
   String get aiStagedProcessingInfo =>
-      'Transcribes all waiting records first, then prepares them, then creates titles and search index. Useful if a local server cannot keep the models in memory at once and would otherwise reload them for every record. The first results come later.';
+      'Transcribes all waiting records first and then prepares them. Useful if a local server cannot keep all models in memory at once.';
 
   @override
   String get excludeSelectionDescription =>
