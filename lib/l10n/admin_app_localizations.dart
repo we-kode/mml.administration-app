@@ -4776,16 +4776,22 @@ abstract class AppLocalizations {
   /// **'KI-Aufbereitung'**
   String get aiProcessing;
 
+  /// No description provided for @aiProcessingInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Modelle, Titel und semantische Suche einstellen'**
+  String get aiProcessingInfo;
+
   /// No description provided for @aiEnabled.
   ///
   /// In de, this message translates to:
-  /// **'KI-Aufbereitung aktivieren'**
+  /// **'KI-Funktionen verwenden'**
   String get aiEnabled;
 
   /// No description provided for @aiEnabledInfo.
   ///
   /// In de, this message translates to:
-  /// **'Aufnahmen der eingestellten Genres werden nach dem Hochladen im Hintergrund transkribiert und aufbereitet. Audio und Text werden dazu an die eingestellten Endpunkte gesendet.'**
+  /// **'Transkription, Aufbereitung, Vorschläge und semantische Suche. Audio und Text werden dazu an die eingestellten Endpunkte gesendet.'**
   String get aiEnabledInfo;
 
   /// No description provided for @aiTitleGeneration.
@@ -4797,7 +4803,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiTitleGenerationInfo.
   ///
   /// In de, this message translates to:
-  /// **'Erzeugt aus dem Inhalt einen Titel mit höchstens 7 Wörtern, wenn die Datei keinen Titel hat und sonst der Dateiname verwendet würde.'**
+  /// **'Für Dateien ohne Titel, mit höchstens 7 Wörtern aus dem Inhalt statt des Dateinamens.'**
   String get aiTitleGenerationInfo;
 
   /// No description provided for @aiTranscription.
@@ -5307,7 +5313,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiParallelProcessingInfo.
   ///
   /// In de, this message translates to:
-  /// **'Transkribiert eine Aufnahme, während eine andere aufbereitet wird. Nur einschalten, wenn Transkription und Chat-Modell nicht dieselbe GPU nutzen, z. B. bei getrennten Servern oder einem Cloud-Anbieter. Sonst bremsen sie sich gegenseitig.'**
+  /// **'Nur einschalten, wenn Transkription und Chat-Modell nicht dieselbe GPU nutzen, sonst bremsen sie sich gegenseitig.'**
   String get aiParallelProcessingInfo;
 
   /// No description provided for @aiStagedProcessing.
@@ -5319,7 +5325,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiStagedProcessingInfo.
   ///
   /// In de, this message translates to:
-  /// **'Transkribiert erst alle wartenden Aufnahmen, bereitet sie dann auf, erzeugt danach Titel und Suchindex. Sinnvoll, wenn ein lokaler Server die Modelle nicht gleichzeitig im Speicher halten kann und sonst bei jeder Aufnahme neu laden müsste. Die ersten Ergebnisse kommen dafür später.'**
+  /// **'Transkribiert erst alle wartenden Aufnahmen und bereitet sie dann auf. Sinnvoll, wenn ein lokaler Server nicht alle Modelle gleichzeitig im Speicher halten kann.'**
   String get aiStagedProcessingInfo;
 
   /// No description provided for @excludeSelectionDescription.

@@ -3,7 +3,6 @@ import 'package:mml_admin/components/lists/async_content.dart';
 import 'package:mml_admin/components/forms/form_section_title.dart';
 import 'package:mml_admin/components/common/wkd_switch_tile.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
-import 'package:mml_admin/components/common/info_title.dart';
 import 'package:mml_admin/components/forms/share_options_fields.dart';
 import 'package:mml_admin/components/common/vertical_spacer.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
@@ -51,10 +50,8 @@ class SettingsShareScreen extends StatelessWidget {
                       FormSectionTitle(locales.shareClientLinks),
                       WkdSwitchTile(
                         contentPadding: EdgeInsets.zero,
-                        title: InfoTitle(
-                          title: locales.shareUserSettingsAllowed,
-                          info: locales.shareUserSettingsInfo,
-                        ),
+                        title: Text(locales.shareUserSettingsAllowed),
+                        subtitle: Text(locales.shareUserSettingsInfo),
                         value: vm.serverSettings.userSettingsAllowed,
                         onChanged: vm.userSettingsAllowedChanged,
                       ),
@@ -63,10 +60,7 @@ class SettingsShareScreen extends StatelessWidget {
                           options: vm.serverSettings.userOptions,
                         ),
                       verticalSpacer,
-                      FormSectionTitle(
-                        locales.shareSearchLinks,
-                        info: locales.shareSearchLinksInfo,
-                      ),
+                      FormSectionTitle(locales.shareSearchLinks),
                       DropdownButtonFormField<int>(
                         initialValue:
                             ShareSettings.searchLinkRetentionChoices.contains(
@@ -76,6 +70,7 @@ class SettingsShareScreen extends StatelessWidget {
                             : ShareSettings.defaultSearchLinkRetentionDays,
                         decoration: InputDecoration(
                           labelText: locales.shareSearchLinkRetention,
+                          helperText: locales.shareSearchLinksInfo,
                         ),
                         items: [
                           for (var days

@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/common/wkd_switch_tile.dart';
-import 'package:mml_admin/components/common/info_title.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/share_options.dart';
 
@@ -51,20 +50,16 @@ class _ShareOptionsFieldsState extends State<ShareOptionsFields> {
         ),
         WkdSwitchTile(
           contentPadding: EdgeInsets.zero,
-          title: InfoTitle(
-            title: locales.shareSingleUse,
-            info: locales.shareSingleUseHint,
-          ),
+          title: Text(locales.shareSingleUse),
+          subtitle: Text(locales.shareSingleUseHint),
           value: widget.options.singleUse,
           onChanged: (singleUse) =>
               setState(() => widget.options.singleUse = singleUse),
         ),
         WkdSwitchTile(
           contentPadding: EdgeInsets.zero,
-          title: InfoTitle(
-            title: locales.shareAllowListening,
-            info: locales.shareAllowListeningHint,
-          ),
+          title: Text(locales.shareAllowListening),
+          subtitle: Text(locales.shareAllowListeningHint),
           value: widget.options.allowListening,
           onChanged: (allowListening) =>
               setState(() => widget.options.allowListening = allowListening),

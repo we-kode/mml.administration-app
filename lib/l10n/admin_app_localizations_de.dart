@@ -2699,18 +2699,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aiProcessing => 'KI-Aufbereitung';
 
   @override
-  String get aiEnabled => 'KI-Aufbereitung aktivieren';
+  String get aiProcessingInfo =>
+      'Modelle, Titel und semantische Suche einstellen';
+
+  @override
+  String get aiEnabled => 'KI-Funktionen verwenden';
 
   @override
   String get aiEnabledInfo =>
-      'Aufnahmen der eingestellten Genres werden nach dem Hochladen im Hintergrund transkribiert und aufbereitet. Audio und Text werden dazu an die eingestellten Endpunkte gesendet.';
+      'Transkription, Aufbereitung, Vorschläge und semantische Suche. Audio und Text werden dazu an die eingestellten Endpunkte gesendet.';
 
   @override
   String get aiTitleGeneration => 'Titel generieren';
 
   @override
   String get aiTitleGenerationInfo =>
-      'Erzeugt aus dem Inhalt einen Titel mit höchstens 7 Wörtern, wenn die Datei keinen Titel hat und sonst der Dateiname verwendet würde.';
+      'Für Dateien ohne Titel, mit höchstens 7 Wörtern aus dem Inhalt statt des Dateinamens.';
 
   @override
   String get aiTranscription => 'Transkription';
@@ -3011,14 +3015,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aiParallelProcessingInfo =>
-      'Transkribiert eine Aufnahme, während eine andere aufbereitet wird. Nur einschalten, wenn Transkription und Chat-Modell nicht dieselbe GPU nutzen, z. B. bei getrennten Servern oder einem Cloud-Anbieter. Sonst bremsen sie sich gegenseitig.';
+      'Nur einschalten, wenn Transkription und Chat-Modell nicht dieselbe GPU nutzen, sonst bremsen sie sich gegenseitig.';
 
   @override
   String get aiStagedProcessing => 'Nach Stufen verarbeiten';
 
   @override
   String get aiStagedProcessingInfo =>
-      'Transkribiert erst alle wartenden Aufnahmen, bereitet sie dann auf, erzeugt danach Titel und Suchindex. Sinnvoll, wenn ein lokaler Server die Modelle nicht gleichzeitig im Speicher halten kann und sonst bei jeder Aufnahme neu laden müsste. Die ersten Ergebnisse kommen dafür später.';
+      'Transkribiert erst alle wartenden Aufnahmen und bereitet sie dann auf. Sinnvoll, wenn ein lokaler Server nicht alle Modelle gleichzeitig im Speicher halten kann.';
 
   @override
   String get excludeSelectionDescription =>

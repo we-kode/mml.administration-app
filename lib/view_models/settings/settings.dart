@@ -7,6 +7,7 @@ import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/manager/image_cache_manager.dart';
 import 'package:mml_admin/models/user.dart';
 import 'package:mml_admin/route_arguments/change_password.dart';
+import 'package:mml_admin/services/ai.dart';
 import 'package:mml_admin/services/appearance.dart';
 import 'package:mml_admin/services/federation.dart';
 import 'package:mml_admin/services/messenger.dart';
@@ -212,6 +213,15 @@ class SettingsViewModel extends ChangeNotifier {
   Future<void> updateStatisticsSetting(String key, Object value) async {
     try {
       await StatisticsService.getInstance().saveSetting(key, value);
+    } catch (e) {
+      // Catch all errors and do nothing, since handled by api service!
+    }
+  }
+
+  /// Switches the AI features of the server on or off.
+  Future<void> updateAiEnabled(bool enabled) async {
+    try {
+      await AiService.getInstance().setEnabled(enabled);
     } catch (e) {
       // Catch all errors and do nothing, since handled by api service!
     }

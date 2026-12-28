@@ -15,6 +15,7 @@ import 'package:mml_admin/components/common/sub_navigation.dart';
 import 'package:mml_admin/extensions/settings_category.dart';
 import 'package:mml_admin/extensions/theme_mode.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/models/ai/ai_status.dart';
 import 'package:mml_admin/models/statistics/statistics_status.dart';
 import 'package:mml_admin/models/storage_status.dart';
 import 'package:mml_admin/models/storage_usage.dart';
@@ -187,7 +188,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       SettingsCategory.upload => [l.bitrate, l.bitrates, l.uploadValidation],
       SettingsCategory.share => [l.shareSettings, l.shareMyLinks],
       SettingsCategory.sync => [l.auditRetention],
-      SettingsCategory.ai => [l.aiProcessing],
+      SettingsCategory.ai => [l.aiEnabled, l.aiProcessing],
       SettingsCategory.statistics => [
         l.statisticsEnabled,
         l.statisticsRetentionDays,
@@ -311,7 +312,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       SettingsCategory.upload => _upload(context, vm),
       SettingsCategory.share => _share(context, vm),
       SettingsCategory.sync => _sync(vm),
-      SettingsCategory.ai => _ai(context, vm),
+      SettingsCategory.ai => _ai(
+        context,
+        vm,
+        AiService.getInstance().status.value!,
+      ),
       SettingsCategory.statistics => _statistics(
         vm,
         StatisticsService.getInstance().status.value!,

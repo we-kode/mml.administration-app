@@ -123,7 +123,9 @@ extension _SettingsCategories on _SettingsScreenState {
     String info,
     Widget form, {
     bool filledIcon = false,
+    bool enabled = true,
   }) => ListTile(
+    enabled: enabled,
     selected: _opened == title,
     leading: Icon(icon, fill: filledIcon ? 1 : 0),
     title: Text(title),
@@ -270,13 +272,29 @@ extension _SettingsCategories on _SettingsScreenState {
     ),
   ];
 
-  List<Widget> _ai(BuildContext context, SettingsViewModel vm) => [
+  List<Widget> _ai(
+    BuildContext context,
+    SettingsViewModel vm,
+    AiStatus status,
+  ) => [
+    WkdSwitchTile(
+      secondary: const Icon(Symbols.auto_awesome),
+      title: Text(vm.locales.aiEnabled),
+      subtitle: Text(vm.locales.aiEnabledInfo),
+      value: status.enabled,
+      onChanged: (value) async {
+        if (await _leave(context)) {
+          await vm.updateAiEnabled(value);
+        }
+      },
+    ),
     _entry(
       context,
-      Symbols.auto_awesome,
+      Symbols.tune,
       vm.locales.aiProcessing,
-      vm.locales.aiEnabledInfo,
+      vm.locales.aiProcessingInfo,
       const SettingsAiScreen(),
+      enabled: status.enabled,
     ),
   ];
 

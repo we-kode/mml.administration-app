@@ -57,6 +57,30 @@ void main() {
     expect(service.status.value!.vectorStoreAvailable, isFalse);
   });
 
+  test('switching the AI off keeps all other settings and keys', () async {
+    answer = {
+      'enabled': true,
+      'titleGeneration': true,
+      'chatEndpoint': 'http://llm',
+      'chatModel': 'qwen',
+      'hasChatKey': true,
+    };
+
+    await service.setEnabled(false);
+
+    expect(requests.map((r) => (r.$1, r.$2)), [
+      ('/media/ai/settings', 'GET'),
+      ('/media/ai/settings', 'POST'),
+      ('/media/ai/status', 'GET'),
+    ]);
+    var sent = requests[1].$4;
+    expect(sent['enabled'], isFalse);
+    expect(sent['titleGeneration'], isTrue);
+    expect(sent['chatEndpoint'], 'http://llm');
+    expect(sent['chatModel'], 'qwen');
+    expect(sent.containsKey('chatKey'), isFalse);
+  });
+
   test('settings never send the stored-key flags and keep unset keys', () {
     var settings = AiSettings.fromJson({
       'enabled': true,
