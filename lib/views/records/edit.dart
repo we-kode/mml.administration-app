@@ -23,14 +23,11 @@ import 'package:flutter/services.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/federation/sync_direction.dart';
 import 'package:mml_admin/models/federation/transfer_progress.dart';
-import 'package:mml_admin/models/ai/ai_status.dart';
 import 'package:mml_admin/models/group.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/theme/wkd_shape.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 import 'package:mml_admin/theme/wkd_status_colors.dart';
-import 'package:mml_admin/services/ai.dart';
-import 'package:mml_admin/services/library.dart';
 import 'package:mml_admin/view_models/records/edit.dart';
 import 'package:mml_admin/views/records/record_backup_view.dart';
 import 'package:mml_admin/views/records/similar_records_view.dart';
@@ -49,8 +46,6 @@ class RecordEditDialog extends StatelessWidget {
   /// Initializes the instance.
   const RecordEditDialog({super.key, required this.recordId, this.viewModel});
 
-  static final AiService _aiService = AiService.getInstance();
-
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<RecordEditViewModel>(
@@ -62,36 +57,33 @@ class RecordEditDialog extends StatelessWidget {
         return FutureBuilder(
           future: vm.init(context, recordId),
           builder: (BuildContext context, AsyncSnapshot<bool> snapshot) =>
-              ValueListenableBuilder<AiStatus?>(
-                valueListenable: _aiService.status,
-                builder: (context, status, _) => Consumer<RecordEditViewModel>(
-                  builder: (context, vm, _) {
-                    var loaded = snapshot.data ?? false;
-                    return Form(
-                      key: vm.formKey,
-                      child: FormPane(
-                        title: locales.editRecord,
-                        reloads: vm.reloads,
-                        onClose: vm.loadedSuccessfully
-                            ? () => Navigator.pop(context, false)
-                            : null,
-                        onSave: vm.loadedSuccessfully && vm.canSave
-                            ? vm.saveRecord
-                            : null,
-                        actions: [
-                          if (loaded) RecordPlayButton(recordId: recordId!),
-                        ],
-                        headerBottom: loaded
-                            ? RecordPlayerBar(recordId: recordId!)
-                            : null,
-                        tabs: loaded ? _createTabs(context, vm, status) : [],
-                        child: snapshot.hasData
-                            ? null
-                            : const Center(child: CircularProgressIndicator()),
-                      ),
-                    );
-                  },
-                ),
+              Consumer<RecordEditViewModel>(
+                builder: (context, vm, _) {
+                  var loaded = snapshot.data ?? false;
+                  return Form(
+                    key: vm.formKey,
+                    child: FormPane(
+                      title: locales.editRecord,
+                      reloads: vm.reloads,
+                      onClose: vm.loadedSuccessfully
+                          ? () => Navigator.pop(context, false)
+                          : null,
+                      onSave: vm.loadedSuccessfully && vm.canSave
+                          ? vm.saveRecord
+                          : null,
+                      actions: [
+                        if (loaded) RecordPlayButton(recordId: recordId!),
+                      ],
+                      headerBottom: loaded
+                          ? RecordPlayerBar(recordId: recordId!)
+                          : null,
+                      tabs: loaded ? _createTabs(context, vm) : [],
+                      child: snapshot.hasData
+                          ? null
+                          : const Center(child: CircularProgressIndicator()),
+                    ),
+                  );
+                },
               ),
         );
       },
@@ -102,7 +94,6 @@ class RecordEditDialog extends StatelessWidget {
   List<(Tab, Widget)> _createTabs(
     BuildContext context,
     RecordEditViewModel vm,
-    AiStatus? status,
   ) {
     var locales = vm.locales;
     return [
@@ -121,7 +112,7 @@ class RecordEditDialog extends StatelessWidget {
               vm.record.groups = groups.map((e) => e as Group).toList(),
         ),
       ),
-      if (status != null && vm.canViewTranscript)
+      if (vm.supportsAi && vm.canViewTranscript)
         (
           Tab(text: locales.transcript),
           TranscriptView(
@@ -130,11 +121,12 @@ class RecordEditDialog extends StatelessWidget {
             viewModel: vm.transcript,
           ),
         ),
-      if (status != null)
+      if (vm.supportsAi)
         (
           Tab(text: locales.similarRecords),
           SimilarRecordsView(
             recordId: recordId!,
+            loader: vm.loadSimilar,
             onOpen: (record) => showSideSheet(
               context: context,
               reopen: true,
@@ -376,7 +368,7 @@ class RecordEditDialog extends StatelessWidget {
     BuildContext context,
     RecordEditViewModel vm,
   ) => [
-    if (LibraryService.getInstance().supported.value)
+    if (vm.hasLibrary)
       (
         Symbols.imagesmode,
         vm.locales.coverFromLibrary,

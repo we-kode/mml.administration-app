@@ -1,10 +1,5 @@
-import 'dart:typed_data';
-
-import 'package:dio/dio.dart';
-import 'package:file_selector/file_selector.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/extensions/file_name.dart';
 import 'package:mml_admin/components/common/mouse_drag_scroll.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
 import 'package:mml_admin/components/filter/date_range_dialog.dart';
@@ -12,22 +7,17 @@ import 'package:mml_admin/components/statistics/donut_chart.dart';
 import 'package:mml_admin/components/statistics/genre_trend_chart.dart';
 import 'package:mml_admin/components/statistics/heatmap_grid.dart';
 import 'package:mml_admin/components/statistics/kpi_tile.dart';
-import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/components/forms/section_dropdown.dart';
 import 'package:mml_admin/components/statistics/statistics_section.dart';
 import 'package:mml_admin/components/statistics/timeline_chart.dart';
 import 'package:mml_admin/components/statistics/top_list.dart';
 import 'package:mml_admin/components/statistics/trend_list.dart';
 import 'package:mml_admin/extensions/statistics_labels.dart';
-import 'package:mml_admin/lib_color_schemes.g.dart';
 import 'package:mml_admin/models/record.dart';
 import 'package:mml_admin/models/statistics/statistics_genre_series.dart';
 import 'package:mml_admin/models/statistics/statistics_kpis.dart';
-import 'package:mml_admin/models/statistics/statistics_report.dart';
 import 'package:mml_admin/theme/wkd_chart_colors.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/services/statistics_export.dart';
 import 'package:mml_admin/types/heatmap_layout.dart';
 import 'package:mml_admin/types/statistics_dimension.dart';
 import 'package:mml_admin/types/statistics_metric.dart';
@@ -50,9 +40,6 @@ class StatisticsScreen extends StatefulWidget {
 }
 
 class _StatisticsScreenState extends State<StatisticsScreen> {
-  static final MessengerService _messengerService =
-      MessengerService.getInstance();
-
   PageHeaderViewModel? _header;
 
   /// Headings of the groups of sections, to which the chips jump.
@@ -217,7 +204,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       ],
     );
     if (pdf != null && context.mounted) {
-      await _export(context, vm, pdf: pdf);
+      await vm.export(pdf: pdf);
     }
   }
 
@@ -389,54 +376,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     if (selected != null) {
       await vm.selectDays(selected.start, selected.end);
     }
-  }
-
-  Future<void> _export(
-    BuildContext context,
-    StatisticsViewModel vm, {
-    required bool pdf,
-  }) async {
-    var locales = vm.locales;
-    Uint8List? bytes;
-    StatisticsReport? report;
-    try {
-      (report, bytes) = await withProgress(() async {
-        var report = await vm.report();
-        return (
-          report,
-          pdf
-              ? await StatisticsExport.pdfInBackground(
-                  locales,
-                  report,
-                  lightColorScheme,
-                )
-              : StatisticsExport(locales).csv(report),
-        );
-      });
-    } on DioException {
-      // Errors of the requests are shown by the api service.
-    } catch (e) {
-      _messengerService.showMessage(
-        _messengerService.unexpectedError(e.toString()),
-      );
-    }
-
-    if (bytes == null || report == null) {
-      return;
-    }
-
-    var name =
-        '${locales.statistics}_${report.period.label(locales.localeName)}'
-            .toFileName();
-    var location = await getSaveLocation(
-      suggestedName: '$name.${pdf ? 'pdf' : 'csv'}',
-    );
-    if (location == null) {
-      return;
-    }
-
-    await XFile.fromData(bytes).saveTo(location.path);
-    _messengerService.showMessage(locales.exportSaved);
   }
 }
 

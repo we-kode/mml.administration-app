@@ -67,7 +67,19 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
 
   /// Initializes the view model with the [aiService] to use.
   RecordEditViewModel({AiService? aiService})
-    : _aiService = aiService ?? AiService.getInstance();
+    : _aiService = aiService ?? AiService.getInstance() {
+    _aiService.status.addListener(notifyListeners);
+  }
+
+  /// Whether the server supports the AI.
+  bool get supportsAi => _aiService.status.value != null;
+
+  /// Whether the server has a library with covers to choose from.
+  bool get hasLibrary => LibraryService.getInstance().supported.value;
+
+  /// Loads the records similar to the one with the [recordId].
+  Future<List<Record>> loadSimilar(String recordId) =>
+      _aiService.similar(recordId);
 
   TranscriptViewModel? _transcript;
 
@@ -535,6 +547,7 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
 
   @override
   void dispose() {
+    _aiService.status.removeListener(notifyListeners);
     _suggestionsTimer?.cancel();
     _suggestionToken.cancel();
     title.dispose();

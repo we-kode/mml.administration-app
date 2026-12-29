@@ -10,7 +10,9 @@ import 'package:mml_admin/models/tagging_cover.dart';
 import 'package:mml_admin/models/tagging_draft.dart';
 import 'package:mml_admin/models/tagging_file.dart';
 import 'package:mml_admin/models/upload_defaults.dart';
+import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/record.dart';
+import 'package:mml_admin/services/record_player.dart';
 import 'package:mml_admin/services/tagging_session.dart';
 import 'package:mml_admin/types/record_validation_state.dart';
 
@@ -66,6 +68,21 @@ class TaggingFormViewModel extends ChangeNotifier {
 
   /// Whether the admin entered values, which are not saved.
   bool get changed => !draft.sameAs(_initial);
+
+  /// Id, under which the file is played like a record.
+  String get playerId => RecordPlayerService.fileId(_file.path);
+
+  /// Stops the player, if it plays the file.
+  void stopPlayer() {
+    var player = RecordPlayerService.getInstance();
+    if (player.current.value == playerId) {
+      unawaited(player.stop());
+    }
+  }
+
+  /// Shows the [message] to the admin.
+  void showMessage(String message) =>
+      MessengerService.getInstance().showMessage(message);
 
   /// Applies the entered values to another [file].
   void changeFile(TaggingFile file) {

@@ -13,12 +13,9 @@ import 'package:mml_admin/extensions/library_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/library/cover.dart';
 import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/services/ai.dart';
-import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/theme/wkd_size.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 import 'package:mml_admin/types/library_section.dart';
-import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/view_models/library/cover_actions.dart';
 import 'package:mml_admin/view_models/library/cover_edit.dart';
 import 'package:mml_admin/views/library/cover_design_dialog.dart';
@@ -79,9 +76,8 @@ class CoverEditDialog extends StatelessWidget {
         // The context below the form reports the changes made without typing.
         Builder(builder: (context) => _general(context, vm, cover)),
       ),
-      if (cover.records > 0 &&
-          PermissionService.getInstance().can([Permissions.recordsView]))
-        (Tab(text: locales.records), RecordReferences(cover: cover.fileName)),
+      if (cover.records > 0 && vm.canViewRecords)
+        (Tab(text: locales.records), RecordReferences(load: vm.loadRecords)),
       _defaults(locales, vm, LibrarySection.genres, cover.genres),
       _defaults(locales, vm, LibrarySection.artists, cover.artists),
       _defaults(locales, vm, LibrarySection.albums, cover.albums),
@@ -179,8 +175,7 @@ class CoverEditDialog extends StatelessWidget {
             }
           },
         ),
-      if (vm.canEdit &&
-          (AiService.getInstance().status.value?.coverDesign ?? false))
+      if (vm.canDesign)
         (
           Symbols.auto_awesome,
           locales.coverAi,

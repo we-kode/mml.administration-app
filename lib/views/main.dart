@@ -11,12 +11,10 @@ import 'package:mml_admin/components/forms/side_sheet.dart';
 import 'package:mml_admin/components/upload/upload_indicator.dart';
 import 'package:mml_admin/gen/assets.gen.dart';
 import 'package:mml_admin/theme/wkd_shape.dart';
-import 'package:mml_admin/services/appearance.dart';
 import 'package:mml_admin/types/app_update_status.dart';
 import 'package:mml_admin/views/settings/sessions.dart';
 import 'package:mml_admin/components/common/sub_navigation.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/types/ai_section.dart';
 import 'package:mml_admin/types/navigation_area.dart';
 import 'package:mml_admin/view_models/ai/ai.dart';
@@ -198,9 +196,7 @@ class MainScreen extends StatelessWidget {
           child: Navigator(
             key: vm.pageNavigatorKey,
             initialRoute: vm.routes.first,
-            onGenerateRoute: (settings) {
-              return RouterService.getInstance().nestedRoutes[settings.name];
-            },
+            onGenerateRoute: vm.pageRoute,
           ),
         ),
       ),
@@ -523,7 +519,6 @@ class MainScreen extends StatelessWidget {
   /// entries, its search and actions, the uploads and the profile menu.
   Widget _header(BuildContext context, MainViewModel vm) {
     var update = context.watch<AppUpdateViewModel>();
-    var appearance = AppearanceService.getInstance();
     var updateShown = switch (update.status) {
       AppUpdateStatus.available ||
       AppUpdateStatus.downloading ||
@@ -560,7 +555,7 @@ class MainScreen extends StatelessWidget {
             ...header.actions,
             UploadIndicator(onOpen: _openQueue(vm)),
             ListenableBuilder(
-              listenable: appearance,
+              listenable: vm.appearanceChanges,
               builder: (context, _) => ProfileButton(
                 name: vm.userName,
                 server: vm.serverName,
@@ -572,8 +567,8 @@ class MainScreen extends StatelessWidget {
                   context: context,
                   builder: (_) => const SessionsScreen(),
                 ),
-                themeMode: appearance.themeMode,
-                onThemeMode: appearance.setThemeMode,
+                themeMode: vm.themeMode,
+                onThemeMode: vm.setThemeMode,
                 update: updateShown
                     ? update.latestVersion ?? update.currentVersion
                     : null,

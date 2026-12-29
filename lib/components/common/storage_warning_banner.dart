@@ -1,9 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/common/warning_banner.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/storage_status.dart';
 import 'package:mml_admin/models/storage_usage.dart';
-import 'package:mml_admin/services/storage.dart';
+import 'package:mml_admin/view_models/common/warnings.dart';
 
 /// Banner that asks to extend the server storages whose usage reached the
 /// warning threshold. Shows nothing while no storage reached it.
@@ -28,10 +27,11 @@ class StorageWarningBanner extends StatelessWidget {
   /// Builds the banner.
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<StorageStatus?>(
-      valueListenable: StorageService.getInstance().status,
-      builder: (context, status, _) {
-        var full = status?.full ?? [];
+    var vm = WarningsViewModel();
+    return ListenableBuilder(
+      listenable: vm.storageChanges,
+      builder: (context, _) {
+        var full = vm.fullStorages;
         if (full.isEmpty) {
           return const SizedBox.shrink();
         }

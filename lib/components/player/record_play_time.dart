@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/player/record_player_bar.dart';
-import 'package:mml_admin/services/record_player.dart';
+import 'package:mml_admin/view_models/player/record_playback.dart';
 
 /// Duration of a record, which shows the played time before it, while the
 /// record is played.
@@ -20,15 +20,15 @@ class RecordPlayTime extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var player = RecordPlayerService.getInstance();
+    var vm = RecordPlaybackViewModel(recordId);
     var style = Theme.of(context).textTheme.bodyMedium?.copyWith(
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     return ListenableBuilder(
-      listenable: Listenable.merge([player.current, player.position]),
+      listenable: vm.positionChanges,
       builder: (context, _) => Text(
-        player.current.value == recordId
-            ? '${RecordPlayerBar.format(player.position.value)} / $duration'
+        vm.isLoaded
+            ? '${RecordPlayerBar.format(vm.position)} / $duration'
             : duration,
         style: style,
       ),

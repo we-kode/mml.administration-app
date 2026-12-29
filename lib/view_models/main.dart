@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/services/appearance.dart';
 import 'package:mml_admin/services/auth.dart';
 import 'package:mml_admin/services/backup.dart';
 import 'package:mml_admin/types/storage_key.dart';
@@ -82,6 +83,21 @@ class MainViewModel extends ChangeNotifier {
 
   /// [RouterService].
   final RouterService _routerService = RouterService.getInstance();
+
+  final AppearanceService _appearance = AppearanceService.getInstance();
+
+  /// Notifies about changes of the appearance of the app.
+  Listenable get appearanceChanges => _appearance;
+
+  /// The chosen theme mode.
+  ThemeMode get themeMode => _appearance.themeMode;
+
+  /// Changes the theme mode to [mode].
+  Future<void> setThemeMode(ThemeMode mode) => _appearance.setThemeMode(mode);
+
+  /// Returns the page of the [settings] for the navigator of the pages.
+  Route<dynamic>? pageRoute(RouteSettings settings) =>
+      _routerService.nestedRoutes[settings.name];
 
   /// Asks before the shown page or its form is left. Returns whether it is
   /// left.

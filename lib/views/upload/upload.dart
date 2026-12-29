@@ -3,19 +3,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/common/dashed_border.dart';
 import 'package:mml_admin/components/upload/upload_drop_target.dart';
 import 'package:mml_admin/components/lists/async_list_view.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/view_models/upload/upload_list_item.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/theme/wkd_shape.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/services/upload.dart';
 import 'package:mml_admin/view_models/records/overview.dart';
 import 'package:mml_admin/components/upload/upload_option_card.dart';
 import 'package:mml_admin/models/shortcut_keys.dart';
-import 'package:mml_admin/services/upload_formats.dart';
 import 'package:mml_admin/theme/wkd_breakpoint.dart';
 import 'package:mml_admin/view_models/main.dart';
 import 'package:mml_admin/view_models/upload/upload.dart';
+import 'package:mml_admin/view_models/upload/upload_queue.dart';
 import 'package:mml_admin/views/upload/tagging.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_admin/views/records/upload.dart';
@@ -36,14 +33,9 @@ class UploadScreen extends StatelessWidget {
   );
 
   Widget _uploads(BuildContext context) {
-    var service = UploadService.getInstance();
-    var formats = UploadFormatsService.getInstance();
+    var vm = UploadQueueViewModel();
     return ListenableBuilder(
-      listenable: Listenable.merge([
-        service,
-        formats.extensions,
-        formats.supportsTagging,
-      ]),
+      listenable: Listenable.merge([vm.changes, vm.formatChanges]),
       builder: (context, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -65,37 +57,30 @@ class UploadScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: WkdSpace.s4,
                     children: [
-                      _options(context, formats.supportsTagging.value),
-                      _dropHint(context, formats.extensions.value),
+                      _options(context, vm.supportsTagging),
+                      _dropHint(context, vm.extensions),
                     ],
                   ),
                 ),
               ),
             ),
           ),
-          if (service.items.isEmpty)
+          if (vm.items.isEmpty)
             _empty(context)
           else ...[
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: WkdSpace.s6),
-              child: _queueHeader(context, service),
+              child: _queueHeader(context, vm),
             ),
             Expanded(
               child: AsyncListView(
-                refresh: service,
+                refresh: vm.changes,
                 isLocal: true,
                 showAddButton: false,
                 deleteItems: null,
                 editItem: null,
-                loadData: ({filter, offset, take, subfilter}) async {
-                  var search = filter?.trim().toLowerCase() ?? '';
-                  var items = [
-                    for (var item in service.items)
-                      if (item.name.toLowerCase().contains(search))
-                        UploadListItem(item),
-                  ];
-                  return ModelList(items, 0, items.length);
-                },
+                loadData: ({filter, offset, take, subfilter}) async =>
+                    vm.files(filter),
               ),
             ),
           ],
@@ -184,9 +169,9 @@ class UploadScreen extends StatelessWidget {
     );
   }
 
-  Widget _queueHeader(BuildContext context, UploadService service) {
+  Widget _queueHeader(BuildContext context, UploadQueueViewModel vm) {
     var locales = AppLocalizations.of(context)!;
-    var total = service.items.length;
+    var total = vm.items.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -194,27 +179,27 @@ class UploadScreen extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                locales.uploadProgress(service.finished, total),
+                locales.uploadProgress(vm.finished, total),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
-            if (service.running)
+            if (vm.running)
               TextButton.icon(
-                onPressed: service.cancel,
+                onPressed: vm.cancel,
                 icon: const Icon(Symbols.cancel),
                 label: Text(locales.uploadCancel),
               )
             else
               TextButton.icon(
-                onPressed: service.clear,
+                onPressed: vm.clear,
                 icon: const Icon(Symbols.clear_all),
                 label: Text(locales.uploadClear),
               ),
           ],
         ),
-        if (service.running) ...[
+        if (vm.running) ...[
           const SizedBox(height: WkdSpace.s2),
-          LinearProgressIndicator(value: service.finished / total),
+          LinearProgressIndicator(value: vm.finished / total),
         ],
         const SizedBox(height: WkdSpace.s2),
       ],

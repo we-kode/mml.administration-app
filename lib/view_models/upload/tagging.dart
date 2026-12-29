@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:mml_admin/models/backup/upload_backup.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/open_files_filter.dart';
 import 'package:mml_admin/services/backup.dart';
@@ -56,6 +57,18 @@ class TaggingViewModel extends ChangeNotifier {
     UploadViewModel.showsTagging.value = true;
     return TaggingService.getInstance().session.value == null;
   }
+
+  /// Returns the source folder of the last session on this device or null.
+  static Future<String?> lastFolder() =>
+      TaggingService.getInstance().lastFolder();
+
+  /// Starts a new session, see [TaggingService.start].
+  static Future<void> start(
+    String folder,
+    List<String> groups,
+    DateTime? date,
+    UploadBackup? backup,
+  ) => TaggingService.getInstance().start(folder, groups, date, backup);
 
   /// Shows the ways to upload files again.
   void close() => UploadViewModel.showsTagging.value = false;

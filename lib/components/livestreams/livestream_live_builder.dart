@@ -1,8 +1,6 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/models/livestreams/livestream.dart';
-import 'package:mml_admin/services/livestreams/livestream_hub.dart';
+import 'package:mml_admin/view_models/livestreams/livestream_live.dart';
 
 /// Rebuilds [builder], when the state or the listeners of the [livestream]
 /// change on the server, and updates the fields of the [livestream].
@@ -25,36 +23,29 @@ class LivestreamLiveBuilder extends StatefulWidget {
 }
 
 class _LivestreamLiveBuilderState extends State<LivestreamLiveBuilder> {
-  final List<StreamSubscription> _subscriptions = [];
+  late final LivestreamLiveViewModel _vm = LivestreamLiveViewModel(
+    widget.livestream,
+  );
 
   @override
   void initState() {
     super.initState();
-    final hub = LivestreamHubService.getInstance();
-    _subscriptions.addAll([
-      hub.statusChanges.listen((change) {
-        if (change.$1 == widget.livestream.recordId) {
-          setState(() => widget.livestream.state = change.$2);
-        }
-      }),
-      hub.listenerChanges.listen((change) {
-        if (change.$1 == widget.livestream.recordId) {
-          setState(() {
-            widget.livestream.listeners = change.$2;
-            widget.livestream.fallbackListeners = change.$3;
-          });
-        }
-      }),
-    ]);
+    _vm.addListener(_update);
+  }
+
+  @override
+  void didUpdateWidget(LivestreamLiveBuilder oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _vm.livestream = widget.livestream;
   }
 
   @override
   void dispose() {
-    for (final subscription in _subscriptions) {
-      subscription.cancel();
-    }
+    _vm.dispose();
     super.dispose();
   }
+
+  void _update() => setState(() {});
 
   @override
   Widget build(BuildContext context) => widget.builder(context);

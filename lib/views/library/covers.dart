@@ -13,9 +13,7 @@ import 'package:mml_admin/extensions/library_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/library/cover.dart';
 import 'package:mml_admin/models/shortcut_keys.dart';
-import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/view_models/library/cover_actions.dart';
 import 'package:mml_admin/view_models/library/covers.dart';
 import 'package:mml_admin/view_models/page_header.dart';
@@ -39,13 +37,8 @@ class CoversView extends StatefulWidget {
 class _CoversViewState extends State<CoversView> {
   late final CoversViewModel _vm =
       widget.createViewModel?.call() ?? CoversViewModel();
-  final PermissionService _permissions = PermissionService.getInstance();
   PageHeaderViewModel? _header;
   SidePaneController? _pane;
-
-  bool get _canCreate => _permissions.can([Permissions.coversCreate]);
-
-  bool get _canDelete => _permissions.can([Permissions.coversDelete]);
 
   @override
   void initState() {
@@ -148,15 +141,15 @@ class _CoversViewState extends State<CoversView> {
           () => CoverActions.download(locales, cover),
         ),
         item(Symbols.check_box, locales.select, () => _vm.toggle(cover)),
-        if (_canDelete) const PopupMenuDivider(),
-        if (_canDelete && cover.isDeletable)
+        if (_vm.canDelete) const PopupMenuDivider(),
+        if (_vm.canDelete && cover.isDeletable)
           item(
             Symbols.delete,
             locales.remove,
             () => _delete([cover.coverId!]),
             color: error,
           )
-        else if (_canDelete)
+        else if (_vm.canDelete)
           PopupMenuItem(
             enabled: false,
             child: UndeletableHint(
@@ -184,20 +177,20 @@ class _CoversViewState extends State<CoversView> {
         if (_vm.selecting)
           const SingleActivator(LogicalKeyboardKey.escape): () =>
               _vm.setSelecting(false),
-        if (_vm.selecting && _canDelete)
+        if (_vm.selecting && _vm.canDelete)
           for (var key in ShortcutKeys.deleteKeys)
             SingleActivator(key): () {
               if (_undeletable(locales).isEmpty) {
                 _delete([..._vm.selected]);
               }
             },
-        if (_canCreate)
+        if (_vm.canCreate)
           ShortcutKeys.activator(LogicalKeyboardKey.keyN): () => _open(null),
       },
       child: Focus(
         autofocus: true,
         child: UploadDropTarget(
-          enabled: _canCreate,
+          enabled: _vm.canCreate,
           hint: locales.coverDrop,
           onDrop: _upload,
           child: Column(
@@ -240,7 +233,7 @@ class _CoversViewState extends State<CoversView> {
       icon: const Icon(Symbols.refresh),
       tooltip: locales.reload,
     ),
-    if (_canCreate)
+    if (_vm.canCreate)
       FilledButton.tonalIcon(
         onPressed: () => _open(null),
         icon: const Icon(Symbols.add),
@@ -272,7 +265,7 @@ class _CoversViewState extends State<CoversView> {
         icon: const Icon(Symbols.download),
         tooltip: locales.download,
       ),
-      if (_canDelete)
+      if (_vm.canDelete)
         DeleteSelectedButton(
           undeletable: _undeletable(locales),
           onPressed: _vm.selected.isEmpty

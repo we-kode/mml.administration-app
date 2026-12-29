@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/types/storage_key.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
@@ -23,6 +24,7 @@ import 'package:mml_admin/services/record.dart';
 import 'package:mml_admin/services/secure_storage.dart';
 import 'package:mml_admin/services/share.dart';
 import 'package:mml_admin/services/sync.dart';
+import 'package:mml_admin/services/upload.dart';
 import 'package:mml_admin/services/upload_formats.dart';
 import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/types/record_grouping.dart';
@@ -68,8 +70,20 @@ class RecordsViewModel extends ChangeNotifier {
   /// Whether records can be shared.
   bool get canShare => _permissions.can([Permissions.shareCreate]);
 
-  /// Whether records can be processed again by the AI.
-  bool get canReprocess => _permissions.can([Permissions.aiJobsReprocess]);
+  /// Whether the AI can transcribe records again.
+  bool get canTranscribe =>
+      (AiService.getInstance().status.value?.enabled ?? false) &&
+      _permissions.can([Permissions.aiJobsReprocess]);
+
+  /// Whether the server supports the tagging of raw files.
+  ValueListenable<bool> get supportsTagging =>
+      UploadFormatsService.getInstance().supportsTagging;
+
+  /// Notifies, when the records have to be loaded again.
+  late final Listenable reloads = Listenable.merge([
+    UploadService.getInstance().uploaded,
+    grouping,
+  ]);
 
   /// [RecordService] used to load data for the records uplaod dialog.
   final RecordService _service = RecordService.getInstance();

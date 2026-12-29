@@ -14,9 +14,9 @@ import 'package:mml_admin/models/backup/upload_backup.dart';
 import 'package:mml_admin/models/group.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/services/router.dart';
-import 'package:mml_admin/services/tagging.dart';
 import 'package:mml_admin/view_models/records/overview.dart';
 import 'package:mml_admin/view_models/records/upload.dart';
+import 'package:mml_admin/view_models/upload/tagging.dart';
 import 'package:mml_admin/view_models/upload/upload_backup.dart';
 
 /// Form, shown in a side sheet, which starts a tagging session in two steps:
@@ -71,9 +71,7 @@ class _TaggingStartDialogState extends State<TaggingStartDialog> {
 
   Future<bool> _load() async {
     _folder.text =
-        await (widget.lastFolder ??
-            TaggingService.getInstance().lastFolder)() ??
-        '';
+        await (widget.lastFolder ?? TaggingViewModel.lastFolder)() ?? '';
     await _backup.load();
     return _vm.load();
   }
@@ -100,7 +98,7 @@ class _TaggingStartDialogState extends State<TaggingStartDialog> {
   }
 
   void _start() {
-    var start = widget.onStart ?? TaggingService.getInstance().start;
+    var start = widget.onStart ?? TaggingViewModel.start;
     unawaited(
       start(
         _folder.text,

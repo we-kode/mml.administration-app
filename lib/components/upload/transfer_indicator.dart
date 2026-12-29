@@ -1,12 +1,7 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/common/progress_ring.dart';
-import 'package:mml_admin/models/federation/audit_status.dart';
-import 'package:mml_admin/models/federation/record_sync_state.dart';
 import 'package:mml_admin/models/record.dart';
-import 'package:mml_admin/services/federation.dart';
-import 'package:mml_admin/services/federation_events.dart';
+import 'package:mml_admin/view_models/sync/transfer.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 
 /// Shows the progress of the transfers of a record to partners, which is
@@ -39,61 +34,33 @@ class TransferIndicator extends StatefulWidget {
 }
 
 class _TransferIndicatorState extends State<TransferIndicator> {
-  final Map<String, double> _fractions = {};
-  StreamSubscription<FederationEvent>? _events;
+  late final TransferViewModel _vm = TransferViewModel(widget.record);
 
   @override
-  void initState() {
-    super.initState();
-    _events = FederationEventService.getInstance().events.listen(_onEvent);
+  void didUpdateWidget(TransferIndicator oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _vm.record = widget.record;
   }
 
   @override
   void dispose() {
-    _events?.cancel();
+    _vm.dispose();
     super.dispose();
   }
 
-  void _onEvent(FederationEvent event) {
-    var progress = event.progress;
-    if (progress != null && progress.recordId == widget.record.recordId) {
-      setState(() => _fractions[progress.instance] = progress.fraction);
-      return;
-    }
-
-    var entry = event.entry;
-    if (entry != null &&
-        entry.status != AuditStatus.pending &&
-        entry.recordIds.contains(widget.record.recordId)) {
-      _reloadState();
-    }
-  }
-
-  // a record can be sent to several partners, so the state is loaded again
-  // after each finished operation.
-  Future<void> _reloadState() async {
-    try {
-      var sync = await FederationService.getInstance().getRecordSync(
-        widget.record.recordId!,
-      );
-      if (mounted) {
-        setState(() => widget.record.syncState = sync.ownState);
-      }
-    } catch (_) {
-      // The progress is shown until the list is reloaded.
-    }
-  }
-
   @override
-  Widget build(BuildContext context) {
-    if (widget.record.syncState != RecordSyncState.pending) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _vm,
+    builder: (context, _) => _indicator(context),
+  );
+
+  Widget _indicator(BuildContext context) {
+    if (!_vm.isPending) {
       return widget.stateIcon(context) ?? const SizedBox.shrink();
     }
 
     var colors = Theme.of(context).colorScheme;
-    var value = _fractions.isEmpty
-        ? null
-        : _fractions.values.reduce((a, b) => a + b) / _fractions.length;
+    var value = _vm.progress;
     return Tooltip(
       message: widget.message,
       child: Container(

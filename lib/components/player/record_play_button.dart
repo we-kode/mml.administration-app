@@ -2,7 +2,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/services/record_player.dart';
+import 'package:mml_admin/view_models/player/record_playback.dart';
 
 /// Button, which plays or pauses the record with the [recordId].
 class RecordPlayButton extends StatelessWidget {
@@ -26,17 +26,16 @@ class RecordPlayButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var locales = AppLocalizations.of(context)!;
-    var player = RecordPlayerService.getInstance();
+    var vm = RecordPlaybackViewModel(recordId);
     return ListenableBuilder(
-      listenable: Listenable.merge([player.current, player.playing]),
+      listenable: vm.playChanges,
       builder: (context, _) {
-        var playing = player.current.value == recordId && player.playing.value;
+        var playing = vm.isPlaying;
         var icon = Icon(playing ? Symbols.pause : Symbols.play_arrow, fill: 1);
         var tooltip = playing ? locales.pause : locales.play;
-        void onPressed() => player.toggle(recordId);
         return compact
             ? IconButton.filledTonal(
-                onPressed: onPressed,
+                onPressed: vm.toggle,
                 icon: icon,
                 iconSize: _compactIconSize,
                 padding: EdgeInsets.zero,
@@ -46,7 +45,7 @@ class RecordPlayButton extends StatelessWidget {
                 ),
                 tooltip: tooltip,
               )
-            : IconButton(onPressed: onPressed, icon: icon, tooltip: tooltip);
+            : IconButton(onPressed: vm.toggle, icon: icon, tooltip: tooltip);
       },
     );
   }

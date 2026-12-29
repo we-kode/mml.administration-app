@@ -1,9 +1,15 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/group.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/services/group.dart';
+import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/permission.dart';
+import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/services/upload.dart';
+import 'package:mml_admin/services/upload_formats.dart';
 import 'package:mml_admin/types/permissions.dart';
 
 /// ViewModel of the form, which selects the groups of records to upload.
@@ -49,6 +55,31 @@ class RecordsUploadDialogViewModel extends ChangeNotifier {
   /// Loads all groups from the server.
   Future<ModelList> getGroups() async {
     return await _groupService.getGroups(null, 0, -1);
+  }
+
+  /// Returns the folders and audio files of the [paths]. The other files are
+  /// skipped with a message.
+  static List<String> accept(List<String> paths) {
+    var formats = UploadFormatsService.getInstance();
+    var accepted = <String>[];
+    var skipped = <String>[];
+    for (var path in paths) {
+      (FileSystemEntity.isDirectorySync(path) || formats.accepts(path)
+              ? accepted
+              : skipped)
+          .add(path);
+    }
+
+    if (skipped.isNotEmpty) {
+      var context = RouterService.getInstance().navigatorKey.currentContext!;
+      MessengerService.getInstance().showMessage(
+        AppLocalizations.of(context)!.uploadUnsupported(
+          skipped.map((path) => path.split(RegExp(r'[\\/]')).last).join(', '),
+        ),
+      );
+    }
+
+    return accepted;
   }
 
   /// Adds the audio files of the [paths] with the selected groups to the

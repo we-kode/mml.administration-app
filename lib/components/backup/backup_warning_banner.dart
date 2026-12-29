@@ -1,9 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/common/warning_banner.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/services/backup.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/types/permissions.dart';
+import 'package:mml_admin/view_models/common/warnings.dart';
 
 /// Banner for admins, who can solve problems of the backup. Shows nothing
 /// while the backup works.
@@ -13,16 +11,12 @@ class BackupWarningBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: BackupService.getInstance().status,
-      builder: (context, status, _) {
-        var hasWarning =
-            status != null && (status.isDelayed || status.problems > 0);
-        if (!hasWarning ||
-            !PermissionService.getInstance().can([
-              Permissions.recordsBackup,
-              Permissions.settingsBackup,
-            ])) {
+    var vm = WarningsViewModel();
+    return ListenableBuilder(
+      listenable: vm.backupChanges,
+      builder: (context, _) {
+        var status = vm.backup;
+        if (status == null) {
           return const SizedBox.shrink();
         }
 
