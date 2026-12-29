@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/player/record_play_button.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/services/record_player.dart';
+import 'package:mml_admin/view_models/player/record_playback.dart';
 
 /// Overlay of the cover of the record with the [recordId] in a list: a play
 /// button on hover and, while the record is loaded, the pause button with a
@@ -23,14 +23,14 @@ class _RecordCoverPlayerState extends State<RecordCoverPlayer> {
 
   @override
   Widget build(BuildContext context) {
-    var player = RecordPlayerService.getInstance();
+    var vm = RecordPlaybackViewModel(widget.recordId);
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: ValueListenableBuilder<String?>(
-        valueListenable: player.current,
-        builder: (context, current, _) {
-          var loaded = current == widget.recordId;
+      child: ListenableBuilder(
+        listenable: vm.loadChanges,
+        builder: (context, _) {
+          var loaded = vm.isLoaded;
           if (!loaded && !_hovered) {
             return const SizedBox.expand();
           }
@@ -49,7 +49,7 @@ class _RecordCoverPlayerState extends State<RecordCoverPlayer> {
                   left: 0,
                   right: 0,
                   bottom: 0,
-                  child: _seekBar(context, player),
+                  child: _seekBar(context, vm),
                 ),
             ],
           );
@@ -58,18 +58,14 @@ class _RecordCoverPlayerState extends State<RecordCoverPlayer> {
     );
   }
 
-  Widget _seekBar(BuildContext context, RecordPlayerService player) {
+  Widget _seekBar(BuildContext context, RecordPlaybackViewModel vm) {
     var locales = AppLocalizations.of(context)!;
     return LayoutBuilder(
       builder: (context, constraints) {
         void seek(double dx) {
-          var total = player.duration.value;
-          if (total == Duration.zero || constraints.maxWidth == 0) {
-            return;
+          if (constraints.maxWidth > 0) {
+            vm.seekTo(dx / constraints.maxWidth);
           }
-
-          var fraction = (dx / constraints.maxWidth).clamp(0.0, 1.0);
-          player.seek(total * fraction);
         }
 
         return Semantics(
@@ -81,22 +77,11 @@ class _RecordCoverPlayerState extends State<RecordCoverPlayer> {
             child: Padding(
               padding: const EdgeInsets.only(top: WkdSpace.s1),
               child: ListenableBuilder(
-                listenable: Listenable.merge([
-                  player.position,
-                  player.duration,
-                ]),
-                builder: (context, _) {
-                  var total = player.duration.value.inMilliseconds;
-                  return LinearProgressIndicator(
-                    minHeight: WkdSpace.s1,
-                    value: total == 0
-                        ? 0
-                        : (player.position.value.inMilliseconds / total).clamp(
-                            0.0,
-                            1.0,
-                          ),
-                  );
-                },
+                listenable: vm.positionChanges,
+                builder: (context, _) => LinearProgressIndicator(
+                  minHeight: WkdSpace.s1,
+                  value: vm.progress,
+                ),
               ),
             ),
           ),

@@ -1,7 +1,13 @@
 import 'dart:async';
+import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/common/progress_indicator.dart';
+import 'package:mml_admin/extensions/file_name.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/lib_color_schemes.g.dart';
 import 'package:mml_admin/models/client.dart';
 import 'package:mml_admin/models/client_status.dart';
 import 'package:mml_admin/models/client_tag_filter.dart';
@@ -20,9 +26,11 @@ import 'package:mml_admin/models/statistics/statistics_top_item.dart';
 import 'package:mml_admin/models/statistics/statistics_trends.dart';
 import 'package:mml_admin/services/client_status.dart';
 import 'package:mml_admin/services/clients.dart';
+import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/services/statistics.dart';
+import 'package:mml_admin/services/statistics_export.dart';
 import 'package:mml_admin/types/genre_bucket.dart';
 import 'package:mml_admin/types/heatmap_layout.dart';
 import 'package:mml_admin/types/statistics_dimension.dart';
@@ -425,5 +433,49 @@ class StatisticsViewModel extends ChangeNotifier {
       livestreams: livestreams,
       sharingShare: clients?.sharingShare,
     );
+  }
+
+  /// Saves the report as PDF, if [pdf] is set, or as CSV to a file chosen by
+  /// the admin.
+  Future<void> export({required bool pdf}) async {
+    var messenger = MessengerService.getInstance();
+    Uint8List? bytes;
+    StatisticsReport? report;
+    try {
+      (report, bytes) = await withProgress(() async {
+        var report = await this.report();
+        return (
+          report,
+          pdf
+              ? await StatisticsExport.pdfInBackground(
+                  locales,
+                  report,
+                  lightColorScheme,
+                )
+              : StatisticsExport(locales).csv(report),
+        );
+      });
+    } on DioException {
+      // Errors of the requests are shown by the api service.
+    } catch (e) {
+      messenger.showMessage(messenger.unexpectedError(e.toString()));
+    }
+
+    if (bytes == null || report == null) {
+      return;
+    }
+
+    var name =
+        '${locales.statistics}_${report.period.label(locales.localeName)}'
+            .toFileName();
+    var location = await getSaveLocation(
+      suggestedName: '$name.${pdf ? 'pdf' : 'csv'}',
+    );
+    if (location == null) {
+      return;
+    }
+
+    await XFile.fromData(bytes).saveTo(location.path);
+    messenger.showMessage(locales.exportSaved);
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:mml_admin/models/backup/upload_backup.dart';
 import 'package:mml_admin/models/record_validation.dart';
 import 'package:mml_admin/services/record_settings.dart';
 import 'package:mml_admin/services/secure_storage.dart';
@@ -23,8 +24,14 @@ class TaggingService {
 
   /// Starts a new session with the files of the [folder], whose records are
   /// assigned to the [groups] and have the [date] or, without it, the day of
-  /// their file. Uploads of the previous session go on.
-  Future<void> start(String folder, List<String> groups, DateTime? date) async {
+  /// their file. The [backup] requests the backup of its records. Uploads of
+  /// the previous session go on.
+  Future<void> start(
+    String folder,
+    List<String> groups,
+    DateTime? date,
+    UploadBackup? backup,
+  ) async {
     await SecureStorageService.getInstance().set(
       StorageKey.taggingFolder,
       folder,
@@ -41,6 +48,7 @@ class TaggingService {
       folder: folder,
       groups: groups,
       date: date,
+      backup: backup,
       validation: validation,
     );
     session.value = started;

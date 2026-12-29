@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/services/record_player.dart';
+import 'package:mml_admin/view_models/player/record_playback.dart';
 
 /// Slim bar with the seek bar and the times of the record with the
 /// [recordId], shown while the record is loaded in the player. A paused
@@ -27,39 +27,34 @@ class RecordPlayerBar extends StatefulWidget {
 }
 
 class _RecordPlayerBarState extends State<RecordPlayerBar> {
+  RecordPlaybackViewModel get _vm => RecordPlaybackViewModel(widget.recordId);
+
   @override
   void initState() {
     super.initState();
-    RecordPlayerService.getInstance().formOpened(widget.recordId);
+    _vm.open();
   }
 
   @override
   void dispose() {
-    RecordPlayerService.getInstance().formClosed(widget.recordId);
+    _vm.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    var recordId = widget.recordId;
     var format = RecordPlayerBar.format;
     var locales = AppLocalizations.of(context)!;
-    var player = RecordPlayerService.getInstance();
+    var vm = _vm;
     return ListenableBuilder(
-      listenable: Listenable.merge([
-        player.current,
-        player.position,
-        player.duration,
-      ]),
+      listenable: vm.positionChanges,
       builder: (context, _) {
-        if (player.current.value != recordId) {
+        if (!vm.isLoaded) {
           return const SizedBox.shrink();
         }
 
-        var total = player.duration.value;
-        var position = player.position.value > total
-            ? total
-            : player.position.value;
+        var total = vm.duration;
+        var position = vm.position > total ? total : vm.position;
         var style = Theme.of(context).textTheme.labelMedium!.copyWith(
           color: Theme.of(context).colorScheme.onSurfaceVariant,
           fontFeatures: const [FontFeature.tabularFigures()],
@@ -78,9 +73,8 @@ class _RecordPlayerBarState extends State<RecordPlayerBar> {
                     semanticFormatterCallback: (_) => format(position),
                     onChanged: total == Duration.zero
                         ? null
-                        : (value) => player.seek(
-                            Duration(milliseconds: value.round()),
-                          ),
+                        : (value) =>
+                              vm.seek(Duration(milliseconds: value.round())),
                   ),
                 ),
               ),

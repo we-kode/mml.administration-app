@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/services/appearance.dart';
 import 'package:mml_admin/services/auth.dart';
+import 'package:mml_admin/services/backup.dart';
 import 'package:mml_admin/types/storage_key.dart';
 import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
@@ -81,6 +83,21 @@ class MainViewModel extends ChangeNotifier {
 
   /// [RouterService].
   final RouterService _routerService = RouterService.getInstance();
+
+  final AppearanceService _appearance = AppearanceService.getInstance();
+
+  /// Notifies about changes of the appearance of the app.
+  Listenable get appearanceChanges => _appearance;
+
+  /// The chosen theme mode.
+  ThemeMode get themeMode => _appearance.themeMode;
+
+  /// Changes the theme mode to [mode].
+  Future<void> setThemeMode(ThemeMode mode) => _appearance.setThemeMode(mode);
+
+  /// Returns the page of the [settings] for the navigator of the pages.
+  Route<dynamic>? pageRoute(RouteSettings settings) =>
+      _routerService.nestedRoutes[settings.name];
 
   /// Asks before the shown page or its form is left. Returns whether it is
   /// left.
@@ -169,6 +186,7 @@ class MainViewModel extends ChangeNotifier {
     _libraryService.supported.addListener(_onLibraryChanged);
     _libraryService.refresh();
     UploadFormatsService.getInstance().refresh();
+    BackupService.getInstance().start();
     _loadProfile();
   }
 
@@ -226,6 +244,7 @@ class MainViewModel extends ChangeNotifier {
     _federationEvents?.cancel();
     _federationEventService.close();
     _storageService.stop();
+    BackupService.getInstance().stop();
     _clientStatusService.close();
     _statisticsService.status.removeListener(_onStatisticsChanged);
     _aiService.status.removeListener(_onAiChanged);
@@ -436,6 +455,7 @@ class MainViewModel extends ChangeNotifier {
     _updateServices();
     _libraryService.refresh();
     UploadFormatsService.getInstance().refresh();
+    BackupService.getInstance().refresh();
     if (!routes.contains(_selectedRoute)) {
       _selectedRoute = routes.first;
       notifyListeners();

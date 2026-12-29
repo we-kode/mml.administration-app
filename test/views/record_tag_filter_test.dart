@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/models/backup/backup_status.dart';
+import 'package:mml_admin/services/backup.dart';
+import 'package:mml_admin/types/backup_target_state.dart';
 import 'package:mml_admin/views/records/record_tag_filter.dart';
 
 void main() {
@@ -22,6 +25,22 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text(locales.syncState), findsOneWidget);
+  });
+
+  testWidgets('shows the filter of the backup, once it is known', (
+    tester,
+  ) async {
+    var status = BackupService.getInstance().status;
+    addTearDown(() => status.value = null);
+    await pump(tester, RecordTagFilter());
+    expect(find.text(locales.backup), findsNothing);
+
+    status.value = const BackupStatus(
+      state: BackupTargetState.connected,
+      isSetUp: true,
+    );
+    await tester.pump();
+    expect(find.text(locales.backup), findsOneWidget);
   });
 
   testWidgets('hides the synchronization filters without support', (

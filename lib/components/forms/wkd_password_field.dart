@@ -18,6 +18,7 @@ class WkdPasswordField extends StatefulWidget {
     this.onFieldSubmitted,
     this.controller,
     this.actions = const [],
+    this.showsToggle = true,
   });
 
   /// Decoration of the field; the visibility toggle replaces its suffix icon.
@@ -50,6 +51,9 @@ class WkdPasswordField extends StatefulWidget {
   /// Further buttons shown before the visibility toggle.
   final List<Widget> actions;
 
+  /// Whether the visibility toggle is shown, e.g. not without a text to show.
+  final bool showsToggle;
+
   @override
   State<WkdPasswordField> createState() => _WkdPasswordFieldState();
 }
@@ -78,13 +82,14 @@ class _WkdPasswordFieldState extends State<WkdPasswordField> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ...widget.actions,
-            IconButton(
-              tooltip: _visible ? locales.hidePassword : locales.showPassword,
-              icon: Icon(
-                _visible ? Symbols.visibility_off : Symbols.visibility,
+            if (widget.showsToggle)
+              IconButton(
+                tooltip: _visible ? locales.hidePassword : locales.showPassword,
+                icon: Icon(
+                  _visible ? Symbols.visibility_off : Symbols.visibility,
+                ),
+                onPressed: () => setState(() => _visible = !_visible),
               ),
-              onPressed: () => setState(() => _visible = !_visible),
-            ),
           ],
         ),
       ),

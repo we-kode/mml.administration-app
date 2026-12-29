@@ -237,6 +237,13 @@ extension _SettingsCategories on _SettingsScreenState {
         vm.locales.uploadValidationInfo,
         const SettingsUploadValidationScreen(),
       ),
+    if (vm.backup case var backup?) ...[
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: WkdSpace.s4),
+        child: FormSectionTitle(vm.locales.backup),
+      ),
+      ..._backup(context, vm, backup),
+    ],
   ];
 
   List<Widget> _share(BuildContext context, SettingsViewModel vm) => [
@@ -368,6 +375,90 @@ extension _SettingsCategories on _SettingsScreenState {
     ];
   }
 
+  List<Widget> _backup(
+    BuildContext context,
+    SettingsViewModel vm,
+    BackupStatus status,
+  ) => [
+    if (status.state != BackupTargetState.notConfigured)
+      WkdSwitchTile(
+        secondary: const Icon(Symbols.backup),
+        title: Text(vm.locales.backupUse),
+        subtitle: Text(
+          status.isSetUp
+              ? vm.locales.backupUseInfo
+              : vm.locales.backupUseOffInfo,
+        ),
+        value: status.isSetUp,
+        onChanged: vm.connectingBackup ? null : vm.updateBackupEnabled,
+      ),
+    if (status.isSetUp ||
+        status.state == BackupTargetState.notConfigured ||
+        vm.backupProblem != null)
+      _backupFolder(vm, status),
+    if (status.isSetUp)
+      _entry(
+        context,
+        Symbols.folder_managed,
+        vm.locales.backupNames,
+        vm.locales.backupNamesInfo,
+        const SettingsBackupRuleScreen(),
+      ),
+  ];
+
+  /// Shows the state and the usage of the backup folder and, if it cannot be
+  /// used, the button to check it again.
+  Widget _backupFolder(SettingsViewModel vm, BackupStatus status) {
+    var state = vm.backupProblem ?? status.state;
+    var isConnected = state == BackupTargetState.connected;
+    return ListTile(
+      leading: const Icon(Symbols.hard_drive),
+      title: Text(vm.locales.backupFolder),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: WkdSpace.s1,
+        children: [
+          InlineStatus(text: state.message(vm.locales), kind: state.kind),
+          if (isConnected && status.totalBytes != null)
+            _usage(
+              vm.locales,
+              status.totalBytes! - (status.freeBytes ?? 0),
+              status.totalBytes!,
+            ),
+        ],
+      ),
+      trailing: isConnected || !status.isSetUp
+          ? null
+          : FilledButton.tonal(
+              onPressed: vm.connectingBackup ? null : vm.connectBackup,
+              child: Text(
+                state == BackupTargetState.otherFolder
+                    ? vm.locales.backupConnect
+                    : vm.locales.backupCheck,
+              ),
+            ),
+    );
+  }
+
+  Widget _usage(AppLocalizations locales, int used, int total, {Color? color}) {
+    var share = total == 0 ? 0.0 : used / total;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: WkdSpace.s1),
+        LinearProgressIndicator(value: share, color: color),
+        const SizedBox(height: WkdSpace.s1),
+        Text(
+          locales.storageUsage(
+            _formatBytes(used),
+            _formatBytes(total),
+            (share * 100).toStringAsFixed(1),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _storageTile(
     AppLocalizations locales,
     ColorScheme colors,
@@ -385,23 +476,11 @@ extension _SettingsCategories on _SettingsScreenState {
         color: isFull ? colors.error : null,
       ),
       title: Text(StorageWarningBanner.label(locales, storage)),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: WkdSpace.s1),
-          LinearProgressIndicator(
-            value: storage.usedPercent / 100,
-            color: isFull ? colors.error : null,
-          ),
-          const SizedBox(height: WkdSpace.s1),
-          Text(
-            locales.storageUsage(
-              _formatBytes(storage.usedBytes),
-              _formatBytes(storage.totalBytes),
-              storage.usedPercent.toStringAsFixed(1),
-            ),
-          ),
-        ],
+      subtitle: _usage(
+        locales,
+        storage.usedBytes,
+        storage.totalBytes,
+        color: isFull ? colors.error : null,
       ),
     );
   }

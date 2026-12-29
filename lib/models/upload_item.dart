@@ -1,3 +1,4 @@
+import 'package:mml_admin/models/backup/upload_backup.dart';
 import 'package:mml_admin/models/upload_tags.dart';
 import 'package:mml_admin/types/upload_state.dart';
 
@@ -12,6 +13,9 @@ class UploadItem {
   /// Metadata, which replace the tags of the file, or null.
   final UploadTags? tags;
 
+  /// Requests the backup of the record or null.
+  final UploadBackup? backup;
+
   /// Called when the upload is finished, also if it failed or was cancelled.
   final void Function(UploadItem item)? onFinished;
 
@@ -25,7 +29,7 @@ class UploadItem {
   List<String> errors = const [];
 
   /// Initializes the item of the file at [path].
-  UploadItem(this.path, this.groups, {this.tags, this.onFinished});
+  UploadItem(this.path, this.groups, {this.tags, this.backup, this.onFinished});
 
   /// Name of the file.
   String get name => path.split(RegExp(r'[\\/]')).last;

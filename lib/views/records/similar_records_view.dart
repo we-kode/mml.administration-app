@@ -2,7 +2,6 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/record.dart';
-import 'package:mml_admin/services/ai.dart';
 
 /// List of the records similar to a record: versions with the same title
 /// first, then records with similar transcripts.
@@ -13,15 +12,15 @@ class SimilarRecordsView extends StatefulWidget {
   /// Opens a shown record.
   final void Function(Record record) onOpen;
 
-  /// Loads the similar records, the [AiService] if not set.
-  final Future<List<Record>> Function(String recordId)? loader;
+  /// Loads the similar records.
+  final Future<List<Record>> Function(String recordId) loader;
 
   /// Initializes the view.
   const SimilarRecordsView({
     super.key,
     required this.recordId,
     required this.onOpen,
-    this.loader,
+    required this.loader,
   });
 
   @override
@@ -29,8 +28,7 @@ class SimilarRecordsView extends StatefulWidget {
 }
 
 class _SimilarRecordsViewState extends State<SimilarRecordsView> {
-  late final Future<List<Record>> _records =
-      (widget.loader ?? AiService.getInstance().similar)(widget.recordId);
+  late final Future<List<Record>> _records = widget.loader(widget.recordId);
 
   @override
   Widget build(BuildContext context) {

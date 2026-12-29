@@ -4,6 +4,7 @@ import 'package:mml_admin/components/upload/upload_item_tile.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 import 'package:mml_admin/services/upload.dart';
+import 'package:mml_admin/view_models/upload/upload_queue.dart';
 
 /// Button in the page header, which shows the state of the upload queue and
 /// opens a menu with the latest files. Hidden while the queue is empty.
@@ -19,10 +20,10 @@ class UploadIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var queue = service ?? UploadService.getInstance();
+    var queue = UploadQueueViewModel(service: service);
     var locales = AppLocalizations.of(context)!;
     return ListenableBuilder(
-      listenable: queue,
+      listenable: queue.changes,
       builder: (context, _) {
         var items = queue.items;
         if (items.isEmpty) {
@@ -75,7 +76,7 @@ class UploadIndicator extends StatelessWidget {
           ],
           builder: (context, controller, _) {
             var colors = Theme.of(context).colorScheme;
-            var failed = !queue.running && queue.errors > 0;
+            var failed = queue.failed;
             return Tooltip(
               message: locales.uploads,
               child: ActionChip(
@@ -95,10 +96,7 @@ class UploadIndicator extends StatelessWidget {
                 ),
                 label: Text(
                   queue.running
-                      ? locales.uploadRunning(
-                          remaining,
-                          (queue.progress * 100).round(),
-                        )
+                      ? locales.uploadRunning(remaining, queue.percent)
                       : failed
                       ? '${queue.errors}'
                       : locales.uploadDone,

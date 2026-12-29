@@ -8,6 +8,7 @@ import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/library/cover.dart';
 import 'package:mml_admin/models/model_base.dart';
 import 'package:mml_admin/models/model_list.dart';
+import 'package:mml_admin/services/ai.dart';
 import 'package:mml_admin/services/covers.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/permission.dart';
@@ -43,6 +44,14 @@ class CoverEditViewModel extends ChangeNotifier with BackendErrors {
     id == null ? Permissions.coversCreate : LibrarySection.covers.edit,
   ]);
 
+  /// Whether the records with the cover can be shown.
+  bool get canViewRecords =>
+      PermissionService.getInstance().can([Permissions.recordsView]);
+
+  /// Whether the AI can create an image for the cover.
+  bool get canDesign =>
+      canEdit && (AiService.getInstance().status.value?.coverDesign ?? false);
+
   /// Whether the cover has an image.
   bool get hasImage => image != null || (cover?.fileName.isNotEmpty ?? false);
 
@@ -51,6 +60,10 @@ class CoverEditViewModel extends ChangeNotifier with BackendErrors {
     cover = id == null ? Cover() : await _service.get(id!);
     notifyListeners();
   });
+
+  /// Loads the records with the cover.
+  Future<ModelList> loadRecords(int offset, int take) => _recordService
+      .getRecords(null, offset, take, null, cover: cover!.fileName);
 
   /// Lets the admin pick a new image. Returns whether one was picked.
   Future<bool> pickImage(AppLocalizations locales) async {

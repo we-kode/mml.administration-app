@@ -3,12 +3,18 @@ import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/components/forms/tag_field.dart';
 import 'package:mml_admin/extensions/library_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/models/id3_tag_filter.dart';
 import 'package:mml_admin/models/library/library_entry.dart';
 import 'package:mml_admin/models/model_list.dart';
+import 'package:mml_admin/services/federation.dart';
 import 'package:mml_admin/services/library.dart';
 import 'package:mml_admin/services/permission.dart';
+import 'package:mml_admin/services/record.dart';
+import 'package:mml_admin/services/share.dart';
 import 'package:mml_admin/types/library_section.dart';
+import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/view_models/backend_errors.dart';
+import 'package:mml_admin/view_models/sync/rules.dart';
 
 /// View model of the form of a genre, artist or album.
 class LibraryEntryEditViewModel extends ChangeNotifier with BackendErrors {
@@ -40,6 +46,65 @@ class LibraryEntryEditViewModel extends ChangeNotifier with BackendErrors {
   bool get canEdit => PermissionService.getInstance().can([
     id == null ? section.create : section.edit,
   ]);
+
+  static bool _can(String permission) =>
+      PermissionService.getInstance().can([permission]);
+
+  /// Whether the records of the entry can be shown.
+  bool get canViewRecords => _can(Permissions.recordsView);
+
+  /// Whether the share rules of the entry can be shown.
+  bool get canViewShareRules => _can(Permissions.shareRulesView);
+
+  /// Whether the share rules of the entry can be changed.
+  bool get canEditShareRules => _can(Permissions.shareRulesEdit);
+
+  /// Whether the synchronization rules of the entry can be shown.
+  bool get canViewSyncRules => _can(Permissions.federationRulesView);
+
+  /// Whether the synchronization rules of the entry can be changed.
+  bool get canEditSyncRules => _can(Permissions.federationRulesEdit);
+
+  /// Whether the entry is used by records or rules, which the admin may not
+  /// see.
+  bool get hasHiddenUsage =>
+      (entry!.records > 0 && !canViewRecords) ||
+      (entry!.shareRules > 0 && !canViewShareRules) ||
+      (entry!.syncRules > 0 && !canViewSyncRules);
+
+  /// Loads the records of the entry.
+  Future<ModelList> loadRecords(int offset, int take) =>
+      RecordService.getInstance().getRecords(
+        null,
+        offset,
+        take,
+        switch (section) {
+          LibrarySection.genres => ID3TagFilter(genres: [id!]),
+          LibrarySection.artists => ID3TagFilter(artists: [id!]),
+          _ => ID3TagFilter(albums: [id!]),
+        },
+      );
+
+  /// Loads the share rules of the entry.
+  Future<ModelList> loadShareRules(int offset, int take) =>
+      ShareService.getInstance().getRules(
+        null,
+        offset,
+        take,
+        reference: (section, id!),
+      );
+
+  /// Loads the synchronization rules of the entry.
+  Future<ModelList> loadSyncRules(AppLocalizations locales) async {
+    var rules = await FederationService.getInstance().getRules(
+      reference: (section, id!),
+    );
+    return ModelList(
+      [for (var rule in rules) RuleListItem(rule, locales)],
+      0,
+      rules.length,
+    );
+  }
 
   /// Loads the entry.
   Future<bool> init(BuildContext context) => loadForm(context, () async {

@@ -169,7 +169,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get groupAlbumFirst => 'Показывать альбом перед датой';
 
   @override
-  String get settingsUploadInfo => 'Битрейты и проверка загрузки';
+  String get settingsUploadInfo => 'Битрейты, проверка и резервная копия';
 
   @override
   String get settingsShareInfo => 'Значения по умолчанию и ваши ссылки';
@@ -3719,4 +3719,332 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get taggingReopenHint =>
       'Файл обработан. Чтобы загрузить его снова, выберите в меню «Отметить как открытый».';
+
+  @override
+  String get backup => 'Резервная копия';
+
+  @override
+  String get backupFolder => 'Папка резервных копий';
+
+  @override
+  String get backupStateNotConfigured =>
+      'На сервере не подключена папка резервных копий (BACKUP_PATH).';
+
+  @override
+  String get backupStateNotConnected => 'Папка найдена, но ещё не подключена.';
+
+  @override
+  String get backupStateConnected => 'Подключено';
+
+  @override
+  String get backupStateUnreachable =>
+      'Папка не отвечает. Записи будут скопированы, как только она снова станет доступна.';
+
+  @override
+  String get backupStateOtherFolder =>
+      'Сетевой диск не подключён на сервере, или это другой диск. Копирование остановлено.';
+
+  @override
+  String get backupStateAccessDenied =>
+      'Серверу не разрешена запись в папку. Проверьте права доступа к папке.';
+
+  @override
+  String get backupStateDiskFull => 'В папке больше нет места.';
+
+  @override
+  String get backupConnect => 'Подключить';
+
+  @override
+  String get backupCheck => 'Проверить';
+
+  @override
+  String get backupReplaceTitle => 'Подключить другой диск?';
+
+  @override
+  String get backupReplaceInfo =>
+      'Продолжайте, если вы намеренно сменили диск. Если NAS просто не подключён, записи окажутся на сервере, а не на NAS.';
+
+  @override
+  String get backupNames => 'Папки и имена файлов';
+
+  @override
+  String get backupNamesInfo => 'Правило размещения новых файлов';
+
+  @override
+  String get backupPreview => 'Предпросмотр';
+
+  @override
+  String get backupUseTemplate => 'Использовать шаблон';
+
+  @override
+  String get backupTemplateDay => 'Папка на каждый день';
+
+  @override
+  String get backupTemplateSessions => 'Подпапка на каждую сессию';
+
+  @override
+  String get backupTemplateSession => 'Папка на каждую сессию';
+
+  @override
+  String get backupTemplateSpaces => 'Год из четырёх цифр с пробелами';
+
+  @override
+  String get backupFolders => 'Папки';
+
+  @override
+  String backupFolderLevel(int level) {
+    return 'Папка $level';
+  }
+
+  @override
+  String get backupAddLevel => 'Добавить уровень';
+
+  @override
+  String get backupRemoveLevel => 'Удалить уровень';
+
+  @override
+  String get backupFileName => 'Имя файла';
+
+  @override
+  String get backupAddPart => 'Добавить элемент';
+
+  @override
+  String get backupPartMissing => 'Добавьте хотя бы один элемент.';
+
+  @override
+  String get backupMovePartBack => 'Сдвинуть влево';
+
+  @override
+  String get backupMovePartForward => 'Сдвинуть вправо';
+
+  @override
+  String get backupSimilarNames =>
+      'Записи одного дня легко получат одинаковое имя. Следующие получат номер, например (2).';
+
+  @override
+  String get backupNamesLanguage => 'Язык месяцев и дней недели';
+
+  @override
+  String get backupPartText => 'Текст';
+
+  @override
+  String get backupPartYear => 'Год';
+
+  @override
+  String get backupPartMonth => 'Месяц';
+
+  @override
+  String get backupPartDay => 'День';
+
+  @override
+  String get backupPartWeekday => 'День недели';
+
+  @override
+  String get backupSession => 'Сессия';
+
+  @override
+  String get backupSessionName => 'Название сессии';
+
+  @override
+  String get backupPartFileName => 'Исходное имя файла';
+
+  @override
+  String get backupFormat => 'Формат';
+
+  @override
+  String get backupLetterCase => 'Регистр';
+
+  @override
+  String get backupCaseOriginal => 'Как введено';
+
+  @override
+  String get backupCaseUpper => 'Прописные';
+
+  @override
+  String get backupCaseLower => 'Строчные';
+
+  @override
+  String get backupSpaces => 'Пробелы';
+
+  @override
+  String get backupSpacesKeep => 'Оставить';
+
+  @override
+  String get backupSpacesRemove => 'Удалить';
+
+  @override
+  String backupSpacesReplace(String text) {
+    return 'Заменить на $text';
+  }
+
+  @override
+  String get backupFallback => 'Если пусто';
+
+  @override
+  String get backupFallbackInfo => 'Без текста элемент пропускается.';
+
+  @override
+  String get backupInvalidChars =>
+      'Недопустимо в именах файлов: / \\ : * ? \" < > |';
+
+  @override
+  String get backupTextMissing => 'Введите текст, можно и пробел.';
+
+  @override
+  String get backupUpload => 'Сохранить в резервную копию';
+
+  @override
+  String get backupUploadInfo =>
+      'Как MP3 с тегами. Исходный файл не изменяется.';
+
+  @override
+  String get backupStateSaved => 'Сохранено';
+
+  @override
+  String get backupStateWaiting => 'Ожидает';
+
+  @override
+  String get backupStateProblem => 'Проблема';
+
+  @override
+  String get backupStateNone => 'Не сохранено';
+
+  @override
+  String backupSavedAt(String date) {
+    return 'Сохранено $date';
+  }
+
+  @override
+  String get backupWaitingInfo => 'Скоро будет сохранено.';
+
+  @override
+  String backupRetryAt(String reason, String date) {
+    return '$reason Следующая попытка: $date';
+  }
+
+  @override
+  String get backupFileChanged =>
+      'Файл был изменён вне MML и больше не обновляется.';
+
+  @override
+  String get backupFileMissing =>
+      'Файл был удалён или перемещён в резервной копии.';
+
+  @override
+  String get backupErrorSource => 'Аудиофайл отсутствует в библиотеке.';
+
+  @override
+  String get backupErrorUnreachable => 'Папка резервных копий недоступна.';
+
+  @override
+  String get backupErrorFailed => 'Не удалось записать файл.';
+
+  @override
+  String get backupErrorConflict => 'Это имя файла уже используется.';
+
+  @override
+  String get backupErrorNotFound => 'Файла больше нет.';
+
+  @override
+  String get backupErrorPath =>
+      'Введите допустимый путь с окончанием .mp3, папки разделяйте знаком /.';
+
+  @override
+  String backupRulePath(String path) {
+    return 'По текущему правилу: $path';
+  }
+
+  @override
+  String get backupRename => 'Переименовать';
+
+  @override
+  String get backupCreate => 'Создать';
+
+  @override
+  String get backupPath => 'Путь в резервной копии';
+
+  @override
+  String get backupRetry => 'Повторить';
+
+  @override
+  String get backupOverwrite => 'Заменить теги';
+
+  @override
+  String get backupLink => 'Связать с существующим файлом';
+
+  @override
+  String get backupUnlinkInfo =>
+      'Файл останется в резервной копии, но больше не будет обновляться.';
+
+  @override
+  String get backupChooseFile => 'Выбрать файл резервной копии';
+
+  @override
+  String get backupChooseFileInfo => 'Показана папка резервных копий сервера.';
+
+  @override
+  String get backupFileLinked => 'Уже связан';
+
+  @override
+  String get backupFolderUp => 'Родительская папка';
+
+  @override
+  String get backupFolderEmpty => 'Нет папок или файлов MP3.';
+
+  @override
+  String backupSelected(int count) {
+    return 'Записей для сохранения: $count.';
+  }
+
+  @override
+  String get backupDeleteInfo =>
+      'Файлы в резервной копии сохранятся. Ещё не сохранённые записи больше не будут сохранены.';
+
+  @override
+  String backupProblems(int count) {
+    return 'Резервная копия: записей с проблемами: $count. Их показывает фильтр «Резервная копия».';
+  }
+
+  @override
+  String backupDelayed(int count) {
+    return 'Папка резервных копий недоступна более суток. Ожидают записей: $count.';
+  }
+
+  @override
+  String backupWaitingCount(int count) {
+    return 'Ожидают копирования: $count';
+  }
+
+  @override
+  String get backupAddHyphen => 'Дефис -';
+
+  @override
+  String get backupAddUnderscore => 'Подчёркивание _';
+
+  @override
+  String get backupAddSpace => 'Пробел';
+
+  @override
+  String get backupAddText => 'Свой текст';
+
+  @override
+  String get backupRecordInfo =>
+      'Как MP3 с тегами, которые обновляются при изменениях.';
+
+  @override
+  String get backupReplacesTags =>
+      'При сохранении MML заменит теги этого файла. Звук, имя и расположение останутся прежними.';
+
+  @override
+  String get backupResetPath => 'Сбросить путь';
+
+  @override
+  String get backupUse => 'Использовать резервную копию';
+
+  @override
+  String get backupUseInfo => 'Копировать записи на NAS или в сетевую папку';
+
+  @override
+  String get backupUseOffInfo =>
+      'Копирование выключено. Существующие файлы сохраняются.';
 }

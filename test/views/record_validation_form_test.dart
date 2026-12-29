@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/forms/form_section_title.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/lib_color_schemes.g.dart';
 import 'package:mml_admin/models/admin_permissions.dart';
@@ -11,6 +12,7 @@ import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/theme/wkd_theme.dart';
 import 'package:mml_admin/types/record_validation_state.dart';
 import 'package:mml_admin/view_models/records/edit.dart';
+import 'package:mml_admin/view_models/records/record_backup.dart';
 import 'package:mml_admin/views/records/edit.dart';
 
 class _ViewModel extends RecordEditViewModel {
@@ -72,6 +74,20 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
   }
+
+  testWidgets('the backup is a section of the general tab', (tester) async {
+    await show(tester, _ViewModel());
+    expect(find.text(locales.backup), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await show(tester, _ViewModel()..backup = RecordBackupViewModel('r'));
+    expect(find.widgetWithText(Tab, locales.backup), findsNothing);
+    expect(
+      find.widgetWithText(FormSectionTitle, locales.backup),
+      findsOneWidget,
+    );
+    expect(find.text(locales.backupUpload), findsOneWidget);
+  });
 
   testWidgets('fields follow the validation of uploads', (tester) async {
     var vm = _ViewModel();

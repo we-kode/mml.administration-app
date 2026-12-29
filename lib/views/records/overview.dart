@@ -20,9 +20,6 @@ import 'package:mml_admin/components/common/expandable_fab.dart';
 import 'package:mml_admin/models/model_base.dart';
 import 'package:mml_admin/view_models/records/overview.dart';
 import 'package:mml_admin/views/records/upload.dart';
-import 'package:mml_admin/services/ai.dart';
-import 'package:mml_admin/services/upload.dart';
-import 'package:mml_admin/services/upload_formats.dart';
 import 'package:mml_admin/view_models/main.dart';
 import 'package:mml_admin/views/upload/tagging.dart';
 import 'package:mml_admin/components/upload/upload_drop_target.dart';
@@ -50,17 +47,11 @@ class RecordsScreen extends StatelessWidget {
               enabled: vm.canUpload,
               onDrop: RecordUploadDialog.showDropped,
               child: ListenableBuilder(
-                listenable: Listenable.merge([
-                  vm.grouping,
-                  UploadFormatsService.getInstance().supportsTagging,
-                ]),
+                listenable: Listenable.merge([vm.grouping, vm.supportsTagging]),
                 builder: (context, _) {
                   final grouping = vm.grouping.value;
                   return AsyncListView(
-                    refresh: Listenable.merge([
-                      UploadService.getInstance().uploaded,
-                      vm.grouping,
-                    ]),
+                    refresh: vm.reloads,
                     showAddButton: vm.canUpload,
                     avatarOverlay: (item) =>
                         item is Record && item.recordId != null
@@ -136,9 +127,7 @@ class RecordsScreen extends StatelessWidget {
                           RecordsViewModel.pickFolder(locales),
                         ),
                       ),
-                      if (UploadFormatsService.getInstance()
-                          .supportsTagging
-                          .value)
+                      if (vm.supportsTagging.value)
                         ActionButton(
                           icon: const Icon(Symbols.sell),
                           label: locales.tagUpload,
@@ -268,9 +257,14 @@ class RecordsScreen extends StatelessWidget {
                               vm.revokeSync(items, context),
                         ),
                       ],
-                      if ((AiService.getInstance().status.value?.enabled ??
-                              false) &&
-                          vm.canReprocess)
+                      if (vm.canBackup)
+                        ItemAction(
+                          icon: Symbols.backup,
+                          label: locales.backupUpload,
+                          offeredFor: (item) => item is Record,
+                          run: <T>(List<T> items) => vm.backUp(items, context),
+                        ),
+                      if (vm.canTranscribe)
                         ItemAction(
                           icon: Symbols.lyrics,
                           label: locales.transcribe,

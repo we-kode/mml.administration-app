@@ -9,17 +9,11 @@ import 'package:mml_admin/components/library/reference_list.dart';
 import 'package:mml_admin/extensions/library_labels.dart';
 import 'package:mml_admin/extensions/required_label.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/id3_tag_filter.dart';
 import 'package:mml_admin/models/library/library_entry.dart';
-import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/share_rule.dart';
-import 'package:mml_admin/services/federation.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/services/share.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 import 'package:mml_admin/types/inline_status_kind.dart';
 import 'package:mml_admin/types/library_section.dart';
-import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/view_models/library/entry_edit.dart';
 import 'package:mml_admin/view_models/share_rules/overview.dart';
 import 'package:mml_admin/view_models/sync/overview.dart';
@@ -47,9 +41,6 @@ class LibraryEntryEditDialog extends StatelessWidget {
     required this.id,
     this.viewModel,
   });
-
-  static bool _can(String permission) =>
-      PermissionService.getInstance().can([permission]);
 
   @override
   Widget build(BuildContext context) {
@@ -88,20 +79,17 @@ class LibraryEntryEditDialog extends StatelessWidget {
     var locales = AppLocalizations.of(context)!;
     return [
       (Tab(text: locales.general), _general(context, vm, entry)),
-      if (entry.records > 0 && _can(Permissions.recordsView))
-        (Tab(text: locales.records), RecordReferences(filter: _recordFilter)),
-      if (entry.shareRules > 0 && _can(Permissions.shareRulesView))
-        (Tab(text: locales.permissionAreaShareRules), _shareRules(context)),
-      if (entry.syncRules > 0 && _can(Permissions.federationRulesView))
-        (Tab(text: locales.permissionAreaFederationRules), _syncRules(context)),
+      if (entry.records > 0 && vm.canViewRecords)
+        (Tab(text: locales.records), RecordReferences(load: vm.loadRecords)),
+      if (entry.shareRules > 0 && vm.canViewShareRules)
+        (Tab(text: locales.permissionAreaShareRules), _shareRules(context, vm)),
+      if (entry.syncRules > 0 && vm.canViewSyncRules)
+        (
+          Tab(text: locales.permissionAreaFederationRules),
+          _syncRules(context, vm),
+        ),
     ];
   }
-
-  ID3TagFilter get _recordFilter => switch (section) {
-    LibrarySection.genres => ID3TagFilter(genres: [id!]),
-    LibrarySection.artists => ID3TagFilter(artists: [id!]),
-    _ => ID3TagFilter(albums: [id!]),
-  };
 
   Widget _general(
     BuildContext context,
@@ -109,10 +97,6 @@ class LibraryEntryEditDialog extends StatelessWidget {
     LibraryEntry entry,
   ) {
     var locales = AppLocalizations.of(context)!;
-    var hidden =
-        (entry.records > 0 && !_can(Permissions.recordsView)) ||
-        (entry.shareRules > 0 && !_can(Permissions.shareRulesView)) ||
-        (entry.syncRules > 0 && !_can(Permissions.federationRulesView));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -135,7 +119,7 @@ class LibraryEntryEditDialog extends StatelessWidget {
           FormSectionTitle(locales.usage),
           Text(locales.entryUsage(entry)),
         ],
-        if (hidden) ...[
+        if (vm.hasHiddenUsage) ...[
           const SizedBox(height: WkdSpace.s2),
           InlineStatus(text: locales.usageHidden, kind: InlineStatusKind.info),
         ],
@@ -143,45 +127,32 @@ class LibraryEntryEditDialog extends StatelessWidget {
     );
   }
 
-  Widget _shareRules(BuildContext context) => ReferenceList(
-    load: (offset, take) => ShareService.getInstance().getRules(
-      null,
-      offset,
-      take,
-      reference: (section, id!),
-    ),
-    onOpen: !_can(Permissions.shareRulesEdit)
-        ? null
-        : (item) => showAreaForm(
-            context: context,
-            route: ShareRulesViewModel.route,
-            itemId: item.getIdentifier(),
-            builder: (context) =>
-                ShareRuleEditDialog(id: (item as ShareRule).id),
-          ),
-  );
+  Widget _shareRules(BuildContext context, LibraryEntryEditViewModel vm) =>
+      ReferenceList(
+        load: vm.loadShareRules,
+        onOpen: !vm.canEditShareRules
+            ? null
+            : (item) => showAreaForm(
+                context: context,
+                route: ShareRulesViewModel.route,
+                itemId: item.getIdentifier(),
+                builder: (context) =>
+                    ShareRuleEditDialog(id: (item as ShareRule).id),
+              ),
+      );
 
-  Widget _syncRules(BuildContext context) => ReferenceList(
-    load: (offset, take) async {
-      var locales = AppLocalizations.of(context)!;
-      var rules = await FederationService.getInstance().getRules(
-        reference: (section, id!),
+  Widget _syncRules(BuildContext context, LibraryEntryEditViewModel vm) =>
+      ReferenceList(
+        load: (_, _) => vm.loadSyncRules(AppLocalizations.of(context)!),
+        onOpen: !vm.canEditSyncRules
+            ? null
+            : (item) => showAreaForm(
+                context: context,
+                route: SyncOverviewViewModel.route,
+                section: SyncSection.rules,
+                itemId: item.getIdentifier(),
+                builder: (context) =>
+                    RuleEditDialog(rule: (item as RuleListItem).rule),
+              ),
       );
-      return ModelList(
-        [for (var rule in rules) RuleListItem(rule, locales)],
-        0,
-        rules.length,
-      );
-    },
-    onOpen: !_can(Permissions.federationRulesEdit)
-        ? null
-        : (item) => showAreaForm(
-            context: context,
-            route: SyncOverviewViewModel.route,
-            section: SyncSection.rules,
-            itemId: item.getIdentifier(),
-            builder: (context) =>
-                RuleEditDialog(rule: (item as RuleListItem).rule),
-          ),
-  );
 }

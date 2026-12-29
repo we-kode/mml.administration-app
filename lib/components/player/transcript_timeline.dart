@@ -5,6 +5,7 @@ import 'package:mml_admin/models/ai/transcript_segment.dart';
 import 'package:mml_admin/theme/wkd_shape.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 import 'package:mml_admin/services/record_player.dart';
+import 'package:mml_admin/view_models/player/record_playback.dart';
 
 /// Parts of the transcript of a record with the times they are spoken. While
 /// the record plays, the spoken part is marked and kept in view. A click on
@@ -35,17 +36,17 @@ class _TranscriptTimelineState extends State<TranscriptTimeline> {
   final GlobalKey _activeKey = GlobalKey();
   int? _shown;
 
-  RecordPlayerService get _player =>
-      widget.player ?? RecordPlayerService.getInstance();
+  RecordPlaybackViewModel get _vm =>
+      RecordPlaybackViewModel(widget.recordId, player: widget.player);
 
   /// Returns the index of the part spoken at the current position or null,
   /// if the record is not played.
   int? _active() {
-    if (_player.current.value != widget.recordId) {
+    if (!_vm.isLoaded) {
       return null;
     }
 
-    var seconds = _player.position.value.inMilliseconds / 1000;
+    var seconds = _vm.position.inMilliseconds / 1000;
     for (var i = widget.segments.length - 1; i >= 0; i--) {
       if (widget.segments[i].start <= seconds) {
         return i;
@@ -78,7 +79,7 @@ class _TranscriptTimelineState extends State<TranscriptTimeline> {
     var locales = AppLocalizations.of(context)!;
     var theme = Theme.of(context);
     return ListenableBuilder(
-      listenable: Listenable.merge([_player.current, _player.position]),
+      listenable: _vm.positionChanges,
       builder: (context, _) {
         var active = _active();
         _follow(active);
@@ -92,8 +93,7 @@ class _TranscriptTimelineState extends State<TranscriptTimeline> {
                 child: InkWell(
                   key: i == active ? _activeKey : null,
                   borderRadius: BorderRadius.circular(WkdShape.extraSmall),
-                  onTap: () => _player.playFrom(
-                    widget.recordId,
+                  onTap: () => _vm.playFrom(
                     Duration(milliseconds: (segment.start * 1000).round()),
                   ),
                   child: Container(

@@ -173,7 +173,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get groupAlbumFirst => 'Album vor dem Datum zeigen';
 
   @override
-  String get settingsUploadInfo => 'Bitraten und Upload-Prüfung';
+  String get settingsUploadInfo => 'Bitraten, Validierung und Backup';
 
   @override
   String get settingsShareInfo => 'Standardwerte und eigene Links';
@@ -3704,4 +3704,336 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get taggingReopenHint =>
       'Datei ist bearbeitet. Zum erneuten Hochladen im Menü „Als offen markieren“ wählen.';
+
+  @override
+  String get backup => 'Backup';
+
+  @override
+  String get backupFolder => 'Backupverzeichnis';
+
+  @override
+  String get backupStateNotConfigured =>
+      'Auf dem Server ist kein Backupverzeichnis eingebunden (BACKUP_PATH).';
+
+  @override
+  String get backupStateNotConnected =>
+      'Verzeichnis gefunden, aber noch nicht verbunden.';
+
+  @override
+  String get backupStateConnected => 'Verbunden';
+
+  @override
+  String get backupStateUnreachable =>
+      'Das Verzeichnis antwortet nicht. Aufnahmen werden nachgeholt, sobald es wieder da ist.';
+
+  @override
+  String get backupStateOtherFolder =>
+      'Das Netzlaufwerk ist auf dem Server nicht eingehängt oder es ist ein anderes Laufwerk. Es wird nichts gesichert.';
+
+  @override
+  String get backupStateAccessDenied =>
+      'Der Server darf im Verzeichnis nicht schreiben. Bitte die Rechte des Verzeichnisses prüfen.';
+
+  @override
+  String get backupStateDiskFull => 'Im Verzeichnis ist kein Platz mehr.';
+
+  @override
+  String get backupConnect => 'Verbinden';
+
+  @override
+  String get backupCheck => 'Prüfen';
+
+  @override
+  String get backupReplaceTitle => 'Anderes Laufwerk verbinden?';
+
+  @override
+  String get backupReplaceInfo =>
+      'Fortfahren, wenn du das Laufwerk absichtlich gewechselt hast. Ist nur die NAS nicht eingehängt, würden die Aufnahmen auf dem Server statt auf der NAS landen.';
+
+  @override
+  String get backupNames => 'Ordner und Dateinamen';
+
+  @override
+  String get backupNamesInfo => 'Regel, nach der neue Dateien abgelegt werden';
+
+  @override
+  String get backupPreview => 'Vorschau';
+
+  @override
+  String get backupUseTemplate => 'Vorlage verwenden';
+
+  @override
+  String get backupTemplateDay => 'Ein Ordner je Tag';
+
+  @override
+  String get backupTemplateSessions => 'Unterordner je Sitzung';
+
+  @override
+  String get backupTemplateSession => 'Ordner je Sitzung';
+
+  @override
+  String get backupTemplateSpaces => 'Vierstelliges Jahr mit Leerzeichen';
+
+  @override
+  String get backupFolders => 'Ordner';
+
+  @override
+  String backupFolderLevel(int level) {
+    return 'Ordner $level';
+  }
+
+  @override
+  String get backupAddLevel => 'Ebene hinzufügen';
+
+  @override
+  String get backupRemoveLevel => 'Ebene löschen';
+
+  @override
+  String get backupFileName => 'Dateiname';
+
+  @override
+  String get backupAddPart => 'Baustein hinzufügen';
+
+  @override
+  String get backupPartMissing => 'Bitte mindestens einen Baustein hinzufügen.';
+
+  @override
+  String get backupMovePartBack => 'Nach links verschieben';
+
+  @override
+  String get backupMovePartForward => 'Nach rechts verschieben';
+
+  @override
+  String get backupSimilarNames =>
+      'Aufnahmen eines Tages bekommen so leicht denselben Namen. Weitere erhalten eine Nummer, z. B. (2).';
+
+  @override
+  String get backupNamesLanguage => 'Sprache der Monate und Wochentage';
+
+  @override
+  String get backupPartText => 'Text';
+
+  @override
+  String get backupPartYear => 'Jahr';
+
+  @override
+  String get backupPartMonth => 'Monat';
+
+  @override
+  String get backupPartDay => 'Tag';
+
+  @override
+  String get backupPartWeekday => 'Wochentag';
+
+  @override
+  String get backupSession => 'Sitzung';
+
+  @override
+  String get backupSessionName => 'Name der Sitzung';
+
+  @override
+  String get backupPartFileName => 'Ursprünglicher Dateiname';
+
+  @override
+  String get backupFormat => 'Format';
+
+  @override
+  String get backupLetterCase => 'Schreibweise';
+
+  @override
+  String get backupCaseOriginal => 'Wie eingegeben';
+
+  @override
+  String get backupCaseUpper => 'Großbuchstaben';
+
+  @override
+  String get backupCaseLower => 'Kleinbuchstaben';
+
+  @override
+  String get backupSpaces => 'Leerzeichen';
+
+  @override
+  String get backupSpacesKeep => 'Beibehalten';
+
+  @override
+  String get backupSpacesRemove => 'Entfernen';
+
+  @override
+  String backupSpacesReplace(String text) {
+    return 'Ersetzen durch $text';
+  }
+
+  @override
+  String get backupFallback => 'Wenn leer';
+
+  @override
+  String get backupFallbackInfo => 'Ohne Eingabe entfällt der Baustein.';
+
+  @override
+  String get backupInvalidChars =>
+      'In Dateinamen nicht erlaubt: / \\ : * ? \" < > |';
+
+  @override
+  String get backupTextMissing =>
+      'Bitte einen Text eingeben, auch ein Leerzeichen ist möglich.';
+
+  @override
+  String get backupUpload => 'Im Backup sichern';
+
+  @override
+  String get backupUploadInfo =>
+      'Als MP3 mit Tags. Die Quelldatei bleibt unverändert.';
+
+  @override
+  String get backupStateSaved => 'Gesichert';
+
+  @override
+  String get backupStateWaiting => 'Wartet';
+
+  @override
+  String get backupStateProblem => 'Problem';
+
+  @override
+  String get backupStateNone => 'Nicht gesichert';
+
+  @override
+  String backupSavedAt(String date) {
+    return 'Gesichert am $date';
+  }
+
+  @override
+  String get backupWaitingInfo => 'Wird in Kürze gesichert.';
+
+  @override
+  String backupRetryAt(String reason, String date) {
+    return '$reason Nächster Versuch: $date';
+  }
+
+  @override
+  String get backupFileChanged =>
+      'Die Datei wurde außerhalb von MML geändert und wird nicht mehr aktualisiert.';
+
+  @override
+  String get backupFileMissing =>
+      'Die Datei wurde im Backup gelöscht oder verschoben.';
+
+  @override
+  String get backupErrorSource => 'Die Audiodatei fehlt in der Bibliothek.';
+
+  @override
+  String get backupErrorUnreachable =>
+      'Das Backupverzeichnis ist nicht erreichbar.';
+
+  @override
+  String get backupErrorFailed => 'Die Datei konnte nicht geschrieben werden.';
+
+  @override
+  String get backupErrorConflict => 'Dieser Dateiname wird schon verwendet.';
+
+  @override
+  String get backupErrorNotFound => 'Die Datei gibt es nicht mehr.';
+
+  @override
+  String get backupErrorPath =>
+      'Bitte einen gültigen Pfad mit der Endung .mp3 eingeben, Ordner mit / trennen.';
+
+  @override
+  String backupRulePath(String path) {
+    return 'Nach der aktuellen Regel: $path';
+  }
+
+  @override
+  String get backupRename => 'Umbenennen';
+
+  @override
+  String get backupCreate => 'Neu anlegen';
+
+  @override
+  String get backupPath => 'Pfad im Backup';
+
+  @override
+  String get backupRetry => 'Erneut versuchen';
+
+  @override
+  String get backupOverwrite => 'Tags überschreiben';
+
+  @override
+  String get backupLink => 'Vorhandene Datei verknüpfen';
+
+  @override
+  String get backupUnlinkInfo =>
+      'Die Datei bleibt im Backup, wird aber nicht mehr aktualisiert.';
+
+  @override
+  String get backupChooseFile => 'Datei im Backup auswählen';
+
+  @override
+  String get backupChooseFileInfo =>
+      'Gezeigt wird das Backupverzeichnis des Servers.';
+
+  @override
+  String get backupFileLinked => 'Bereits verknüpft';
+
+  @override
+  String get backupFolderUp => 'Übergeordneter Ordner';
+
+  @override
+  String get backupFolderEmpty => 'Keine Ordner oder MP3-Dateien.';
+
+  @override
+  String backupSelected(int count) {
+    return '$count Aufnahmen werden gesichert.';
+  }
+
+  @override
+  String get backupDeleteInfo =>
+      'Dateien im Backup bleiben erhalten. Noch nicht gesicherte Aufnahmen werden nicht mehr gesichert.';
+
+  @override
+  String backupProblems(int count) {
+    return 'Backup: $count Aufnahmen brauchen Aufmerksamkeit. Der Filter „Backup“ zeigt sie.';
+  }
+
+  @override
+  String backupDelayed(int count) {
+    return 'Das Backupverzeichnis ist seit über einem Tag nicht erreichbar. $count Aufnahmen warten.';
+  }
+
+  @override
+  String backupWaitingCount(int count) {
+    return '$count warten auf Backup';
+  }
+
+  @override
+  String get backupAddHyphen => 'Bindestrich -';
+
+  @override
+  String get backupAddUnderscore => 'Unterstrich _';
+
+  @override
+  String get backupAddSpace => 'Leerzeichen';
+
+  @override
+  String get backupAddText => 'Eigener Text';
+
+  @override
+  String get backupRecordInfo =>
+      'Als MP3 mit Tags, die bei Änderungen aktualisiert werden.';
+
+  @override
+  String get backupReplacesTags =>
+      'Beim Speichern ersetzt MML die Tags dieser Datei. Audio, Name und Ort bleiben gleich.';
+
+  @override
+  String get backupResetPath => 'Pfad zurücksetzen';
+
+  @override
+  String get backupUse => 'Backup verwenden';
+
+  @override
+  String get backupUseInfo => 'Aufnahmen auf NAS oder Netzwerkordner sichern';
+
+  @override
+  String get backupUseOffInfo =>
+      'Es wird nichts gesichert. Vorhandene Dateien bleiben erhalten.';
 }

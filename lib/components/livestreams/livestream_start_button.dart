@@ -1,9 +1,7 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/services/livestreams/livestreams.dart';
+import 'package:mml_admin/view_models/livestreams/livestream_control.dart';
 import 'package:mml_admin/types/livestream_state.dart';
 
 /// Starts a stopped livestream or stops a started one, like the play button
@@ -27,38 +25,34 @@ class LivestreamStartButton extends StatefulWidget {
 }
 
 class _LivestreamStartButtonState extends State<LivestreamStartButton> {
-  bool _changing = false;
+  final LivestreamControlViewModel _vm = LivestreamControlViewModel();
 
-  Future<void> _toggle() async {
-    setState(() => _changing = true);
-    try {
-      await LivestreamService.getInstance().startOrStop(
-        widget.id,
-        stopped: widget.state == LivestreamState.stopped,
-      );
-    } catch (_) {
-      // The api service shows the error.
-    } finally {
-      if (mounted) {
-        setState(() => _changing = false);
-      }
-    }
+  @override
+  void dispose() {
+    _vm.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!PermissionService.getInstance().can([
-      Permissions.livestreamsControl,
-    ])) {
+    if (!_vm.canControl) {
       return const SizedBox.shrink();
     }
 
     final locales = AppLocalizations.of(context)!;
     final stopped = widget.state == LivestreamState.stopped;
-    return IconButton(
-      tooltip: stopped ? locales.livestreamStart : locales.livestreamStop,
-      onPressed: _changing ? null : _toggle,
-      icon: Icon(stopped ? Symbols.play_circle : Symbols.stop_circle, fill: 1),
+    return ListenableBuilder(
+      listenable: _vm,
+      builder: (context, _) => IconButton(
+        tooltip: stopped ? locales.livestreamStart : locales.livestreamStop,
+        onPressed: _vm.changing
+            ? null
+            : () => _vm.toggle(widget.id, stopped: stopped),
+        icon: Icon(
+          stopped ? Symbols.play_circle : Symbols.stop_circle,
+          fill: 1,
+        ),
+      ),
     );
   }
 }

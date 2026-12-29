@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mml_admin/models/backup/upload_backup.dart';
 import 'package:mml_admin/models/record_validation.dart';
 import 'package:mml_admin/models/upload_defaults.dart';
 import 'package:mml_admin/models/upload_item.dart';
@@ -49,6 +50,7 @@ class _FakeRecordService implements RecordService, RecordSettingsService {
     String fileName,
     List<String> groups, {
     UploadTags? tags,
+    UploadBackup? backup,
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,
   }) async {

@@ -203,6 +203,7 @@ class UploadService extends ChangeNotifier {
           item.name,
           item.groups,
           tags: item.tags,
+          backup: item.backup,
           cancelToken: token,
           onSendProgress: (sent, total) {
             var progress = total <= 0 ? 0.0 : sent / total;

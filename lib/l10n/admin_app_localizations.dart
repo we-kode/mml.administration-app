@@ -417,7 +417,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsUploadInfo.
   ///
   /// In de, this message translates to:
-  /// **'Bitraten und Upload-Prüfung'**
+  /// **'Bitraten, Validierung und Backup'**
   String get settingsUploadInfo;
 
   /// No description provided for @settingsShareInfo.
@@ -6377,6 +6377,594 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Datei ist bearbeitet. Zum erneuten Hochladen im Menü „Als offen markieren“ wählen.'**
   String get taggingReopenHint;
+
+  /// No description provided for @backup.
+  ///
+  /// In de, this message translates to:
+  /// **'Backup'**
+  String get backup;
+
+  /// No description provided for @backupFolder.
+  ///
+  /// In de, this message translates to:
+  /// **'Backupverzeichnis'**
+  String get backupFolder;
+
+  /// No description provided for @backupStateNotConfigured.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf dem Server ist kein Backupverzeichnis eingebunden (BACKUP_PATH).'**
+  String get backupStateNotConfigured;
+
+  /// No description provided for @backupStateNotConnected.
+  ///
+  /// In de, this message translates to:
+  /// **'Verzeichnis gefunden, aber noch nicht verbunden.'**
+  String get backupStateNotConnected;
+
+  /// No description provided for @backupStateConnected.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbunden'**
+  String get backupStateConnected;
+
+  /// No description provided for @backupStateUnreachable.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Verzeichnis antwortet nicht. Aufnahmen werden nachgeholt, sobald es wieder da ist.'**
+  String get backupStateUnreachable;
+
+  /// No description provided for @backupStateOtherFolder.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Netzlaufwerk ist auf dem Server nicht eingehängt oder es ist ein anderes Laufwerk. Es wird nichts gesichert.'**
+  String get backupStateOtherFolder;
+
+  /// No description provided for @backupStateAccessDenied.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Server darf im Verzeichnis nicht schreiben. Bitte die Rechte des Verzeichnisses prüfen.'**
+  String get backupStateAccessDenied;
+
+  /// No description provided for @backupStateDiskFull.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Verzeichnis ist kein Platz mehr.'**
+  String get backupStateDiskFull;
+
+  /// No description provided for @backupConnect.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbinden'**
+  String get backupConnect;
+
+  /// No description provided for @backupCheck.
+  ///
+  /// In de, this message translates to:
+  /// **'Prüfen'**
+  String get backupCheck;
+
+  /// No description provided for @backupReplaceTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Anderes Laufwerk verbinden?'**
+  String get backupReplaceTitle;
+
+  /// No description provided for @backupReplaceInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Fortfahren, wenn du das Laufwerk absichtlich gewechselt hast. Ist nur die NAS nicht eingehängt, würden die Aufnahmen auf dem Server statt auf der NAS landen.'**
+  String get backupReplaceInfo;
+
+  /// No description provided for @backupNames.
+  ///
+  /// In de, this message translates to:
+  /// **'Ordner und Dateinamen'**
+  String get backupNames;
+
+  /// No description provided for @backupNamesInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Regel, nach der neue Dateien abgelegt werden'**
+  String get backupNamesInfo;
+
+  /// No description provided for @backupPreview.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorschau'**
+  String get backupPreview;
+
+  /// No description provided for @backupUseTemplate.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorlage verwenden'**
+  String get backupUseTemplate;
+
+  /// No description provided for @backupTemplateDay.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Ordner je Tag'**
+  String get backupTemplateDay;
+
+  /// No description provided for @backupTemplateSessions.
+  ///
+  /// In de, this message translates to:
+  /// **'Unterordner je Sitzung'**
+  String get backupTemplateSessions;
+
+  /// No description provided for @backupTemplateSession.
+  ///
+  /// In de, this message translates to:
+  /// **'Ordner je Sitzung'**
+  String get backupTemplateSession;
+
+  /// No description provided for @backupTemplateSpaces.
+  ///
+  /// In de, this message translates to:
+  /// **'Vierstelliges Jahr mit Leerzeichen'**
+  String get backupTemplateSpaces;
+
+  /// No description provided for @backupFolders.
+  ///
+  /// In de, this message translates to:
+  /// **'Ordner'**
+  String get backupFolders;
+
+  /// No description provided for @backupFolderLevel.
+  ///
+  /// In de, this message translates to:
+  /// **'Ordner {level}'**
+  String backupFolderLevel(int level);
+
+  /// No description provided for @backupAddLevel.
+  ///
+  /// In de, this message translates to:
+  /// **'Ebene hinzufügen'**
+  String get backupAddLevel;
+
+  /// No description provided for @backupRemoveLevel.
+  ///
+  /// In de, this message translates to:
+  /// **'Ebene löschen'**
+  String get backupRemoveLevel;
+
+  /// No description provided for @backupFileName.
+  ///
+  /// In de, this message translates to:
+  /// **'Dateiname'**
+  String get backupFileName;
+
+  /// No description provided for @backupAddPart.
+  ///
+  /// In de, this message translates to:
+  /// **'Baustein hinzufügen'**
+  String get backupAddPart;
+
+  /// No description provided for @backupPartMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte mindestens einen Baustein hinzufügen.'**
+  String get backupPartMissing;
+
+  /// No description provided for @backupMovePartBack.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach links verschieben'**
+  String get backupMovePartBack;
+
+  /// No description provided for @backupMovePartForward.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach rechts verschieben'**
+  String get backupMovePartForward;
+
+  /// No description provided for @backupSimilarNames.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufnahmen eines Tages bekommen so leicht denselben Namen. Weitere erhalten eine Nummer, z. B. (2).'**
+  String get backupSimilarNames;
+
+  /// No description provided for @backupNamesLanguage.
+  ///
+  /// In de, this message translates to:
+  /// **'Sprache der Monate und Wochentage'**
+  String get backupNamesLanguage;
+
+  /// No description provided for @backupPartText.
+  ///
+  /// In de, this message translates to:
+  /// **'Text'**
+  String get backupPartText;
+
+  /// No description provided for @backupPartYear.
+  ///
+  /// In de, this message translates to:
+  /// **'Jahr'**
+  String get backupPartYear;
+
+  /// No description provided for @backupPartMonth.
+  ///
+  /// In de, this message translates to:
+  /// **'Monat'**
+  String get backupPartMonth;
+
+  /// No description provided for @backupPartDay.
+  ///
+  /// In de, this message translates to:
+  /// **'Tag'**
+  String get backupPartDay;
+
+  /// No description provided for @backupPartWeekday.
+  ///
+  /// In de, this message translates to:
+  /// **'Wochentag'**
+  String get backupPartWeekday;
+
+  /// No description provided for @backupSession.
+  ///
+  /// In de, this message translates to:
+  /// **'Sitzung'**
+  String get backupSession;
+
+  /// No description provided for @backupSessionName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name der Sitzung'**
+  String get backupSessionName;
+
+  /// No description provided for @backupPartFileName.
+  ///
+  /// In de, this message translates to:
+  /// **'Ursprünglicher Dateiname'**
+  String get backupPartFileName;
+
+  /// No description provided for @backupFormat.
+  ///
+  /// In de, this message translates to:
+  /// **'Format'**
+  String get backupFormat;
+
+  /// No description provided for @backupLetterCase.
+  ///
+  /// In de, this message translates to:
+  /// **'Schreibweise'**
+  String get backupLetterCase;
+
+  /// No description provided for @backupCaseOriginal.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie eingegeben'**
+  String get backupCaseOriginal;
+
+  /// No description provided for @backupCaseUpper.
+  ///
+  /// In de, this message translates to:
+  /// **'Großbuchstaben'**
+  String get backupCaseUpper;
+
+  /// No description provided for @backupCaseLower.
+  ///
+  /// In de, this message translates to:
+  /// **'Kleinbuchstaben'**
+  String get backupCaseLower;
+
+  /// No description provided for @backupSpaces.
+  ///
+  /// In de, this message translates to:
+  /// **'Leerzeichen'**
+  String get backupSpaces;
+
+  /// No description provided for @backupSpacesKeep.
+  ///
+  /// In de, this message translates to:
+  /// **'Beibehalten'**
+  String get backupSpacesKeep;
+
+  /// No description provided for @backupSpacesRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernen'**
+  String get backupSpacesRemove;
+
+  /// No description provided for @backupSpacesReplace.
+  ///
+  /// In de, this message translates to:
+  /// **'Ersetzen durch {text}'**
+  String backupSpacesReplace(String text);
+
+  /// No description provided for @backupFallback.
+  ///
+  /// In de, this message translates to:
+  /// **'Wenn leer'**
+  String get backupFallback;
+
+  /// No description provided for @backupFallbackInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Eingabe entfällt der Baustein.'**
+  String get backupFallbackInfo;
+
+  /// No description provided for @backupInvalidChars.
+  ///
+  /// In de, this message translates to:
+  /// **'In Dateinamen nicht erlaubt: / \\ : * ? \" < > |'**
+  String get backupInvalidChars;
+
+  /// No description provided for @backupTextMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen Text eingeben, auch ein Leerzeichen ist möglich.'**
+  String get backupTextMissing;
+
+  /// No description provided for @backupUpload.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Backup sichern'**
+  String get backupUpload;
+
+  /// No description provided for @backupUploadInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Als MP3 mit Tags. Die Quelldatei bleibt unverändert.'**
+  String get backupUploadInfo;
+
+  /// No description provided for @backupStateSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesichert'**
+  String get backupStateSaved;
+
+  /// No description provided for @backupStateWaiting.
+  ///
+  /// In de, this message translates to:
+  /// **'Wartet'**
+  String get backupStateWaiting;
+
+  /// No description provided for @backupStateProblem.
+  ///
+  /// In de, this message translates to:
+  /// **'Problem'**
+  String get backupStateProblem;
+
+  /// No description provided for @backupStateNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht gesichert'**
+  String get backupStateNone;
+
+  /// No description provided for @backupSavedAt.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesichert am {date}'**
+  String backupSavedAt(String date);
+
+  /// No description provided for @backupWaitingInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird in Kürze gesichert.'**
+  String get backupWaitingInfo;
+
+  /// No description provided for @backupRetryAt.
+  ///
+  /// In de, this message translates to:
+  /// **'{reason} Nächster Versuch: {date}'**
+  String backupRetryAt(String reason, String date);
+
+  /// No description provided for @backupFileChanged.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei wurde außerhalb von MML geändert und wird nicht mehr aktualisiert.'**
+  String get backupFileChanged;
+
+  /// No description provided for @backupFileMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei wurde im Backup gelöscht oder verschoben.'**
+  String get backupFileMissing;
+
+  /// No description provided for @backupErrorSource.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Audiodatei fehlt in der Bibliothek.'**
+  String get backupErrorSource;
+
+  /// No description provided for @backupErrorUnreachable.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Backupverzeichnis ist nicht erreichbar.'**
+  String get backupErrorUnreachable;
+
+  /// No description provided for @backupErrorFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei konnte nicht geschrieben werden.'**
+  String get backupErrorFailed;
+
+  /// No description provided for @backupErrorConflict.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Dateiname wird schon verwendet.'**
+  String get backupErrorConflict;
+
+  /// No description provided for @backupErrorNotFound.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei gibt es nicht mehr.'**
+  String get backupErrorNotFound;
+
+  /// No description provided for @backupErrorPath.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen gültigen Pfad mit der Endung .mp3 eingeben, Ordner mit / trennen.'**
+  String get backupErrorPath;
+
+  /// No description provided for @backupRulePath.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach der aktuellen Regel: {path}'**
+  String backupRulePath(String path);
+
+  /// No description provided for @backupRename.
+  ///
+  /// In de, this message translates to:
+  /// **'Umbenennen'**
+  String get backupRename;
+
+  /// No description provided for @backupCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Neu anlegen'**
+  String get backupCreate;
+
+  /// No description provided for @backupPath.
+  ///
+  /// In de, this message translates to:
+  /// **'Pfad im Backup'**
+  String get backupPath;
+
+  /// No description provided for @backupRetry.
+  ///
+  /// In de, this message translates to:
+  /// **'Erneut versuchen'**
+  String get backupRetry;
+
+  /// No description provided for @backupOverwrite.
+  ///
+  /// In de, this message translates to:
+  /// **'Tags überschreiben'**
+  String get backupOverwrite;
+
+  /// No description provided for @backupLink.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorhandene Datei verknüpfen'**
+  String get backupLink;
+
+  /// No description provided for @backupUnlinkInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei bleibt im Backup, wird aber nicht mehr aktualisiert.'**
+  String get backupUnlinkInfo;
+
+  /// No description provided for @backupChooseFile.
+  ///
+  /// In de, this message translates to:
+  /// **'Datei im Backup auswählen'**
+  String get backupChooseFile;
+
+  /// No description provided for @backupChooseFileInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Gezeigt wird das Backupverzeichnis des Servers.'**
+  String get backupChooseFileInfo;
+
+  /// No description provided for @backupFileLinked.
+  ///
+  /// In de, this message translates to:
+  /// **'Bereits verknüpft'**
+  String get backupFileLinked;
+
+  /// No description provided for @backupFolderUp.
+  ///
+  /// In de, this message translates to:
+  /// **'Übergeordneter Ordner'**
+  String get backupFolderUp;
+
+  /// No description provided for @backupFolderEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Ordner oder MP3-Dateien.'**
+  String get backupFolderEmpty;
+
+  /// No description provided for @backupSelected.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Aufnahmen werden gesichert.'**
+  String backupSelected(int count);
+
+  /// No description provided for @backupDeleteInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Dateien im Backup bleiben erhalten. Noch nicht gesicherte Aufnahmen werden nicht mehr gesichert.'**
+  String get backupDeleteInfo;
+
+  /// No description provided for @backupProblems.
+  ///
+  /// In de, this message translates to:
+  /// **'Backup: {count} Aufnahmen brauchen Aufmerksamkeit. Der Filter „Backup“ zeigt sie.'**
+  String backupProblems(int count);
+
+  /// No description provided for @backupDelayed.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Backupverzeichnis ist seit über einem Tag nicht erreichbar. {count} Aufnahmen warten.'**
+  String backupDelayed(int count);
+
+  /// No description provided for @backupWaitingCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} warten auf Backup'**
+  String backupWaitingCount(int count);
+
+  /// No description provided for @backupAddHyphen.
+  ///
+  /// In de, this message translates to:
+  /// **'Bindestrich -'**
+  String get backupAddHyphen;
+
+  /// No description provided for @backupAddUnderscore.
+  ///
+  /// In de, this message translates to:
+  /// **'Unterstrich _'**
+  String get backupAddUnderscore;
+
+  /// No description provided for @backupAddSpace.
+  ///
+  /// In de, this message translates to:
+  /// **'Leerzeichen'**
+  String get backupAddSpace;
+
+  /// No description provided for @backupAddText.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigener Text'**
+  String get backupAddText;
+
+  /// No description provided for @backupRecordInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Als MP3 mit Tags, die bei Änderungen aktualisiert werden.'**
+  String get backupRecordInfo;
+
+  /// No description provided for @backupReplacesTags.
+  ///
+  /// In de, this message translates to:
+  /// **'Beim Speichern ersetzt MML die Tags dieser Datei. Audio, Name und Ort bleiben gleich.'**
+  String get backupReplacesTags;
+
+  /// No description provided for @backupResetPath.
+  ///
+  /// In de, this message translates to:
+  /// **'Pfad zurücksetzen'**
+  String get backupResetPath;
+
+  /// No description provided for @backupUse.
+  ///
+  /// In de, this message translates to:
+  /// **'Backup verwenden'**
+  String get backupUse;
+
+  /// No description provided for @backupUseInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufnahmen auf NAS oder Netzwerkordner sichern'**
+  String get backupUseInfo;
+
+  /// No description provided for @backupUseOffInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Es wird nichts gesichert. Vorhandene Dateien bleiben erhalten.'**
+  String get backupUseOffInfo;
 }
 
 class _AppLocalizationsDelegate

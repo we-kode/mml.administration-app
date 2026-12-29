@@ -27,6 +27,9 @@ class Permissions {
   /// Permission `records.sync`.
   static const String recordsSync = 'records.sync';
 
+  /// Permission `records.backup`.
+  static const String recordsBackup = 'records.backup';
+
   /// Permission `transcripts.view`.
   static const String transcriptsView = 'transcripts.view';
 
@@ -262,6 +265,9 @@ class Permissions {
 
   /// Permission `settings.storage`.
   static const String settingsStorage = 'settings.storage';
+
+  /// Permission `settings.backup`.
+  static const String settingsBackup = 'settings.backup';
 
   /// Permission `settings.statistics`.
   static const String settingsStatistics = 'settings.statistics';

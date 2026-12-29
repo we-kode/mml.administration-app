@@ -169,7 +169,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupAlbumFirst => 'Show album before date';
 
   @override
-  String get settingsUploadInfo => 'Bitrates and upload validation';
+  String get settingsUploadInfo => 'Bitrates, validation and backup';
 
   @override
   String get settingsShareInfo => 'Defaults and your links';
@@ -3682,4 +3682,333 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get taggingReopenHint =>
       'The file is processed. Choose “Mark as open” in its menu to upload it again.';
+
+  @override
+  String get backup => 'Backup';
+
+  @override
+  String get backupFolder => 'Backup folder';
+
+  @override
+  String get backupStateNotConfigured =>
+      'No backup folder is mounted on the server (BACKUP_PATH).';
+
+  @override
+  String get backupStateNotConnected => 'Folder found, but not connected yet.';
+
+  @override
+  String get backupStateConnected => 'Connected';
+
+  @override
+  String get backupStateUnreachable =>
+      'The folder does not answer. Records are backed up as soon as it is back.';
+
+  @override
+  String get backupStateOtherFolder =>
+      'The network drive is not mounted on the server or it is another drive. Nothing is backed up.';
+
+  @override
+  String get backupStateAccessDenied =>
+      'The server may not write in the folder. Please check the permissions of the folder.';
+
+  @override
+  String get backupStateDiskFull => 'The folder has no free space left.';
+
+  @override
+  String get backupConnect => 'Connect';
+
+  @override
+  String get backupCheck => 'Check';
+
+  @override
+  String get backupReplaceTitle => 'Connect another drive?';
+
+  @override
+  String get backupReplaceInfo =>
+      'Continue, if you changed the drive on purpose. If the NAS is just not mounted, the records would be stored on the server instead of the NAS.';
+
+  @override
+  String get backupNames => 'Folders and file names';
+
+  @override
+  String get backupNamesInfo => 'Rule by which new files are stored';
+
+  @override
+  String get backupPreview => 'Preview';
+
+  @override
+  String get backupUseTemplate => 'Use a template';
+
+  @override
+  String get backupTemplateDay => 'One folder per day';
+
+  @override
+  String get backupTemplateSessions => 'Subfolder per session';
+
+  @override
+  String get backupTemplateSession => 'Folder per session';
+
+  @override
+  String get backupTemplateSpaces => 'Four-digit year with spaces';
+
+  @override
+  String get backupFolders => 'Folders';
+
+  @override
+  String backupFolderLevel(int level) {
+    return 'Folder $level';
+  }
+
+  @override
+  String get backupAddLevel => 'Add level';
+
+  @override
+  String get backupRemoveLevel => 'Delete level';
+
+  @override
+  String get backupFileName => 'File name';
+
+  @override
+  String get backupAddPart => 'Add part';
+
+  @override
+  String get backupPartMissing => 'Please add at least one part.';
+
+  @override
+  String get backupMovePartBack => 'Move left';
+
+  @override
+  String get backupMovePartForward => 'Move right';
+
+  @override
+  String get backupSimilarNames =>
+      'Records of a day easily get the same name. Further ones get a number, e.g. (2).';
+
+  @override
+  String get backupNamesLanguage => 'Language of months and weekdays';
+
+  @override
+  String get backupPartText => 'Text';
+
+  @override
+  String get backupPartYear => 'Year';
+
+  @override
+  String get backupPartMonth => 'Month';
+
+  @override
+  String get backupPartDay => 'Day';
+
+  @override
+  String get backupPartWeekday => 'Weekday';
+
+  @override
+  String get backupSession => 'Session';
+
+  @override
+  String get backupSessionName => 'Name of the session';
+
+  @override
+  String get backupPartFileName => 'Original file name';
+
+  @override
+  String get backupFormat => 'Format';
+
+  @override
+  String get backupLetterCase => 'Letter case';
+
+  @override
+  String get backupCaseOriginal => 'As entered';
+
+  @override
+  String get backupCaseUpper => 'Upper case';
+
+  @override
+  String get backupCaseLower => 'Lower case';
+
+  @override
+  String get backupSpaces => 'Spaces';
+
+  @override
+  String get backupSpacesKeep => 'Keep';
+
+  @override
+  String get backupSpacesRemove => 'Remove';
+
+  @override
+  String backupSpacesReplace(String text) {
+    return 'Replace with $text';
+  }
+
+  @override
+  String get backupFallback => 'If empty';
+
+  @override
+  String get backupFallbackInfo => 'Without a text the part is left out.';
+
+  @override
+  String get backupInvalidChars =>
+      'Not allowed in file names: / \\ : * ? \" < > |';
+
+  @override
+  String get backupTextMissing =>
+      'Please enter a text, a space is possible as well.';
+
+  @override
+  String get backupUpload => 'Back up';
+
+  @override
+  String get backupUploadInfo =>
+      'As MP3 with tags. The source file is not changed.';
+
+  @override
+  String get backupStateSaved => 'Backed up';
+
+  @override
+  String get backupStateWaiting => 'Waiting';
+
+  @override
+  String get backupStateProblem => 'Problem';
+
+  @override
+  String get backupStateNone => 'Not backed up';
+
+  @override
+  String backupSavedAt(String date) {
+    return 'Backed up on $date';
+  }
+
+  @override
+  String get backupWaitingInfo => 'Is backed up shortly.';
+
+  @override
+  String backupRetryAt(String reason, String date) {
+    return '$reason Next attempt: $date';
+  }
+
+  @override
+  String get backupFileChanged =>
+      'The file was changed outside of MML and is no longer updated.';
+
+  @override
+  String get backupFileMissing =>
+      'The file was deleted or moved in the backup.';
+
+  @override
+  String get backupErrorSource => 'The audio file is missing in the library.';
+
+  @override
+  String get backupErrorUnreachable => 'The backup folder is not reachable.';
+
+  @override
+  String get backupErrorFailed => 'The file could not be written.';
+
+  @override
+  String get backupErrorConflict => 'This file name is already used.';
+
+  @override
+  String get backupErrorNotFound => 'The file does not exist anymore.';
+
+  @override
+  String get backupErrorPath =>
+      'Please enter a valid path ending with .mp3, separate folders with /.';
+
+  @override
+  String backupRulePath(String path) {
+    return 'According to the current rule: $path';
+  }
+
+  @override
+  String get backupRename => 'Rename';
+
+  @override
+  String get backupCreate => 'Create';
+
+  @override
+  String get backupPath => 'Path in the backup';
+
+  @override
+  String get backupRetry => 'Try again';
+
+  @override
+  String get backupOverwrite => 'Replace tags';
+
+  @override
+  String get backupLink => 'Link existing file';
+
+  @override
+  String get backupUnlinkInfo =>
+      'The file stays in the backup, but is no longer updated.';
+
+  @override
+  String get backupChooseFile => 'Choose a file of the backup';
+
+  @override
+  String get backupChooseFileInfo => 'Shows the backup folder of the server.';
+
+  @override
+  String get backupFileLinked => 'Already linked';
+
+  @override
+  String get backupFolderUp => 'Parent folder';
+
+  @override
+  String get backupFolderEmpty => 'No folders or MP3 files.';
+
+  @override
+  String backupSelected(int count) {
+    return '$count records are backed up.';
+  }
+
+  @override
+  String get backupDeleteInfo =>
+      'Files in the backup are kept. Records not backed up yet are not backed up anymore.';
+
+  @override
+  String backupProblems(int count) {
+    return 'Backup: $count records need attention. The filter “Backup” shows them.';
+  }
+
+  @override
+  String backupDelayed(int count) {
+    return 'The backup folder is not reachable for more than a day. $count records are waiting.';
+  }
+
+  @override
+  String backupWaitingCount(int count) {
+    return '$count waiting for backup';
+  }
+
+  @override
+  String get backupAddHyphen => 'Hyphen -';
+
+  @override
+  String get backupAddUnderscore => 'Underscore _';
+
+  @override
+  String get backupAddSpace => 'Space';
+
+  @override
+  String get backupAddText => 'Own text';
+
+  @override
+  String get backupRecordInfo =>
+      'As MP3 with tags, which are updated after changes.';
+
+  @override
+  String get backupReplacesTags =>
+      'Saving replaces the tags of this file. Audio, name and location stay the same.';
+
+  @override
+  String get backupResetPath => 'Reset the path';
+
+  @override
+  String get backupUse => 'Use the backup';
+
+  @override
+  String get backupUseInfo => 'Back up records to a NAS or network folder';
+
+  @override
+  String get backupUseOffInfo =>
+      'Nothing is backed up. Existing files are kept.';
 }

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,8 +17,6 @@ import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/record_validation.dart';
 import 'package:mml_admin/models/tagging_cover.dart';
 import 'package:mml_admin/models/tagging_file.dart';
-import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/services/record_player.dart';
 import 'package:mml_admin/services/tagging_session.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 import 'package:mml_admin/view_models/library/cover_actions.dart';
@@ -81,7 +77,7 @@ class _TaggingFormState extends State<TaggingForm> {
       ..unsaved = _keepsValues && _vm.changed ? _vm.draft.copy() : null
       ..selected.removeListener(_onSelected)
       ..selected.value = null;
-    _stopPlayer();
+    _vm.stopPlayer();
     _vm.dispose();
     super.dispose();
   }
@@ -93,15 +89,8 @@ class _TaggingFormState extends State<TaggingForm> {
       return;
     }
 
-    _stopPlayer();
+    _vm.stopPlayer();
     _vm.changed ? _vm.changeFile(file) : _show(file);
-  }
-
-  void _stopPlayer() {
-    var player = RecordPlayerService.getInstance();
-    if (player.current.value == RecordPlayerService.fileId(_vm.file.path)) {
-      unawaited(player.stop());
-    }
   }
 
   /// Shows the [file] with new fields.
@@ -122,21 +111,20 @@ class _TaggingFormState extends State<TaggingForm> {
 
   Future<void> _save() async {
     var locales = AppLocalizations.of(context)!;
-    var messenger = MessengerService.getInstance();
     var pane = Provider.of<SidePaneController?>(context, listen: false);
     if (!await _vm.save()) {
-      messenger.showMessage(locales.taggingFileChanged);
+      _vm.showMessage(locales.taggingFileChanged);
       return;
     }
     if (!mounted) {
       return;
     }
 
-    _stopPlayer();
+    _vm.stopPlayer();
     widget.session.unsaved = null;
     var next = widget.session.nextOpen(_vm.file);
     if (next == null) {
-      messenger.showMessage(locales.taggingFinished);
+      _vm.showMessage(locales.taggingFinished);
       _close();
       return;
     }
@@ -150,7 +138,7 @@ class _TaggingFormState extends State<TaggingForm> {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: _vm,
-      builder: (context, _) => _form(RecordPlayerService.fileId(_vm.file.path)),
+      builder: (context, _) => _form(_vm.playerId),
     );
   }
 

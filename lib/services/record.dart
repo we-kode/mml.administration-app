@@ -15,6 +15,7 @@ import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/record.dart';
 import 'package:mml_admin/models/record_folder.dart';
 import 'package:mml_admin/models/upload_defaults.dart';
+import 'package:mml_admin/models/backup/upload_backup.dart';
 import 'package:mml_admin/models/upload_tags.dart';
 import 'package:mml_admin/services/api.dart';
 
@@ -42,6 +43,7 @@ class RecordService {
     String fileName,
     List<String> groups, {
     UploadTags? tags,
+    UploadBackup? backup,
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,
   }) async {
@@ -52,6 +54,9 @@ class RecordService {
     formData.fields.add(MapEntry('LastModifiedDate', lastModified.toString()));
     for (String group in groups) {
       formData.fields.add(MapEntry('Groups', group));
+    }
+    if (backup != null) {
+      formData.fields.add(MapEntry('Backup', jsonEncode(backup)));
     }
     if (tags != null) {
       formData.fields.add(MapEntry('Tags', jsonEncode(tags)));

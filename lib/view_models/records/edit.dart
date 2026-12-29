@@ -13,6 +13,7 @@ import 'package:mml_admin/models/record_validation.dart';
 import 'package:mml_admin/services/library.dart';
 import 'package:mml_admin/services/record_settings.dart';
 import 'package:mml_admin/types/record_validation_state.dart';
+import 'package:mml_admin/view_models/records/record_backup.dart';
 import 'package:mml_admin/view_models/library/cover_actions.dart';
 import 'package:mml_admin/models/ai/ai_suggestions.dart';
 import 'package:mml_admin/models/federation/record_sync_info.dart';
@@ -20,6 +21,7 @@ import 'package:mml_admin/models/federation/sync_direction.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/models/record.dart';
 import 'package:mml_admin/services/ai.dart';
+import 'package:mml_admin/services/backup.dart';
 import 'package:mml_admin/services/ai_suggestion_exception.dart';
 import 'package:mml_admin/services/federation.dart';
 import 'package:mml_admin/services/federation_events.dart';
@@ -65,7 +67,19 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
 
   /// Initializes the view model with the [aiService] to use.
   RecordEditViewModel({AiService? aiService})
-    : _aiService = aiService ?? AiService.getInstance();
+    : _aiService = aiService ?? AiService.getInstance() {
+    _aiService.status.addListener(notifyListeners);
+  }
+
+  /// Whether the server supports the AI.
+  bool get supportsAi => _aiService.status.value != null;
+
+  /// Whether the server has a library with covers to choose from.
+  bool get hasLibrary => LibraryService.getInstance().supported.value;
+
+  /// Loads the records similar to the one with the [recordId].
+  Future<List<Record>> loadSimilar(String recordId) =>
+      _aiService.similar(recordId);
 
   TranscriptViewModel? _transcript;
 
@@ -135,7 +149,13 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
   bool get canViewTranscript => _permissions.can([Permissions.transcriptsView]);
 
   /// Whether the admin may save changes of the record.
-  bool get canSave => canEditMetadata || canLock || canAssignGroups;
+  bool get canSave => _canUpdateRecord || (backup?.canEdit ?? false);
+
+  bool get _canUpdateRecord => canEditMetadata || canLock || canAssignGroups;
+
+  /// Backup of the record, which is saved with the record, or null, if the
+  /// server offers none.
+  RecordBackupViewModel? backup;
 
   final PermissionService _permissions = PermissionService.getInstance();
 
@@ -168,6 +188,13 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
       instance = await SyncService.getInstance().get();
       record = await _service.getRecord(recordId!);
       validation = await _loadValidation();
+      if (BackupService.getInstance().status.value?.isSetUp ?? false) {
+        backup ??= RecordBackupViewModel(
+          recordId,
+          onReloaded: () => reloads.value++,
+        );
+        await backup!.load();
+      }
       _storedTitle = record.title;
       title.text = record.title ?? '';
       unawaited(loadSuggestions());
@@ -253,16 +280,25 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
     var shouldClose = false;
 
     try {
-      await _service.updateRecord(
-        record,
-        cover: newCover,
-        coverId: chosenCover?.coverId,
-        removeCover: coverRemoved,
-      );
+      if (_canUpdateRecord) {
+        await _service.updateRecord(
+          record,
+          cover: newCover,
+          coverId: chosenCover?.coverId,
+          removeCover: coverRemoved,
+        );
+      }
       if (_transcript?.changed ?? false) {
         await _transcript!.save();
       }
-      shouldClose = true;
+      shouldClose = await backup?.save() ?? true;
+      if (shouldClose) {
+        // The form may stay open and then follows the state of the file.
+        unawaited(backup?.load(saved: true));
+      } else {
+        // Shows the reason at the field of the path.
+        formKey.currentState?.validate();
+      }
     } on DioException catch (e) {
       var statusCode = e.response?.statusCode;
 
@@ -511,12 +547,14 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
 
   @override
   void dispose() {
+    _aiService.status.removeListener(notifyListeners);
     _suggestionsTimer?.cancel();
     _suggestionToken.cancel();
     title.dispose();
     reloads.dispose();
     _events?.cancel();
     _transcript?.dispose();
+    backup?.dispose();
     super.dispose();
   }
 

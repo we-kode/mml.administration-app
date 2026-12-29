@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/types/storage_key.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
@@ -14,6 +15,7 @@ import 'package:mml_admin/models/record.dart';
 import 'package:mml_admin/models/record_folder.dart';
 import 'package:mml_admin/models/subfilter.dart';
 import 'package:mml_admin/services/ai.dart';
+import 'package:mml_admin/services/backup.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/services/group.dart';
@@ -22,6 +24,7 @@ import 'package:mml_admin/services/record.dart';
 import 'package:mml_admin/services/secure_storage.dart';
 import 'package:mml_admin/services/share.dart';
 import 'package:mml_admin/services/sync.dart';
+import 'package:mml_admin/services/upload.dart';
 import 'package:mml_admin/services/upload_formats.dart';
 import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/types/record_grouping.dart';
@@ -59,11 +62,28 @@ class RecordsViewModel extends ChangeNotifier {
   /// Whether records can be synchronized.
   bool get canSync => _permissions.can([Permissions.recordsSync]);
 
+  /// Whether records can be backed up.
+  bool get canBackup =>
+      (BackupService.getInstance().status.value?.isSetUp ?? false) &&
+      _permissions.can([Permissions.recordsBackup]);
+
   /// Whether records can be shared.
   bool get canShare => _permissions.can([Permissions.shareCreate]);
 
-  /// Whether records can be processed again by the AI.
-  bool get canReprocess => _permissions.can([Permissions.aiJobsReprocess]);
+  /// Whether the AI can transcribe records again.
+  bool get canTranscribe =>
+      (AiService.getInstance().status.value?.enabled ?? false) &&
+      _permissions.can([Permissions.aiJobsReprocess]);
+
+  /// Whether the server supports the tagging of raw files.
+  ValueListenable<bool> get supportsTagging =>
+      UploadFormatsService.getInstance().supportsTagging;
+
+  /// Notifies, when the records have to be loaded again.
+  late final Listenable reloads = Listenable.merge([
+    UploadService.getInstance().uploaded,
+    grouping,
+  ]);
 
   /// [RecordService] used to load data for the records uplaod dialog.
   final RecordService _service = RecordService.getInstance();
@@ -188,7 +208,14 @@ class RecordsViewModel extends ChangeNotifier {
   /// Deletes the records with the passed [recordIds] or or aborts, if the user
   /// cancels the operation.
   Future<bool> delete<T>(List<T> items, BuildContext context) async {
-    var shouldDelete = await showDeleteDialog(context);
+    var locales = AppLocalizations.of(context)!;
+    var hasBackup = BackupService.getInstance().status.value?.isSetUp ?? false;
+    var shouldDelete = await showDeleteDialog(
+      context,
+      message: hasBackup
+          ? '${locales.deleteConfirmation}\n\n${locales.backupDeleteInfo}'
+          : null,
+    );
 
     if (shouldDelete && items.isNotEmpty) {
       try {
@@ -303,6 +330,27 @@ class RecordsViewModel extends ChangeNotifier {
       folders: items.whereType<RecordFolder>().toList(),
     );
     return false;
+  }
+
+  /// Backs the selected records up, which have no backup yet. Returns whether
+  /// it was requested, so the selection ends.
+  Future<bool> backUp(List items, BuildContext context) async {
+    var locales = AppLocalizations.of(context)!;
+    var ids = items.whereType<Record>().map((e) => e.recordId!).toList();
+    if (ids.isEmpty) {
+      return false;
+    }
+
+    try {
+      await withProgress(() => BackupService.getInstance().create(ids));
+      MessengerService.getInstance().showMessage(
+        locales.backupSelected(ids.length),
+      );
+      return true;
+    } catch (_) {
+      // Errors are shown by the api service.
+      return false;
+    }
   }
 
   /// Transcribes and prepares the selected records again after the admin

@@ -3,10 +3,19 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/models/library/cover.dart';
 import 'package:mml_admin/services/covers.dart';
+import 'package:mml_admin/services/permission.dart';
+import 'package:mml_admin/types/permissions.dart';
 
 /// Covers of a grid, which are loaded in chunks and filtered.
 class CoversViewModel extends ChangeNotifier {
   final CoverService _service;
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether covers can be added.
+  bool get canCreate => _permissions.can([Permissions.coversCreate]);
+
+  /// Whether covers can be deleted.
+  bool get canDelete => _permissions.can([Permissions.coversDelete]);
 
   /// Number of covers loaded at once.
   static const int pageSize = 60;
