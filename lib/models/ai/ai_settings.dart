@@ -24,6 +24,18 @@ class AiSettings {
   /// titled and then embedded.
   bool stagedProcessing;
 
+  /// Base URL of the shared API, which is used with its key for all models
+  /// without an own endpoint, or null if the server does not support it.
+  String? sharedEndpoint;
+
+  /// The new API key of the shared API or null to keep it.
+  @JsonKey(includeFromJson: false, includeToJson: true)
+  String? sharedKey;
+
+  /// Whether an API key of the shared API is stored.
+  @JsonKey(includeToJson: false)
+  bool hasSharedKey;
+
   /// Base URL of the transcription API.
   String transcriptionEndpoint;
 
@@ -112,6 +124,8 @@ class AiSettings {
     this.titleGeneration = false,
     this.parallelProcessing = false,
     this.stagedProcessing = false,
+    this.sharedEndpoint,
+    this.hasSharedKey = false,
     this.transcriptionEndpoint = '',
     this.transcriptionModel = '',
     this.hasTranscriptionKey = false,

@@ -2717,6 +2717,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aiSemanticSearch => 'Смысловой поиск';
 
   @override
+  String get aiSharedApi => 'Общий адрес';
+
+  @override
+  String get aiSharedApiInfo =>
+      'Адрес и API-ключ используются во всех разделах без собственного адреса. Модели выбираются в каждом разделе.';
+
+  @override
+  String get aiSharedApiHint =>
+      'Оставьте пустым, чтобы использовать общий адрес из раздела «Общие».';
+
+  @override
   String get aiEndpoint => 'Адрес (базовый URL)';
 
   @override

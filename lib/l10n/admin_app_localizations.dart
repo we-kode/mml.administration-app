@@ -4818,6 +4818,24 @@ abstract class AppLocalizations {
   /// **'Semantische Suche'**
   String get aiSemanticSearch;
 
+  /// No description provided for @aiSharedApi.
+  ///
+  /// In de, this message translates to:
+  /// **'Gemeinsamer Endpunkt'**
+  String get aiSharedApi;
+
+  /// No description provided for @aiSharedApiInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Endpunkt und API-Key gelten für alle Bereiche ohne eigenen Endpunkt. Die Modelle wählen Sie in den einzelnen Bereichen.'**
+  String get aiSharedApiInfo;
+
+  /// No description provided for @aiSharedApiHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Leer lassen, um den gemeinsamen Endpunkt aus „Allgemein“ zu verwenden.'**
+  String get aiSharedApiHint;
+
   /// No description provided for @aiEndpoint.
   ///
   /// In de, this message translates to:

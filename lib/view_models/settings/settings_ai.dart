@@ -24,7 +24,7 @@ class SettingsAiViewModel extends ChangeNotifier {
 
   /// The entered API keys by api. Empty entries keep the stored key.
   final Map<String, TextEditingController> keys = {
-    for (var api in apis) api: TextEditingController(),
+    for (var api in [sharedApi, ...apis]) api: TextEditingController(),
   };
 
   /// The entered model by api.
@@ -46,6 +46,9 @@ class SettingsAiViewModel extends ChangeNotifier {
   /// The result of the last connection test by api.
   final Map<String, ({bool success, String message, int? statusCode})> results =
       {};
+
+  /// Name of the api used for all models without an own endpoint.
+  static const String sharedApi = 'shared';
 
   /// The apis of the AI processing.
   static const List<String> apis = [
@@ -77,6 +80,20 @@ class SettingsAiViewModel extends ChangeNotifier {
 
   bool _disposed = false;
 
+  /// Whether the server supports a shared api.
+  bool get supportsShared => settings.sharedEndpoint != null;
+
+  /// Whether the [api] has no own endpoint, so the shared one is used.
+  bool usesShared(String api) => supportsShared && _endpoint(api).isEmpty;
+
+  String _endpoint(String api) => switch (api) {
+    sharedApi => settings.sharedEndpoint ?? '',
+    'transcription' => settings.transcriptionEndpoint,
+    'chat' => settings.chatEndpoint,
+    'image' => settings.imageEndpoint,
+    _ => settings.embeddingEndpoint,
+  };
+
   @override
   void dispose() {
     _disposed = true;
@@ -92,17 +109,13 @@ class SettingsAiViewModel extends ChangeNotifier {
   Future<List<String>> suggestModels(String api, String text) async {
     formKey.currentState?.save();
     _applyKeys();
-    var endpoint = switch (api) {
-      'transcription' => settings.transcriptionEndpoint,
-      'chat' => settings.chatEndpoint,
-      'image' => settings.imageEndpoint,
-      _ => settings.embeddingEndpoint,
-    };
+    var used = usesShared(api) ? sharedApi : api;
+    var endpoint = _endpoint(used);
     if (endpoint.isEmpty || validateEndpoint(endpoint) != null) {
       return [];
     }
 
-    var source = '$endpoint ${keyToSend(api)}';
+    var source = '$endpoint ${keyToSend(used)}';
     if (_loadedModels[api]?.source != source) {
       var error = '';
       try {
@@ -137,6 +150,7 @@ class SettingsAiViewModel extends ChangeNotifier {
   bool hasKey(String api) =>
       !removedKeys.contains(api) &&
       switch (api) {
+        sharedApi => settings.hasSharedKey,
         'transcription' => settings.hasTranscriptionKey,
         'chat' => settings.hasChatKey,
         'image' => settings.hasImageKey,
@@ -217,6 +231,7 @@ class SettingsAiViewModel extends ChangeNotifier {
   }
 
   void _applyKeys() => settings
+    ..sharedKey = keyToSend(sharedApi)
     ..transcriptionKey = keyToSend('transcription')
     ..chatKey = keyToSend('chat')
     ..embeddingKey = keyToSend('embedding')
@@ -244,6 +259,7 @@ class SettingsAiViewModel extends ChangeNotifier {
   /// the form stays open after saving.
   void _keysSaved() {
     settings
+      ..hasSharedKey = _isKeyStored(sharedApi)
       ..hasTranscriptionKey = _isKeyStored('transcription')
       ..hasChatKey = _isKeyStored('chat')
       ..hasEmbeddingKey = _isKeyStored('embedding')

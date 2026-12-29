@@ -2723,6 +2723,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aiSemanticSearch => 'Semantische Suche';
 
   @override
+  String get aiSharedApi => 'Gemeinsamer Endpunkt';
+
+  @override
+  String get aiSharedApiInfo =>
+      'Endpunkt und API-Key gelten für alle Bereiche ohne eigenen Endpunkt. Die Modelle wählen Sie in den einzelnen Bereichen.';
+
+  @override
+  String get aiSharedApiHint =>
+      'Leer lassen, um den gemeinsamen Endpunkt aus „Allgemein“ zu verwenden.';
+
+  @override
   String get aiEndpoint => 'Endpunkt (Basis-URL)';
 
   @override

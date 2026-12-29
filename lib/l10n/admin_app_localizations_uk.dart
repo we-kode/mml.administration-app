@@ -2715,6 +2715,17 @@ class AppLocalizationsUk extends AppLocalizations {
   String get aiSemanticSearch => 'Смисловий пошук';
 
   @override
+  String get aiSharedApi => 'Спільна адреса';
+
+  @override
+  String get aiSharedApiInfo =>
+      'Адреса й API-ключ використовуються в усіх розділах без власної адреси. Моделі вибираються в кожному розділі.';
+
+  @override
+  String get aiSharedApiHint =>
+      'Залиште порожнім, щоб використовувати спільну адресу з розділу «Загальні».';
+
+  @override
   String get aiEndpoint => 'Адреса (базова URL)';
 
   @override

@@ -29,6 +29,7 @@ import 'package:mml_admin/view_models/ai/genres.dart';
 import 'package:mml_admin/view_models/ai/templates.dart';
 import 'package:mml_admin/view_models/records/edit.dart';
 import 'package:mml_admin/view_models/settings/settings_ai.dart';
+import 'package:mml_admin/views/settings/settings_ai.dart';
 import 'package:mml_admin/view_models/settings/settings_genre_bitrate.dart';
 import 'package:mml_admin/view_models/side_pane.dart';
 import 'package:mml_admin/view_models/records/transcript.dart';
@@ -308,6 +309,27 @@ void main() {
       expect(requests, hasLength(2));
       expect(await vm.suggestModels('embedding', ''), isEmpty);
       expect(requests, hasLength(2));
+    });
+
+    test('are loaded with the shared endpoint and key', () async {
+      answers['/media/ai/models/embedding'] = {
+        'success': true,
+        'models': ['bge'],
+      };
+      vm.settings.sharedEndpoint = 'http://shared';
+
+      expect(await vm.suggestModels('embedding', ''), ['bge']);
+      vm.keys['embedding']!.text = 'unused';
+      await vm.suggestModels('embedding', '');
+      expect(requests, hasLength(1));
+
+      vm.keys[SettingsAiViewModel.sharedApi]!.text = 'sk-shared';
+      await vm.suggestModels('embedding', '');
+      expect(requests, hasLength(2));
+
+      vm.settings.embeddingEndpoint = 'http://own';
+      await vm.suggestModels('embedding', '');
+      expect(requests, hasLength(3));
     });
 
     test('show the error and allow any text', () async {
@@ -642,6 +664,67 @@ void main() {
       expect(vm.hasKey('embedding'), isFalse);
       expect(vm.keyToSend('chat'), isNull);
       expect(vm.keyToSend('embedding'), isNull);
+    });
+
+    Future<void> openSettings(
+      WidgetTester tester,
+      Map<String, dynamic> settings,
+    ) async {
+      tester.view.physicalSize = const Size(1200, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      answers['/media/ai/settings'] = {
+        ...settings,
+        'vectorStoreAvailable': true,
+      };
+      answers['/media/ai/status'] = {'enabled': true};
+      await tester.pumpWidget(_app(SettingsAiScreen(service: service)));
+      await tester.pumpAndSettle();
+    }
+
+    Finder field(String key) => find.byKey(ValueKey(key), skipOffstage: false);
+
+    testWidgets('use the shared endpoint unless an own one is entered', (
+      tester,
+    ) async {
+      await openSettings(tester, {
+        'sharedEndpoint': '',
+        'chatEndpoint': 'http://llm:8000',
+      });
+      expect(field('key-shared'), findsOneWidget);
+      expect(field('key-chat'), findsOneWidget);
+      for (var api in ['transcription', 'embedding', 'image']) {
+        expect(field('endpoint-$api'), findsOneWidget);
+        expect(field('key-$api'), findsNothing);
+      }
+
+      await tester.tap(field('endpoint-shared'));
+      await tester.enterText(field('endpoint-shared'), 'http://shared');
+      await tester.enterText(field('key-shared'), 'sk-shared');
+      await tester.tap(find.text('Semantic search'));
+      await tester.pumpAndSettle();
+      await tester.enterText(field('endpoint-embedding'), 'http://own');
+      await tester.pumpAndSettle();
+      await tester.enterText(field('key-embedding'), 'sk-own');
+      await tester.tap(field('key-embedding'));
+      await tester.pumpAndSettle();
+      sent.clear();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(sent.first['sharedEndpoint'], 'http://shared');
+      expect(sent.first['sharedKey'], 'sk-shared');
+      expect(sent.first['embeddingEndpoint'], 'http://own');
+      expect(sent.first['embeddingKey'], 'sk-own');
+      expect(sent.first['chatEndpoint'], 'http://llm:8000');
+      expect(sent.first['transcriptionEndpoint'], '');
+    });
+
+    testWidgets('offer no shared endpoint for older servers', (tester) async {
+      await openSettings(tester, {});
+
+      expect(field('endpoint-shared'), findsNothing);
+      expect(field('key-chat'), findsOneWidget);
     });
 
     test('new bitrates know their genre after saving', () {

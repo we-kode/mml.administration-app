@@ -12,6 +12,7 @@ import 'package:mml_admin/components/common/inline_status.dart';
 import 'package:mml_admin/types/inline_status_kind.dart';
 import 'package:mml_admin/components/common/vertical_spacer.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/services/ai.dart';
 import 'package:mml_admin/theme/wkd_shape.dart';
 import 'package:mml_admin/theme/wkd_status_colors.dart';
 import 'package:mml_admin/types/ai_reasoning_mode.dart';
@@ -21,13 +22,16 @@ import 'package:mml_admin/theme/wkd_space.dart';
 
 /// Form, shown in a side sheet, to edit the settings of the AI processing.
 class SettingsAiScreen extends StatelessWidget {
+  /// The service to use instead of the default one.
+  final AiService? service;
+
   /// Initializes the instance.
-  const SettingsAiScreen({super.key});
+  const SettingsAiScreen({super.key, this.service});
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<SettingsAiViewModel>(
-      create: (context) => SettingsAiViewModel(),
+      create: (context) => SettingsAiViewModel(service: service),
       builder: (context, _) {
         var vm = Provider.of<SettingsAiViewModel>(context, listen: false);
         var locales = AppLocalizations.of(context)!;
@@ -59,7 +63,10 @@ class SettingsAiScreen extends StatelessWidget {
                 onClose: () => Navigator.pop(context),
                 onSave: () => vm.save(context),
                 tabs: [
-                  (Tab(text: locales.general), tab(_general)),
+                  (
+                    Tab(text: locales.general),
+                    tab((vm) => _general(context, vm)),
+                  ),
                   (
                     Tab(text: locales.aiTranscription),
                     tab((vm) => _transcription(context, vm)),
@@ -85,13 +92,27 @@ class SettingsAiScreen extends StatelessWidget {
     );
   }
 
-  Widget _general(SettingsAiViewModel vm) {
+  Widget _general(BuildContext context, SettingsAiViewModel vm) {
     var locales = vm.locales;
     var settings = vm.settings;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (vm.supportsShared) ...[
+          FormSectionTitle(locales.aiSharedApi),
+          _info(context, locales.aiSharedApiInfo),
+          verticalSpacer,
+          _endpointField(
+            vm,
+            SettingsAiViewModel.sharedApi,
+            settings.sharedEndpoint!,
+            (value) => settings.sharedEndpoint = value,
+          ),
+          verticalSpacer,
+          _keyField(vm, SettingsAiViewModel.sharedApi),
+          verticalSpacer,
+        ],
         WkdSwitchTile(
           contentPadding: EdgeInsets.zero,
           title: Text(locales.aiTitleGeneration),
@@ -182,12 +203,7 @@ class SettingsAiScreen extends StatelessWidget {
               int.tryParse(value ?? '') ?? settings.contextTokens,
         ),
         FormSectionTitle(locales.aiReasoning),
-        Text(
-          locales.aiReasoningInfo,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
+        _info(context, locales.aiReasoningInfo),
         verticalSpacer,
         SegmentedButton<int>(
           segments: [
@@ -279,12 +295,7 @@ class SettingsAiScreen extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          vm.locales.aiImageInfo,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
+        _info(context, vm.locales.aiImageInfo),
         verticalSpacer,
         _endpointFields(
           vm,
@@ -359,6 +370,16 @@ class SettingsAiScreen extends StatelessWidget {
     );
   }
 
+  Widget _info(BuildContext context, String text) {
+    var theme = Theme.of(context);
+    return Text(
+      text,
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+
   Widget _endpointFields(
     SettingsAiViewModel vm,
     String api,
@@ -370,16 +391,7 @@ class SettingsAiScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextFormField(
-          initialValue: endpoint,
-          keyboardType: TextInputType.url,
-          decoration: InputDecoration(
-            labelText: locales.aiEndpoint,
-            hintText: locales.aiEndpointHint,
-          ),
-          validator: vm.validateEndpoint,
-          onSaved: (value) => saveEndpoint(value?.trim() ?? ''),
-        ),
+        _endpointField(vm, api, endpoint, saveEndpoint),
         verticalSpacer,
         SuggestionField<String>(
           controller: vm.models[api]!,
@@ -402,25 +414,56 @@ class SettingsAiScreen extends StatelessWidget {
             onSaved: (value) => saveModel(value?.trim() ?? ''),
           ),
         ),
-        verticalSpacer,
-        TextFormField(
-          controller: vm.keys[api],
-          obscureText: true,
-          autocorrect: false,
-          enableSuggestions: false,
-          decoration: InputDecoration(
-            labelText: locales.aiApiKey,
-            helperText: vm.hasKey(api) ? locales.aiApiKeyStored : null,
-            suffixIcon: vm.hasKey(api)
-                ? IconButton(
-                    tooltip: locales.aiRemoveKey,
-                    icon: const Icon(Symbols.key_off),
-                    onPressed: () => vm.removeKey(api),
-                  )
-                : null,
-          ),
-        ),
+        if (!vm.usesShared(api)) ...[verticalSpacer, _keyField(vm, api)],
       ],
+    );
+  }
+
+  Widget _endpointField(
+    SettingsAiViewModel vm,
+    String api,
+    String endpoint,
+    void Function(String) save,
+  ) {
+    return TextFormField(
+      key: ValueKey('endpoint-$api'),
+      initialValue: endpoint,
+      keyboardType: TextInputType.url,
+      decoration: InputDecoration(
+        labelText: vm.locales.aiEndpoint,
+        hintText: vm.locales.aiEndpointHint,
+        helperText: api != SettingsAiViewModel.sharedApi && vm.supportsShared
+            ? vm.locales.aiSharedApiHint
+            : null,
+      ),
+      validator: vm.validateEndpoint,
+      onChanged: (value) {
+        save(value.trim());
+        vm.changed();
+      },
+      onSaved: (value) => save(value?.trim() ?? ''),
+    );
+  }
+
+  Widget _keyField(SettingsAiViewModel vm, String api) {
+    var locales = vm.locales;
+    return TextFormField(
+      key: ValueKey('key-$api'),
+      controller: vm.keys[api],
+      obscureText: true,
+      autocorrect: false,
+      enableSuggestions: false,
+      decoration: InputDecoration(
+        labelText: locales.aiApiKey,
+        helperText: vm.hasKey(api) ? locales.aiApiKeyStored : null,
+        suffixIcon: vm.hasKey(api)
+            ? IconButton(
+                tooltip: locales.aiRemoveKey,
+                icon: const Icon(Symbols.key_off),
+                onPressed: () => vm.removeKey(api),
+              )
+            : null,
+      ),
     );
   }
 
