@@ -6,6 +6,7 @@ import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:mml_admin/components/lists/selection_checklist.dart';
 import 'package:mml_admin/components/forms/ai_suggestion_button.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
+import 'package:mml_admin/components/forms/form_section_title.dart';
 import 'package:mml_admin/components/forms/language_field.dart';
 import 'package:mml_admin/components/forms/tag_field.dart';
 import 'package:mml_admin/components/common/progress_ring.dart';
@@ -17,7 +18,6 @@ import 'package:mml_admin/components/common/cover_image.dart';
 import 'package:mml_admin/components/library/cover_frame.dart';
 import 'package:mml_admin/models/library/cover.dart';
 import 'package:mml_admin/models/record_validation.dart';
-import 'package:mml_admin/services/library.dart';
 import 'package:mml_admin/views/library/select_cover_dialog.dart';
 import 'package:flutter/services.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
@@ -30,7 +30,9 @@ import 'package:mml_admin/theme/wkd_shape.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 import 'package:mml_admin/theme/wkd_status_colors.dart';
 import 'package:mml_admin/services/ai.dart';
+import 'package:mml_admin/services/library.dart';
 import 'package:mml_admin/view_models/records/edit.dart';
+import 'package:mml_admin/views/records/record_backup_view.dart';
 import 'package:mml_admin/views/records/similar_records_view.dart';
 import 'package:mml_admin/views/records/transcript_view.dart';
 import 'package:provider/provider.dart';
@@ -147,7 +149,7 @@ class RecordEditDialog extends StatelessWidget {
     ];
   }
 
-  /// Creates the form with the metadata and the cover.
+  /// Creates the form with the metadata, the cover and the backup.
   Widget _createEditForm(BuildContext context, RecordEditViewModel vm) {
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -223,6 +225,10 @@ class RecordEditDialog extends StatelessWidget {
           value: vm.record.locked ?? false,
           onChanged: vm.canLock ? (value) => vm.lock() : null,
         ),
+        if (vm.backup case var backup?) ...[
+          FormSectionTitle(vm.locales.backup),
+          RecordBackupView(viewModel: backup),
+        ],
       ],
     );
   }

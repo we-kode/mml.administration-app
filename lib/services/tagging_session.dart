@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:mml_admin/models/backup/upload_backup.dart';
 import 'package:mml_admin/models/record_validation.dart';
 import 'package:mml_admin/models/tagging_draft.dart';
 import 'package:mml_admin/models/tagging_file.dart';
@@ -25,6 +26,9 @@ class TaggingSession extends ChangeNotifier {
 
   /// Day of all records or null, if the records have the day of their file.
   final DateTime? date;
+
+  /// Requests the backup of all records or null.
+  final UploadBackup? backup;
 
   /// The rules of the metadata.
   final RecordValidation validation;
@@ -62,6 +66,7 @@ class TaggingSession extends ChangeNotifier {
     required this.groups,
     required this.validation,
     this.date,
+    this.backup,
     UploadService? uploads,
     UploadFormatsService? formats,
     ProcessedFilesService? processed,
@@ -170,6 +175,7 @@ class TaggingSession extends ChangeNotifier {
         coverId: draft.cover?.coverId,
         image: draft.cover?.image,
       ),
+      backup: backup,
       onFinished: (item) => _onFinished(file, item),
     );
     unawaited(_uploads.addItem(item));

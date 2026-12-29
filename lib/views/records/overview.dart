@@ -268,6 +268,13 @@ class RecordsScreen extends StatelessWidget {
                               vm.revokeSync(items, context),
                         ),
                       ],
+                      if (vm.canBackup)
+                        ItemAction(
+                          icon: Symbols.backup,
+                          label: locales.backupUpload,
+                          offeredFor: (item) => item is Record,
+                          run: <T>(List<T> items) => vm.backUp(items, context),
+                        ),
                       if ((AiService.getInstance().status.value?.enabled ??
                               false) &&
                           vm.canReprocess)

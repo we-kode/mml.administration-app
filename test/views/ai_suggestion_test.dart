@@ -684,6 +684,25 @@ void main() {
 
     Finder field(String key) => find.byKey(ValueKey(key), skipOffstage: false);
 
+    testWidgets('show a new key, but offer nothing for a stored one', (
+      tester,
+    ) async {
+      await openSettings(tester, {
+        'sharedEndpoint': 'http://shared',
+        'hasSharedKey': true,
+      });
+      var toggle = find.descendant(
+        of: field('key-shared'),
+        matching: find.byIcon(Symbols.visibility),
+      );
+      expect(field('key-shared'), findsOneWidget);
+      expect(toggle, findsNothing);
+
+      await tester.enterText(field('key-shared'), 'sk-new');
+      await tester.pump();
+      expect(toggle, findsOneWidget);
+    });
+
     testWidgets('use the shared endpoint unless an own one is entered', (
       tester,
     ) async {
@@ -701,6 +720,21 @@ void main() {
       await tester.tap(field('endpoint-shared'));
       await tester.enterText(field('endpoint-shared'), 'http://shared');
       await tester.enterText(field('key-shared'), 'sk-shared');
+      EditableText entered() => tester.widget(
+        find.descendant(
+          of: field('key-shared'),
+          matching: find.byType(EditableText),
+        ),
+      );
+      expect(entered().obscureText, isTrue);
+      await tester.tap(
+        find.descendant(
+          of: field('key-shared'),
+          matching: find.byIcon(Symbols.visibility),
+        ),
+      );
+      await tester.pump();
+      expect(entered().obscureText, isFalse);
       await tester.tap(find.text('Semantic search'));
       await tester.pumpAndSettle();
       await tester.enterText(field('endpoint-embedding'), 'http://own');

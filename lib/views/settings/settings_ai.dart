@@ -6,6 +6,7 @@ import 'package:mml_admin/components/lists/async_content.dart';
 import 'package:mml_admin/components/common/wkd_switch_tile.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/form_section_title.dart';
+import 'package:mml_admin/components/forms/wkd_password_field.dart';
 import 'package:mml_admin/components/forms/suggestion_field.dart';
 import 'package:mml_admin/components/forms/connection_test.dart';
 import 'package:mml_admin/components/common/inline_status.dart';
@@ -447,22 +448,26 @@ class SettingsAiScreen extends StatelessWidget {
 
   Widget _keyField(SettingsAiViewModel vm, String api) {
     var locales = vm.locales;
-    return TextFormField(
-      key: ValueKey('key-$api'),
-      controller: vm.keys[api],
-      obscureText: true,
-      autocorrect: false,
-      enableSuggestions: false,
-      decoration: InputDecoration(
-        labelText: locales.aiApiKey,
-        helperText: vm.hasKey(api) ? locales.aiApiKeyStored : null,
-        suffixIcon: vm.hasKey(api)
-            ? IconButton(
-                tooltip: locales.aiRemoveKey,
-                icon: const Icon(Symbols.key_off),
-                onPressed: () => vm.removeKey(api),
-              )
-            : null,
+    var isStored = vm.hasKey(api);
+    return ValueListenableBuilder(
+      valueListenable: vm.keys[api]!,
+      builder: (context, entered, _) => WkdPasswordField(
+        key: ValueKey('key-$api'),
+        controller: vm.keys[api],
+        // The server never returns a stored key.
+        showsToggle: !isStored || entered.text.isNotEmpty,
+        decoration: InputDecoration(
+          labelText: locales.aiApiKey,
+          helperText: isStored ? locales.aiApiKeyStored : null,
+        ),
+        actions: [
+          if (isStored)
+            IconButton(
+              tooltip: locales.aiRemoveKey,
+              icon: const Icon(Symbols.key_off),
+              onPressed: () => vm.removeKey(api),
+            ),
+        ],
       ),
     );
   }

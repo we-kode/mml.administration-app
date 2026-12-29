@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/types/storage_key.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/models/backup/backup_state_option.dart';
 import 'package:mml_admin/models/federation/record_sync_state.dart';
+import 'package:mml_admin/types/record_backup_state.dart';
 import 'package:mml_admin/models/federation/sync_state_option.dart';
 import 'package:mml_admin/models/id3_tag_filter.dart';
 import 'package:mml_admin/models/model_list.dart';
+import 'package:mml_admin/services/backup.dart';
 import 'package:mml_admin/services/federation.dart';
 import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/services/record.dart';
@@ -21,14 +24,21 @@ class RecordTagFilterViewModel extends ChangeNotifier {
   /// [SecureStorageService] used to load and save settings.
   final SecureStorageService _storage = SecureStorageService.getInstance();
 
+  final BackupService _backup = BackupService.getInstance();
+
+  /// Whether records are backed up, so the filter of their state is shown.
+  bool get hasBackup => _backup.status.value?.isSetUp ?? false;
+
   /// Initializes the view model.
   RecordTagFilterViewModel(this.tagFilter) {
     tagFilter.addListener(notifyListeners);
+    _backup.status.addListener(notifyListeners);
   }
 
   @override
   void dispose() {
     tagFilter.removeListener(notifyListeners);
+    _backup.status.removeListener(notifyListeners);
     super.dispose();
   }
 
@@ -87,6 +97,11 @@ class RecordTagFilterViewModel extends ChangeNotifier {
       case ID3TagFilters.syncStates:
         var states = RecordSyncState.all
             .map((state) => SyncStateOption(state, locales))
+            .toList();
+        return ModelList(states, 0, states.length);
+      case ID3TagFilters.backupStates:
+        var states = RecordBackupState.options
+            .map((state) => BackupStateOption(state, locales))
             .toList();
         return ModelList(states, 0, states.length);
     }

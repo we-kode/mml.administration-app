@@ -9,7 +9,7 @@ enum SettingsCategory {
   /// Grouping of the records list.
   records,
 
-  /// Bitrates and upload validation.
+  /// Bitrates, upload validation and backup.
   upload,
 
   /// Share settings and own share links.

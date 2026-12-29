@@ -1,7 +1,9 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/common/inline_status.dart';
 import 'package:mml_admin/components/forms/section_dropdown.dart';
 import 'package:mml_admin/extensions/app_language.dart';
+import 'package:mml_admin/extensions/backup_display.dart';
 import 'package:mml_admin/extensions/color_palette.dart';
 import 'package:mml_admin/extensions/record_grouping.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
@@ -16,16 +18,16 @@ import 'package:mml_admin/extensions/settings_category.dart';
 import 'package:mml_admin/extensions/theme_mode.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/ai_status.dart';
+import 'package:mml_admin/models/backup/backup_status.dart';
 import 'package:mml_admin/models/statistics/statistics_status.dart';
 import 'package:mml_admin/models/storage_status.dart';
 import 'package:mml_admin/models/storage_usage.dart';
 import 'package:mml_admin/theme/wkd_breakpoint.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/services/ai.dart';
 import 'package:mml_admin/services/federation.dart';
 import 'package:mml_admin/services/statistics.dart';
-import 'package:mml_admin/services/storage.dart';
 import 'package:mml_admin/types/app_language.dart';
+import 'package:mml_admin/types/backup_target_state.dart';
 import 'package:mml_admin/types/color_palette.dart';
 import 'package:mml_admin/types/record_grouping.dart';
 import 'package:mml_admin/types/settings_category.dart';
@@ -35,6 +37,7 @@ import 'package:mml_admin/view_models/side_pane.dart';
 import 'package:mml_admin/views/settings/licenses.dart';
 import 'package:mml_admin/views/settings/sessions.dart';
 import 'package:mml_admin/views/settings/settings_ai.dart';
+import 'package:mml_admin/views/settings/settings_backup_rule.dart';
 import 'package:mml_admin/views/settings/settings_compression.dart';
 import 'package:mml_admin/views/settings/settings_connection.dart';
 import 'package:mml_admin/views/settings/settings_genre_bitrate.dart';
@@ -103,11 +106,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             load: () => vm.init(context),
             builder: (context, result) {
               return ListenableBuilder(
-                listenable: Listenable.merge([
-                  AiService.getInstance().status,
-                  StatisticsService.getInstance().status,
-                  StorageService.getInstance().status,
-                ]),
+                listenable: vm,
                 builder: (context, _) =>
                     MediaQuery.sizeOf(context).width >= WkdBreakpoint.expanded
                     ? _wide(context, vm)
@@ -137,73 +136,63 @@ class _SettingsScreenState extends State<SettingsScreen> {
       )?.leave(context) ??
       true;
 
-  /// Categories the admin may see.
-  List<SettingsCategory> _categories(SettingsViewModel vm) => [
-    SettingsCategory.account,
-    SettingsCategory.appearance,
-    if (vm.canViewRecords) SettingsCategory.records,
-    if (vm.canChangeCompression || vm.canChangeUploadValidation)
-      SettingsCategory.upload,
-    if (vm.isShareSupported && (vm.canShare || vm.canChangeShareSettings))
-      SettingsCategory.share,
-    if (vm.instance != null) SettingsCategory.sync,
-    if (AiService.getInstance().status.value != null && vm.canChangeAi)
-      SettingsCategory.ai,
-    if (StatisticsService.getInstance().status.value != null &&
-        vm.canChangeStatistics)
-      SettingsCategory.statistics,
-    if (StorageService.getInstance().status.value != null &&
-        vm.canChangeStorage)
-      SettingsCategory.storage,
-    SettingsCategory.cache,
-    SettingsCategory.shortcuts,
-    SettingsCategory.info,
-  ];
-
   /// Categories the admin may see, which match the search.
   List<SettingsCategory> _found(SettingsViewModel vm) => [
-    for (var category in _categories(vm))
+    for (var category in vm.categories)
       if (_query.isEmpty ||
           _keywords(
-            vm.locales,
+            vm,
             category,
           ).any((keyword) => keyword.toLowerCase().contains(_query)))
         category,
   ];
 
   /// Names of the [category] and of its settings, which the search finds.
-  List<String> _keywords(AppLocalizations l, SettingsCategory category) => [
-    category.label(l),
-    category.description(l),
-    ...switch (category) {
-      SettingsCategory.account => [
-        l.instance,
-        l.actualUser,
-        l.changePassword,
-        l.actualConnectionSettings,
-        l.sessions,
-      ],
-      SettingsCategory.appearance => [l.themeMode, l.colors, l.language],
-      SettingsCategory.records => [l.grouping],
-      SettingsCategory.upload => [l.bitrate, l.bitrates, l.uploadValidation],
-      SettingsCategory.share => [l.shareSettings, l.shareMyLinks],
-      SettingsCategory.sync => [l.auditRetention],
-      SettingsCategory.ai => [l.aiEnabled, l.aiProcessing],
-      SettingsCategory.statistics => [
-        l.statisticsEnabled,
-        l.statisticsRetentionDays,
-        l.statisticsYears,
-      ],
-      SettingsCategory.storage => [l.storageWarningThreshold],
-      SettingsCategory.cache => [l.cacheRemoveTime, l.cacheRemove],
-      SettingsCategory.shortcuts => [
-        l.shortcutSearch,
-        l.shortcutSettings,
-        l.shortcutSave,
-      ],
-      SettingsCategory.info => [l.licenses],
-    },
-  ];
+  List<String> _keywords(SettingsViewModel vm, SettingsCategory category) {
+    var l = vm.locales;
+    return [
+      category.label(l),
+      category.description(l),
+      ...switch (category) {
+        SettingsCategory.account => [
+          l.instance,
+          l.actualUser,
+          l.changePassword,
+          l.actualConnectionSettings,
+          l.sessions,
+        ],
+        SettingsCategory.appearance => [l.themeMode, l.colors, l.language],
+        SettingsCategory.records => [l.grouping],
+        SettingsCategory.upload => [
+          l.bitrate,
+          l.bitrates,
+          l.uploadValidation,
+          if (vm.backup != null) ...[
+            l.backup,
+            l.backupUse,
+            l.backupFolder,
+            l.backupNames,
+          ],
+        ],
+        SettingsCategory.share => [l.shareSettings, l.shareMyLinks],
+        SettingsCategory.sync => [l.auditRetention],
+        SettingsCategory.ai => [l.aiEnabled, l.aiProcessing],
+        SettingsCategory.statistics => [
+          l.statisticsEnabled,
+          l.statisticsRetentionDays,
+          l.statisticsYears,
+        ],
+        SettingsCategory.storage => [l.storageWarningThreshold],
+        SettingsCategory.cache => [l.cacheRemoveTime, l.cacheRemove],
+        SettingsCategory.shortcuts => [
+          l.shortcutSearch,
+          l.shortcutSettings,
+          l.shortcutSave,
+        ],
+        SettingsCategory.info => [l.licenses],
+      },
+    ];
+  }
 
   Widget _wide(BuildContext context, SettingsViewModel vm) {
     var categories = _found(vm);
@@ -312,20 +301,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       SettingsCategory.upload => _upload(context, vm),
       SettingsCategory.share => _share(context, vm),
       SettingsCategory.sync => _sync(vm),
-      SettingsCategory.ai => _ai(
-        context,
-        vm,
-        AiService.getInstance().status.value!,
-      ),
-      SettingsCategory.statistics => _statistics(
-        vm,
-        StatisticsService.getInstance().status.value!,
-      ),
-      SettingsCategory.storage => _storage(
-        context,
-        vm,
-        StorageService.getInstance().status.value!,
-      ),
+      SettingsCategory.ai => _ai(context, vm, vm.ai!),
+      SettingsCategory.statistics => _statistics(vm, vm.statistics!),
+      SettingsCategory.storage => _storage(context, vm, vm.storage!),
       SettingsCategory.cache => _cache(vm),
       SettingsCategory.shortcuts => _shortcuts(context, vm),
       SettingsCategory.info => _info(context, vm),

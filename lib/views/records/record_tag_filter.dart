@@ -115,6 +115,14 @@ class RecordTagFilter extends ListSubfilterView {
                   Symbols.sync,
                 ),
               ],
+              if (vm.hasBackup)
+                _tag(
+                  context,
+                  vm,
+                  ID3TagFilters.backupStates,
+                  locales.backup,
+                  Symbols.backup,
+                ),
             ],
           ),
         );

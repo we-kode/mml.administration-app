@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:mml_admin/models/subfilter.dart';
+import 'package:mml_admin/types/record_backup_state.dart';
 
 part 'id3_tag_filter.g.dart';
 
@@ -31,6 +32,9 @@ class ID3TagFilter extends Subfilter {
   /// Synchronization states of the records, see [RecordSyncState].
   List<int> syncStates = [];
 
+  /// Backup states of the records, see [RecordBackupState].
+  List<int> backupStates = [];
+
   /// Start date of a date interval or null if not set.
   DateTime? startDate;
 
@@ -50,6 +54,7 @@ class ID3TagFilter extends Subfilter {
     List<String>? groups,
     List<String>? instances,
     List<int>? syncStates,
+    List<int>? backupStates,
     this.unassigned = false,
     this.startDate,
     this.endDate,
@@ -62,6 +67,7 @@ class ID3TagFilter extends Subfilter {
     this.groups = groups ?? [];
     this.instances = instances ?? [];
     this.syncStates = syncStates ?? [];
+    this.backupStates = backupStates ?? [];
     isGrouped = isFolderView;
   }
 
@@ -99,6 +105,9 @@ class ID3TagFilter extends Subfilter {
       case ID3TagFilters.syncStates:
         syncStates = List<int>.from(value as List);
         break;
+      case ID3TagFilters.backupStates:
+        backupStates = List<int>.from(value as List);
+        break;
       case ID3TagFilters.date:
         var range = value as DateTimeRange;
         startDate = range.start;
@@ -132,6 +141,8 @@ class ID3TagFilter extends Subfilter {
         return instances;
       case ID3TagFilters.syncStates:
         return syncStates;
+      case ID3TagFilters.backupStates:
+        return backupStates;
       case ID3TagFilters.date:
         return startDate != null && endDate != null
             ? DateTimeRange(start: startDate!, end: endDate!)
@@ -153,6 +164,7 @@ class ID3TagFilter extends Subfilter {
     unassigned = other.unassigned;
     instances = other.instances;
     syncStates = other.syncStates;
+    backupStates = other.backupStates;
     startDate = other.startDate;
     endDate = other.endDate;
     inverted = [...other.inverted];
@@ -200,6 +212,9 @@ class ID3TagFilter extends Subfilter {
       case ID3TagFilters.syncStates:
         syncStates.clear();
         break;
+      case ID3TagFilters.backupStates:
+        backupStates.clear();
+        break;
       case ID3TagFilters.date:
         startDate = null;
         endDate = null;
@@ -229,6 +244,7 @@ class ID3TagFilter extends Subfilter {
     ID3TagFilters.unassigned,
     ID3TagFilters.instances,
     ID3TagFilters.syncStates,
+    ID3TagFilters.backupStates,
     if (!isGrouped) ID3TagFilters.date,
   ];
 
@@ -249,6 +265,7 @@ class ID3TagFilter extends Subfilter {
     unassigned = false;
     instances.clear();
     syncStates.clear();
+    backupStates.clear();
     if (!isGrouped) {
       startDate = null;
       endDate = null;
@@ -274,6 +291,8 @@ class ID3TagFilter extends Subfilter {
         return instances.isNotEmpty;
       case ID3TagFilters.syncStates:
         return syncStates.isNotEmpty;
+      case ID3TagFilters.backupStates:
+        return backupStates.isNotEmpty;
       case ID3TagFilters.date:
         return startDate != null;
       case ID3TagFilters.folderView:
@@ -316,6 +335,9 @@ abstract class ID3TagFilters {
   /// Synchronization states identifier.
   static const String syncStates = "syncStates";
 
+  /// Backup states identifier.
+  static const String backupStates = "backupStates";
+
   /// Identifiers of the tags, whose selected values can be excluded.
   static const List<String> invertible = [
     artists,
@@ -325,5 +347,6 @@ abstract class ID3TagFilters {
     groups,
     instances,
     syncStates,
+    backupStates,
   ];
 }

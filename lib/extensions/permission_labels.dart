@@ -94,6 +94,7 @@ extension PermissionLabels on AppLocalizations {
     'ai' => permissionSettingsAi,
     'federation' => auditRetention,
     'storage' => permissionSettingsStorage,
+    'backup' => backup,
     _ => permission,
   };
 

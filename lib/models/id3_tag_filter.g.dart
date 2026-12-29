@@ -29,6 +29,9 @@ ID3TagFilter _$ID3TagFilterFromJson(Map<String, dynamic> json) =>
         syncStates: (json['syncStates'] as List<dynamic>?)
             ?.map((e) => (e as num).toInt())
             .toList(),
+        backupStates: (json['backupStates'] as List<dynamic>?)
+            ?.map((e) => (e as num).toInt())
+            .toList(),
         unassigned: json['unassigned'] as bool? ?? false,
         startDate: json['startDate'] == null
             ? null
@@ -53,6 +56,7 @@ Map<String, dynamic> _$ID3TagFilterToJson(ID3TagFilter instance) =>
       'unassigned': instance.unassigned,
       'instances': instance.instances,
       'syncStates': instance.syncStates,
+      'backupStates': instance.backupStates,
       'startDate': ?instance.startDate?.toIso8601String(),
       'endDate': ?instance.endDate?.toIso8601String(),
       'inverted': instance.inverted,

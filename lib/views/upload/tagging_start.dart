@@ -7,20 +7,26 @@ import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/form_section_title.dart';
 import 'package:mml_admin/components/forms/side_sheet.dart';
 import 'package:mml_admin/components/lists/selection_checklist.dart';
+import 'package:mml_admin/components/upload/upload_backup_fields.dart';
 import 'package:mml_admin/extensions/required_label.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/models/backup/upload_backup.dart';
 import 'package:mml_admin/models/group.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/services/tagging.dart';
 import 'package:mml_admin/view_models/records/overview.dart';
 import 'package:mml_admin/view_models/records/upload.dart';
+import 'package:mml_admin/view_models/upload/upload_backup.dart';
 
 /// Form, shown in a side sheet, which starts a tagging session in two steps:
 /// the source folder with the date of its records and their groups.
 class TaggingStartDialog extends StatefulWidget {
   /// View model with the groups; tests pass their own.
   final RecordsUploadDialogViewModel? viewModel;
+
+  /// View model of the backup; tests pass their own.
+  final UploadBackupViewModel? backup;
 
   /// Returns the folder shown first; tests pass their own.
   final Future<String?> Function()? lastFolder;
@@ -30,6 +36,7 @@ class TaggingStartDialog extends StatefulWidget {
     String folder,
     List<String> groups,
     DateTime? date,
+    UploadBackup? backup,
   )?
   onStart;
 
@@ -37,6 +44,7 @@ class TaggingStartDialog extends StatefulWidget {
   const TaggingStartDialog({
     super.key,
     this.viewModel,
+    this.backup,
     this.lastFolder,
     this.onStart,
   });
@@ -55,6 +63,8 @@ class TaggingStartDialog extends StatefulWidget {
 class _TaggingStartDialogState extends State<TaggingStartDialog> {
   late final RecordsUploadDialogViewModel _vm =
       widget.viewModel ?? RecordsUploadDialogViewModel();
+  late final UploadBackupViewModel _backup =
+      widget.backup ?? UploadBackupViewModel();
   final TextEditingController _folder = TextEditingController();
   late final Future<bool> _loading = _load();
   bool _usesFileDate = false;
@@ -64,6 +74,7 @@ class _TaggingStartDialogState extends State<TaggingStartDialog> {
         await (widget.lastFolder ??
             TaggingService.getInstance().lastFolder)() ??
         '';
+    await _backup.load();
     return _vm.load();
   }
 
@@ -71,6 +82,7 @@ class _TaggingStartDialogState extends State<TaggingStartDialog> {
   void dispose() {
     _folder.dispose();
     _vm.dispose();
+    _backup.dispose();
     super.dispose();
   }
 
@@ -90,9 +102,12 @@ class _TaggingStartDialogState extends State<TaggingStartDialog> {
   void _start() {
     var start = widget.onStart ?? TaggingService.getInstance().start;
     unawaited(
-      start(_folder.text, [
-        for (var group in _vm.selectedGroups) group.id!,
-      ], _usesFileDate ? null : DateTime.now()),
+      start(
+        _folder.text,
+        [for (var group in _vm.selectedGroups) group.id!],
+        _usesFileDate ? null : DateTime.now(),
+        _backup.request,
+      ),
     );
     Navigator.pop(context);
   }
@@ -166,6 +181,10 @@ class _TaggingStartDialogState extends State<TaggingStartDialog> {
         onSelectionChanged: (selected) =>
             setState(() => _usesFileDate = selected.single),
       ),
+      if (_backup.isAvailable) ...[
+        FormSectionTitle(locales.backup),
+        UploadBackupFields(viewModel: _backup),
+      ],
     ],
   );
 }

@@ -5,10 +5,15 @@ import 'package:mml_admin/theme/wkd_size.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/manager/image_cache_manager.dart';
+import 'package:mml_admin/models/ai/ai_status.dart';
+import 'package:mml_admin/models/backup/backup_status.dart';
+import 'package:mml_admin/models/statistics/statistics_status.dart';
+import 'package:mml_admin/models/storage_status.dart';
 import 'package:mml_admin/models/user.dart';
 import 'package:mml_admin/route_arguments/change_password.dart';
 import 'package:mml_admin/services/ai.dart';
 import 'package:mml_admin/services/appearance.dart';
+import 'package:mml_admin/services/backup.dart';
 import 'package:mml_admin/services/federation.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/permission.dart';
@@ -18,9 +23,11 @@ import 'package:mml_admin/services/share.dart';
 import 'package:mml_admin/services/statistics.dart';
 import 'package:mml_admin/services/storage.dart';
 import 'package:mml_admin/services/sync.dart';
+import 'package:mml_admin/types/backup_target_state.dart';
 import 'package:mml_admin/types/color_palette.dart';
 import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/types/record_grouping.dart';
+import 'package:mml_admin/types/settings_category.dart';
 import 'package:mml_admin/view_models/change_password.dart';
 
 /// View model for the settings screen.
@@ -30,8 +37,67 @@ class SettingsViewModel extends ChangeNotifier {
 
   final FederationService _federationService = FederationService.getInstance();
   final StorageService _storageService = StorageService.getInstance();
+  final BackupService _backupService = BackupService.getInstance();
+  final AiService _aiService = AiService.getInstance();
+  final StatisticsService _statisticsService = StatisticsService.getInstance();
 
   final PermissionService _permissions = PermissionService.getInstance();
+
+  /// States of the server, which decide on the shown settings.
+  late final Listenable _statuses = Listenable.merge([
+    _aiService.status,
+    _statisticsService.status,
+    _storageService.status,
+    _backupService.status,
+  ]);
+
+  /// Initializes the view model.
+  SettingsViewModel() {
+    _statuses.addListener(notifyListeners);
+  }
+
+  @override
+  void dispose() {
+    _statuses.removeListener(notifyListeners);
+    super.dispose();
+  }
+
+  /// State of the AI or null, if the server does not support it or the admin
+  /// may not change its settings.
+  AiStatus? get ai => canChangeAi ? _aiService.status.value : null;
+
+  /// State of the statistics or null, if the server does not support them or
+  /// the admin may not change their settings.
+  StatisticsStatus? get statistics =>
+      canChangeStatistics ? _statisticsService.status.value : null;
+
+  /// State of the storages or null, if the server does not support it or the
+  /// admin may not change its settings.
+  StorageStatus? get storage =>
+      canChangeStorage ? _storageService.status.value : null;
+
+  /// State of the backup or null, if the server does not support it or the
+  /// admin may not change its settings.
+  BackupStatus? get backup =>
+      canChangeBackup ? _backupService.status.value : null;
+
+  /// Categories the admin may see.
+  List<SettingsCategory> get categories => [
+    SettingsCategory.account,
+    SettingsCategory.appearance,
+    if (canViewRecords) SettingsCategory.records,
+    if (canChangeCompression || canChangeUploadValidation || backup != null)
+      SettingsCategory.upload,
+    if (isShareSupported && (canShare || canChangeShareSettings))
+      SettingsCategory.share,
+    if (instance != null) SettingsCategory.sync,
+    if (ai != null) SettingsCategory.ai,
+    if (statistics != null) SettingsCategory.statistics,
+    if (storage != null) SettingsCategory.storage,
+    SettingsCategory.cache,
+    SettingsCategory.shortcuts,
+    SettingsCategory.info,
+  ];
 
   /// Whether the connection settings for devices are shown.
   bool get canShowConnection => _permissions.can([Permissions.clientsRegister]);
@@ -64,6 +130,16 @@ class SettingsViewModel extends ChangeNotifier {
 
   /// Whether the storage settings can be changed.
   bool get canChangeStorage => _permissions.can([Permissions.settingsStorage]);
+
+  /// Whether the backup settings can be changed.
+  bool get canChangeBackup => _permissions.can([Permissions.settingsBackup]);
+
+  /// Whether the backup folder is checked at the moment.
+  bool connectingBackup = false;
+
+  /// Reason, why the backup folder could not be used at the last attempt, or
+  /// null.
+  BackupTargetState? backupProblem;
 
   /// Whether the records list is shown.
   bool get canViewRecords => _permissions.can([Permissions.recordsView]);
@@ -129,6 +205,9 @@ class SettingsViewModel extends ChangeNotifier {
         auditRetentionDays = await _federationService.getAuditRetention();
         if (_permissions.can([Permissions.settingsStorage])) {
           await _storageService.refresh();
+        }
+        if (canChangeBackup) {
+          await _backupService.refresh();
         }
       } catch (e) {
         // Catch all errors and do nothing, since handled by api service!
@@ -209,10 +288,55 @@ class SettingsViewModel extends ChangeNotifier {
     }
   }
 
+  /// Turns the backup on, which checks, whether the server can write in the
+  /// folder, or off.
+  Future<void> updateBackupEnabled(bool enabled) => _changeBackup(() async {
+    if (enabled) {
+      return _backupService.connect();
+    }
+
+    await _backupService.disconnect();
+    return null;
+  });
+
+  /// Checks the backup folder again. Asks before another drive than the
+  /// connected one is used.
+  Future<void> connectBackup() async {
+    var isOther =
+        _backupService.status.value?.state == BackupTargetState.otherFolder;
+    if (!isOther ||
+        await showConfirmDialog(
+          _context,
+          title: locales.backupReplaceTitle,
+          message: locales.backupReplaceInfo,
+          action: locales.backupConnect,
+        )) {
+      await _changeBackup(() => _backupService.connect(replace: isOther));
+    }
+  }
+
+  Future<void> _changeBackup(
+    Future<BackupTargetState?> Function() change,
+  ) async {
+    connectingBackup = true;
+    notifyListeners();
+    try {
+      var state = await change();
+      backupProblem = state == BackupTargetState.connected ? null : state;
+      if (canChangeStorage) {
+        await _storageService.refresh();
+      }
+    } catch (e) {
+      // Catch all errors and do nothing, since handled by api service!
+    }
+    connectingBackup = false;
+    notifyListeners();
+  }
+
   /// Saves the statistics setting [key] with [value].
   Future<void> updateStatisticsSetting(String key, Object value) async {
     try {
-      await StatisticsService.getInstance().saveSetting(key, value);
+      await _statisticsService.saveSetting(key, value);
     } catch (e) {
       // Catch all errors and do nothing, since handled by api service!
     }
@@ -221,7 +345,7 @@ class SettingsViewModel extends ChangeNotifier {
   /// Switches the AI features of the server on or off.
   Future<void> updateAiEnabled(bool enabled) async {
     try {
-      await AiService.getInstance().setEnabled(enabled);
+      await _aiService.setEnabled(enabled);
     } catch (e) {
       // Catch all errors and do nothing, since handled by api service!
     }

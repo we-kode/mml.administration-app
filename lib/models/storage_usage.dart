@@ -11,6 +11,9 @@ class StorageUsage {
   /// Name of the storage that holds the server and database data.
   static const String data = 'Data';
 
+  /// Name of the storage of the backup folder.
+  static const String backup = 'Backup';
+
   /// Name of the storage.
   @JsonKey(defaultValue: '')
   final String name;
