@@ -2707,6 +2707,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiSemanticSearch => 'Semantic search';
 
   @override
+  String get aiSharedApi => 'Shared endpoint';
+
+  @override
+  String get aiSharedApiInfo =>
+      'Endpoint and API key are used for all areas without an own endpoint. The models are chosen in each area.';
+
+  @override
+  String get aiSharedApiHint =>
+      'Leave empty to use the shared endpoint from “General”.';
+
+  @override
   String get aiEndpoint => 'Endpoint (base URL)';
 
   @override
