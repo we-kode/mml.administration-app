@@ -49,10 +49,10 @@ do
 		sed -i -E "s/  static const _key = .*/  static const _key = \"${value//./_}_image_cache\";/" "$DIR/lib/manager/image_cache_manager.dart"
 		;;
 	repository)
-	    sed -i -E "s/  static String repository = '';/  static String repository = \"$value\";/" "$DIR/lib/view_models/main.dart"
+	    sed -i -E "s/  static String repository = '';/  static String repository = \"$value\";/" "$DIR/lib/view_models/main/main.dart"
 	    ;;
 	fileName)
-	    sed -i -E "s/  static String fileName = '';/  static String fileName = \"$value\";/" "$DIR/lib/view_models/main.dart"
+	    sed -i -E "s/  static String fileName = '';/  static String fileName = \"$value\";/" "$DIR/lib/view_models/main/main.dart"
 	    ;;
 	*)
 		echo "Not known key: $key"
