@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/lists/async_list_view.dart';
+import 'package:mml_admin/components/lists/list_add_button.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/view_models/main/page_header.dart';
@@ -52,7 +53,7 @@ void main() {
     expect(find.byType(TextField), findsNothing);
     expect(header.search, isNotNull);
     expect(header.actions, hasLength(3));
-    expect(header.actions.last, isA<FilledButton>());
+    expect(header.actions.last, isA<ListAddButton>());
 
     header.search!.text = 'abc';
     header.onSearch!('abc');

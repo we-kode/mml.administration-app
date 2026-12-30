@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/lists/list_add_button.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/records/record_validation.dart';
 import 'package:mml_admin/models/upload/tagging_file.dart';
@@ -53,7 +54,7 @@ void main() {
     expect(find.text('1.wav'), findsNothing);
     expect(find.text('2.wav'), findsOneWidget);
     expect(header.heading, isNotNull);
-    expect(header.actions.whereType<FilledButton>(), hasLength(1));
+    expect(header.actions.whereType<ListAddButton>(), hasLength(1));
 
     await tester.tap(find.widgetWithText(InputChip, locales.taggingOpen));
     await tester.pump();
