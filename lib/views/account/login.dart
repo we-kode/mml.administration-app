@@ -1,5 +1,6 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/forms/form_card.dart';
 import 'package:mml_admin/extensions/common/required_label.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
 import 'package:mml_admin/components/common/vertical_spacer.dart';
@@ -17,9 +18,6 @@ import 'package:mml_admin/theme/wkd_size.dart';
 class LoginScreen extends StatelessWidget {
   /// Initializes the instance.
   const LoginScreen({super.key});
-
-  /// Maximum width of the login card.
-  static const double _maxWidth = WkdSpace.s4 * 27.5;
 
   /// Builds the screen with the login form.
   @override
@@ -42,15 +40,7 @@ class LoginScreen extends StatelessWidget {
                 return Container();
               }
 
-              return Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(WkdSpace.s6),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: _maxWidth),
-                    child: _card(context, vm),
-                  ),
-                ),
-              );
+              return _card(context, vm);
             },
           );
         },
@@ -60,75 +50,61 @@ class LoginScreen extends StatelessWidget {
 
   /// Returns the card with the logo and the login form.
   Widget _card(BuildContext context, LoginViewModel vm) {
-    return Card(
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(WkdShape.extraLarge),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(WkdSpace.s8),
-        child: Form(
-          key: vm.formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                spacing: WkdSpace.s3,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(WkdShape.medium),
-                    child: Assets.images.logo.image(
-                      width: WkdSize.control,
-                      height: WkdSize.control,
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      vm.locales.login,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                ],
+    return FormCard(
+      formKey: vm.formKey,
+      children: [
+        Row(
+          spacing: WkdSpace.s3,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(WkdShape.medium),
+              child: Assets.images.logo.image(
+                width: WkdSize.control,
+                height: WkdSize.control,
               ),
-              const SizedBox(height: WkdSpace.s4),
-              TextFormField(
-                autofocus: true,
-                autofillHints: const [AutofillHints.username],
-                onFieldSubmitted: (_) => vm.login(),
-                decoration: InputDecoration(
-                  labelText: vm.locales.username.required,
-                  prefixIcon: const Icon(Symbols.person),
-                ),
-                onSaved: (String? username) {
-                  vm.username = username!;
-                },
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                validator: vm.validateUsername,
+            ),
+            Expanded(
+              child: Text(
+                vm.locales.login,
+                style: Theme.of(context).textTheme.titleLarge,
               ),
-              verticalSpacer,
-              WkdPasswordField(
-                autofillHints: const [AutofillHints.password],
-                onFieldSubmitted: (_) => vm.login(),
-                decoration: InputDecoration(
-                  labelText: vm.locales.password.required,
-                  prefixIcon: const Icon(Symbols.lock),
-                ),
-                onSaved: (String? password) {
-                  vm.password = password!;
-                },
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                validator: vm.validatePassword,
-              ),
-              verticalSpacer,
-              Consumer<LoginViewModel>(
-                builder: (context, vm, _) => _advanced(vm),
-              ),
-              const SizedBox(height: WkdSpace.s6),
-              FilledButton(onPressed: vm.login, child: Text(vm.locales.login)),
-            ],
-          ),
+            ),
+          ],
         ),
-      ),
+        const SizedBox(height: WkdSpace.s4),
+        TextFormField(
+          autofocus: true,
+          autofillHints: const [AutofillHints.username],
+          onFieldSubmitted: (_) => vm.login(),
+          decoration: InputDecoration(
+            labelText: vm.locales.username.required,
+            prefixIcon: const Icon(Symbols.person),
+          ),
+          onSaved: (String? username) {
+            vm.username = username!;
+          },
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: vm.validateUsername,
+        ),
+        verticalSpacer,
+        WkdPasswordField(
+          autofillHints: const [AutofillHints.password],
+          onFieldSubmitted: (_) => vm.login(),
+          decoration: InputDecoration(
+            labelText: vm.locales.password.required,
+            prefixIcon: const Icon(Symbols.lock),
+          ),
+          onSaved: (String? password) {
+            vm.password = password!;
+          },
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: vm.validatePassword,
+        ),
+        verticalSpacer,
+        Consumer<LoginViewModel>(builder: (context, vm, _) => _advanced(vm)),
+        const SizedBox(height: WkdSpace.s6),
+        FilledButton(onPressed: vm.login, child: Text(vm.locales.login)),
+      ],
     );
   }
 

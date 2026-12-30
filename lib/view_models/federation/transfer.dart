@@ -7,17 +7,17 @@ import 'package:mml_admin/models/federation/record_sync_state.dart';
 import 'package:mml_admin/models/records/record.dart';
 import 'package:mml_admin/services/federation/federation.dart';
 import 'package:mml_admin/services/federation/federation_events.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// View model of the transfers of a record to partners, which follows the
 /// federation events of the server.
-class TransferViewModel extends ChangeNotifier {
+class TransferViewModel extends ChangeNotifier with DisposableNotifier {
   /// The record being sent. Its state is updated.
   Record record;
 
   final Future<RecordSyncInfo> Function(String recordId) _loadSync;
   final Map<String, double> _fractions = {};
   late final StreamSubscription<FederationEvent> _events;
-  bool _disposed = false;
 
   /// Initializes the view model and follows the transfers of the [record].
   /// Custom [events] and a function to load the state can be passed for tests.
@@ -60,7 +60,7 @@ class TransferViewModel extends ChangeNotifier {
   Future<void> _reloadState() async {
     try {
       var sync = await _loadSync(record.recordId!);
-      if (!_disposed) {
+      if (!disposed) {
         record.syncState = sync.ownState;
         notifyListeners();
       }
@@ -71,7 +71,6 @@ class TransferViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    _disposed = true;
     _events.cancel();
     super.dispose();
   }

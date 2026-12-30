@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:mml_admin/models/backup/upload_backup.dart';
 import 'package:mml_admin/models/common/model_list.dart';
-import 'package:mml_admin/models/upload/open_files_filter.dart';
+import 'package:mml_admin/models/common/toggle_filter.dart';
 import 'package:mml_admin/services/backup/backup.dart';
 import 'package:mml_admin/services/common/messenger.dart';
 import 'package:mml_admin/services/upload/tagging.dart';
@@ -24,7 +24,7 @@ class TaggingViewModel extends ChangeNotifier with DisposableNotifier {
   late final Timer _backupTimer;
 
   /// Filter for the files, which are not part of the library yet.
-  final OpenFilesFilter filter = OpenFilesFilter();
+  final ToggleFilter filter = ToggleFilter(active: true);
 
   /// Initializes the view model.
   TaggingViewModel() {

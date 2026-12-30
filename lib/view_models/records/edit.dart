@@ -4,7 +4,6 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/forms/tag_field.dart';
 import 'package:mml_admin/extensions/common/required_label.dart';
 import 'package:mml_admin/extensions/upload/upload_error.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
@@ -31,6 +30,7 @@ import 'package:mml_admin/services/common/messenger.dart';
 import 'package:mml_admin/services/roles/permission.dart';
 import 'package:mml_admin/services/records/record.dart';
 import 'package:mml_admin/view_models/common/backend_errors.dart';
+import 'package:mml_admin/view_models/records/record_suggestions.dart';
 import 'package:mml_admin/view_models/records/transcript.dart';
 import 'package:mml_admin/types/roles/permissions.dart';
 import 'package:mml_admin/services/federation/sync.dart';
@@ -38,12 +38,13 @@ import 'package:mml_admin/view_models/federation/overview.dart';
 
 /// View model for the edit record screen.
 class RecordEditViewModel extends ChangeNotifier
-    with DisposableNotifier, BackendErrors {
+    with DisposableNotifier, BackendErrors, RecordSuggestions {
   final FederationService _federationService = FederationService.getInstance();
   final MessengerService _messengerService = MessengerService.getInstance();
 
   /// [Recordservice] used to load data for the record editing screen.
-  final RecordService _service = RecordService.getInstance();
+  @override
+  final RecordService recordService = RecordService.getInstance();
 
   final AiService _aiService;
 
@@ -188,7 +189,7 @@ class RecordEditViewModel extends ChangeNotifier
     locales = AppLocalizations.of(context)!;
     return loadForm(context, () async {
       instance = await SyncService.getInstance().get();
-      record = await _service.getRecord(recordId!);
+      record = await recordService.getRecord(recordId!);
       validation = await _loadValidation();
       if (BackupService.getInstance().status.value?.isSetUp ?? false) {
         backup ??= RecordBackupViewModel(
@@ -282,7 +283,7 @@ class RecordEditViewModel extends ChangeNotifier
       formKey,
       () async {
         if (_canUpdateRecord) {
-          await _service.updateRecord(
+          await recordService.updateRecord(
             record,
             cover: newCover,
             coverId: chosenCover?.coverId,
@@ -332,7 +333,7 @@ class RecordEditViewModel extends ChangeNotifier
   @visibleForTesting
   Future<void> updateProcessed() async {
     try {
-      var stored = (await _service.getRecord(record.recordId!)).title;
+      var stored = (await recordService.getRecord(record.recordId!)).title;
       if (_suggestionToken.isCancelled) {
         return;
       }
@@ -496,22 +497,6 @@ class RecordEditViewModel extends ChangeNotifier
     notifyListeners();
   }
 
-  /// Returns the artists of the records, whose names contain the [text].
-  Future<ModelList> getArtists(String text) =>
-      _service.getArtists(text, 0, suggestionsTake);
-
-  /// Returns the albums of the records, whose names contain the [text].
-  Future<ModelList> getAlbums(String text) =>
-      _service.getAlbums(text, 0, suggestionsTake);
-
-  /// Returns the genres of the records, whose names contain the [text].
-  Future<ModelList> getGenres(String text) =>
-      _service.getGenres(text, 0, suggestionsTake);
-
-  /// Returns the languages of the records.
-  Future<ModelList> getLanguages() =>
-      _service.getLanguages(null, 0, _languagesTake);
-
   /// Loads all groups from the server.
 
   Future<ModelList> getGroups() async {
@@ -597,6 +582,3 @@ const Duration _suggestionsDelay = Duration(milliseconds: 400);
 
 /// Largest track number.
 const int _maxTrack = 2147483647;
-
-/// Number of languages of the records loaded for the form.
-const int _languagesTake = 200;

@@ -1,5 +1,6 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/filter/toggle_filter_view.dart';
 import 'package:mml_admin/components/forms/side_sheet.dart';
 import 'package:mml_admin/components/lists/async_list_view.dart';
 import 'package:mml_admin/components/lists/item_action.dart';
@@ -12,7 +13,6 @@ import 'package:mml_admin/view_models/main/page_header.dart';
 import 'package:mml_admin/view_models/main/side_pane.dart';
 import 'package:mml_admin/view_models/upload/tagging.dart';
 import 'package:mml_admin/view_models/upload/tagging_list_item.dart';
-import 'package:mml_admin/views/upload/open_files_filter_view.dart';
 import 'package:mml_admin/views/upload/tagging_form.dart';
 import 'package:mml_admin/views/upload/tagging_start.dart';
 import 'package:provider/provider.dart';
@@ -246,7 +246,11 @@ class _TaggingScreenState extends State<TaggingScreen> {
         await _startNew();
         return false;
       },
-      subfilter: OpenFilesFilterView(filter: _vm.filter),
+      subfilter: ToggleFilterView(
+        filter: _vm.filter,
+        label: AppLocalizations.of(context)!.taggingOpen,
+        icon: Symbols.audio_file,
+      ),
       onReload: session.refresh,
       // The rows show the progress of their upload themselves.
       refresh: session,

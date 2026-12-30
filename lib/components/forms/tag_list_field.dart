@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/forms/chip_input.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/suggestion_field.dart';
 import 'package:mml_admin/models/common/model_base.dart';
 import 'package:mml_admin/models/common/model_list.dart';
-import 'package:mml_admin/theme/wkd_space.dart';
 
 /// Field of several tags, e.g. genres, shown as chips. It suggests the known
 /// values and takes any other text without comma.
@@ -99,28 +99,13 @@ class _TagListFieldState extends State<TagListField> {
       onSelected: _add,
       onLeft: () => _add(_controller.text),
       delay: _delay,
-      builder: (context, focusNode) => ListenableBuilder(
-        listenable: Listenable.merge([focusNode, _controller]),
-        builder: (context, _) => GestureDetector(
-          onTap: focusNode.requestFocus,
-          child: InputDecorator(
-            decoration: InputDecoration(
-              labelText: widget.label,
-              helperText: widget.helper,
-            ),
-            isFocused: focusNode.hasFocus,
-            isEmpty: _values.isEmpty && _controller.text.isEmpty,
-            child: Wrap(
-              spacing: WkdSpace.s2,
-              runSpacing: WkdSpace.s2,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                for (var value in _values) _createChip(value),
-                _createInput(focusNode),
-              ],
-            ),
-          ),
-        ),
+      builder: (context, focusNode) => ChipInput(
+        controller: _controller,
+        focusNode: focusNode,
+        label: widget.label,
+        helper: widget.helper,
+        chips: [for (var value in _values) _createChip(value)],
+        onSubmitted: _submit,
       ),
     );
   }
@@ -132,33 +117,7 @@ class _TagListFieldState extends State<TagListField> {
     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
     onDeleted: () => _change(() => _values.remove(value)),
   );
-
-  Widget _createInput(FocusNode focusNode) => ConstrainedBox(
-    constraints: const BoxConstraints(minWidth: _inputWidth),
-    child: IntrinsicWidth(
-      child: Semantics(
-        label: widget.label,
-        child: TextField(
-          controller: _controller,
-          focusNode: focusNode,
-          // The theme adds borders to every state, which are not set here.
-          decoration: const InputDecoration(
-            isCollapsed: true,
-            filled: false,
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-          ),
-          // Keeps the focus to add further values.
-          onEditingComplete: _submit,
-        ),
-      ),
-    ),
-  );
 }
-
-/// Smallest width of the input next to the chips (2rem).
-const double _inputWidth = WkdSpace.s4 * 2;
 
 /// Time without typing, after which the server is asked.
 const Duration _delay = Duration(milliseconds: 250);

@@ -1,20 +1,27 @@
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/filter/filter_tag_bar.dart';
 import 'package:mml_admin/components/filter/filter_tag_chip.dart';
 import 'package:mml_admin/components/lists/list_subfilter_view.dart';
-import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/upload/open_files_filter.dart';
+import 'package:mml_admin/models/common/toggle_filter.dart';
 
-/// Filter tag of the open files of a tagging session. Without it all files
-/// are shown.
-class OpenFilesFilterView extends ListSubfilterView {
-  final OpenFilesFilter _filter;
+/// Tag of a list, which switches its only filter on and off.
+class ToggleFilterView extends ListSubfilterView {
+  final ToggleFilter _filter;
+
+  /// Name of the filter.
+  final String label;
+
+  /// Icon of the filter.
+  final IconData icon;
 
   /// Initializes the view of the [filter].
-  const OpenFilesFilterView({super.key, required OpenFilesFilter filter})
-    : _filter = filter,
-      super(filter: filter);
+  const ToggleFilterView({
+    super.key,
+    required ToggleFilter filter,
+    required this.label,
+    required this.icon,
+  }) : _filter = filter,
+       super(filter: filter);
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -22,8 +29,8 @@ class OpenFilesFilterView extends ListSubfilterView {
     builder: (context, _) => FilterTagBar(
       tags: [
         FilterTagChip(
-          label: AppLocalizations.of(context)!.taggingOpen,
-          icon: Symbols.audio_file,
+          label: label,
+          icon: icon,
           active: _filter.active,
           onPressed: () => _filter.active = !_filter.active,
           onCleared: () => _filter.active = false,

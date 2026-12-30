@@ -4,8 +4,8 @@ import 'package:mml_admin/extensions/library/library_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/models/common/subfilter.dart';
+import 'package:mml_admin/models/common/toggle_filter.dart';
 import 'package:mml_admin/models/library/library_entry.dart';
-import 'package:mml_admin/models/library/unassigned_filter.dart';
 import 'package:mml_admin/services/common/messenger.dart';
 import 'package:mml_admin/services/library/library.dart';
 import 'package:mml_admin/services/roles/permission.dart';
@@ -19,7 +19,7 @@ class LibraryEntriesViewModel extends ChangeNotifier {
   final LibraryService _service;
 
   /// Filter of the unused entries.
-  final UnassignedFilter filter = UnassignedFilter();
+  final ToggleFilter filter = ToggleFilter();
 
   /// Initializes the view model of the [section] with the [service] to use.
   LibraryEntriesViewModel(this.section, {LibraryService? service})

@@ -1,14 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/components/common/progress_indicator.dart';
-import 'package:mml_admin/extensions/federation/federation_error.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/federation/invitation.dart';
 import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/services/federation/federation.dart';
-import 'package:mml_admin/services/common/messenger.dart';
 import 'package:mml_admin/services/roles/permission.dart';
 import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/view_models/federation/federation_action.dart';
 
 /// View model of the list of open invitations.
 class InvitationsViewModel extends ChangeNotifier {
@@ -37,20 +36,14 @@ class InvitationsViewModel extends ChangeNotifier {
 
   /// Creates a new invitation, which stays valid for [validityHours]. Returns
   /// the invitation containing the code or null on errors.
-  Future<Invitation?> create(BuildContext context, int validityHours) async {
+  Future<Invitation?> create(BuildContext context, int validityHours) {
     var locales = AppLocalizations.of(context)!;
-    try {
+    return runFederationAction(locales, () async {
       var invitation = await withProgress(
         () => _service.createInvitation(validityHours),
       );
       return invitation;
-    } on FederationException catch (e) {
-      MessengerService.getInstance().showMessage(e.message(locales));
-    } catch (_) {
-      // Errors are shown by the api service.
-    }
-
-    return null;
+    });
   }
 
   /// Revokes the given [invitations] after the admin confirmed it.

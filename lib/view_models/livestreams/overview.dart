@@ -10,10 +10,11 @@ import 'package:mml_admin/services/livestreams/livestream_hub.dart';
 import 'package:mml_admin/services/livestreams/livestreams.dart';
 import 'package:mml_admin/services/roles/permission.dart';
 import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/view_models/common/group_assignment.dart';
 
 /// View model of the livestream overview, which keeps the livestream hub
 /// connected while it is shown.
-class LiveStreamsViewModel extends ChangeNotifier {
+class LiveStreamsViewModel extends ChangeNotifier with GroupAssignment {
   /// Route for the records overview screen.
   static String route = '/livestreams';
 
@@ -46,6 +47,7 @@ class LiveStreamsViewModel extends ChangeNotifier {
   final LivestreamHubService _hub = LivestreamHubService.getInstance();
 
   /// Available groups.
+  @override
   late ModelList groups;
 
   /// Whether the server supports livestream sources, false for servers before
@@ -109,28 +111,18 @@ class LiveStreamsViewModel extends ChangeNotifier {
     );
   }
 
-  /// Assigns groups to records.
-  Future assignGroups<T>(
-    List<T> clients,
+  @override
+  Future<Iterable> getAssignedGroups(List items) =>
+      _service.assignedGroups(_ids(items));
+
+  @override
+  Future<void> assignGroups(
+    List items,
     List<String> initialGroups,
     List<String> selectedGroups,
-  ) async {
-    await _service.assign(
-      clients.map((e) => (e as Livestream).recordId!).toList(),
-      initialGroups,
-      selectedGroups,
-    );
-  }
+  ) => _service.assign(_ids(items), initialGroups, selectedGroups);
 
-  /// Load available groups.
-  Future<ModelList> loadGroups() async {
-    return groups;
-  }
-
-  /// Loads the assigned groups.
-  Future<List<String>> loadAssignedGroups(List<String> items) async {
-    var groups = await _service.assignedGroups(items);
-
-    return groups.map((e) => (e as Group).id!).toList();
-  }
+  List<String> _ids(List items) => [
+    for (var e in items) (e as Livestream).recordId!,
+  ];
 }

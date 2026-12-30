@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/forms/record_criteria_tabs.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
 import 'package:mml_admin/components/common/vertical_spacer.dart';
 import 'package:mml_admin/components/common/wkd_switch_tile.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/common/info_title.dart';
 import 'package:mml_admin/components/lists/selection_checklist.dart';
+import 'package:mml_admin/extensions/common/replace_items.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/common/model_base.dart';
-import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/view_models/share/edit.dart';
 import 'package:provider/provider.dart';
 
@@ -52,35 +52,17 @@ class ShareRuleEditDialog extends StatelessWidget {
                     SelectionChecklist(
                       load: () => vm.loadGroups(offset: 0, take: -1),
                       selected: vm.rule.groups,
-                      onChanged: (items) => _replace(vm.rule.groups, items),
+                      onChanged: vm.rule.groups.replaceWith,
                     ),
                   ),
-                  if (!vm.rule.allRecords) ...[
-                    (
-                      Tab(text: locales.genres),
-                      _criteria(
-                        locales,
-                        vm.rule.genres,
-                        (filter) => vm.loadGenres(filter: filter, take: _take),
-                      ),
+                  if (!vm.rule.allRecords)
+                    ...recordCriteriaTabs(
+                      locales,
+                      vm,
+                      genres: vm.rule.genres,
+                      albums: vm.rule.albums,
+                      artists: vm.rule.artists,
                     ),
-                    (
-                      Tab(text: locales.albums),
-                      _criteria(
-                        locales,
-                        vm.rule.albums,
-                        (filter) => vm.loadAlbums(filter: filter, take: _take),
-                      ),
-                    ),
-                    (
-                      Tab(text: locales.artists),
-                      _criteria(
-                        locales,
-                        vm.rule.artists,
-                        (filter) => vm.loadArtists(filter: filter, take: _take),
-                      ),
-                    ),
-                  ],
                 ],
               ),
             );
@@ -120,24 +102,4 @@ class ShareRuleEditDialog extends StatelessWidget {
       ],
     );
   }
-
-  Widget _criteria<T extends ModelBase>(
-    AppLocalizations locales,
-    List<T> values,
-    Future<ModelList> Function(String? filter) search,
-  ) {
-    return SelectionChecklist(
-      label: locales.ruleEmptyMatchesAll,
-      search: search,
-      selected: values,
-      onChanged: (items) => _replace(values, items),
-    );
-  }
-
-  void _replace<T>(List<T> values, List<ModelBase> items) => values
-    ..clear()
-    ..addAll(items.cast<T>());
 }
-
-/// Number of genres, albums or artists loaded per search.
-const int _take = 100;

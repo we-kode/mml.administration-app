@@ -66,76 +66,31 @@ class RouterService {
     return LoginViewModel.route;
   }
 
-  /// Routes of the nested navigator.
-  Map<String, Route<dynamic>?> get nestedRoutes {
-    return {
-      RecordsViewModel.route: PageRouteBuilder(
-        pageBuilder: (context, animation1, animation2) => const RecordsScreen(),
-        transitionDuration: const Duration(seconds: 0),
+  /// Routes of the nested navigator, which change without an animation.
+  Map<String, Route<dynamic>?> get nestedRoutes => {
+    for (var MapEntry(key: route, value: screen) in _screens.entries)
+      route: PageRouteBuilder(
+        pageBuilder: (context, animation1, animation2) => screen,
+        transitionDuration: Duration.zero,
       ),
-      UploadViewModel.route: PageRouteBuilder(
-        pageBuilder: (context, animation1, animation2) => const UploadScreen(),
-        transitionDuration: const Duration(seconds: 0),
-      ),
-      LiveStreamsViewModel.route: PageRouteBuilder(
-        pageBuilder: (context, animation1, animation2) =>
-            const LiveStreamsScreen(),
-        transitionDuration: const Duration(seconds: 0),
-      ),
-      ClientsViewModel.route: PageRouteBuilder(
-        pageBuilder: (context, animation1, animation2) => const ClientsScreen(),
-        transitionDuration: const Duration(seconds: 0),
-      ),
-      GroupsOverviewViewModel.route: PageRouteBuilder(
-        pageBuilder: (context, animation1, animation2) =>
-            const GroupsOverviewScreen(),
-        transitionDuration: const Duration(seconds: 0),
-      ),
-      UsersOverviewViewModel.route: PageRouteBuilder(
-        pageBuilder: (context, animation1, animation2) =>
-            const UsersOverviewScreen(),
-        transitionDuration: const Duration(seconds: 0),
-      ),
-      RolesOverviewViewModel.route: PageRouteBuilder(
-        pageBuilder: (context, animation1, animation2) =>
-            const RolesOverviewScreen(),
-        transitionDuration: const Duration(seconds: 0),
-      ),
-      SyncOverviewViewModel.route: PageRouteBuilder(
-        pageBuilder: (context, animation1, animation2) =>
-            const SyncOverviewScreen(),
-        transitionDuration: const Duration(seconds: 0),
-      ),
-      ShareRulesViewModel.route: PageRouteBuilder(
-        pageBuilder: (context, animation1, animation2) =>
-            const ShareRulesScreen(),
-        transitionDuration: const Duration(seconds: 0),
-      ),
-      AnnouncementsViewModel.route: PageRouteBuilder(
-        pageBuilder: (context, animation1, animation2) =>
-            const AnnouncementsScreen(),
-        transitionDuration: const Duration(seconds: 0),
-      ),
-      LibraryViewModel.route: PageRouteBuilder(
-        pageBuilder: (context, animation1, animation2) => const LibraryScreen(),
-        transitionDuration: const Duration(seconds: 0),
-      ),
-      AiViewModel.route: PageRouteBuilder(
-        pageBuilder: (context, animation1, animation2) => const AiScreen(),
-        transitionDuration: const Duration(seconds: 0),
-      ),
-      StatisticsViewModel.route: PageRouteBuilder(
-        pageBuilder: (context, animation1, animation2) =>
-            const StatisticsScreen(),
-        transitionDuration: const Duration(seconds: 0),
-      ),
-      SettingsViewModel.route: PageRouteBuilder(
-        pageBuilder: (context, animation1, animation2) =>
-            const SettingsScreen(),
-        transitionDuration: const Duration(seconds: 0),
-      ),
-    };
-  }
+  };
+
+  final Map<String, Widget> _screens = {
+    RecordsViewModel.route: const RecordsScreen(),
+    UploadViewModel.route: const UploadScreen(),
+    LiveStreamsViewModel.route: const LiveStreamsScreen(),
+    ClientsViewModel.route: const ClientsScreen(),
+    GroupsOverviewViewModel.route: const GroupsOverviewScreen(),
+    UsersOverviewViewModel.route: const UsersOverviewScreen(),
+    RolesOverviewViewModel.route: const RolesOverviewScreen(),
+    SyncOverviewViewModel.route: const SyncOverviewScreen(),
+    ShareRulesViewModel.route: const ShareRulesScreen(),
+    AnnouncementsViewModel.route: const AnnouncementsScreen(),
+    LibraryViewModel.route: const LibraryScreen(),
+    AiViewModel.route: const AiScreen(),
+    StatisticsViewModel.route: const StatisticsScreen(),
+    SettingsViewModel.route: const SettingsScreen(),
+  };
 
   /// Permissions of which at least one is needed to show a page. Pages not
   /// listed are shown to every admin.

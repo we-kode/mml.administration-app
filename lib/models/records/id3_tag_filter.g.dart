@@ -48,6 +48,7 @@ ID3TagFilter _$ID3TagFilterFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$ID3TagFilterToJson(ID3TagFilter instance) =>
     <String, dynamic>{
       'isGrouped': instance.isGrouped,
+      'inverted': instance.inverted,
       'artists': instance.artists,
       'genres': instance.genres,
       'albums': instance.albums,
@@ -59,5 +60,4 @@ Map<String, dynamic> _$ID3TagFilterToJson(ID3TagFilter instance) =>
       'backupStates': instance.backupStates,
       'startDate': ?instance.startDate?.toIso8601String(),
       'endDate': ?instance.endDate?.toIso8601String(),
-      'inverted': instance.inverted,
     };

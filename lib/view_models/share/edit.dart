@@ -4,17 +4,15 @@ import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/models/share/share_rule.dart';
 import 'package:mml_admin/services/common/messenger.dart';
 import 'package:mml_admin/services/groups/group.dart';
-import 'package:mml_admin/services/records/record.dart';
 import 'package:mml_admin/services/share/share.dart';
 import 'package:mml_admin/view_models/common/disposable_notifier.dart';
+import 'package:mml_admin/view_models/records/record_criteria.dart';
 
 /// View model of the dialog to create or edit a share rule.
-class ShareRuleEditViewModel extends ChangeNotifier with DisposableNotifier {
+class ShareRuleEditViewModel extends ChangeNotifier
+    with DisposableNotifier, RecordCriteria {
   /// [ShareService] used to load and save the rule.
   final ShareService _service = ShareService.getInstance();
-
-  /// [RecordService] used to load the selectable albums, artists and genres.
-  final RecordService _recordService = RecordService.getInstance();
 
   /// Id of the rule to edit or null to create a new one.
   final String? id;
@@ -43,24 +41,6 @@ class ShareRuleEditViewModel extends ChangeNotifier with DisposableNotifier {
   /// [take] data.
   Future<ModelList> loadGroups({String? filter, int? offset, int? take}) {
     return GroupService.getInstance().getMediaGroups(filter, offset, take);
-  }
-
-  /// Loads the genres with the passed [filter] starting at [offset] and
-  /// loading [take] data.
-  Future<ModelList> loadGenres({String? filter, int? offset, int? take}) {
-    return _recordService.getGenres(filter, offset, take);
-  }
-
-  /// Loads the albums with the passed [filter] starting at [offset] and
-  /// loading [take] data.
-  Future<ModelList> loadAlbums({String? filter, int? offset, int? take}) {
-    return _recordService.getAlbums(filter, offset, take);
-  }
-
-  /// Loads the artists with the passed [filter] starting at [offset] and
-  /// loading [take] data.
-  Future<ModelList> loadArtists({String? filter, int? offset, int? take}) {
-    return _recordService.getArtists(filter, offset, take);
   }
 
   /// Sets whether the rule matches all records.

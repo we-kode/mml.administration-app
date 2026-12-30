@@ -11,10 +11,11 @@ import 'package:mml_admin/services/federation/federation.dart';
 import 'package:mml_admin/services/federation/federation_events.dart';
 import 'package:mml_admin/services/roles/permission.dart';
 import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// View model of the federation audit log table. The entries are loaded page
 /// by page; the selection is kept while paging, filtering and sorting.
-class AuditViewModel extends ChangeNotifier {
+class AuditViewModel extends ChangeNotifier with DisposableNotifier {
   /// [FederationService] used to manage the audit log.
   final FederationService _service;
 
@@ -43,7 +44,6 @@ class AuditViewModel extends ChangeNotifier {
   int _totalCount = 0;
   bool _loading = false;
   int _generation = 0;
-  bool _disposed = false;
 
   /// Initializes the view model, which marks [newEntries] when the [version]
   /// changes and updates shown entries with the progress and results of the
@@ -63,7 +63,6 @@ class AuditViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    _disposed = true;
     _events?.cancel();
     _version.removeListener(_markNewEntries);
     filter.removeListener(_onFilterChanged);
@@ -210,7 +209,7 @@ class AuditViewModel extends ChangeNotifier {
     notifyListeners();
     try {
       var page = await _service.getAudit(filter, _firstRow, _rowsPerPage);
-      if (_disposed || generation != _generation) {
+      if (disposed || generation != _generation) {
         return;
       }
       if (page.items.isEmpty && _firstRow > 0) {
@@ -224,7 +223,7 @@ class AuditViewModel extends ChangeNotifier {
     } catch (_) {
       // Errors are shown by the api service.
     } finally {
-      if (!_disposed && generation == _generation) {
+      if (!disposed && generation == _generation) {
         _loading = false;
         notifyListeners();
       }
@@ -234,7 +233,7 @@ class AuditViewModel extends ChangeNotifier {
   Future<void> _loadInstances() async {
     try {
       var instances = await _service.getAuditInstances();
-      if (!_disposed) {
+      if (!disposed) {
         _instances = instances;
         notifyListeners();
       }

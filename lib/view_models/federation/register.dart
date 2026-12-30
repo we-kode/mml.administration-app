@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/extensions/federation/federation_error.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/services/common/messenger.dart';
 import 'package:mml_admin/services/federation/federation.dart';
+import 'package:mml_admin/view_models/federation/federation_action.dart';
 
 /// View model of the dialog to request the registration at a partner.
 class PeerRegisterViewModel extends ChangeNotifier {
@@ -44,17 +43,13 @@ class PeerRegisterViewModel extends ChangeNotifier {
     formKey.currentState!.save();
     var nav = Navigator.of(context);
     var locales = AppLocalizations.of(context)!;
-    try {
+    await runFederationAction(locales, () async {
       await _service.requestRegistration(
         baseUrl.trim(),
         invitationCode.trim().toUpperCase(),
       );
       nav.pop(true);
-    } on FederationException catch (e) {
-      MessengerService.getInstance().showMessage(e.message(locales));
-    } catch (_) {
-      // Errors are shown by the api service.
-    }
+    });
   }
 }
 

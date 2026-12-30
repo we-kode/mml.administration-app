@@ -8,16 +8,16 @@ import 'package:mml_admin/services/roles/permission.dart';
 import 'package:mml_admin/types/backup/backup_link_error.dart';
 import 'package:mml_admin/types/backup/record_backup_state.dart';
 import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// View model of the backup of a record, whose changes are saved with the
 /// record. It follows the state, while the record waits for its backup.
-class RecordBackupViewModel extends ChangeNotifier {
+class RecordBackupViewModel extends ChangeNotifier with DisposableNotifier {
   static const Duration _interval = Duration(seconds: 5);
 
   final BackupService _service;
   final VoidCallback? _onReloaded;
   Timer? _timer;
-  bool _disposed = false;
 
   /// Id of the record.
   final String recordId;
@@ -70,7 +70,7 @@ class RecordBackupViewModel extends ChangeNotifier {
   Future<void> load({bool saved = false}) async {
     try {
       var loaded = await _service.record(recordId);
-      if (_disposed) {
+      if (disposed) {
         return;
       }
 
@@ -163,7 +163,7 @@ class RecordBackupViewModel extends ChangeNotifier {
     }
     await load();
     unawaited(_service.refresh());
-    if (!_disposed) {
+    if (!disposed) {
       busy = false;
       notifyListeners();
     }
@@ -171,7 +171,6 @@ class RecordBackupViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    _disposed = true;
     _timer?.cancel();
     path.dispose();
     super.dispose();

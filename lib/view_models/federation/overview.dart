@@ -15,6 +15,7 @@ import 'package:mml_admin/services/federation/federation.dart';
 import 'package:mml_admin/services/federation/federation_events.dart';
 import 'package:mml_admin/services/common/messenger.dart';
 import 'package:mml_admin/services/federation/sync.dart';
+import 'package:mml_admin/view_models/federation/federation_action.dart';
 import 'package:mml_admin/views/federation/unlink.dart';
 
 /// Sections of the sync screen.
@@ -350,12 +351,8 @@ Future<void> _runSync(
   Future<SyncResult> Function() action,
   String Function(SyncResult result) message,
 ) async {
-  var messenger = MessengerService.getInstance();
-  try {
-    messenger.showMessage(message(await withProgress(action)));
-  } on FederationException catch (e) {
-    messenger.showMessage(e.message(locales));
-  } catch (_) {
-    // Other errors are shown by the api service.
+  var result = await runFederationAction(locales, () => withProgress(action));
+  if (result != null) {
+    MessengerService.getInstance().showMessage(message(result));
   }
 }

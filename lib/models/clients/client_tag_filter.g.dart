@@ -23,9 +23,9 @@ ClientTagFilter _$ClientTagFilterFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$ClientTagFilterToJson(ClientTagFilter instance) =>
     <String, dynamic>{
       'isGrouped': instance.isGrouped,
+      'inverted': instance.inverted,
       'groups': instance.groups,
       'onlyNew': instance.onlyNew,
       'inactive': instance.inactive,
       'online': instance.online,
-      'inverted': instance.inverted,
     };

@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
+import 'package:mml_admin/components/forms/record_criteria_tabs.dart';
 import 'package:mml_admin/components/lists/selection_checklist.dart';
+import 'package:mml_admin/extensions/common/replace_items.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/common/model_base.dart';
-import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/models/federation/rule.dart';
 import 'package:mml_admin/models/federation/sync_direction.dart';
 import 'package:mml_admin/models/groups/group.dart';
@@ -58,32 +58,16 @@ class RuleEditDialog extends StatelessWidget {
                 label: locales.ruleEmptyAllInstances,
                 load: () => vm.loadPeers(offset: 0, take: -1),
                 selected: vm.rule.peers,
-                onChanged: (items) => _replace(vm.rule.peers, items),
+                onChanged: vm.rule.peers.replaceWith,
               ),
             ),
-            (
-              Tab(text: locales.genres),
-              _criteria(
-                locales,
-                vm.rule.genres,
-                (filter) => vm.loadGenres(filter: filter, take: _take),
-              ),
-            ),
-            (
-              Tab(text: locales.albums),
-              _criteria(
-                locales,
-                vm.rule.albums,
-                (filter) => vm.loadAlbums(filter: filter, take: _take),
-              ),
-            ),
-            (
-              Tab(text: locales.artists),
-              _criteria(
-                locales,
-                vm.rule.artists,
-                (filter) => vm.loadArtists(filter: filter, take: _take),
-              ),
+            ...recordCriteriaTabs(
+              locales,
+              vm,
+              genres: vm.rule.genres,
+              albums: vm.rule.albums,
+              artists: vm.rule.artists,
+              info: locales.ruleInfo,
             ),
           ],
         );
@@ -109,25 +93,4 @@ class RuleEditDialog extends StatelessWidget {
       onSelectionChanged: (selected) => vm.directionChanged(selected.first),
     );
   }
-
-  Widget _criteria<T extends ModelBase>(
-    AppLocalizations locales,
-    List<T> values,
-    Future<ModelList> Function(String? filter) search,
-  ) {
-    return SelectionChecklist(
-      label: locales.ruleEmptyMatchesAll,
-      info: locales.ruleInfo,
-      search: search,
-      selected: values,
-      onChanged: (items) => _replace(values, items),
-    );
-  }
-
-  void _replace<T>(List<T> values, List<ModelBase> items) => values
-    ..clear()
-    ..addAll(items.cast<T>());
 }
-
-/// Number of genres, albums or artists loaded per search.
-const int _take = 100;

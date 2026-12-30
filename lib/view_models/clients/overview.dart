@@ -12,9 +12,11 @@ import 'package:mml_admin/services/groups/group.dart';
 import 'package:mml_admin/services/roles/permission.dart';
 import 'package:mml_admin/types/roles/permissions.dart';
 import 'package:mml_admin/view_models/common/disposable_notifier.dart';
+import 'package:mml_admin/view_models/common/group_assignment.dart';
 
 /// View model for the app clients overview screen.
-class ClientsViewModel extends ChangeNotifier with DisposableNotifier {
+class ClientsViewModel extends ChangeNotifier
+    with DisposableNotifier, GroupAssignment {
   /// Route for the app clients overview screen.
   static String route = '/clients';
 
@@ -56,6 +58,7 @@ class ClientsViewModel extends ChangeNotifier with DisposableNotifier {
   final GroupService _groupService = GroupService.getInstance();
 
   /// Available groups.
+  @override
   late ModelList groups;
 
   /// Initializes the view model.
@@ -112,28 +115,18 @@ class ClientsViewModel extends ChangeNotifier with DisposableNotifier {
     await _service.updateClient(item);
   }
 
-  /// Assigns groups to clients.
-  Future assignGroups<T>(
-    List<T> clients,
+  @override
+  Future<Iterable> getAssignedGroups(List items) =>
+      _service.assignedGroups(_ids(items));
+
+  @override
+  Future<void> assignGroups(
+    List items,
     List<String> initialGroups,
     List<String> selectedGroups,
-  ) async {
-    await _service.assignClients(
-      clients.map((e) => (e as Client).clientId!).toList(),
-      initialGroups,
-      selectedGroups,
-    );
-  }
+  ) => _service.assignClients(_ids(items), initialGroups, selectedGroups);
 
-  /// Load available groups.
-  Future<ModelList> loadGroups() async {
-    return groups;
-  }
-
-  /// Loads the assigned groups.
-  Future<List<String>> loadAssignedGroups(List<String> clients) async {
-    var groups = await _service.assignedGroups(clients);
-
-    return groups.map((e) => (e as Group).id!).toList();
-  }
+  List<String> _ids(List items) => [
+    for (var e in items) (e as Client).clientId!,
+  ];
 }

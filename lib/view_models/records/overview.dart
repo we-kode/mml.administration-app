@@ -28,11 +28,12 @@ import 'package:mml_admin/services/upload/upload.dart';
 import 'package:mml_admin/services/upload/upload_formats.dart';
 import 'package:mml_admin/types/roles/permissions.dart';
 import 'package:mml_admin/types/records/record_grouping.dart';
+import 'package:mml_admin/view_models/common/group_assignment.dart';
 import 'package:mml_admin/view_models/records/share.dart';
 import 'package:mml_admin/view_models/federation/overview.dart';
 
 /// View model for the records overview screen.
-class RecordsViewModel extends ChangeNotifier {
+class RecordsViewModel extends ChangeNotifier with GroupAssignment {
   /// Route for the records overview screen.
   static String route = '/records';
 
@@ -107,6 +108,7 @@ class RecordsViewModel extends ChangeNotifier {
   final GroupService _groupService = GroupService.getInstance();
 
   /// Available groups.
+  @override
   late ModelList groups;
 
   /// Whether the server supports the synchronization.
@@ -267,9 +269,9 @@ class RecordsViewModel extends ChangeNotifier {
     await _service.updateRecord(item);
   }
 
-  /// Assigns groups to records.
-  Future assignGroups<T>(
-    List<T> items,
+  @override
+  Future<void> assignGroups(
+    List items,
     List<String> initialGroups,
     List<String> selectedGroups,
   ) async {
@@ -288,11 +290,6 @@ class RecordsViewModel extends ChangeNotifier {
       initialGroups,
       selectedGroups,
     );
-  }
-
-  /// Load available groups.
-  Future<ModelList> loadGroups() async {
-    return groups;
   }
 
   /// Changes the lock state of selected [items].
@@ -390,20 +387,11 @@ class RecordsViewModel extends ChangeNotifier {
     return true;
   }
 
-  /// Loads the assigned groups.
-  Future<List<String>> loadAssignedGroups(List items) async {
-    var isRecords = items.any((element) => element is Record);
-    var groups = List.empty(growable: true);
-    if (isRecords) {
-      groups = await _service.assignedGroups(
-        items.map((e) => (e as Record).recordId!).toList(),
-      );
-    } else {
-      groups = await _service.assignedFolderGroups(
-        items.map((e) => (e as RecordFolder)).toList(),
-      );
-    }
-
-    return groups.map((e) => (e as Group).id!).toList();
-  }
+  @override
+  Future<Iterable> getAssignedGroups(List items) =>
+      items.any((element) => element is Record)
+      ? _service.assignedGroups(
+          items.map((e) => (e as Record).recordId!).toList(),
+        )
+      : _service.assignedFolderGroups(items.cast<RecordFolder>().toList());
 }

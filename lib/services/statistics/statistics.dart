@@ -66,15 +66,13 @@ class StatisticsService {
   /// with 404, then the state is null.
   Future<void> refresh() async {
     try {
-      var response = await _request(
-        '/media/statistics/status',
-        options: Options(method: 'GET'),
-      );
-      status.value = StatisticsStatus.fromJson(response.data);
-    } on DioException catch (e) {
-      if (e.isNotFound) {
-        status.value = null;
-      }
+      status.value = await nullIfNotFound(() async {
+        var response = await _request(
+          '/media/statistics/status',
+          options: Options(method: 'GET'),
+        );
+        return StatisticsStatus.fromJson(response.data);
+      });
     } catch (_) {
       // Other errors are shown by the api service, the last state is kept.
     }
@@ -192,18 +190,14 @@ class StatisticsService {
   /// return no livestreams.
   Future<List<StatisticsLivestreamUsage>> livestreams(
     StatisticsPeriod period,
-  ) async {
-    try {
-      var data = await _get('livestreams', period);
-      return [for (var item in data) StatisticsLivestreamUsage.fromJson(item)];
-    } on DioException catch (e) {
-      if (e.response?.statusCode == 404) {
-        return [];
-      }
-
-      rethrow;
-    }
-  }
+  ) async =>
+      await nullIfNotFound(() async {
+        var data = await _get('livestreams', period);
+        return [
+          for (var item in data) StatisticsLivestreamUsage.fromJson(item),
+        ];
+      }) ??
+      [];
 
   /// Loads [take] records starting at [offset], which were not played in the
   /// [period].
@@ -221,21 +215,16 @@ class StatisticsService {
 
   /// Loads the numbers of the registered clients of the [period]. Returns
   /// null, if the server does not count them.
-  Future<ClientStatistics?> clients(StatisticsPeriod period) async {
+  Future<ClientStatistics?> clients(StatisticsPeriod period) {
     var query = period.toQuery()..remove('yearly');
-    try {
+    return nullIfNotFound(() async {
       var response = await _request(
         '/identity/client/statistics',
         queryParameters: query,
         options: Options(method: 'GET'),
       );
       return ClientStatistics.fromJson(response.data);
-    } on DioException catch (e) {
-      if (e.isNotFound) {
-        return null;
-      }
-      rethrow;
-    }
+    });
   }
 
   Future<dynamic> _get(

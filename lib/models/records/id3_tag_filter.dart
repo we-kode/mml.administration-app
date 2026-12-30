@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:json_annotation/json_annotation.dart';
-import 'package:mml_admin/models/common/subfilter.dart';
+import 'package:mml_admin/models/common/tag_filter.dart';
 import 'package:mml_admin/types/backup/record_backup_state.dart';
 
 part 'id3_tag_filter.g.dart';
 
 /// ID§ tag filters for records.
 @JsonSerializable(includeIfNull: false, explicitToJson: true)
-class ID3TagFilter extends Subfilter {
+class ID3TagFilter extends TagFilter {
   /// Ids opf artist tags.
   List<String> artists = [];
 
@@ -40,10 +40,6 @@ class ID3TagFilter extends Subfilter {
 
   /// End date of a date interval or null if not set.
   DateTime? endDate;
-
-  /// Identifiers of the filters, which return the entries matching none of
-  /// their selected values, see [ID3TagFilters.invertible].
-  List<String> inverted = [];
 
   /// Initializes the model.
   ID3TagFilter({
@@ -78,79 +74,56 @@ class ID3TagFilter extends Subfilter {
   /// Converts the current model to a json object/map.
   Map<String, dynamic> toJson() => _$ID3TagFilterToJson(this);
 
-  /// Assigns the new filter [value] to the [ID3TagFilters] identifier.
-  void operator []=(String identifier, dynamic value) {
+  @override
+  void setValue(String identifier, dynamic value) {
     switch (identifier) {
       case ID3TagFilters.artists:
         artists = value as List<String>;
-        break;
       case ID3TagFilters.genres:
         genres = value as List<String>;
-        break;
       case ID3TagFilters.albums:
         albums = value as List<String>;
-        break;
       case ID3TagFilters.languages:
         languages = value as List<String>;
-        break;
       case ID3TagFilters.groups:
         groups = value as List<String>;
-        break;
       case ID3TagFilters.unassigned:
         unassigned = value as bool;
-        break;
       case ID3TagFilters.instances:
         instances = value as List<String>;
-        break;
       case ID3TagFilters.syncStates:
         syncStates = List<int>.from(value as List);
-        break;
       case ID3TagFilters.backupStates:
         backupStates = List<int>.from(value as List);
-        break;
       case ID3TagFilters.date:
-        var range = value as DateTimeRange;
-        startDate = range.start;
-        endDate = range.end;
-        break;
+        var range = value as DateTimeRange?;
+        startDate = range?.start;
+        endDate = range?.end;
       case ID3TagFilters.folderView:
         startDate = null;
         endDate = null;
         isGrouped = value as bool;
-        break;
     }
-    notifyListeners();
   }
 
-  /// Returns the saved values of the [ID3TagFilters] identifier.
-  dynamic operator [](String identifier) {
-    switch (identifier) {
-      case ID3TagFilters.artists:
-        return artists;
-      case ID3TagFilters.genres:
-        return genres;
-      case ID3TagFilters.albums:
-        return albums;
-      case ID3TagFilters.languages:
-        return languages;
-      case ID3TagFilters.groups:
-        return groups;
-      case ID3TagFilters.unassigned:
-        return unassigned;
-      case ID3TagFilters.instances:
-        return instances;
-      case ID3TagFilters.syncStates:
-        return syncStates;
-      case ID3TagFilters.backupStates:
-        return backupStates;
-      case ID3TagFilters.date:
-        return startDate != null && endDate != null
-            ? DateTimeRange(start: startDate!, end: endDate!)
-            : null;
-      case ID3TagFilters.folderView:
-        return isGrouped;
-    }
-  }
+  @override
+  dynamic operator [](String identifier) => switch (identifier) {
+    ID3TagFilters.artists => artists,
+    ID3TagFilters.genres => genres,
+    ID3TagFilters.albums => albums,
+    ID3TagFilters.languages => languages,
+    ID3TagFilters.groups => groups,
+    ID3TagFilters.unassigned => unassigned,
+    ID3TagFilters.instances => instances,
+    ID3TagFilters.syncStates => syncStates,
+    ID3TagFilters.backupStates => backupStates,
+    ID3TagFilters.date =>
+      startDate != null && endDate != null
+          ? DateTimeRange(start: startDate!, end: endDate!)
+          : null,
+    ID3TagFilters.folderView => isGrouped,
+    _ => null,
+  };
 
   /// Replaces the tag filters and the date interval with the values of the
   /// [other] filter. Listeners are notified once.
@@ -171,136 +144,22 @@ class ID3TagFilter extends Subfilter {
     notifyListeners();
   }
 
-  /// Whether the filter [identifier] returns the entries matching none of its
-  /// selected values.
-  bool isInverted(String identifier) => inverted.contains(identifier);
+  @override
+  bool isInvertible(String identifier) =>
+      ID3TagFilters.invertible.contains(identifier);
 
-  /// Sets whether the filter [identifier] returns the entries matching none of
-  /// its selected values. Listeners are not notified.
-  void setInverted(String identifier, bool value) {
-    inverted.remove(identifier);
-    if (value && ID3TagFilters.invertible.contains(identifier)) {
-      inverted.add(identifier);
-    }
-  }
+  @override
+  bool isNotEmpty(String identifier) => identifier == ID3TagFilters.date
+      ? startDate != null
+      : super.isNotEmpty(identifier);
 
-  /// Clears the filter value of the [identifier].
-  void clear(String identifier) {
-    setInverted(identifier, false);
-    switch (identifier) {
-      case ID3TagFilters.artists:
-        artists.clear();
-        break;
-      case ID3TagFilters.genres:
-        genres.clear();
-        break;
-      case ID3TagFilters.albums:
-        albums.clear();
-        break;
-      case ID3TagFilters.languages:
-        languages.clear();
-        break;
-      case ID3TagFilters.groups:
-        groups.clear();
-        break;
-      case ID3TagFilters.unassigned:
-        unassigned = false;
-        break;
-      case ID3TagFilters.instances:
-        instances.clear();
-        break;
-      case ID3TagFilters.syncStates:
-        syncStates.clear();
-        break;
-      case ID3TagFilters.backupStates:
-        backupStates.clear();
-        break;
-      case ID3TagFilters.date:
-        startDate = null;
-        endDate = null;
-        break;
-      case ID3TagFilters.folderView:
-        startDate = null;
-        endDate = null;
-        isGrouped = false;
-        break;
-    }
-    notifyListeners();
-  }
-
-  /// Checks if the value of the [identifier] is not empty.
-  bool isNotEmpty(String identifier) {
-    return _isSet(identifier);
-  }
-
-  /// Tag filters, which narrow the shown records. The date is one of them,
-  /// unless it is the shown folder.
-  List<String> get _valueFilters => [
-    ID3TagFilters.artists,
-    ID3TagFilters.genres,
-    ID3TagFilters.albums,
-    ID3TagFilters.languages,
-    ID3TagFilters.groups,
+  // The date narrows the records, unless it is the shown folder.
+  @override
+  List<String> get valueFilters => [
+    ...ID3TagFilters.invertible,
     ID3TagFilters.unassigned,
-    ID3TagFilters.instances,
-    ID3TagFilters.syncStates,
-    ID3TagFilters.backupStates,
     if (!isGrouped) ID3TagFilters.date,
   ];
-
-  /// Whether any filter narrows the shown records.
-  bool get hasFilters => _valueFilters.any(_isSet);
-
-  /// Clears all filters, which narrow the shown records, and keeps the folder
-  /// view. Listeners are notified once.
-  void clearFilters() {
-    for (var identifier in _valueFilters) {
-      setInverted(identifier, false);
-    }
-    artists.clear();
-    genres.clear();
-    albums.clear();
-    languages.clear();
-    groups.clear();
-    unassigned = false;
-    instances.clear();
-    syncStates.clear();
-    backupStates.clear();
-    if (!isGrouped) {
-      startDate = null;
-      endDate = null;
-    }
-    notifyListeners();
-  }
-
-  bool _isSet(String identifier) {
-    switch (identifier) {
-      case ID3TagFilters.artists:
-        return artists.isNotEmpty;
-      case ID3TagFilters.genres:
-        return genres.isNotEmpty;
-      case ID3TagFilters.albums:
-        return albums.isNotEmpty;
-      case ID3TagFilters.languages:
-        return languages.isNotEmpty;
-      case ID3TagFilters.groups:
-        return groups.isNotEmpty;
-      case ID3TagFilters.unassigned:
-        return unassigned;
-      case ID3TagFilters.instances:
-        return instances.isNotEmpty;
-      case ID3TagFilters.syncStates:
-        return syncStates.isNotEmpty;
-      case ID3TagFilters.backupStates:
-        return backupStates.isNotEmpty;
-      case ID3TagFilters.date:
-        return startDate != null;
-      case ID3TagFilters.folderView:
-        return isGrouped;
-      default:
-        return true;
-    }
-  }
 }
 
 /// Holds the tags identifiers on which records can be fitlered.

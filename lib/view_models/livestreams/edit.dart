@@ -24,10 +24,12 @@ import 'package:mml_admin/services/livestreams/livestreams.dart';
 import 'package:mml_admin/view_models/common/backend_errors.dart';
 import 'package:mml_admin/services/common/secure_storage.dart';
 import 'package:mml_admin/types/livestreams/livestream_source_type.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// View model of the dialog, which creates or edits a livestream with its
 /// source.
-class LivestreamEditDialogViewModel extends ChangeNotifier with BackendErrors {
+class LivestreamEditDialogViewModel extends ChangeNotifier
+    with DisposableNotifier, BackendErrors {
   final PermissionService _permissions = PermissionService.getInstance();
 
   final LivestreamService _service;
@@ -201,27 +203,16 @@ class LivestreamEditDialogViewModel extends ChangeNotifier with BackendErrors {
     }
   });
 
-  bool _disposed = false;
-
   /// Playback of the livestream for the admin in the form.
   final LivestreamPreviewController preview = LivestreamPreviewController();
 
   @override
   void dispose() {
-    _disposed = true;
     preview.dispose();
     for (final subscription in _subscriptions) {
       subscription.cancel();
     }
     super.dispose();
-  }
-
-  // Requests may finish after the dialog was closed.
-  @override
-  void notifyListeners() {
-    if (!_disposed) {
-      super.notifyListeners();
-    }
   }
 
   /// Changes the type of the source. Fields of the former type are kept, but
@@ -428,7 +419,7 @@ class LivestreamEditDialogViewModel extends ChangeNotifier with BackendErrors {
         final page = await _channelPage(skip);
         channel = page.items.where((c) => c.id == id).firstOrNull;
         skip += page.items.length;
-        if (_disposed) {
+        if (disposed) {
           return;
         }
 

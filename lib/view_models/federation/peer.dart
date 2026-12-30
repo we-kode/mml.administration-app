@@ -9,6 +9,7 @@ import 'package:mml_admin/services/common/messenger.dart';
 import 'package:mml_admin/services/federation/federation.dart';
 import 'package:mml_admin/services/roles/permission.dart';
 import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/view_models/federation/federation_action.dart';
 import 'package:mml_admin/view_models/federation/overview.dart';
 import 'package:mml_admin/views/federation/unlink.dart';
 
@@ -81,14 +82,10 @@ class PeerViewModel extends ChangeNotifier {
       return;
     }
 
-    try {
+    await runFederationAction(locales, () async {
       await withProgress(() => _service.approve(peer.peerId));
       nav.pop(true);
-    } on FederationException catch (e) {
-      _showError(e);
-    } catch (_) {
-      // Errors are shown by the api service.
-    }
+    });
   }
 
   /// Rejects the registration request of the partner after the admin
@@ -113,7 +110,7 @@ class PeerViewModel extends ChangeNotifier {
       return;
     }
 
-    try {
+    await runFederationAction(locales, () async {
       var changed = await withProgress(
         () => _service.changeAddress(peer.peerId, baseUrl),
       );
@@ -121,11 +118,7 @@ class PeerViewModel extends ChangeNotifier {
         locales.addressChanged(changed.instance, changed.baseUrl),
       );
       nav.pop(true);
-    } on FederationException catch (e) {
-      _showError(e);
-    } catch (_) {
-      // Errors are shown by the api service.
-    }
+    });
   }
 
   /// Removes the registration of the partner and closes the dialog.

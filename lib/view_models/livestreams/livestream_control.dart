@@ -2,11 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:mml_admin/services/livestreams/livestreams.dart';
 import 'package:mml_admin/services/roles/permission.dart';
 import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// View model of the button, which starts and stops a livestream.
-class LivestreamControlViewModel extends ChangeNotifier {
-  bool _disposed = false;
-
+class LivestreamControlViewModel extends ChangeNotifier
+    with DisposableNotifier {
   /// Whether the livestream is being started or stopped.
   bool changing = false;
 
@@ -25,14 +25,6 @@ class LivestreamControlViewModel extends ChangeNotifier {
     }
 
     changing = false;
-    if (!_disposed) {
-      notifyListeners();
-    }
-  }
-
-  @override
-  void dispose() {
-    _disposed = true;
-    super.dispose();
+    notifyListeners();
   }
 }

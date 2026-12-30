@@ -1,10 +1,11 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// Search and actions of the shown page, which the page header of the main
 /// screen shows.
-class PageHeaderViewModel extends ChangeNotifier {
+class PageHeaderViewModel extends ChangeNotifier with DisposableNotifier {
   /// Focus of the search field, which the shortcut to search requests.
   final FocusNode searchFocus = FocusNode();
 
@@ -17,7 +18,6 @@ class PageHeaderViewModel extends ChangeNotifier {
   String? _title;
   Widget? _heading;
   Widget? _navigation;
-  bool _disposed = false;
 
   /// Controller of the search of the shown page or null, if it has none.
   TextEditingController? get search => _search;
@@ -63,7 +63,7 @@ class PageHeaderViewModel extends ChangeNotifier {
     Widget? navigation,
   }) {
     scheduleMicrotask(() {
-      if (_disposed) {
+      if (disposed) {
         return;
       }
 
@@ -84,7 +84,7 @@ class PageHeaderViewModel extends ChangeNotifier {
   /// still shown.
   void hide(Object owner) {
     scheduleMicrotask(() {
-      if (_disposed || _owner != owner) {
+      if (disposed || _owner != owner) {
         return;
       }
 
@@ -103,7 +103,6 @@ class PageHeaderViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    _disposed = true;
     searchFocus.dispose();
     super.dispose();
   }

@@ -3,12 +3,12 @@ import 'package:flutter/foundation.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/services/ai/ai.dart';
 import 'package:mml_admin/services/ai/ai_suggestion_exception.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// View model of the dialog, in which the AI creates a cover.
-class CoverDesignViewModel extends ChangeNotifier {
+class CoverDesignViewModel extends ChangeNotifier with DisposableNotifier {
   final CancelToken _token = CancelToken();
   late final Future<Uint8List> Function(String description) _design;
-  bool _disposed = false;
 
   /// The created cover or null.
   Uint8List? cover;
@@ -53,14 +53,11 @@ class CoverDesignViewModel extends ChangeNotifier {
     }
 
     busy = false;
-    if (!_disposed) {
-      notifyListeners();
-    }
+    notifyListeners();
   }
 
   @override
   void dispose() {
-    _disposed = true;
     _token.cancel();
     super.dispose();
   }

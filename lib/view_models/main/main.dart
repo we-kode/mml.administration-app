@@ -15,6 +15,7 @@ import 'package:mml_admin/services/clients/client_status.dart';
 import 'package:mml_admin/services/federation/federation_events.dart';
 import 'package:mml_admin/services/library/library.dart';
 import 'package:mml_admin/types/library/library_section.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 import 'package:mml_admin/view_models/library/library.dart';
 import 'package:mml_admin/services/common/messenger.dart';
 import 'package:mml_admin/services/roles/permission.dart';
@@ -47,7 +48,7 @@ import 'package:mml_admin/view_models/federation/overview.dart';
 import 'package:mml_admin/view_models/users/overview.dart';
 
 /// View model for the main screen.
-class MainViewModel extends ChangeNotifier {
+class MainViewModel extends ChangeNotifier with DisposableNotifier {
   /// Route of the main screen.
   static String route = '/';
 
@@ -169,7 +170,7 @@ class MainViewModel extends ChangeNotifier {
     // Widgets are being built now, so the listeners are notified afterwards.
     await Future.microtask(_permissions.clear);
     await _permissions.load();
-    if (_disposed) {
+    if (disposed) {
       return;
     }
 
@@ -203,9 +204,7 @@ class MainViewModel extends ChangeNotifier {
       // The menu works without the name.
     }
 
-    if (!_disposed) {
-      notifyListeners();
-    }
+    notifyListeners();
   }
 
   /// Starts the services the admin has the permission for and stops the
@@ -236,11 +235,8 @@ class MainViewModel extends ChangeNotifier {
     }
   }
 
-  bool _disposed = false;
-
   @override
   void dispose() {
-    _disposed = true;
     _federationEvents?.cancel();
     _federationEventService.close();
     _storageService.stop();

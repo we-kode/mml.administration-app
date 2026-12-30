@@ -55,15 +55,13 @@ class AiService {
   /// with 404, then the state is null.
   Future<void> refresh() async {
     try {
-      var response = await _request(
-        '/media/ai/status',
-        options: Options(method: 'GET'),
-      );
-      status.value = AiStatus.fromJson(response.data);
-    } on DioException catch (e) {
-      if (e.isNotFound) {
-        status.value = null;
-      }
+      status.value = await nullIfNotFound(() async {
+        var response = await _request(
+          '/media/ai/status',
+          options: Options(method: 'GET'),
+        );
+        return AiStatus.fromJson(response.data);
+      });
     } catch (_) {
       // Other errors are shown by the api service, the last state is kept.
     }
@@ -351,20 +349,13 @@ class AiService {
 
   /// Loads the transcript of the record with the [recordId] or null if the
   /// record has none.
-  Future<Transcript?> transcript(String recordId) async {
-    try {
-      var response = await _request(
-        '/media/record/$recordId/transcript',
-        options: Options(method: 'GET'),
-      );
-      return Transcript.fromJson(response.data);
-    } on DioException catch (e) {
-      if (e.isNotFound) {
-        return null;
-      }
-      rethrow;
-    }
-  }
+  Future<Transcript?> transcript(String recordId) => nullIfNotFound(() async {
+    var response = await _request(
+      '/media/record/$recordId/transcript',
+      options: Options(method: 'GET'),
+    );
+    return Transcript.fromJson(response.data);
+  });
 
   /// Saves the [transcript] of the record with the [recordId].
   Future<void> saveTranscript(String recordId, Transcript transcript) async {

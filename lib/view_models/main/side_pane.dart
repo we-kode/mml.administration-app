@@ -3,18 +3,18 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/dialogs/discard_dialog.dart';
 import 'package:mml_admin/components/forms/form_route.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// Pane at the right of the page, which shows one form next to the list
 /// while the window is wide enough. The list stays usable: opening another
 /// form replaces the shown one after asking to discard unsaved changes.
-class SidePaneController extends ChangeNotifier {
+class SidePaneController extends ChangeNotifier with DisposableNotifier {
   GlobalKey<NavigatorState>? _navigator;
   WidgetBuilder? _builder;
   Completer<Object?>? _result;
   bool _reopen = false;
   bool _saved = false;
   Route<Object?>? _current;
-  bool _disposed = false;
 
   /// Whether the window is wide enough to show the pane next to the page.
   bool wide = false;
@@ -70,7 +70,7 @@ class SidePaneController extends ChangeNotifier {
     _openId = id;
     dirty.value = false;
     _navigator = GlobalKey<NavigatorState>();
-    _notify();
+    notifyListeners();
     var value = await result.future;
     return value is T ? value : null;
   }
@@ -79,7 +79,7 @@ class SidePaneController extends ChangeNotifier {
   /// changed to it itself.
   void mark(Object id) {
     _openId = id;
-    _notify();
+    notifyListeners();
   }
 
   /// Returns the routes of a newly shown form: an empty route below the
@@ -114,7 +114,7 @@ class SidePaneController extends ChangeNotifier {
     _builder = null;
     _openId = null;
     dirty.value = false;
-    _notify();
+    notifyListeners();
   }
 
   Route<Object?> _formRoute() {
@@ -133,7 +133,7 @@ class SidePaneController extends ChangeNotifier {
   }
 
   void _onPopped(Route<Object?> route, Object? value) {
-    if (_disposed || !isOpen || route != _current) {
+    if (disposed || !isOpen || route != _current) {
       return;
     }
 
@@ -149,15 +149,8 @@ class SidePaneController extends ChangeNotifier {
     }
   }
 
-  void _notify() {
-    if (!_disposed) {
-      notifyListeners();
-    }
-  }
-
   @override
   void dispose() {
-    _disposed = true;
     _complete(null);
     dirty.dispose();
     saves.dispose();

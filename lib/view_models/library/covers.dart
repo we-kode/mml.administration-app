@@ -5,9 +5,10 @@ import 'package:mml_admin/models/library/cover.dart';
 import 'package:mml_admin/services/library/covers.dart';
 import 'package:mml_admin/services/roles/permission.dart';
 import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// Covers of a grid, which are loaded in chunks and filtered.
-class CoversViewModel extends ChangeNotifier {
+class CoversViewModel extends ChangeNotifier with DisposableNotifier {
   final CoverService _service;
   final PermissionService _permissions = PermissionService.getInstance();
 
@@ -44,7 +45,6 @@ class CoversViewModel extends ChangeNotifier {
   bool _unassigned = false;
   Timer? _searchTimer;
   int _request = 0;
-  bool _disposed = false;
 
   /// Initializes the view model with the [service] to use.
   CoversViewModel({CoverService? service})
@@ -52,7 +52,6 @@ class CoversViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    _disposed = true;
     _searchTimer?.cancel();
     search.dispose();
     super.dispose();
@@ -89,7 +88,7 @@ class CoversViewModel extends ChangeNotifier {
     var request = ++_request;
     loading = true;
     failed = false;
-    _notify();
+    notifyListeners();
     try {
       var text = search.text.trim();
       var (items, count) = await _service.list(
@@ -124,14 +123,14 @@ class CoversViewModel extends ChangeNotifier {
       failed = true;
     }
     loading = false;
-    _notify();
+    notifyListeners();
   }
 
   /// Starts or ends selecting covers.
   void setSelecting(bool value) {
     selecting = value;
     selected.clear();
-    _notify();
+    notifyListeners();
   }
 
   /// Selects or deselects the [cover].
@@ -140,7 +139,7 @@ class CoversViewModel extends ChangeNotifier {
     if (!selected.remove(cover.coverId)) {
       selected.add(cover.coverId!);
     }
-    _notify();
+    notifyListeners();
   }
 
   /// The selected covers.
@@ -152,13 +151,7 @@ class CoversViewModel extends ChangeNotifier {
   /// Selects all loaded covers.
   void selectLoaded() {
     selected.addAll([for (var cover in covers) cover.coverId!]);
-    _notify();
-  }
-
-  void _notify() {
-    if (!_disposed) {
-      notifyListeners();
-    }
+    notifyListeners();
   }
 }
 

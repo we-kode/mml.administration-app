@@ -17,10 +17,11 @@ class MessengerService {
     return _instance;
   }
 
+  AppLocalizations get _locales =>
+      AppLocalizations.of(snackbarKey.currentContext!)!;
+
   /// Translated string for a message if a record is not found.
-  String get notFound {
-    return AppLocalizations.of(snackbarKey.currentContext!)!.notFound;
-  }
+  String get notFound => _locales.notFound;
 
   /// Shows the given [text] in the app snackbar.
   void showMessage(String text) {
@@ -29,61 +30,34 @@ class MessengerService {
   }
 
   /// Translated string for bad certificate errors.
-  String get badCertificate {
-    return AppLocalizations.of(snackbarKey.currentContext!)!.badCertificate;
-  }
+  String get badCertificate => _locales.badCertificate;
 
   /// Returns the translated string for unexpected errors with the passed
   /// [message].
-  String unexpectedError(String message) {
-    return AppLocalizations.of(
-      snackbarKey.currentContext!,
-    )!.unexpectedError(message);
-  }
+  String unexpectedError(String message) => _locales.unexpectedError(message);
 
   /// Translated string for forbidden errors.
-  String get forbidden {
-    return AppLocalizations.of(snackbarKey.currentContext!)!.forbidden;
-  }
+  String get forbidden => _locales.forbidden;
 
   /// Translated string for incorrect credentials errors.
-  String get incorrectCredentials {
-    return AppLocalizations.of(
-      snackbarKey.currentContext!,
-    )!.incorrectCredentials;
-  }
+  String get incorrectCredentials => _locales.incorrectCredentials;
 
   /// Translated string for a message if the user gets automatically logged out.
-  String get relogin {
-    return AppLocalizations.of(snackbarKey.currentContext!)!.relogin;
-  }
+  String get relogin => _locales.relogin;
 
   /// Translated string for to large file errors for [fileName].
-  String fileToLarge(String fileName) {
-    return AppLocalizations.of(
-      snackbarKey.currentContext!,
-    )!.toLargeFile(fileName);
-  }
+  String fileToLarge(String fileName) => _locales.toLargeFile(fileName);
 
   /// Translated string for [error] accured on [fileName].
-  String uploadingFileFailed(String fileName, String error) {
-    return AppLocalizations.of(
-      snackbarKey.currentContext!,
-    )!.uploadingFileFailed(fileName, error);
-  }
+  String uploadingFileFailed(String fileName, String error) =>
+      _locales.uploadingFileFailed(fileName, error);
 
   /// Translated confirmation of a saved form.
-  String get saved {
-    return AppLocalizations.of(snackbarKey.currentContext!)!.saved;
-  }
+  String get saved => _locales.saved;
 
   /// Translated string for a message if the cache is cleared successfully.
-  String get cacheCleared {
-    return AppLocalizations.of(snackbarKey.currentContext!)!.cacheCleared;
-  }
+  String get cacheCleared => _locales.cacheCleared;
 
   /// Translated string for a message if the cache could not be cleared.
-  String get cacheClearedFailed {
-    return AppLocalizations.of(snackbarKey.currentContext!)!.cacheClearedFailed;
-  }
+  String get cacheClearedFailed => _locales.cacheClearedFailed;
 }

@@ -1,23 +1,20 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/extensions/federation/federation_error.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/models/federation/rule.dart';
 import 'package:mml_admin/models/federation/sync_direction.dart';
 import 'package:mml_admin/models/groups/group.dart';
-import 'package:mml_admin/services/common/messenger.dart';
 import 'package:mml_admin/services/federation/federation.dart';
 import 'package:mml_admin/services/groups/group.dart';
-import 'package:mml_admin/services/records/record.dart';
 import 'package:mml_admin/view_models/common/disposable_notifier.dart';
+import 'package:mml_admin/view_models/federation/federation_action.dart';
+import 'package:mml_admin/view_models/records/record_criteria.dart';
 
 /// View model of the dialog to create or change a rule.
-class RuleEditViewModel extends ChangeNotifier with DisposableNotifier {
+class RuleEditViewModel extends ChangeNotifier
+    with DisposableNotifier, RecordCriteria {
   /// [FederationService] used to save the rule.
   final FederationService _service = FederationService.getInstance();
-
-  /// [RecordService] used to load the selectable artists, albums and genres.
-  final RecordService _recordService = RecordService.getInstance();
 
   /// The edited rule.
   final Rule rule;
@@ -39,24 +36,6 @@ class RuleEditViewModel extends ChangeNotifier with DisposableNotifier {
     return _service.getPeers(filter, offset, take);
   }
 
-  /// Loads the albums with the passed [filter] starting at [offset] and
-  /// loading [take] data.
-  Future<ModelList> loadAlbums({String? filter, int? offset, int? take}) {
-    return _recordService.getAlbums(filter, offset, take);
-  }
-
-  /// Loads the artists with the passed [filter] starting at [offset] and
-  /// loading [take] data.
-  Future<ModelList> loadArtists({String? filter, int? offset, int? take}) {
-    return _recordService.getArtists(filter, offset, take);
-  }
-
-  /// Loads the genres with the passed [filter] starting at [offset] and
-  /// loading [take] data.
-  Future<ModelList> loadGenres({String? filter, int? offset, int? take}) {
-    return _recordService.getGenres(filter, offset, take);
-  }
-
   /// Indicates whether the rule is new, so its direction can be chosen.
   bool get isNew => rule.ruleId == null;
 
@@ -75,13 +54,9 @@ class RuleEditViewModel extends ChangeNotifier with DisposableNotifier {
   Future<void> save(BuildContext context) async {
     var nav = Navigator.of(context);
     var locales = AppLocalizations.of(context)!;
-    try {
+    await runFederationAction(locales, () async {
       await _service.saveRule(rule);
       nav.pop(true);
-    } on FederationException catch (e) {
-      MessengerService.getInstance().showMessage(e.message(locales));
-    } catch (_) {
-      // Errors are shown by the api service.
-    }
+    });
   }
 }

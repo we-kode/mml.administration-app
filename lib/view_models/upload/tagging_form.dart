@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/extensions/common/required_label.dart';
 import 'package:mml_admin/extensions/upload/upload_error.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/models/records/record_validation.dart';
 import 'package:mml_admin/models/upload/tagging_cover.dart';
 import 'package:mml_admin/models/upload/tagging_draft.dart';
@@ -15,10 +14,13 @@ import 'package:mml_admin/services/player/record_player.dart';
 import 'package:mml_admin/services/records/record.dart';
 import 'package:mml_admin/services/upload/tagging_session.dart';
 import 'package:mml_admin/types/records/record_validation_state.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
+import 'package:mml_admin/view_models/records/record_suggestions.dart';
 
 /// View model of the form, in which the admin enters the metadata of one raw
 /// file of a tagging session.
-class TaggingFormViewModel extends ChangeNotifier {
+class TaggingFormViewModel extends ChangeNotifier
+    with DisposableNotifier, RecordSuggestions {
   /// The session of the file.
   final TaggingSession session;
 
@@ -36,14 +38,14 @@ class TaggingFormViewModel extends ChangeNotifier {
   /// Notifies after the server told, which values it adds.
   final ValueNotifier<int> reloads = ValueNotifier(0);
 
-  final RecordService _service;
+  @override
+  final RecordService recordService;
 
   /// The values the server adds, if they are missing.
   UploadDefaults defaults = const UploadDefaults();
 
   Timer? _timer;
   int _request = 0;
-  bool _disposed = false;
 
   /// Initializes the form of the [file] and asks for the values the server
   /// adds.
@@ -51,7 +53,7 @@ class TaggingFormViewModel extends ChangeNotifier {
     : _file = file,
       draft = session.unsaved?.copy() ?? session.draftOf(file),
       _initial = session.draftOf(file),
-      _service = service ?? RecordService.getInstance() {
+      recordService = service ?? RecordService.getInstance() {
     session.unsaved = null;
     unawaited(_loadDefaults());
   }
@@ -139,31 +141,15 @@ class TaggingFormViewModel extends ChangeNotifier {
   /// was read. The matching cover then stays for the session.
   Future<bool> save() => session.save(file, draft.copy()..cover = cover);
 
-  /// Returns the artists of the records, whose names contain the [text].
-  Future<ModelList> getArtists(String text) =>
-      _service.getArtists(text, 0, _take);
-
-  /// Returns the albums of the records, whose names contain the [text].
-  Future<ModelList> getAlbums(String text) =>
-      _service.getAlbums(text, 0, _take);
-
-  /// Returns the genres of the records, whose names contain the [text].
-  Future<ModelList> getGenres(String text) =>
-      _service.getGenres(text, 0, _take);
-
-  /// Returns the languages of the records.
-  Future<ModelList> getLanguages() =>
-      _service.getLanguages(null, 0, _languagesTake);
-
   Future<void> _loadDefaults() async {
     var request = ++_request;
     try {
-      var loaded = await _service.uploadDefaults(
+      var loaded = await recordService.uploadDefaults(
         draft.genre,
         draft.artist,
         draft.album,
       );
-      if (_disposed || request != _request) {
+      if (disposed || request != _request) {
         return;
       }
 
@@ -177,7 +163,6 @@ class TaggingFormViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    _disposed = true;
     _timer?.cancel();
     reloads.dispose();
     super.dispose();
@@ -189,9 +174,3 @@ const Duration _defaultsDelay = Duration(milliseconds: 400);
 
 /// Largest track number.
 const int _maxTrack = 2147483647;
-
-/// Number of known values suggested in a field.
-const int _take = 50;
-
-/// Number of languages of the records loaded for the form.
-const int _languagesTake = 200;

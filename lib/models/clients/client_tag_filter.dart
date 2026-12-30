@@ -1,11 +1,11 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:mml_admin/models/common/subfilter.dart';
+import 'package:mml_admin/models/common/tag_filter.dart';
 
 part 'client_tag_filter.g.dart';
 
 /// Client tag filter.
 @JsonSerializable(includeIfNull: false, explicitToJson: true)
-class ClientTagFilter extends Subfilter {
+class ClientTagFilter extends TagFilter {
   /// Ids of groups tags.
   List<String> groups = [];
 
@@ -17,10 +17,6 @@ class ClientTagFilter extends Subfilter {
 
   /// Shows only clients, which are online.
   bool online = false;
-
-  /// Identifiers of the filters, which return the entries matching none of
-  /// their selected values, see [ClientTagFilters.invertible].
-  List<String> inverted = [];
 
   /// Initializes the model.
   ClientTagFilter({
@@ -39,100 +35,40 @@ class ClientTagFilter extends Subfilter {
   /// Converts the current model to a json object/map.
   Map<String, dynamic> toJson() => _$ClientTagFilterToJson(this);
 
-  /// Assigns the new filter [value] to the [ClientTagFilters] identifier.
-  void operator []=(String identifier, dynamic value) {
+  @override
+  void setValue(String identifier, dynamic value) {
     switch (identifier) {
       case ClientTagFilters.groups:
         groups = value as List<String>;
-        break;
       case ClientTagFilters.onlyNew:
         onlyNew = value as bool;
-        break;
       case ClientTagFilters.inactive:
         inactive = value as bool;
-        break;
       case ClientTagFilters.online:
         online = value as bool;
-        break;
-    }
-    notifyListeners();
-  }
-
-  /// Returns the saved values of the [ClientTagFilters] identifier.
-  dynamic operator [](String identifier) {
-    switch (identifier) {
-      case ClientTagFilters.groups:
-        return groups;
-      case ClientTagFilters.onlyNew:
-        return onlyNew;
-      case ClientTagFilters.inactive:
-        return inactive;
-      case ClientTagFilters.online:
-        return online;
     }
   }
 
-  /// Whether the filter [identifier] returns the entries matching none of its
-  /// selected values.
-  bool isInverted(String identifier) => inverted.contains(identifier);
+  @override
+  dynamic operator [](String identifier) => switch (identifier) {
+    ClientTagFilters.groups => groups,
+    ClientTagFilters.onlyNew => onlyNew,
+    ClientTagFilters.inactive => inactive,
+    ClientTagFilters.online => online,
+    _ => null,
+  };
 
-  /// Sets whether the filter [identifier] returns the entries matching none of
-  /// its selected values. Listeners are not notified.
-  void setInverted(String identifier, bool value) {
-    inverted.remove(identifier);
-    if (value && ClientTagFilters.invertible.contains(identifier)) {
-      inverted.add(identifier);
-    }
-  }
+  @override
+  bool isInvertible(String identifier) =>
+      ClientTagFilters.invertible.contains(identifier);
 
-  /// Clears the filter value of the [identifier].
-  void clear(String identifier) {
-    setInverted(identifier, false);
-    switch (identifier) {
-      case ClientTagFilters.groups:
-        groups.clear();
-        break;
-      case ClientTagFilters.onlyNew:
-        onlyNew = false;
-        break;
-      case ClientTagFilters.inactive:
-        inactive = false;
-        break;
-      case ClientTagFilters.online:
-        online = false;
-        break;
-    }
-    notifyListeners();
-  }
-
-  /// Whether any filter narrows the shown clients.
-  bool get hasFilters => groups.isNotEmpty || onlyNew || inactive || online;
-
-  /// Clears all filters. Listeners are notified once.
-  void clearFilters() {
-    inverted.clear();
-    groups = [];
-    onlyNew = false;
-    inactive = false;
-    online = false;
-    notifyListeners();
-  }
-
-  /// Checks if the value of the [identifier] is not empty.
-  bool isNotEmpty(String identifier) {
-    switch (identifier) {
-      case ClientTagFilters.groups:
-        return groups.isNotEmpty;
-      case ClientTagFilters.onlyNew:
-        return onlyNew;
-      case ClientTagFilters.inactive:
-        return inactive;
-      case ClientTagFilters.online:
-        return online;
-      default:
-        return true;
-    }
-  }
+  @override
+  List<String> get valueFilters => const [
+    ClientTagFilters.groups,
+    ClientTagFilters.onlyNew,
+    ClientTagFilters.inactive,
+    ClientTagFilters.online,
+  ];
 }
 
 /// Holds the tags identifiers on which clients can be fitlered.

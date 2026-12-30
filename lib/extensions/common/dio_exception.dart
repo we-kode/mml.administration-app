@@ -8,3 +8,16 @@ extension DioExceptionStatus on DioException {
   /// because it is older than the app.
   bool get isNotFound => response?.statusCode == HttpStatus.notFound;
 }
+
+/// Returns the result of [load] or null, if the server does not know the
+/// requested object or endpoint.
+Future<T?> nullIfNotFound<T>(Future<T> Function() load) async {
+  try {
+    return await load();
+  } on DioException catch (e) {
+    if (e.isNotFound) {
+      return null;
+    }
+    rethrow;
+  }
+}
