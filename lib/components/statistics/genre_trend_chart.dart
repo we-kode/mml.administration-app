@@ -1,8 +1,9 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/statistics/chart_axes.dart';
 import 'package:mml_admin/theme/wkd_state.dart';
-import 'package:mml_admin/extensions/statistics_labels.dart';
+import 'package:mml_admin/extensions/statistics/statistics_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/statistics/statistics_genre_series.dart';
 import 'package:mml_admin/models/statistics/statistics_genre_trend.dart';
@@ -37,9 +38,6 @@ class GenreTrendChart extends StatelessWidget {
     var locales = AppLocalizations.of(context)!;
     var theme = Theme.of(context);
     var colors = theme.colorScheme;
-    var labelStyle = theme.textTheme.labelSmall?.copyWith(
-      color: colors.onSurfaceVariant,
-    );
     var count = trend.buckets.length;
     var labelStep = (count / 6).ceil().clamp(1, count < 1 ? 1 : count);
     LineChartBarData line(StatisticsGenreSeries genre) {
@@ -69,47 +67,14 @@ class GenreTrendChart extends StatelessWidget {
           maxX: (count - 1).clamp(1, 1 << 30).toDouble(),
           // the highlighted genre is drawn last, so it lies on top
           lineBarsData: [for (var g in others) line(g), line(selected)],
-          gridData: FlGridData(
-            drawVerticalLine: false,
-            getDrawingHorizontalLine: (_) =>
-                FlLine(color: colors.outlineVariant, strokeWidth: 1),
-          ),
+          gridData: chartGrid(colors),
           borderData: FlBorderData(show: false),
-          titlesData: FlTitlesData(
-            topTitles: const AxisTitles(),
-            rightTitles: const AxisTitles(),
-            leftTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                reservedSize: 40,
-                getTitlesWidget: (value, meta) => SideTitleWidget(
-                  meta: meta,
-                  child: Text(locales.percent(value), style: labelStyle),
-                ),
-              ),
-            ),
-            bottomTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                interval: 1,
-                reservedSize: 28,
-                getTitlesWidget: (value, meta) {
-                  var index = value.toInt();
-                  if (value % 1 != 0 ||
-                      index >= count ||
-                      index % labelStep != 0) {
-                    return const SizedBox.shrink();
-                  }
-                  return SideTitleWidget(
-                    meta: meta,
-                    child: Text(
-                      dateFormat.format(trend.buckets[index]),
-                      style: labelStyle,
-                    ),
-                  );
-                },
-              ),
-            ),
+          titlesData: chartAxes(
+            theme,
+            left: locales.percent,
+            bottom: (index) => index >= count || index % labelStep != 0
+                ? null
+                : dateFormat.format(trend.buckets[index]),
           ),
           lineTouchData: LineTouchData(
             touchTooltipData: LineTouchTooltipData(

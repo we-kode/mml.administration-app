@@ -1,6 +1,6 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:mml_admin/types/ai_prompt_mode.dart';
-import 'package:mml_admin/types/ai_title_mode.dart';
+import 'package:mml_admin/types/ai/ai_prompt_mode.dart';
+import 'package:mml_admin/types/ai/ai_title_mode.dart';
 
 part 'ai_genre_setting.g.dart';
 

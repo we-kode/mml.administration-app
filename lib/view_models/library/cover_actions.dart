@@ -6,13 +6,13 @@ import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
-import 'package:mml_admin/extensions/file_name.dart';
-import 'package:mml_admin/extensions/library_labels.dart';
+import 'package:mml_admin/extensions/common/file_name.dart';
+import 'package:mml_admin/extensions/library/library_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/manager/image_cache_manager.dart';
 import 'package:mml_admin/models/library/cover.dart';
-import 'package:mml_admin/services/covers.dart';
-import 'package:mml_admin/services/messenger.dart';
+import 'package:mml_admin/services/common/messenger.dart';
+import 'package:mml_admin/services/library/covers.dart';
 import 'package:mml_admin/view_models/records/overview.dart';
 
 /// Actions on covers of the cover library.
@@ -146,25 +146,19 @@ abstract final class CoverActions {
     CoverService? service,
   }) async {
     var locales = AppLocalizations.of(context)!;
-    if (ids.isEmpty || !await showDeleteDialog(context)) {
+    if (ids.isEmpty) {
       return false;
     }
 
-    try {
-      var used = await withProgress(
-        () => (service ?? CoverService.getInstance()).delete(ids),
-      );
+    return deleteConfirmed(context, () async {
+      var used = await (service ?? CoverService.getInstance()).delete(ids);
       if (used.isNotEmpty) {
         MessengerService.getInstance().showMessage(
           '${locales.coverName(used.first)}: '
           '${locales.stillUsed(locales.coverUsage(used.first))}',
         );
       }
-      return true;
-    } catch (_) {
-      // Errors are shown by the api service.
-      return false;
-    }
+    });
   }
 
   /// Uploads the images of the [paths], named by their files, and shows how

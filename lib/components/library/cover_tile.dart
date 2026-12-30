@@ -1,7 +1,7 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/common/cover_image.dart';
-import 'package:mml_admin/extensions/library_labels.dart';
+import 'package:mml_admin/extensions/library/library_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/library/cover.dart';
 import 'package:mml_admin/theme/wkd_shape.dart';

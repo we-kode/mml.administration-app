@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/extensions/required_label.dart';
+import 'package:mml_admin/components/forms/save_and_close.dart';
+import 'package:mml_admin/extensions/common/required_label.dart';
 import 'package:mml_admin/components/common/wkd_switch_tile.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/lists/selection_checklist.dart';
 import 'package:mml_admin/components/forms/date_time_field.dart';
 import 'package:mml_admin/components/common/vertical_spacer.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/announcement_severity.dart';
-import 'package:mml_admin/models/group.dart';
+import 'package:mml_admin/models/announcements/announcement_severity.dart';
+import 'package:mml_admin/models/groups/group.dart';
 import 'package:mml_admin/view_models/announcements/edit.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
@@ -46,7 +47,7 @@ class AnnouncementEditDialog extends StatelessWidget {
                       onSave:
                           value.loadedSuccessfully &&
                               (value.canEdit || value.canAssign)
-                          ? vm.save
+                          ? () => saveAndClose(context, vm.save)
                           : null,
                       tabs: loaded ? _tabs(context, vm) : [],
                       child: snapshot.hasData

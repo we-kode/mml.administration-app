@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:mml_admin/components/forms/save_and_close.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/view_models/settings/settings_compression.dart';
@@ -26,8 +27,8 @@ class SettingsCompressionScreen extends StatelessWidget {
 
         return FormPane(
           title: locales.editBitrates,
-          onClose: vm.abort,
-          onSave: vm.save,
+          onClose: () => Navigator.pop(context, false),
+          onSave: () => saveAndClose(context, vm.save),
           child: AsyncContent<bool>(
             load: () => vm.init(context),
             builder: (context, result) {
@@ -39,7 +40,8 @@ class SettingsCompressionScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           TextFormField(
-                            onFieldSubmitted: (_) => vm.save(),
+                            onFieldSubmitted: (_) =>
+                                saveAndClose(context, vm.save),
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
                             ],

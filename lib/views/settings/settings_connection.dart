@@ -29,9 +29,9 @@ class SettingsConnectionScreen extends StatelessWidget {
         return FormPane(
           title: locales.actualConnectionSettings,
           readOnly: true,
-          onClose: vm.abort,
+          onClose: () => Navigator.pop(context, false),
           child: AsyncContent<bool>(
-            load: () => vm.init(context),
+            load: () => vm.init(),
             builder: (context, result) {
               return result
                   ? Center(

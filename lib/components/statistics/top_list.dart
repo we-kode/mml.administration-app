@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/theme/wkd_shape.dart';
-import 'package:mml_admin/extensions/statistics_labels.dart';
+import 'package:mml_admin/extensions/statistics/statistics_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/statistics/statistics_top_item.dart';
-import 'package:mml_admin/types/statistics_metric.dart';
+import 'package:mml_admin/types/statistics/statistics_metric.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 
 /// Ranked list with a bar per entry, whose length shows the [metric] relative

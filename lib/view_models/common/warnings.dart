@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:mml_admin/models/backup/backup_status.dart';
-import 'package:mml_admin/models/storage_usage.dart';
-import 'package:mml_admin/services/backup.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/services/storage.dart';
-import 'package:mml_admin/types/permissions.dart';
+import 'package:mml_admin/models/settings/storage_usage.dart';
+import 'package:mml_admin/services/backup/backup.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/services/settings/storage.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
 
 /// View model of the banners, which warn admins about problems of the server.
 /// It keeps no state of its own, so widgets create it, whenever they are

@@ -5,7 +5,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_admin/theme/wkd_status_colors.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/federation/peer_state.dart';
-import 'package:mml_admin/models/model_base.dart';
+import 'package:mml_admin/models/common/model_base.dart';
 
 part 'peer.g.dart';
 

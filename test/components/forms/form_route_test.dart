@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/forms/form_route.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/services/messenger.dart';
+import 'package:mml_admin/services/common/messenger.dart';
 
 void main() {
   Future<(NavigatorState, FormRoute<bool>)> open(

@@ -7,8 +7,8 @@ import 'package:mml_admin/components/statistics/kpi_tile.dart';
 import 'package:mml_admin/components/statistics/statistics_section.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/statistics/statistics_heatmap_cell.dart';
-import 'package:mml_admin/types/heatmap_layout.dart';
-import 'package:mml_admin/types/statistics_metric.dart';
+import 'package:mml_admin/types/statistics/heatmap_layout.dart';
+import 'package:mml_admin/types/statistics/statistics_metric.dart';
 
 import '../../util/semantics_recorder.dart';
 

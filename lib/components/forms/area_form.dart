@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/forms/side_sheet.dart';
-import 'package:mml_admin/view_models/main.dart';
+import 'package:mml_admin/view_models/main/main.dart';
 import 'package:provider/provider.dart';
 
 /// Shows the page of the [route], with its [section] if it has several, and

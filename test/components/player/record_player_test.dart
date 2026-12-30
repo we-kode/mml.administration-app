@@ -5,7 +5,7 @@ import 'package:mml_admin/components/player/record_cover_player.dart';
 import 'package:mml_admin/components/player/record_play_button.dart';
 import 'package:mml_admin/components/player/record_player_bar.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/services/record_player.dart';
+import 'package:mml_admin/services/player/record_player.dart';
 
 void main() {
   final locales = lookupAppLocalizations(const Locale('en'));

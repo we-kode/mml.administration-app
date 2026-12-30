@@ -1,5 +1,5 @@
-import 'package:mml_admin/types/backup_file_state.dart';
-import 'package:mml_admin/types/record_backup_state.dart';
+import 'package:mml_admin/types/backup/backup_file_state.dart';
+import 'package:mml_admin/types/backup/record_backup_state.dart';
 
 /// Backup of a record.
 class RecordBackup {

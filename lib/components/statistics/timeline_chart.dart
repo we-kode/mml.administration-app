@@ -1,12 +1,13 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/statistics/chart_axes.dart';
 import 'package:mml_admin/theme/wkd_state.dart';
-import 'package:mml_admin/extensions/statistics_labels.dart';
+import 'package:mml_admin/extensions/statistics/statistics_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/statistics/statistics_period.dart';
 import 'package:mml_admin/models/statistics/statistics_timeline_point.dart';
-import 'package:mml_admin/types/statistics_metric.dart';
+import 'package:mml_admin/types/statistics/statistics_metric.dart';
 
 /// Line chart of one metric per day or, in yearly periods, per year. Plays
 /// and listening time are shown relative to the highest value, since only a
@@ -59,9 +60,6 @@ class TimelineChart extends StatelessWidget {
     var dateFormat = period.yearly
         ? DateFormat.y(locales.localeName)
         : DateFormat.Md(locales.localeName);
-    var labelStyle = theme.textTheme.labelSmall?.copyWith(
-      color: colors.onSurfaceVariant,
-    );
     var labelStep = (data.length / 8).ceil().clamp(1, data.length);
 
     return SizedBox(
@@ -86,47 +84,14 @@ class TimelineChart extends StatelessWidget {
               ),
             ),
           ],
-          gridData: FlGridData(
-            drawVerticalLine: false,
-            getDrawingHorizontalLine: (_) =>
-                FlLine(color: colors.outlineVariant, strokeWidth: 1),
-          ),
+          gridData: chartGrid(colors),
           borderData: FlBorderData(show: false),
-          titlesData: FlTitlesData(
-            topTitles: const AxisTitles(),
-            rightTitles: const AxisTitles(),
-            leftTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                reservedSize: 40,
-                getTitlesWidget: (value, meta) => value % 1 != 0
-                    ? const SizedBox.shrink()
-                    : SideTitleWidget(
-                        meta: meta,
-                        child: Text(format(value), style: labelStyle),
-                      ),
-              ),
-            ),
-            bottomTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                interval: 1,
-                reservedSize: 28,
-                getTitlesWidget: (value, meta) {
-                  var index = value.toInt();
-                  if (value % 1 != 0 || index % labelStep != 0) {
-                    return const SizedBox.shrink();
-                  }
-                  return SideTitleWidget(
-                    meta: meta,
-                    child: Text(
-                      dateFormat.format(data[index].date),
-                      style: labelStyle,
-                    ),
-                  );
-                },
-              ),
-            ),
+          titlesData: chartAxes(
+            theme,
+            left: (value) => value % 1 != 0 ? null : format(value),
+            bottom: (index) => index % labelStep != 0
+                ? null
+                : dateFormat.format(data[index].date),
           ),
           lineTouchData: LineTouchData(
             touchTooltipData: LineTouchTooltipData(

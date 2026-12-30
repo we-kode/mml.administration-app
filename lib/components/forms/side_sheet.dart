@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/theme/wkd_state.dart';
 import 'package:mml_admin/theme/wkd_breakpoint.dart';
 import 'package:mml_admin/theme/wkd_shape.dart';
-import 'package:mml_admin/view_models/side_pane.dart';
+import 'package:mml_admin/view_models/main/side_pane.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_admin/theme/wkd_size.dart';
 

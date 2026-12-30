@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/forms/save_and_close.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
-import 'package:mml_admin/extensions/required_label.dart';
+import 'package:mml_admin/extensions/common/required_label.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/wkd_password_field.dart';
 import 'package:mml_admin/components/lists/selection_checklist.dart';
 import 'package:mml_admin/components/common/vertical_spacer.dart';
-import 'package:mml_admin/models/role.dart';
+import 'package:mml_admin/models/roles/role.dart';
 import 'package:mml_admin/view_models/users/edit.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
@@ -41,9 +42,11 @@ class UsersEditDialog extends StatelessWidget {
               child: FormPane(
                 title: title,
                 onClose: () => Navigator.pop(context, false),
-                onSave: vm.canSave ? vm.saveUser : null,
+                onSave: vm.canSave
+                    ? () => saveAndClose(context, vm.saveUser)
+                    : null,
                 tabs: [
-                  (Tab(text: locales.general), _createEditForm(vm)),
+                  (Tab(text: locales.general), _createEditForm(context, vm)),
                   if (vm.rolesSupported)
                     (
                       Tab(text: locales.roles),
@@ -64,13 +67,13 @@ class UsersEditDialog extends StatelessWidget {
   }
 
   /// Creates the name and password of the admin.
-  Widget _createEditForm(UsersEditDialogViewModel vm) {
+  Widget _createEditForm(BuildContext context, UsersEditDialogViewModel vm) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TextFormField(
-          onFieldSubmitted: (_) => vm.saveUser(),
+          onFieldSubmitted: (_) => saveAndClose(context, vm.saveUser),
           initialValue: vm.user.name,
           enabled: vm.canEditUser,
           decoration: InputDecoration(labelText: vm.locales.username.required),
@@ -85,9 +88,10 @@ class UsersEditDialog extends StatelessWidget {
         Consumer<UsersEditDialogViewModel>(
           builder: (context, value, child) {
             return WkdPasswordField(
-              onFieldSubmitted: (_) => vm.saveUser(),
+              onFieldSubmitted: (_) => saveAndClose(context, vm.saveUser),
               enabled: vm.canEditUser,
               decoration: InputDecoration(labelText: vm.passwordLabel),
+              showsToggle: !vm.keepsPassword,
               onChanged: (String? password) {
                 vm.clearBackendErrors(vm.passwordField);
                 vm.password = password;

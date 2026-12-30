@@ -12,8 +12,8 @@ import 'package:mml_admin/models/statistics/statistics_period.dart';
 import 'package:mml_admin/models/statistics/statistics_timeline_point.dart';
 import 'package:mml_admin/models/statistics/statistics_top_item.dart';
 import 'package:mml_admin/models/statistics/statistics_trends.dart';
-import 'package:mml_admin/types/heatmap_layout.dart';
-import 'package:mml_admin/types/statistics_metric.dart';
+import 'package:mml_admin/types/statistics/heatmap_layout.dart';
+import 'package:mml_admin/types/statistics/statistics_metric.dart';
 
 void main() {
   setUpAll(() => initializeDateFormatting('en'));

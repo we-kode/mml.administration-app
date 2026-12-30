@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/extensions/required_label.dart';
+import 'package:mml_admin/components/forms/save_and_close.dart';
+import 'package:mml_admin/extensions/common/required_label.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
 import 'package:mml_admin/components/common/wkd_switch_tile.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
@@ -31,7 +32,9 @@ class GroupEditDialog extends StatelessWidget {
             onClose: value.groupLoadedSuccessfully
                 ? () => Navigator.pop(context, false)
                 : null,
-            onSave: value.groupLoadedSuccessfully ? vm.saveGroup : null,
+            onSave: value.groupLoadedSuccessfully
+                ? () => saveAndClose(context, vm.saveGroup)
+                : null,
             child: content!,
           ),
           child: AsyncContent<bool>(
@@ -54,7 +57,7 @@ class GroupEditDialog extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TextFormField(
-            onFieldSubmitted: (_) => vm.saveGroup(),
+            onFieldSubmitted: (_) => saveAndClose(context, vm.saveGroup),
             initialValue: vm.group.name,
             decoration: InputDecoration(
               labelText: vm.locales.groupName.required,
@@ -69,32 +72,22 @@ class GroupEditDialog extends StatelessWidget {
           verticalSpacer,
           FormField(
             initialValue: vm.group.isDefault,
-            builder: (FormFieldState<bool> state) {
-              return InputDecorator(
-                decoration: InputDecoration(errorText: state.errorText),
-                child: WkdSwitchTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    vm.locales.groupIsDefault,
-                    style: state.isValid
-                        ? null
-                        : TextStyle(color: Theme.of(context).colorScheme.error),
-                  ),
-                  subtitle: Text(
-                    vm.locales.groupIsDefaultHint,
-                    style: state.isValid
-                        ? null
-                        : TextStyle(color: Theme.of(context).colorScheme.error),
-                  ),
-                  value: state.value ?? false,
-                  onChanged: (bool? isDefault) {
-                    state.didChange(isDefault);
-                    vm.clearBackendErrors(vm.isDefaultField);
-                    vm.group.isDefault = isDefault ?? false;
-                  },
-                ),
-              );
-            },
+            builder: (FormFieldState<bool> state) => WkdSwitchTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(vm.locales.groupIsDefault),
+              subtitle: Text(
+                state.errorText ?? vm.locales.groupIsDefaultHint,
+                style: state.hasError
+                    ? TextStyle(color: Theme.of(context).colorScheme.error)
+                    : null,
+              ),
+              value: state.value ?? false,
+              onChanged: (isDefault) {
+                state.didChange(isDefault);
+                vm.clearBackendErrors(vm.isDefaultField);
+                vm.group.isDefault = isDefault;
+              },
+            ),
             onSaved: (bool? isDefault) {
               vm.clearBackendErrors(vm.isDefaultField);
               vm.group.isDefault = isDefault ?? false;

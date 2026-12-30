@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/forms/tag_list_field.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/genre.dart';
-import 'package:mml_admin/models/model_list.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/library/genre.dart';
 
 void main() {
   testWidgets('adds suggested and typed values once', (tester) async {

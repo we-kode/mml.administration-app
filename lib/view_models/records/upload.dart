@@ -2,15 +2,15 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/group.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/services/group.dart';
-import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/services/router.dart';
-import 'package:mml_admin/services/upload.dart';
-import 'package:mml_admin/services/upload_formats.dart';
-import 'package:mml_admin/types/permissions.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/groups/group.dart';
+import 'package:mml_admin/services/common/messenger.dart';
+import 'package:mml_admin/services/common/router.dart';
+import 'package:mml_admin/services/groups/group.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/services/upload/upload.dart';
+import 'package:mml_admin/services/upload/upload_formats.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
 
 /// ViewModel of the form, which selects the groups of records to upload.
 class RecordsUploadDialogViewModel extends ChangeNotifier {

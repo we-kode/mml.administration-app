@@ -5,18 +5,19 @@ import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/common/mouse_drag_scroll.dart';
+import 'package:mml_admin/components/forms/form_fields.dart';
+import 'package:mml_admin/components/forms/save_button.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/components/dialogs/discard_dialog.dart';
 import 'package:mml_admin/components/forms/form_route.dart';
 import 'package:mml_admin/components/lists/selection_checklist.dart';
 import 'package:mml_admin/components/forms/step_indicator.dart';
-import 'package:mml_admin/components/forms/view_only.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/view_models/side_pane.dart';
+import 'package:mml_admin/view_models/main/side_pane.dart';
 import 'package:provider/provider.dart';
-import 'package:mml_admin/models/shortcut_keys.dart';
+import 'package:mml_admin/models/common/shortcut_keys.dart';
 
 /// Content of a side sheet with a form: a header with the close button, the
 /// [title], further [actions] and the save button followed by the scrollable
@@ -246,7 +247,7 @@ class _FormPaneState extends State<FormPane> with TickerProviderStateMixin {
         baseline != null &&
         !listEquals(baseline, _values());
     var invalid = baseline != null || !widget.requireChange
-        ? _firstError()
+        ? firstFormError(_content.currentContext)
         : null;
     var asks = dirty && widget.hasUnsaved == null;
     _pane?.dirty.value = asks;
@@ -259,66 +260,8 @@ class _FormPaneState extends State<FormPane> with TickerProviderStateMixin {
     }
   }
 
-  /// Returns the values of the fields and controls of the form.
-  List<Object?> _values() {
-    var values = <Object?>[_changes];
-    void visit(Element element) {
-      var widget = element.widget;
-      if (widget is ViewOnly) {
-        return;
-      } else if (widget is SelectionChecklist) {
-        values.add(SelectionChecklist.valueOf(element as StatefulElement));
-        return;
-      } else if (element is StatefulElement &&
-          element.state is FormFieldState) {
-        values.add((element.state as FormFieldState).value?.toString());
-      } else if (widget is EditableText) {
-        values.add(widget.controller.text);
-      } else if (widget is Switch) {
-        values.add(widget.value);
-      } else if (widget is Checkbox) {
-        values.add(widget.value);
-      } else if (widget is SegmentedButton) {
-        values.add(widget.selected.join(','));
-      } else if (widget is ChoiceChip) {
-        values.add(widget.selected);
-      } else if (widget is FilterChip) {
-        values.add(widget.selected);
-      } else if (widget is InputChip) {
-        values.add(widget.label.toString());
-      } else if (widget is Slider) {
-        values.add(widget.value);
-      }
-      element.visitChildren(visit);
-    }
-
-    _content.currentContext?.visitChildElements(visit);
-    return values;
-  }
-
-  /// Returns the error of the first invalid field without showing it.
-  String? _firstError() {
-    String? error;
-    void visit(Element element) {
-      if (error != null) {
-        return;
-      }
-
-      if (element is StatefulElement && element.state is FormFieldState) {
-        // The validators expect the type of their field.
-        dynamic field = element.widget;
-        if (field.enabled as bool) {
-          error =
-              field.validator?.call((element.state as FormFieldState).value)
-                  as String?;
-        }
-      }
-      element.visitChildren(visit);
-    }
-
-    _content.currentContext?.visitChildElements(visit);
-    return error;
-  }
+  // The changes are part of the values, so they differ from the baseline.
+  List<Object?> _values() => [_changes, ...formValues(_content.currentContext)];
 
   bool get _hasUnsaved => widget.hasUnsaved?.call() ?? _dirty;
 
@@ -417,7 +360,7 @@ class _FormPaneState extends State<FormPane> with TickerProviderStateMixin {
   Future<void> _save() async {
     if (_hasNextStep) {
       var current = _tabKeys[_controller!.index].currentContext;
-      var fields = current == null ? <FormFieldState>[] : _fields(current);
+      var fields = current == null ? <FormFieldState>[] : formFields(current);
       var valid = fields.map((field) => field.validate()).every((ok) => ok);
       if (valid) {
         _controller!.animateTo(_controller!.index + 1);
@@ -429,7 +372,7 @@ class _FormPaneState extends State<FormPane> with TickerProviderStateMixin {
     var invalid = _tabKeys.indexWhere(
       (key) =>
           key.currentContext != null &&
-          _fields(key.currentContext!).any((field) => field.hasError),
+          formFields(key.currentContext!).any((field) => field.hasError),
     );
     if (invalid >= 0 && _controller != null) {
       _controller!.animateTo(invalid);
@@ -447,42 +390,12 @@ class _FormPaneState extends State<FormPane> with TickerProviderStateMixin {
     }
   }
 
-  /// Returns the button, which saves the form or goes on to the next step,
-  /// with the progress in its place while the form is saved.
-  Widget _saveButton(AppLocalizations locales, VoidCallback? onSave) {
-    var label = Text(
-      _hasNextStep ? locales.next : widget.saveLabel ?? locales.save,
-    );
-    return FilledButton(
-      onPressed: onSave,
-      // The label keeps the width of the button.
-      child: _saving
-          ? Stack(
-              alignment: Alignment.center,
-              children: [
-                Opacity(opacity: 0, child: label),
-                const SizedBox.square(
-                  dimension: WkdSpace.s4,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              ],
-            )
-          : label,
-    );
-  }
-
-  static List<FormFieldState> _fields(BuildContext context) {
-    var fields = <FormFieldState>[];
-    void visit(Element element) {
-      if (element is StatefulElement && element.state is FormFieldState) {
-        fields.add(element.state as FormFieldState);
-      }
-      element.visitChildren(visit);
-    }
-
-    context.visitChildElements(visit);
-    return fields;
-  }
+  Widget _saveButton(AppLocalizations locales, VoidCallback? onSave) =>
+      SaveButton(
+        label: _hasNextStep ? locales.next : widget.saveLabel ?? locales.save,
+        saving: _saving,
+        onPressed: onSave,
+      );
 
   @override
   Widget build(BuildContext context) {

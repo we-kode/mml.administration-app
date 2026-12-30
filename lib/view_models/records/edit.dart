@@ -4,44 +4,47 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/forms/tag_field.dart';
-import 'package:mml_admin/extensions/required_label.dart';
-import 'package:mml_admin/extensions/upload_error.dart';
+import 'package:mml_admin/extensions/common/required_label.dart';
+import 'package:mml_admin/extensions/upload/upload_error.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/library/cover.dart';
-import 'package:mml_admin/models/record_validation.dart';
-import 'package:mml_admin/services/library.dart';
-import 'package:mml_admin/services/record_settings.dart';
-import 'package:mml_admin/types/record_validation_state.dart';
+import 'package:mml_admin/models/records/record_validation.dart';
+import 'package:mml_admin/services/library/library.dart';
+import 'package:mml_admin/services/settings/record_settings.dart';
+import 'package:mml_admin/types/records/record_validation_state.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 import 'package:mml_admin/view_models/records/record_backup.dart';
 import 'package:mml_admin/view_models/library/cover_actions.dart';
 import 'package:mml_admin/models/ai/ai_suggestions.dart';
 import 'package:mml_admin/models/federation/record_sync_info.dart';
 import 'package:mml_admin/models/federation/sync_direction.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/models/record.dart';
-import 'package:mml_admin/services/ai.dart';
-import 'package:mml_admin/services/backup.dart';
-import 'package:mml_admin/services/ai_suggestion_exception.dart';
-import 'package:mml_admin/services/federation.dart';
-import 'package:mml_admin/services/federation_events.dart';
-import 'package:mml_admin/services/group.dart';
-import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/services/record.dart';
-import 'package:mml_admin/view_models/backend_errors.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/records/record.dart';
+import 'package:mml_admin/services/ai/ai.dart';
+import 'package:mml_admin/services/backup/backup.dart';
+import 'package:mml_admin/services/ai/ai_suggestion_exception.dart';
+import 'package:mml_admin/services/federation/federation.dart';
+import 'package:mml_admin/services/federation/federation_events.dart';
+import 'package:mml_admin/services/groups/group.dart';
+import 'package:mml_admin/services/common/messenger.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/services/records/record.dart';
+import 'package:mml_admin/view_models/common/backend_errors.dart';
+import 'package:mml_admin/view_models/records/record_suggestions.dart';
 import 'package:mml_admin/view_models/records/transcript.dart';
-import 'package:mml_admin/types/permissions.dart';
-import 'package:mml_admin/services/sync.dart';
-import 'package:mml_admin/view_models/sync/overview.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/services/federation/sync.dart';
+import 'package:mml_admin/view_models/federation/overview.dart';
 
 /// View model for the edit record screen.
-class RecordEditViewModel extends ChangeNotifier with BackendErrors {
+class RecordEditViewModel extends ChangeNotifier
+    with DisposableNotifier, BackendErrors, RecordSuggestions {
   final FederationService _federationService = FederationService.getInstance();
   final MessengerService _messengerService = MessengerService.getInstance();
 
   /// [Recordservice] used to load data for the record editing screen.
-  final RecordService _service = RecordService.getInstance();
+  @override
+  final RecordService recordService = RecordService.getInstance();
 
   final AiService _aiService;
 
@@ -103,9 +106,6 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
 
   /// Key of the user edit form.
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
-  /// Current build context.
-  late BuildContext _context;
 
   /// Locales of the application.
   late AppLocalizations locales;
@@ -182,11 +182,10 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
 
   /// Initialize the edit record view model.
   Future<bool> init(BuildContext context, String? recordId) async {
-    _context = context;
     locales = AppLocalizations.of(context)!;
     return loadForm(context, () async {
       instance = await SyncService.getInstance().get();
-      record = await _service.getRecord(recordId!);
+      record = await recordService.getRecord(recordId!);
       validation = await _loadValidation();
       if (BackupService.getInstance().status.value?.isSetUp ?? false) {
         backup ??= RecordBackupViewModel(
@@ -267,54 +266,46 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
         : validate(RecordValidationKeys.number, number);
   }
 
-  /// Updates the record or aborts, if the user cancels the operation.
-  Future<void> saveRecord() async {
-    var nav = Navigator.of(_context);
-
-    if (!loadedSuccessfully || !formKey.currentState!.validate()) {
-      return;
+  /// Updates the record and returns whether the form is done.
+  Future<bool> saveRecord() async {
+    if (!loadedSuccessfully) {
+      return false;
     }
 
-    formKey.currentState!.save();
-
-    var shouldClose = false;
-
-    try {
-      if (_canUpdateRecord) {
-        await _service.updateRecord(
-          record,
-          cover: newCover,
-          coverId: chosenCover?.coverId,
-          removeCover: coverRemoved,
-        );
-      }
-      if (_transcript?.changed ?? false) {
-        await _transcript!.save();
-      }
-      shouldClose = await backup?.save() ?? true;
-      if (shouldClose) {
-        // The form may stay open and then follows the state of the file.
-        unawaited(backup?.load(saved: true));
-      } else {
-        // Shows the reason at the field of the path.
-        formKey.currentState?.validate();
-      }
-    } on DioException catch (e) {
-      var statusCode = e.response?.statusCode;
-
-      if (statusCode == HttpStatus.badRequest) {
-        _messengerService.showMessage(locales.invalidCover);
-      } else if (statusCode == HttpStatus.unprocessableEntity) {
-        _showErrors(e.response!.data);
-      } else if (statusCode == HttpStatus.notFound) {
-        _messengerService.showMessage(_messengerService.notFound);
-        shouldClose = true;
-      }
-    } finally {
-      if (shouldClose) {
-        nav.pop(true);
-      }
-    }
+    var stayOpen = false;
+    var done = await saveForm(
+      formKey,
+      () async {
+        if (_canUpdateRecord) {
+          await recordService.updateRecord(
+            record,
+            cover: newCover,
+            coverId: chosenCover?.coverId,
+            removeCover: coverRemoved,
+          );
+        }
+        if (_transcript?.changed ?? false) {
+          await _transcript!.save();
+        }
+        if (await backup?.save() ?? true) {
+          // The form may stay open and then follows the state of the file.
+          unawaited(backup?.load(saved: true));
+        } else {
+          stayOpen = true;
+          // Shows the reason at the field of the path.
+          formKey.currentState?.validate();
+        }
+      },
+      onError: (e) {
+        var statusCode = e.response?.statusCode;
+        if (statusCode == HttpStatus.badRequest) {
+          _messengerService.showMessage(locales.invalidCover);
+        } else if (statusCode == HttpStatus.unprocessableEntity) {
+          _showErrors(e.response!.data);
+        }
+      },
+    );
+    return done && !stayOpen;
   }
 
   /// Shows the errors of the fields, which the server rejected.
@@ -334,7 +325,7 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
   @visibleForTesting
   Future<void> updateProcessed() async {
     try {
-      var stored = (await _service.getRecord(record.recordId!)).title;
+      var stored = (await recordService.getRecord(record.recordId!)).title;
       if (_suggestionToken.isCancelled) {
         return;
       }
@@ -498,22 +489,6 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
     notifyListeners();
   }
 
-  /// Returns the artists of the records, whose names contain the [text].
-  Future<ModelList> getArtists(String text) =>
-      _service.getArtists(text, 0, suggestionsTake);
-
-  /// Returns the albums of the records, whose names contain the [text].
-  Future<ModelList> getAlbums(String text) =>
-      _service.getAlbums(text, 0, suggestionsTake);
-
-  /// Returns the genres of the records, whose names contain the [text].
-  Future<ModelList> getGenres(String text) =>
-      _service.getGenres(text, 0, suggestionsTake);
-
-  /// Returns the languages of the records.
-  Future<ModelList> getLanguages() =>
-      _service.getLanguages(null, 0, _languagesTake);
-
   /// Loads all groups from the server.
 
   Future<ModelList> getGroups() async {
@@ -522,8 +497,8 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
 
   /// Synchronizes the record with the partner instances the admin selects,
   /// even if its synchronization was revoked, and shows the result.
-  Future<void> synchronize() async {
-    await synchronizeRecords(_context, recordIds: [record.recordId!]);
+  Future<void> synchronize(BuildContext context) async {
+    await synchronizeRecords(context, recordIds: [record.recordId!]);
     await _reloadSync();
   }
 
@@ -536,9 +511,9 @@ class RecordEditViewModel extends ChangeNotifier with BackendErrors {
 
   /// Revokes the synchronization of the record with the partner instances the
   /// admin selects of [sentTo] and shows the result.
-  Future<void> revokeSync() async {
+  Future<void> revokeSync(BuildContext context) async {
     await revokeRecords(
-      _context,
+      context,
       recordIds: [record.recordId!],
       instances: sentTo,
     );
@@ -599,6 +574,3 @@ const Duration _suggestionsDelay = Duration(milliseconds: 400);
 
 /// Largest track number.
 const int _maxTrack = 2147483647;
-
-/// Number of languages of the records loaded for the form.
-const int _languagesTake = 200;

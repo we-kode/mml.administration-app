@@ -4,8 +4,8 @@ import 'package:mml_admin/components/common/vertical_spacer.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/ai_genre_setting.dart';
 import 'package:mml_admin/models/ai/ai_prompt_template.dart';
-import 'package:mml_admin/types/ai_prompt_mode.dart';
-import 'package:mml_admin/types/ai_title_mode.dart';
+import 'package:mml_admin/types/ai/ai_prompt_mode.dart';
+import 'package:mml_admin/types/ai/ai_title_mode.dart';
 import 'package:mml_admin/views/ai/prompt_fields.dart';
 
 /// Form, shown in a side sheet, to select how the transcripts of a genre are prepared: only

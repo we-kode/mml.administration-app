@@ -1,7 +1,7 @@
-import 'package:mml_admin/extensions/backup_display.dart';
+import 'package:mml_admin/extensions/backup/backup_display.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/types/record_backup_state.dart';
+import 'package:mml_admin/models/common/model_base.dart';
+import 'package:mml_admin/types/backup/record_backup_state.dart';
 
 /// A state of the backup, which can be selected in filters.
 class BackupStateOption extends ModelBase {

@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/services/appearance.dart';
-import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/types/app_language.dart';
-import 'services/router.dart';
+import 'package:mml_admin/services/settings/appearance.dart';
+import 'package:mml_admin/services/common/messenger.dart';
+import 'package:mml_admin/types/settings/app_language.dart';
+import 'services/common/router.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/view_models/records/overview.dart';
 

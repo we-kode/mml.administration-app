@@ -2,7 +2,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/view_models/livestreams/livestream_control.dart';
-import 'package:mml_admin/types/livestream_state.dart';
+import 'package:mml_admin/types/livestreams/livestream_state.dart';
 
 /// Starts a stopped livestream or stops a started one, like the play button
 /// of a record. The new state arrives over the livestream hub.

@@ -1,16 +1,13 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/models/settings.dart';
-import 'package:mml_admin/services/record_settings.dart';
-import 'package:mml_admin/view_models/backend_errors.dart';
+import 'package:mml_admin/models/settings/settings.dart';
+import 'package:mml_admin/services/settings/record_settings.dart';
+import 'package:mml_admin/view_models/common/backend_errors.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 
 class SettingsCompressionViewModel extends ChangeNotifier with BackendErrors {
   /// [RecordService] used to load data of the record settings.
   final RecordSettingsService _recordService =
       RecordSettingsService.getInstance();
-
-  /// Current build context.
-  late BuildContext _context;
 
   /// Locales of the application.
   late AppLocalizations locales;
@@ -29,11 +26,10 @@ class SettingsCompressionViewModel extends ChangeNotifier with BackendErrors {
   /// Initialize the registration client view model.
   Future<bool> init(BuildContext context) async {
     return Future<bool>.microtask(() async {
-      _context = context;
-      if (!_context.mounted) {
+      if (!context.mounted) {
         return false;
       }
-      locales = AppLocalizations.of(_context)!;
+      locales = AppLocalizations.of(context)!;
       try {
         settings = await _recordService.getSettings();
       } catch (e) {
@@ -52,19 +48,7 @@ class SettingsCompressionViewModel extends ChangeNotifier with BackendErrors {
     return withBackendErrors(compressionField, error);
   }
 
-  /// Saves the settings and closes the form on success.
-  Future<void> save() async {
-    var nav = Navigator.of(_context);
-    if (await saveForm(
-      uploadSettingsKey,
-      () => _recordService.saveSettings(settings),
-    )) {
-      nav.pop(true);
-    }
-  }
-
-  /// Closes the view.
-  void abort() {
-    Navigator.of(_context).pop(false);
-  }
+  /// Saves the settings and returns whether the form is done.
+  Future<bool> save() =>
+      saveForm(uploadSettingsKey, () => _recordService.saveSettings(settings));
 }

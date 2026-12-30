@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/view_models/side_pane.dart';
+import 'package:mml_admin/view_models/main/side_pane.dart';
 import 'package:mml_admin/theme/wkd_size.dart';
 
 /// Shows the form of the [controller] at the right of the page, while one is

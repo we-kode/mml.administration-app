@@ -3,12 +3,12 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/services/messenger.dart';
+import 'package:mml_admin/services/common/messenger.dart';
 import 'package:mml_admin/components/forms/side_sheet.dart';
-import 'package:mml_admin/models/record_folder.dart';
-import 'package:mml_admin/models/share_options.dart';
-import 'package:mml_admin/models/share_response.dart';
-import 'package:mml_admin/services/share.dart';
+import 'package:mml_admin/models/records/record_folder.dart';
+import 'package:mml_admin/models/share/share_options.dart';
+import 'package:mml_admin/models/share/share_response.dart';
+import 'package:mml_admin/services/share/share.dart';
 import 'package:mml_admin/views/records/share_dialog.dart';
 
 /// Creates a share link for the records with the [recordIds] and within the

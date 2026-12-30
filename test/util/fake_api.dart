@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:mml_admin/services/api.dart';
+import 'package:mml_admin/services/common/api.dart';
 
 /// Request sent to a [FakeApi].
 typedef FakeRequest = ({

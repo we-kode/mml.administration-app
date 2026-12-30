@@ -2,19 +2,20 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:mml_admin/models/backup/upload_backup.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/models/open_files_filter.dart';
-import 'package:mml_admin/services/backup.dart';
-import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/services/tagging.dart';
-import 'package:mml_admin/services/tagging_session.dart';
-import 'package:mml_admin/services/upload_formats.dart';
-import 'package:mml_admin/types/tagging_state.dart';
-import 'package:mml_admin/view_models/upload/tagging_list_item.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/common/toggle_filter.dart';
+import 'package:mml_admin/services/backup/backup.dart';
+import 'package:mml_admin/services/common/messenger.dart';
+import 'package:mml_admin/services/upload/tagging.dart';
+import 'package:mml_admin/services/upload/tagging_session.dart';
+import 'package:mml_admin/services/upload/upload_formats.dart';
+import 'package:mml_admin/types/upload/tagging_state.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
+import 'package:mml_admin/components/upload/tagging_list_item.dart';
 import 'package:mml_admin/view_models/upload/upload.dart';
 
 /// View model of the page with the raw files of the tagging session.
-class TaggingViewModel extends ChangeNotifier {
+class TaggingViewModel extends ChangeNotifier with DisposableNotifier {
   final TaggingService _tagging = TaggingService.getInstance();
   final BackupService _backup = BackupService.getInstance();
   TaggingSession? _session;
@@ -23,7 +24,7 @@ class TaggingViewModel extends ChangeNotifier {
   late final Timer _backupTimer;
 
   /// Filter for the files, which are not part of the library yet.
-  final OpenFilesFilter filter = OpenFilesFilter();
+  final ToggleFilter filter = ToggleFilter(active: true);
 
   /// Initializes the view model.
   TaggingViewModel() {

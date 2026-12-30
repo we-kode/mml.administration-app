@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/forms/chip_input.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/suggestion_field.dart';
-import 'package:mml_admin/extensions/flag.dart';
-import 'package:mml_admin/models/language.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/models/record_language.dart';
-import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/types/record_languages.dart';
+import 'package:mml_admin/extensions/common/flag.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/library/language.dart';
+import 'package:mml_admin/models/records/record_language.dart';
+import 'package:mml_admin/types/records/record_languages.dart';
 
 /// Field of the languages of a record, which are chosen from the supported
 /// languages.
@@ -159,30 +159,15 @@ class _LanguageFieldState extends State<LanguageField> {
       isNamed: (language, text) => language.isNamed(text),
       onSelected: _add,
       onLeft: _controller.clear,
-      builder: (context, focusNode) => ListenableBuilder(
-        listenable: Listenable.merge([focusNode, _controller]),
-        builder: (context, _) => GestureDetector(
-          onTap: widget.enabled ? focusNode.requestFocus : null,
-          child: InputDecorator(
-            decoration: InputDecoration(
-              labelText: widget.label,
-              errorText: error,
-              enabled: widget.enabled,
-              suffixIcon: widget.suffix,
-            ),
-            isFocused: focusNode.hasFocus,
-            isEmpty: _selected.isEmpty && _controller.text.isEmpty,
-            child: Wrap(
-              spacing: WkdSpace.s2,
-              runSpacing: WkdSpace.s2,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                for (var language in _selected) _createChip(language),
-                if (widget.enabled) _createInput(focusNode),
-              ],
-            ),
-          ),
-        ),
+      builder: (context, focusNode) => ChipInput(
+        controller: _controller,
+        focusNode: focusNode,
+        label: widget.label,
+        error: error,
+        suffix: widget.suffix,
+        enabled: widget.enabled,
+        chips: [for (var language in _selected) _createChip(language)],
+        onSubmitted: _submit,
       ),
     );
   }
@@ -209,32 +194,4 @@ class _LanguageFieldState extends State<LanguageField> {
           : null,
     );
   }
-
-  /// Creates the input, which is as wide as its text, so it only moves to the
-  /// next line if there is no space left next to the languages.
-  Widget _createInput(FocusNode focusNode) => ConstrainedBox(
-    constraints: const BoxConstraints(minWidth: _inputWidth),
-    child: IntrinsicWidth(
-      child: Semantics(
-        label: widget.label,
-        child: TextField(
-          controller: _controller,
-          focusNode: focusNode,
-          // The theme adds borders to every state, which are not set here.
-          decoration: const InputDecoration(
-            isCollapsed: true,
-            filled: false,
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-          ),
-          // Keeps the focus to choose further languages.
-          onEditingComplete: _submit,
-        ),
-      ),
-    ),
-  );
 }
-
-/// Smallest width of the input next to the chosen languages (2rem).
-const double _inputWidth = WkdSpace.s4 * 2;

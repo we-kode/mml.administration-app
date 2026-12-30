@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/models/client_status.dart';
+import 'package:mml_admin/models/clients/client_status.dart';
 import 'package:mml_admin/theme/wkd_status_colors.dart';
-import 'package:mml_admin/services/client_status.dart';
+import 'package:mml_admin/services/clients/client_status.dart';
 
 /// Device icon of a client, which is shown in the success color of the design
 /// system, while the client is online.

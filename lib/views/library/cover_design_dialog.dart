@@ -9,7 +9,7 @@ import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/theme/wkd_shape.dart';
 import 'package:mml_admin/theme/wkd_size.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/types/inline_status_kind.dart';
+import 'package:mml_admin/types/common/inline_status_kind.dart';
 import 'package:mml_admin/view_models/library/cover_design.dart';
 
 /// Dialog, in which the AI creates a cover from a description. It is closed

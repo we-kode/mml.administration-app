@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/player/transcript_timeline.dart';
 import 'package:mml_admin/components/forms/view_only.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/types/transcript_mode.dart';
+import 'package:mml_admin/types/ai/transcript_mode.dart';
 import 'package:mml_admin/view_models/records/transcript.dart';
 
 /// Transcript of a record, which an admin reads, edits, exports or creates

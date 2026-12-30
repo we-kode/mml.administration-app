@@ -3,36 +3,37 @@ import 'dart:async';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/types/storage_key.dart';
+import 'package:mml_admin/types/common/storage_key.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/components/common/progress_indicator.dart';
-import 'package:mml_admin/models/group.dart';
-import 'package:mml_admin/models/id3_tag_filter.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/models/navigation_state.dart';
-import 'package:mml_admin/models/record.dart';
-import 'package:mml_admin/models/record_folder.dart';
-import 'package:mml_admin/models/subfilter.dart';
-import 'package:mml_admin/services/ai.dart';
-import 'package:mml_admin/services/backup.dart';
-import 'package:mml_admin/services/messenger.dart';
+import 'package:mml_admin/models/groups/group.dart';
+import 'package:mml_admin/models/records/id3_tag_filter.dart';
+import 'package:mml_admin/models/common/model_base.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/common/navigation_state.dart';
+import 'package:mml_admin/models/records/record.dart';
+import 'package:mml_admin/models/records/record_folder.dart';
+import 'package:mml_admin/models/common/subfilter.dart';
+import 'package:mml_admin/services/ai/ai.dart';
+import 'package:mml_admin/services/backup/backup.dart';
+import 'package:mml_admin/services/common/messenger.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/services/group.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/services/record.dart';
-import 'package:mml_admin/services/secure_storage.dart';
-import 'package:mml_admin/services/share.dart';
-import 'package:mml_admin/services/sync.dart';
-import 'package:mml_admin/services/upload.dart';
-import 'package:mml_admin/services/upload_formats.dart';
-import 'package:mml_admin/types/permissions.dart';
-import 'package:mml_admin/types/record_grouping.dart';
+import 'package:mml_admin/services/groups/group.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/services/records/record.dart';
+import 'package:mml_admin/services/common/secure_storage.dart';
+import 'package:mml_admin/services/share/share.dart';
+import 'package:mml_admin/services/federation/sync.dart';
+import 'package:mml_admin/services/upload/upload.dart';
+import 'package:mml_admin/services/upload/upload_formats.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/types/records/record_grouping.dart';
+import 'package:mml_admin/view_models/common/group_assignment.dart';
 import 'package:mml_admin/view_models/records/share.dart';
-import 'package:mml_admin/view_models/sync/overview.dart';
+import 'package:mml_admin/view_models/federation/overview.dart';
 
 /// View model for the records overview screen.
-class RecordsViewModel extends ChangeNotifier {
+class RecordsViewModel extends ChangeNotifier with GroupAssignment {
   /// Route for the records overview screen.
   static String route = '/records';
 
@@ -107,6 +108,7 @@ class RecordsViewModel extends ChangeNotifier {
   final GroupService _groupService = GroupService.getInstance();
 
   /// Available groups.
+  @override
   late ModelList groups;
 
   /// Whether the server supports the synchronization.
@@ -210,35 +212,21 @@ class RecordsViewModel extends ChangeNotifier {
   Future<bool> delete<T>(List<T> items, BuildContext context) async {
     var locales = AppLocalizations.of(context)!;
     var hasBackup = BackupService.getInstance().status.value?.isSetUp ?? false;
-    var shouldDelete = await showDeleteDialog(
+    return deleteConfirmed(
       context,
+      () => items.first is Record
+          ? _service.delete(
+              items
+                  .map<String>((T e) => (e as Record).getIdentifier())
+                  .toList(),
+            )
+          : _service.deleteFolder(
+              items.map<RecordFolder>((T e) => (e as RecordFolder)).toList(),
+            ),
       message: hasBackup
           ? '${locales.deleteConfirmation}\n\n${locales.backupDeleteInfo}'
           : null,
     );
-
-    if (shouldDelete && items.isNotEmpty) {
-      try {
-        await withProgress(
-          () => items.first is Record
-              ? _service.delete(
-                  items
-                      .map<String>((T e) => (e as Record).getIdentifier())
-                      .toList(),
-                )
-              : _service.deleteFolder(
-                  items
-                      .map<RecordFolder>((T e) => (e as RecordFolder))
-                      .toList(),
-                ),
-        );
-      } catch (e) {
-        // Do not reload list on error!
-        return false;
-      }
-    }
-
-    return shouldDelete;
   }
 
   /// Loads the next folder which is before actual date range filtered by [subFilter].
@@ -281,9 +269,9 @@ class RecordsViewModel extends ChangeNotifier {
     await _service.updateRecord(item);
   }
 
-  /// Assigns groups to records.
-  Future assignGroups<T>(
-    List<T> items,
+  @override
+  Future<void> assignGroups(
+    List items,
     List<String> initialGroups,
     List<String> selectedGroups,
   ) async {
@@ -302,11 +290,6 @@ class RecordsViewModel extends ChangeNotifier {
       initialGroups,
       selectedGroups,
     );
-  }
-
-  /// Load available groups.
-  Future<ModelList> loadGroups() async {
-    return groups;
   }
 
   /// Changes the lock state of selected [items].
@@ -404,20 +387,11 @@ class RecordsViewModel extends ChangeNotifier {
     return true;
   }
 
-  /// Loads the assigned groups.
-  Future<List<String>> loadAssignedGroups(List items) async {
-    var isRecords = items.any((element) => element is Record);
-    var groups = List.empty(growable: true);
-    if (isRecords) {
-      groups = await _service.assignedGroups(
-        items.map((e) => (e as Record).recordId!).toList(),
-      );
-    } else {
-      groups = await _service.assignedFolderGroups(
-        items.map((e) => (e as RecordFolder)).toList(),
-      );
-    }
-
-    return groups.map((e) => (e as Group).id!).toList();
-  }
+  @override
+  Future<Iterable> getAssignedGroups(List items) =>
+      items.any((element) => element is Record)
+      ? _service.assignedGroups(
+          items.map((e) => (e as Record).recordId!).toList(),
+        )
+      : _service.assignedFolderGroups(items.cast<RecordFolder>().toList());
 }

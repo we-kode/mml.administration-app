@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mml_admin/services/record_player.dart';
+import 'package:mml_admin/services/player/record_player.dart';
 import 'package:mml_admin/view_models/player/record_playback.dart';
 
 void main() {

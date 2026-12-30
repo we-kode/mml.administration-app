@@ -6,13 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/upload/upload_indicator.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/backup/upload_backup.dart';
-import 'package:mml_admin/models/record_validation.dart';
-import 'package:mml_admin/models/upload_defaults.dart';
+import 'package:mml_admin/models/records/record_validation.dart';
+import 'package:mml_admin/models/upload/upload_defaults.dart';
 import 'package:mml_admin/lib_color_schemes.g.dart';
-import 'package:mml_admin/models/upload_tags.dart';
-import 'package:mml_admin/services/record.dart';
-import 'package:mml_admin/services/record_settings.dart';
-import 'package:mml_admin/services/upload.dart';
+import 'package:mml_admin/models/upload/upload_tags.dart';
+import 'package:mml_admin/services/records/record.dart';
+import 'package:mml_admin/services/settings/record_settings.dart';
+import 'package:mml_admin/services/upload/upload.dart';
 
 class _Valid extends RecordValidation {
   @override

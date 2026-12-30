@@ -1,16 +1,18 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/models/client.dart';
-import 'package:mml_admin/models/group.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/services/clients.dart';
+import 'package:mml_admin/models/clients/client.dart';
+import 'package:mml_admin/models/groups/group.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/services/clients/clients.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/services/group.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/view_models/backend_errors.dart';
-import 'package:mml_admin/types/permissions.dart';
+import 'package:mml_admin/services/groups/group.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/view_models/common/backend_errors.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// View model for the edit client screen.
-class ClientsEditViewModel extends ChangeNotifier with BackendErrors {
+class ClientsEditViewModel extends ChangeNotifier
+    with DisposableNotifier, BackendErrors {
   /// [ClientService] used to load data for the client editing screen.
   final ClientService _service = ClientService.getInstance();
 
@@ -39,9 +41,6 @@ class ClientsEditViewModel extends ChangeNotifier with BackendErrors {
   /// Name of the groups field in the errors response.
   final String groupsField = 'Groups';
 
-  /// Current build context.
-  late BuildContext _context;
-
   /// Locales of the application.
   late AppLocalizations locales;
 
@@ -53,7 +52,6 @@ class ClientsEditViewModel extends ChangeNotifier with BackendErrors {
 
   /// Initialize the edit client view model.
   Future<bool> init(BuildContext context, String? clientId) async {
-    _context = context;
     locales = AppLocalizations.of(context)!;
     return loadForm(context, () async {
       client = await _service.getClient(clientId!);
@@ -87,14 +85,10 @@ class ClientsEditViewModel extends ChangeNotifier with BackendErrors {
     return withBackendErrors(groupsField, error);
   }
 
-  /// Updates the client and closes the dialog on success.
-  Future<void> saveClient() async {
-    var nav = Navigator.of(_context);
-    if (clientLoadedSuccessfully &&
-        await saveForm(formKey, () => _service.updateClient(client))) {
-      nav.pop(true);
-    }
-  }
+  /// Updates the client and returns whether the form is done.
+  Future<bool> saveClient() async =>
+      clientLoadedSuccessfully &&
+      await saveForm(formKey, () => _service.updateClient(client));
 
   /// Loads all groups from the server.
   Future<ModelList> getGroups() async {

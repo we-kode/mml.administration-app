@@ -4,8 +4,8 @@ import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/share_options_fields.dart';
 import 'package:mml_admin/components/common/vertical_spacer.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/share_options.dart';
-import 'package:mml_admin/models/share_response.dart';
+import 'package:mml_admin/models/share/share_options.dart';
+import 'package:mml_admin/models/share/share_response.dart';
 
 /// Creates the share link with the [ShareOptions] and whether they are used as
 /// defaults from now on. Returns the link or null, if it was not created.

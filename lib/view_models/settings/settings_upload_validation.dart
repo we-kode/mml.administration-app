@@ -4,21 +4,20 @@ import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/components/forms/tag_field.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/models/record_validation.dart';
-import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/services/record.dart';
-import 'package:mml_admin/services/record_settings.dart';
-import 'package:mml_admin/types/record_validation_state.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/records/record_validation.dart';
+import 'package:mml_admin/services/common/messenger.dart';
+import 'package:mml_admin/services/records/record.dart';
+import 'package:mml_admin/services/settings/record_settings.dart';
+import 'package:mml_admin/types/records/record_validation_state.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
-class SettingsUploadValidationViewModel extends ChangeNotifier {
+class SettingsUploadValidationViewModel extends ChangeNotifier
+    with DisposableNotifier {
   /// Global key of the upload settings form.
   ///
   /// Is used to call validate and save on the form.
   final uploadValidationSettingsKey = GlobalKey<FormState>();
-
-  /// Current build context.
-  late BuildContext _context;
 
   /// Locales of the application.
   late AppLocalizations locales;
@@ -33,16 +32,11 @@ class SettingsUploadValidationViewModel extends ChangeNotifier {
   /// Initialize the registration client view model.
   Future<bool> init(BuildContext context) async {
     return Future<bool>.microtask(() async {
-      _context = context;
-      if (!_context.mounted) {
+      if (!context.mounted) {
         return false;
       }
-      locales = AppLocalizations.of(_context)!;
-      try {
-        model = await _recordService.getValidationSettings();
-      } catch (e) {
-        // Catch all errors and do nothing, since handled by api service!
-      }
+      locales = AppLocalizations.of(context)!;
+      model = await _recordService.getValidationSettings();
       return true;
     });
   }
@@ -95,15 +89,11 @@ class SettingsUploadValidationViewModel extends ChangeNotifier {
     }
   }
 
-  /// Updates the registered client or aborts, if the user cancels the operation.
-  Future<void> save() async {
-    var nav = Navigator.of(_context);
-
-    var shouldClose = false;
-
+  /// Saves the validation and returns whether it succeeded.
+  Future<bool> save() async {
     try {
       await _recordService.saveValidationSettings(model);
-      shouldClose = true;
+      return true;
     } on DioException catch (e) {
       // Other errors are handled by the api service.
       if (e.response?.statusCode == HttpStatus.badRequest) {
@@ -111,18 +101,9 @@ class SettingsUploadValidationViewModel extends ChangeNotifier {
           locales.invalidFilenameFormat,
         );
       }
-    } catch (e) {
-      // Catch all errors and do nothing, since handled by api service!
-    } finally {
-      if (shouldClose) {
-        nav.pop(true);
-      }
+    } catch (_) {
+      // Errors are shown by the api service.
     }
-  }
-
-  /// Closes the view if user aborts registration view.
-  Future<void> abort() async {
-    var nav = Navigator.of(_context);
-    nav.pop(false);
+    return false;
   }
 }

@@ -1,22 +1,22 @@
-import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/services/auth.dart';
-import 'package:mml_admin/extensions/permission_labels.dart';
+import 'package:mml_admin/services/account/auth.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/models/role.dart';
-import 'package:mml_admin/models/user.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/services/role.dart';
-import 'package:mml_admin/services/user.dart';
+import 'package:mml_admin/services/common/messenger.dart';
+import 'package:mml_admin/models/common/model_base.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/roles/role.dart';
+import 'package:mml_admin/models/users/user.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/services/roles/role.dart';
+import 'package:mml_admin/services/users/user.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/components/common/progress_indicator.dart';
-import 'package:mml_admin/types/permissions.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
+import 'package:mml_admin/view_models/roles/admin_change_error.dart';
 
 /// View model for the users overview screen.
-class UsersOverviewViewModel extends ChangeNotifier {
+class UsersOverviewViewModel extends ChangeNotifier with DisposableNotifier {
   /// Route for the users overview screen.
   static String route = '/users';
 
@@ -82,12 +82,7 @@ class UsersOverviewViewModel extends ChangeNotifier {
     try {
       await _userService.updateUser(user);
     } catch (e) {
-      var message = e is DioException
-          ? locales.adminChangeError(e.response?.data)
-          : null;
-      if (message != null) {
-        _messengerService.showMessage(message);
-      }
+      showAdminChangeError(locales, e);
       try {
         user.roles = (await _userService.getUser(user.id!)).roles;
       } catch (e) {
@@ -149,29 +144,14 @@ class UsersOverviewViewModel extends ChangeNotifier {
 
   /// Deletes the users with the passed [users] or or aborts, if the user
   /// cancels the operation.
-  Future<bool> deleteUsers<T>(BuildContext context, List<T> users) async {
+  Future<bool> deleteUsers<T>(BuildContext context, List<T> users) {
     var locales = AppLocalizations.of(context)!;
-    var shouldDelete = await showDeleteDialog(context);
-
-    if (shouldDelete) {
-      try {
-        await withProgress(
-          () => _userService.deleteUsers(
-            users.map<int>((T e) => (e as User).getIdentifier()).toList(),
-          ),
-        );
-      } catch (e) {
-        var message = e is DioException
-            ? locales.adminChangeError(e.response?.data)
-            : null;
-        if (message != null) {
-          _messengerService.showMessage(message);
-        }
-        // Do not reload list on error!
-        return false;
-      }
-    }
-
-    return shouldDelete;
+    return deleteConfirmed(
+      context,
+      () => _userService.deleteUsers(
+        users.map<int>((T e) => (e as User).getIdentifier()).toList(),
+      ),
+      onError: (e) => showAdminChangeError(locales, e),
+    );
   }
 }

@@ -4,7 +4,7 @@ import 'package:mml_admin/components/livestreams/livestream_preview_controller.d
 import 'package:mml_admin/components/livestreams/livestream_video_player.dart';
 import 'package:mml_admin/components/livestreams/video_fullscreen.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/types/whep_failure.dart';
+import 'package:mml_admin/types/livestreams/whep_failure.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 
 /// Shows the loudness of a livestream over the full width, while it is

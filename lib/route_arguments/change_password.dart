@@ -1,4 +1,4 @@
-import 'package:mml_admin/models/user.dart';
+import 'package:mml_admin/models/users/user.dart';
 
 /// Arguments which are passed to the [ChangePasswordScreen].
 class ChangePasswordArguments {

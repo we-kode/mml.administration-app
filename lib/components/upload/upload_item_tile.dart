@@ -1,12 +1,12 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/extensions/upload_error.dart';
+import 'package:mml_admin/extensions/upload/upload_error.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/upload_item.dart';
+import 'package:mml_admin/models/upload/upload_item.dart';
 import 'package:mml_admin/theme/wkd_shape.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 import 'package:mml_admin/theme/wkd_status_colors.dart';
-import 'package:mml_admin/types/upload_state.dart';
+import 'package:mml_admin/types/upload/upload_state.dart';
 
 /// Row of a file in the upload queue with its progress and its state, which
 /// names the reasons, why the file was not uploaded.

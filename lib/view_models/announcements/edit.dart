@@ -1,26 +1,25 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/view_models/backend_errors.dart';
+import 'package:mml_admin/view_models/common/backend_errors.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/announcement.dart';
-import 'package:mml_admin/models/client.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/services/announcements.dart';
-import 'package:mml_admin/services/clients.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/types/permissions.dart';
-import 'package:mml_admin/services/group.dart';
+import 'package:mml_admin/models/announcements/announcement.dart';
+import 'package:mml_admin/models/clients/client.dart';
+import 'package:mml_admin/models/common/model_base.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/services/announcements/announcements.dart';
+import 'package:mml_admin/services/clients/clients.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/services/groups/group.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// View model of the dialog to create or edit an announcement.
-class AnnouncementEditViewModel extends ChangeNotifier with BackendErrors {
+class AnnouncementEditViewModel extends ChangeNotifier
+    with DisposableNotifier, BackendErrors {
   /// [AnnouncementService] used to load and store the announcement.
   final AnnouncementService _service = AnnouncementService.getInstance();
 
   /// Key of the edit form.
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
-  /// Current build context.
-  late BuildContext _context;
 
   /// Locales of the application.
   late AppLocalizations locales;
@@ -54,8 +53,6 @@ class AnnouncementEditViewModel extends ChangeNotifier with BackendErrors {
   /// Loads the announcement with the given [id] or creates a new one.
   Future<bool> init(BuildContext context, String? id) async {
     locales = AppLocalizations.of(context)!;
-    _context = context;
-
     return loadForm(context, () async {
       announcement = id == null
           ? Announcement()
@@ -147,15 +144,11 @@ class AnnouncementEditViewModel extends ChangeNotifier with BackendErrors {
     return GroupService.getInstance().getMediaGroups(null, 0, -1);
   }
 
-  /// Saves the announcement and closes the dialog.
-  Future<void> save() async {
-    var nav = Navigator.of(_context);
-    if (loadedSuccessfully &&
-        validatePeriod() == null &&
-        await saveForm(formKey, () => _service.update(announcement))) {
-      nav.pop(true);
-    }
-  }
+  /// Saves the announcement and returns whether the form is done.
+  Future<bool> save() async =>
+      loadedSuccessfully &&
+      validatePeriod() == null &&
+      await saveForm(formKey, () => _service.update(announcement));
 }
 
 /// Number of clients loaded per request.

@@ -1,0 +1,127 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/common/progress_indicator.dart';
+import 'package:mml_admin/extensions/federation/federation_error.dart';
+import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/models/federation/peer.dart';
+import 'package:mml_admin/models/federation/rule.dart';
+import 'package:mml_admin/models/federation/sync_direction.dart';
+import 'package:mml_admin/services/common/messenger.dart';
+import 'package:mml_admin/services/federation/federation.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/view_models/federation/federation_action.dart';
+import 'package:mml_admin/view_models/federation/overview.dart';
+import 'package:mml_admin/views/federation/unlink.dart';
+
+/// View model of the dialog showing a partner and the rules which apply to
+/// it.
+class PeerViewModel extends ChangeNotifier {
+  final MessengerService _messengerService = MessengerService.getInstance();
+
+  /// [FederationService] used to change the partner.
+  final FederationService _service = FederationService.getInstance();
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether the address of the partner can be changed.
+  bool get canChangeAddress =>
+      _permissions.can([Permissions.federationPeersAddress]);
+
+  /// Whether the request of the partner can be answered.
+  bool get canApprove => _permissions.can([Permissions.federationPeersApprove]);
+
+  /// Whether the partner can be unlinked.
+  bool get canUnlink => _permissions.can([Permissions.federationPeersUnlink]);
+
+  /// The shown partner.
+  final Peer peer;
+
+  /// Locales of the application.
+  late AppLocalizations locales;
+
+  /// The outgoing rules which apply to the partner.
+  List<Rule> outgoingRules = [];
+
+  /// The incoming rules which apply to the partner.
+  List<Rule> incomingRules = [];
+
+  /// Initializes the view model for the [peer].
+  PeerViewModel(this.peer);
+
+  /// Loads the rules which apply to the partner.
+  Future<bool> init(BuildContext context) async {
+    locales = AppLocalizations.of(context)!;
+    try {
+      var rules = await _service.getRules(peerId: peer.peerId);
+      outgoingRules = rules
+          .where((rule) => rule.direction == SyncDirection.outgoing)
+          .toList();
+      incomingRules = rules
+          .where((rule) => rule.direction == SyncDirection.incoming)
+          .toList();
+    } on FederationException catch (e) {
+      _showError(e);
+    }
+
+    return true;
+  }
+
+  /// Approves the registration request of the partner after the admin
+  /// confirmed it and closes the dialog.
+  Future<void> approve(BuildContext context) async {
+    var nav = Navigator.of(context);
+    if (!await showApproveDialog(
+      context,
+      peer.instance,
+      outgoingRules.length,
+    )) {
+      return;
+    }
+
+    await runFederationAction(locales, () async {
+      await withProgress(() => _service.approve(peer.peerId));
+      nav.pop(true);
+    });
+  }
+
+  /// Rejects the registration request of the partner after the admin
+  /// confirmed it and closes the dialog.
+  Future<void> reject(BuildContext context) async {
+    var nav = Navigator.of(context);
+    if (await rejectPeer(context, peer)) {
+      nav.pop(true);
+    }
+  }
+
+  /// Changes the address of the partner to the one the admin enters and
+  /// closes the dialog.
+  Future<void> changeAddress(BuildContext context) async {
+    var nav = Navigator.of(context);
+    var baseUrl = await showAddressDialog(context, peer.instance, peer.baseUrl);
+    if (baseUrl == null) {
+      return;
+    }
+
+    await runFederationAction(locales, () async {
+      var changed = await withProgress(
+        () => _service.changeAddress(peer.peerId, baseUrl),
+      );
+      _messengerService.showMessage(
+        locales.addressChanged(changed.instance, changed.baseUrl),
+      );
+      nav.pop(true);
+    });
+  }
+
+  /// Removes the registration of the partner and closes the dialog.
+  Future<void> unlink(BuildContext context) async {
+    var nav = Navigator.of(context);
+    if (await unlinkPeer(context, peer)) {
+      nav.pop(true);
+    }
+  }
+
+  void _showError(FederationException e) {
+    _messengerService.showMessage(e.message(locales));
+  }
+}

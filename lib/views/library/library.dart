@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/types/library_section.dart';
+import 'package:mml_admin/types/library/library_section.dart';
 import 'package:mml_admin/view_models/library/library.dart';
 import 'package:mml_admin/views/library/covers.dart';
 import 'package:mml_admin/views/library/entries.dart';

@@ -3,12 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/backup/backup_part_dialog.dart';
-import 'package:mml_admin/extensions/backup_display.dart';
+import 'package:mml_admin/extensions/backup/backup_display.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/backup/backup_part.dart';
 import 'package:mml_admin/theme/wkd_size.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/types/backup_part_type.dart';
+import 'package:mml_admin/types/backup/backup_part_type.dart';
 
 /// Field of a folder or file name of the backup, which is composed of parts
 /// shown as chips. A chip opens its options, dragging or the control key with

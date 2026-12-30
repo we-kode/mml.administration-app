@@ -6,10 +6,10 @@ import 'package:mml_admin/components/filter/filter_tag_chip.dart';
 import 'package:mml_admin/components/lists/list_subfilter_view.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/ai_job_filter.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/models/select_option.dart';
-import 'package:mml_admin/types/ai_job_state.dart';
-import 'package:mml_admin/types/ai_job_step.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/common/select_option.dart';
+import 'package:mml_admin/types/ai/ai_job_state.dart';
+import 'package:mml_admin/types/ai/ai_job_step.dart';
 
 /// Filter tags of the AI jobs by their states and steps, each chosen in a
 /// dialog, with the button to remove all of them.

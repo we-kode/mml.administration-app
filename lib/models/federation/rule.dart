@@ -1,12 +1,12 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/album.dart';
-import 'package:mml_admin/models/artist.dart';
+import 'package:mml_admin/models/common/model_base.dart';
 import 'package:mml_admin/models/federation/peer.dart';
 import 'package:mml_admin/models/federation/sync_direction.dart';
-import 'package:mml_admin/models/genre.dart';
-import 'package:mml_admin/models/group.dart';
-import 'package:mml_admin/models/model_base.dart';
+import 'package:mml_admin/models/groups/group.dart';
+import 'package:mml_admin/models/library/album.dart';
+import 'package:mml_admin/models/library/artist.dart';
+import 'package:mml_admin/models/library/genre.dart';
 
 part 'rule.g.dart';
 

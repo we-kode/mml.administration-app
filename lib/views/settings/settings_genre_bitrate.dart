@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:mml_admin/components/forms/save_and_close.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/tag_field.dart';
@@ -28,8 +29,8 @@ class SettingsGenreBitrate extends StatelessWidget {
 
         return FormPane(
           title: locales.bitrates,
-          onClose: vm.abort,
-          onSave: vm.save,
+          onClose: () => Navigator.pop(context, false),
+          onSave: () => saveAndClose(context, vm.save),
           actions: [
             IconButton(
               onPressed: vm.add,
@@ -38,7 +39,7 @@ class SettingsGenreBitrate extends StatelessWidget {
             ),
           ],
           child: AsyncContent<bool>(
-            load: () => vm.init(context),
+            load: () => vm.init(),
             builder: (context, result) {
               return result
                   ? Consumer<SettingsGenreBitrateViewModel>(
@@ -50,7 +51,7 @@ class SettingsGenreBitrate extends StatelessWidget {
                             index < vm.bitrates.length;
                             index++
                           )
-                            _row(vm, locales, index),
+                            _row(context, vm, locales, index),
                         ],
                       ),
                     )
@@ -63,6 +64,7 @@ class SettingsGenreBitrate extends StatelessWidget {
   }
 
   Widget _row(
+    BuildContext context,
     SettingsGenreBitrateViewModel vm,
     AppLocalizations locales,
     int index,
@@ -84,13 +86,13 @@ class SettingsGenreBitrate extends StatelessWidget {
             value: bitrate.name,
             load: vm.getGenres,
             onChanged: (name) => bitrate.name = name,
-            onSubmitted: vm.save,
+            onSubmitted: () => saveAndClose(context, vm.save),
           ),
         ),
         SizedBox(
           width: _bitrateWidth,
           child: TextFormField(
-            onFieldSubmitted: (_) => vm.save(),
+            onFieldSubmitted: (_) => saveAndClose(context, vm.save),
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             textAlign: TextAlign.right,
             keyboardType: TextInputType.number,

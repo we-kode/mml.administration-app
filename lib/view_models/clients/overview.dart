@@ -1,20 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
-import 'package:mml_admin/components/common/progress_indicator.dart';
-import 'package:mml_admin/models/client.dart';
-import 'package:mml_admin/models/client_tag_filter.dart';
-import 'package:mml_admin/models/group.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/models/subfilter.dart';
-import 'package:mml_admin/services/client_status.dart';
-import 'package:mml_admin/services/clients.dart';
-import 'package:mml_admin/services/group.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/types/permissions.dart';
+import 'package:mml_admin/models/clients/client.dart';
+import 'package:mml_admin/models/clients/client_tag_filter.dart';
+import 'package:mml_admin/models/groups/group.dart';
+import 'package:mml_admin/models/common/model_base.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/common/subfilter.dart';
+import 'package:mml_admin/services/clients/client_status.dart';
+import 'package:mml_admin/services/clients/clients.dart';
+import 'package:mml_admin/services/groups/group.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
+import 'package:mml_admin/view_models/common/group_assignment.dart';
 
 /// View model for the app clients overview screen.
-class ClientsViewModel extends ChangeNotifier {
+class ClientsViewModel extends ChangeNotifier
+    with DisposableNotifier, GroupAssignment {
   /// Route for the app clients overview screen.
   static String route = '/clients';
 
@@ -56,6 +58,7 @@ class ClientsViewModel extends ChangeNotifier {
   final GroupService _groupService = GroupService.getInstance();
 
   /// Available groups.
+  @override
   late ModelList groups;
 
   /// Initializes the view model.
@@ -94,25 +97,13 @@ class ClientsViewModel extends ChangeNotifier {
 
   /// Deletes the clients with the passed [clients] or or aborts, if the user
   /// cancels the operation.
-  Future<bool> deleteClients<T>(List<T> clients, BuildContext context) async {
-    var shouldDelete = await showDeleteDialog(context);
-
-    if (shouldDelete) {
-      try {
-        await withProgress(
-          () => _service.deleteClients(
-            clients
-                .map<String>((T e) => (e as Client).getIdentifier())
-                .toList(),
-          ),
-        );
-      } catch (e) {
-        // Do not reload list on error!
-        return false;
-      }
-    }
-
-    return shouldDelete;
+  Future<bool> deleteClients<T>(List<T> clients, BuildContext context) {
+    return deleteConfirmed(
+      context,
+      () => _service.deleteClients(
+        clients.map<String>((T e) => (e as Client).getIdentifier()).toList(),
+      ),
+    );
   }
 
   /// Updates the groups of the [item].
@@ -124,28 +115,18 @@ class ClientsViewModel extends ChangeNotifier {
     await _service.updateClient(item);
   }
 
-  /// Assigns groups to clients.
-  Future assignGroups<T>(
-    List<T> clients,
+  @override
+  Future<Iterable> getAssignedGroups(List items) =>
+      _service.assignedGroups(_ids(items));
+
+  @override
+  Future<void> assignGroups(
+    List items,
     List<String> initialGroups,
     List<String> selectedGroups,
-  ) async {
-    await _service.assignClients(
-      clients.map((e) => (e as Client).clientId!).toList(),
-      initialGroups,
-      selectedGroups,
-    );
-  }
+  ) => _service.assignClients(_ids(items), initialGroups, selectedGroups);
 
-  /// Load available groups.
-  Future<ModelList> loadGroups() async {
-    return groups;
-  }
-
-  /// Loads the assigned groups.
-  Future<List<String>> loadAssignedGroups(List<String> clients) async {
-    var groups = await _service.assignedGroups(clients);
-
-    return groups.map((e) => (e as Group).id!).toList();
-  }
+  List<String> _ids(List items) => [
+    for (var e in items) (e as Client).clientId!,
+  ];
 }

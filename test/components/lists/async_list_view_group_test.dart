@@ -4,9 +4,9 @@ import 'package:mml_admin/components/lists/async_list_view.dart';
 import 'package:mml_admin/components/common/expandable_fab.dart';
 import 'package:mml_admin/components/lists/list_subfilter_view.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/id3_tag_filter.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/models/record.dart';
+import 'package:mml_admin/models/records/id3_tag_filter.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/records/record.dart';
 
 class _TagFilter extends ListSubfilterView {
   const _TagFilter(ID3TagFilter filter) : super(filter: filter);

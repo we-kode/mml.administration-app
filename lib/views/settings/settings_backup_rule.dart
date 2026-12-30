@@ -5,13 +5,13 @@ import 'package:mml_admin/components/common/inline_status.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/form_section_title.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
-import 'package:mml_admin/extensions/app_language.dart';
-import 'package:mml_admin/extensions/backup_template.dart';
+import 'package:mml_admin/extensions/backup/backup_template.dart';
+import 'package:mml_admin/extensions/settings/app_language.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/types/app_language.dart';
-import 'package:mml_admin/types/backup_template.dart';
-import 'package:mml_admin/types/inline_status_kind.dart';
+import 'package:mml_admin/types/backup/backup_template.dart';
+import 'package:mml_admin/types/common/inline_status_kind.dart';
+import 'package:mml_admin/types/settings/app_language.dart';
 import 'package:mml_admin/view_models/settings/settings_backup_rule.dart';
 import 'package:provider/provider.dart';
 

@@ -1,11 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/models/group.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/services/group.dart';
+import 'package:mml_admin/models/groups/group.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/services/groups/group.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
-import 'package:mml_admin/components/common/progress_indicator.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/types/permissions.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
 
 /// View model for the client groups overview screen.
 class GroupsOverviewViewModel extends ChangeNotifier {
@@ -42,24 +41,14 @@ class GroupsOverviewViewModel extends ChangeNotifier {
   Future<bool> deleteGroups<ModelBase>(
     BuildContext context,
     List<ModelBase> groups,
-  ) async {
-    var shouldDelete = await showDeleteDialog(context);
-
-    if (shouldDelete) {
-      try {
-        await withProgress(
-          () => _groupService.deleteGroups(
-            groups
-                .map<String>((ModelBase e) => (e as Group).getIdentifier())
-                .toList(),
-          ),
-        );
-      } catch (e) {
-        // Do not reload list on error!
-        return false;
-      }
-    }
-
-    return shouldDelete;
+  ) {
+    return deleteConfirmed(
+      context,
+      () => _groupService.deleteGroups(
+        groups
+            .map<String>((ModelBase e) => (e as Group).getIdentifier())
+            .toList(),
+      ),
+    );
   }
 }

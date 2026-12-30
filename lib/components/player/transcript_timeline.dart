@@ -4,7 +4,7 @@ import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/transcript_segment.dart';
 import 'package:mml_admin/theme/wkd_shape.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/services/record_player.dart';
+import 'package:mml_admin/services/player/record_player.dart';
 import 'package:mml_admin/view_models/player/record_playback.dart';
 
 /// Parts of the transcript of a record with the times they are spoken. While

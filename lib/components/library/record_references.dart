@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/forms/area_form.dart';
 import 'package:mml_admin/components/library/reference_list.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/models/record.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/records/record.dart';
 import 'package:mml_admin/view_models/records/overview.dart';
 import 'package:mml_admin/views/records/edit.dart';
 

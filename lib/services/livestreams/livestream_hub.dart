@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:mml_admin/services/auth.dart';
-import 'package:mml_admin/services/server_connection.dart';
+import 'package:mml_admin/services/account/auth.dart';
+import 'package:mml_admin/services/settings/server_connection.dart';
 import 'package:mml_admin/models/livestreams/livestream_level.dart';
-import 'package:mml_admin/types/livestream_state.dart';
+import 'package:mml_admin/types/livestreams/livestream_state.dart';
 import 'package:signalr_pure/signalr_pure.dart' hide Stream;
 
 /// Keeps the state, listeners, diagnostics and loudness of livestreams up to

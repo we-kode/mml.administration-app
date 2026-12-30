@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/types/permissions.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/ai_job_filter.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/services/ai.dart';
-import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/view_models/ai/job_item.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/services/ai/ai.dart';
+import 'package:mml_admin/services/common/messenger.dart';
+import 'package:mml_admin/components/ai/job_item.dart';
 
 /// View model of the list of AI jobs, which is updated live.
 class AiJobsViewModel extends ChangeNotifier {

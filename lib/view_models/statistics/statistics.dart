@@ -5,14 +5,14 @@ import 'package:dio/dio.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/common/progress_indicator.dart';
-import 'package:mml_admin/extensions/file_name.dart';
+import 'package:mml_admin/extensions/common/file_name.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/lib_color_schemes.g.dart';
-import 'package:mml_admin/models/client.dart';
-import 'package:mml_admin/models/client_status.dart';
-import 'package:mml_admin/models/client_tag_filter.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/models/model_list.dart';
+import 'package:mml_admin/models/clients/client.dart';
+import 'package:mml_admin/models/clients/client_status.dart';
+import 'package:mml_admin/models/clients/client_tag_filter.dart';
+import 'package:mml_admin/models/common/model_base.dart';
+import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/models/statistics/client_statistics.dart';
 import 'package:mml_admin/models/statistics/statistics_genre_series.dart';
 import 'package:mml_admin/models/statistics/statistics_genre_trend.dart';
@@ -24,21 +24,22 @@ import 'package:mml_admin/models/statistics/statistics_summary.dart';
 import 'package:mml_admin/models/statistics/statistics_timeline_point.dart';
 import 'package:mml_admin/models/statistics/statistics_top_item.dart';
 import 'package:mml_admin/models/statistics/statistics_trends.dart';
-import 'package:mml_admin/services/client_status.dart';
-import 'package:mml_admin/services/clients.dart';
-import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/types/permissions.dart';
-import 'package:mml_admin/services/statistics.dart';
-import 'package:mml_admin/services/statistics_export.dart';
-import 'package:mml_admin/types/genre_bucket.dart';
-import 'package:mml_admin/types/heatmap_layout.dart';
-import 'package:mml_admin/types/statistics_dimension.dart';
-import 'package:mml_admin/types/statistics_metric.dart';
-import 'package:mml_admin/types/statistics_range.dart';
+import 'package:mml_admin/services/clients/client_status.dart';
+import 'package:mml_admin/services/clients/clients.dart';
+import 'package:mml_admin/services/common/messenger.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/services/statistics/statistics.dart';
+import 'package:mml_admin/services/statistics/statistics_export.dart';
+import 'package:mml_admin/types/statistics/genre_bucket.dart';
+import 'package:mml_admin/types/statistics/heatmap_layout.dart';
+import 'package:mml_admin/types/statistics/statistics_dimension.dart';
+import 'package:mml_admin/types/statistics/statistics_metric.dart';
+import 'package:mml_admin/types/statistics/statistics_range.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// View model of the statistics screen.
-class StatisticsViewModel extends ChangeNotifier {
+class StatisticsViewModel extends ChangeNotifier with DisposableNotifier {
   /// Route of the statistics screen.
   static String route = '/statistics';
 

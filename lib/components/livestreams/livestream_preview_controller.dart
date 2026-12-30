@@ -1,13 +1,14 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/services/livestreams/whep_player.dart';
-import 'package:mml_admin/types/whep_failure.dart';
+import 'package:mml_admin/types/livestreams/whep_failure.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// Plays a livestream in real time for the admin, shared by the listen button
 /// in the header of the form and the preview below it.
-class LivestreamPreviewController extends ChangeNotifier {
+class LivestreamPreviewController extends ChangeNotifier
+    with DisposableNotifier {
   WhepPlayer? _player;
-  bool _disposed = false;
 
   /// Whether the livestream plays.
   bool playing = false;
@@ -29,13 +30,13 @@ class LivestreamPreviewController extends ChangeNotifier {
     if (playing) {
       await _player?.stop();
       playing = false;
-      _notify();
+      notifyListeners();
       return;
     }
 
     connecting = true;
     failure = null;
-    _notify();
+    notifyListeners();
     try {
       _player ??= WhepPlayer();
       await _player!.start(url, video: video);
@@ -48,19 +49,12 @@ class LivestreamPreviewController extends ChangeNotifier {
       available = false;
     } finally {
       connecting = false;
-      _notify();
-    }
-  }
-
-  void _notify() {
-    if (!_disposed) {
       notifyListeners();
     }
   }
 
   @override
   void dispose() {
-    _disposed = true;
     _player?.dispose();
     super.dispose();
   }

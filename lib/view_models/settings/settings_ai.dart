@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/ai_settings.dart';
-import 'package:mml_admin/services/ai.dart';
+import 'package:mml_admin/services/ai/ai.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
+import 'package:mml_admin/view_models/settings/ai_api_keys.dart';
 
 /// View model of the dialog, that edits the settings of the AI processing.
-class SettingsAiViewModel extends ChangeNotifier {
+class SettingsAiViewModel extends ChangeNotifier with DisposableNotifier {
   /// Smallest accepted context window.
   static const int minContextTokens = 2048;
 
@@ -22,10 +24,11 @@ class SettingsAiViewModel extends ChangeNotifier {
   /// The edited settings.
   AiSettings settings = AiSettings();
 
-  /// The entered API keys by api. Empty entries keep the stored key.
-  final Map<String, TextEditingController> keys = {
-    for (var api in [sharedApi, ...apis]) api: TextEditingController(),
-  };
+  /// The entered API keys.
+  final AiApiKeys _keys = AiApiKeys([sharedApi, ...apis]);
+
+  /// Fields of the API keys by api. Empty entries keep the stored key.
+  Map<String, TextEditingController> get keys => _keys.fields;
 
   /// The entered model by api.
   final Map<String, TextEditingController> models = {
@@ -36,9 +39,6 @@ class SettingsAiViewModel extends ChangeNotifier {
   final Map<String, String> modelErrors = {};
 
   final Map<String, ({String source, List<String> models})> _loadedModels = {};
-
-  /// The apis whose stored key is removed on saving.
-  final Set<String> removedKeys = {};
 
   /// The apis whose connection is tested at the moment.
   final Set<String> testing = {};
@@ -78,8 +78,6 @@ class SettingsAiViewModel extends ChangeNotifier {
     }
   }
 
-  bool _disposed = false;
-
   /// Whether the server supports a shared api.
   bool get supportsShared => settings.sharedEndpoint != null;
 
@@ -96,8 +94,8 @@ class SettingsAiViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    _disposed = true;
-    for (var controller in [...keys.values, ...models.values]) {
+    _keys.dispose();
+    for (var controller in models.values) {
       controller.dispose();
     }
     super.dispose();
@@ -108,7 +106,7 @@ class SettingsAiViewModel extends ChangeNotifier {
   /// endpoint and key; without them any model can be entered.
   Future<List<String>> suggestModels(String api, String text) async {
     formKey.currentState?.save();
-    _applyKeys();
+    _keys.applyTo(settings);
     var used = usesShared(api) ? sharedApi : api;
     var endpoint = _endpoint(used);
     if (endpoint.isEmpty || validateEndpoint(endpoint) != null) {
@@ -127,7 +125,7 @@ class SettingsAiViewModel extends ChangeNotifier {
       } catch (_) {
         // Servers without the list of models or invalid other settings.
       }
-      if (_disposed) {
+      if (disposed) {
         return [];
       }
       if (error != (modelErrors[api] ?? '')) {
@@ -147,20 +145,11 @@ class SettingsAiViewModel extends ChangeNotifier {
   }
 
   /// Returns whether an API key of the [api] is stored and not removed.
-  bool hasKey(String api) =>
-      !removedKeys.contains(api) &&
-      switch (api) {
-        sharedApi => settings.hasSharedKey,
-        'transcription' => settings.hasTranscriptionKey,
-        'chat' => settings.hasChatKey,
-        'image' => settings.hasImageKey,
-        _ => settings.hasEmbeddingKey,
-      };
+  bool hasKey(String api) => _keys.isStored(settings, api);
 
   /// Removes the stored API key of the [api] on saving.
   void removeKey(String api) {
-    removedKeys.add(api);
-    keys[api]!.clear();
+    _keys.remove(api);
     notifyListeners();
   }
 
@@ -221,21 +210,7 @@ class SettingsAiViewModel extends ChangeNotifier {
 
   /// Returns the key of the [api] to send: null keeps the stored key, an
   /// empty text removes it.
-  String? keyToSend(String api) {
-    var entered = keys[api]!.text.trim();
-    if (entered.isNotEmpty) {
-      return entered;
-    }
-
-    return removedKeys.contains(api) ? '' : null;
-  }
-
-  void _applyKeys() => settings
-    ..sharedKey = keyToSend(sharedApi)
-    ..transcriptionKey = keyToSend('transcription')
-    ..chatKey = keyToSend('chat')
-    ..embeddingKey = keyToSend('embedding')
-    ..imageKey = keyToSend('image');
+  String? keyToSend(String api) => _keys.toSend(api);
 
   /// Validates and saves the settings and closes the dialog.
   Future<void> save(BuildContext context) async {
@@ -244,35 +219,18 @@ class SettingsAiViewModel extends ChangeNotifier {
     }
 
     formKey.currentState!.save();
-    _applyKeys();
+    _keys.applyTo(settings);
     var nav = Navigator.of(context);
     try {
       await _service.saveSettings(settings);
-      _keysSaved();
+      // The form stays open after saving.
+      _keys.onSaved(settings);
+      notifyListeners();
       nav.pop(true);
     } catch (_) {
       // Errors are shown by the api service.
     }
   }
-
-  /// Shows the entered keys as stored and the removed ones as missing, because
-  /// the form stays open after saving.
-  void _keysSaved() {
-    settings
-      ..hasSharedKey = _isKeyStored(sharedApi)
-      ..hasTranscriptionKey = _isKeyStored('transcription')
-      ..hasChatKey = _isKeyStored('chat')
-      ..hasEmbeddingKey = _isKeyStored('embedding')
-      ..hasImageKey = _isKeyStored('image');
-    removedKeys.clear();
-    for (var controller in keys.values) {
-      controller.clear();
-    }
-    notifyListeners();
-  }
-
-  bool _isKeyStored(String api) =>
-      keys[api]!.text.trim().isNotEmpty || hasKey(api);
 
   /// Tests the entered settings of the [api] without saving them. The result
   /// is shown in the dialog.
@@ -283,7 +241,7 @@ class SettingsAiViewModel extends ChangeNotifier {
     }
 
     form.save();
-    _applyKeys();
+    _keys.applyTo(settings);
     testing.add(api);
     results.remove(api);
     notifyListeners();

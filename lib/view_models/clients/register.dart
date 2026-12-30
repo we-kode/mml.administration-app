@@ -2,24 +2,25 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/services/auth.dart';
-import 'package:mml_admin/view_models/backend_errors.dart';
+import 'package:mml_admin/services/account/auth.dart';
+import 'package:mml_admin/view_models/common/backend_errors.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/components/common/progress_indicator.dart';
-import 'package:mml_admin/models/client.dart';
-import 'package:mml_admin/models/client_registration.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/services/clients.dart';
-import 'package:mml_admin/services/group.dart';
-import 'package:mml_admin/services/messenger.dart';
+import 'package:mml_admin/models/clients/client.dart';
+import 'package:mml_admin/models/clients/client_registration.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/services/clients/clients.dart';
+import 'package:mml_admin/services/groups/group.dart';
+import 'package:mml_admin/services/common/messenger.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/services/registration.dart';
+import 'package:mml_admin/services/clients/registration.dart';
 import 'package:signalr_pure/signalr_pure.dart';
-import 'package:mml_admin/extensions/dio_exception.dart';
+import 'package:mml_admin/extensions/common/dio_exception.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// View model for the register client dialog.
-class ClientsRegisterViewModel extends ChangeNotifier with BackendErrors {
+class ClientsRegisterViewModel extends ChangeNotifier
+    with DisposableNotifier, BackendErrors {
   final MessengerService _messengerService = MessengerService.getInstance();
 
   /// [ClientService] used to load data for the client registration dialog.
@@ -35,9 +36,6 @@ class ClientsRegisterViewModel extends ChangeNotifier with BackendErrors {
 
   /// Key of the user edit form.
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
-  /// Current build context.
-  late BuildContext _context;
 
   /// Locales of the application.
   late AppLocalizations locales;
@@ -61,8 +59,12 @@ class ClientsRegisterViewModel extends ChangeNotifier with BackendErrors {
 
   /// Initialize the registration client view model.
   Future<bool> init(BuildContext context) async {
-    _context = context;
     locales = AppLocalizations.of(context)!;
+    // Closes the dialog, when the connection fails.
+    void close() {
+      if (context.mounted) Navigator.of(context).pop(false);
+    }
+
     _socket = RegistrationService(
       onUpdate: (tokenInfo) => updateCode(tokenInfo),
       onRegistered: (clientId) => registerClient(clientId),
@@ -75,7 +77,7 @@ class ClientsRegisterViewModel extends ChangeNotifier with BackendErrors {
         _messengerService.showMessage(
           _messengerService.unexpectedError(e.message),
         );
-        if (context.mounted) Navigator.of(_context).pop(false);
+        close();
         return false;
       }
 
@@ -83,43 +85,34 @@ class ClientsRegisterViewModel extends ChangeNotifier with BackendErrors {
       try {
         await _socket!.connect();
       } catch (_) {
-        _closeOnError();
+        _showError(close);
       }
     } catch (_) {
-      _closeOnError();
+      _showError(close);
     }
 
     return true;
   }
 
-  // on errors close Dialog
-  void _closeOnError() {
+  void _showError(VoidCallback close) {
     _messengerService.showMessage(
       _messengerService.unexpectedError(locales.retrieveTokenFailed),
     );
-    Navigator.of(_context).pop(false);
+    close();
   }
 
-  /// Updates the registered client or aborts, if the user cancels the operation.
-  Future<void> saveClient() async {
-    var nav = Navigator.of(_context);
-    if (client != null &&
-        await saveForm(formKey, () => _service.updateClient(client!))) {
-      nav.pop(true);
-    }
-  }
+  /// Updates the registered client and returns whether the form is done.
+  Future<bool> saveClient() async =>
+      client != null &&
+      await saveForm(formKey, () => _service.updateClient(client!));
 
   /// Loads all groups from the server.
   Future<ModelList> getGroups() async {
     return await _groupService.getGroups(null, 0, -1);
   }
 
-  /// Closes the view if user aborts registration view.
-  void abort() async {
-    var nav = Navigator.of(_context);
-    await withProgress(() async => _socket?.close());
-    nav.pop(false);
-  }
+  /// Ends the registration.
+  Future<void> abort() => withProgress(() async => _socket?.close());
 
   @override
   void dispose() {
@@ -187,11 +180,6 @@ class ClientsRegisterViewModel extends ChangeNotifier with BackendErrors {
     notifyListeners();
   }
 
-  /// Function called when error animation stops.
-  Future stopErrorAnimation() async {
-    Navigator.pop(_context, true);
-  }
-
   /// Returns the current [state] of the registration process.
   RegistrationState get state {
     return _state;
@@ -209,27 +197,13 @@ class ClientsRegisterViewModel extends ChangeNotifier with BackendErrors {
 
   /// Deletes one client from list.
   Future<bool> deleteClient(int index, BuildContext context) async {
-    var shouldDelete = await showDeleteDialog(context);
-
-    if (shouldDelete) {
-      try {
-        var client = similarClients[index];
-        await withProgress(
-          () => _service.deleteClients(
-            List<ModelBase>.of({client!})
-                .map<String>((ModelBase e) => (e as Client).getIdentifier())
-                .toList(),
-          ),
-        );
-        removeSimilarClient(index);
-      } catch (e) {
-        // Do not reload list on error!
-        return false;
-      }
-    }
-
+    var deleted = await deleteConfirmed(context, () async {
+      var client = similarClients[index] as Client;
+      await _service.deleteClients([client.getIdentifier()]);
+      removeSimilarClient(index);
+    });
     notifyListeners();
-    return shouldDelete;
+    return deleted;
   }
 
   /// Copies the groups, the favorites and the personal settings of the similar
@@ -259,31 +233,23 @@ class ClientsRegisterViewModel extends ChangeNotifier with BackendErrors {
   /// client at [index] for the new client and deletes the similar client. The
   /// similar client is kept, if its data can not be transferred.
   Future<bool> assignAndDeleteClient(int index, BuildContext context) async {
-    var shouldDelete = await showDeleteDialog(
+    var deleted = await deleteConfirmed(
       context,
-      message: locales.assignAndRemoveConfirmation,
-    );
-
-    if (shouldDelete) {
-      try {
+      () async {
         var client = similarClients[index] as Client;
-        await withProgress(
-          () => _service.transferDataAndDelete(
-            client.getIdentifier(),
-            this.client!.getIdentifier(),
-          ),
+        await _service.transferDataAndDelete(
+          client.getIdentifier(),
+          this.client!.getIdentifier(),
         );
         this.client!.groups = client.groups;
         removeSimilarClient(index);
-      } catch (e) {
-        _messengerService.showMessage(locales.favoritesTransferFailed);
-        // Do not reload list on error!
-        return false;
-      }
-    }
-
+      },
+      message: locales.assignAndRemoveConfirmation,
+      onError: (_) =>
+          _messengerService.showMessage(locales.favoritesTransferFailed),
+    );
     notifyListeners();
-    return shouldDelete;
+    return deleted;
   }
 }
 

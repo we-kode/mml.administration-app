@@ -4,11 +4,11 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/types/storage_key.dart';
+import 'package:mml_admin/types/common/storage_key.dart';
 import 'package:mml_admin/components/livestreams/livestream_preview_controller.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/types/permissions.dart';
-import 'package:mml_admin/extensions/livestream_error_labels.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/extensions/livestreams/livestream_error_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/livestreams/audio_device.dart';
 import 'package:mml_admin/models/livestreams/livestream.dart';
@@ -16,18 +16,20 @@ import 'package:mml_admin/models/livestreams/livestream_capabilities.dart';
 import 'package:mml_admin/models/livestreams/livestream_channel.dart';
 import 'package:mml_admin/models/livestreams/livestream_secret.dart';
 import 'package:mml_admin/models/livestreams/livestream_source.dart';
-import 'package:mml_admin/models/model_list.dart';
+import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/models/livestreams/push_credentials.dart';
-import 'package:mml_admin/services/group.dart';
+import 'package:mml_admin/services/groups/group.dart';
 import 'package:mml_admin/services/livestreams/livestream_hub.dart';
 import 'package:mml_admin/services/livestreams/livestreams.dart';
-import 'package:mml_admin/view_models/backend_errors.dart';
-import 'package:mml_admin/services/secure_storage.dart';
-import 'package:mml_admin/types/livestream_source_type.dart';
+import 'package:mml_admin/view_models/common/backend_errors.dart';
+import 'package:mml_admin/services/common/secure_storage.dart';
+import 'package:mml_admin/types/livestreams/livestream_source_type.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// View model of the dialog, which creates or edits a livestream with its
 /// source.
-class LivestreamEditDialogViewModel extends ChangeNotifier with BackendErrors {
+class LivestreamEditDialogViewModel extends ChangeNotifier
+    with DisposableNotifier, BackendErrors {
   final PermissionService _permissions = PermissionService.getInstance();
 
   final LivestreamService _service;
@@ -36,8 +38,6 @@ class LivestreamEditDialogViewModel extends ChangeNotifier with BackendErrors {
 
   /// Key of the Livestream edit form.
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
-  late BuildContext _context;
 
   LivestreamSourceType? _storedType;
   String? _storedUrl;
@@ -137,7 +137,6 @@ class LivestreamEditDialogViewModel extends ChangeNotifier with BackendErrors {
   /// creates an new Livestream model if the id is not passed.
   Future<bool> init(BuildContext context, String? id) async {
     locales = AppLocalizations.of(context)!;
-    _context = context;
     if (!await loadForm(context, () async {
       server =
           await SecureStorageService.getInstance().get(StorageKey.serverName) ??
@@ -201,27 +200,16 @@ class LivestreamEditDialogViewModel extends ChangeNotifier with BackendErrors {
     }
   });
 
-  bool _disposed = false;
-
   /// Playback of the livestream for the admin in the form.
   final LivestreamPreviewController preview = LivestreamPreviewController();
 
   @override
   void dispose() {
-    _disposed = true;
     preview.dispose();
     for (final subscription in _subscriptions) {
       subscription.cancel();
     }
     super.dispose();
-  }
-
-  // Requests may finish after the dialog was closed.
-  @override
-  void notifyListeners() {
-    if (!_disposed) {
-      super.notifyListeners();
-    }
   }
 
   /// Changes the type of the source. Fields of the former type are kept, but
@@ -428,7 +416,7 @@ class LivestreamEditDialogViewModel extends ChangeNotifier with BackendErrors {
         final page = await _channelPage(skip);
         channel = page.items.where((c) => c.id == id).firstOrNull;
         skip += page.items.length;
-        if (_disposed) {
+        if (disposed) {
           return;
         }
 
@@ -569,12 +557,11 @@ class LivestreamEditDialogViewModel extends ChangeNotifier with BackendErrors {
         contentType: contentType,
       );
 
-  /// Saves the livestream settings and closes the dialog or, if [close] is
-  /// false, loads the saved livestream again to go on with it.
-  Future<void> save({bool close = true}) async {
-    var nav = Navigator.of(_context);
+  /// Saves the livestream settings and returns whether the form is done. If
+  /// [close] is false, the saved livestream is loaded again to go on with it.
+  Future<bool> save({bool close = true}) async {
     if (!loadedSuccessfully) {
-      return;
+      return false;
     }
 
     var reloaded = false;
@@ -604,9 +591,7 @@ class LivestreamEditDialogViewModel extends ChangeNotifier with BackendErrors {
         }
       },
     );
-    if (done && !reloaded) {
-      nav.pop(true);
-    }
+    return done && !reloaded;
   }
 
   /// Returns the livestream with only the fields of the chosen source type.

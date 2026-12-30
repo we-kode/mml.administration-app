@@ -1,26 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_admin/components/common/progress_indicator.dart';
+import 'package:mml_admin/components/lists/assign_groups_action.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
 import 'package:mml_admin/components/lists/async_list_view.dart';
 import 'package:mml_admin/components/lists/item_action.dart';
 import 'package:mml_admin/components/player/record_cover_player.dart';
 import 'package:mml_admin/components/forms/side_sheet.dart';
-import 'package:mml_admin/components/dialogs/async_select_list_dialog.dart';
-import 'package:mml_admin/models/id3_tag_filter.dart';
+import 'package:mml_admin/models/records/id3_tag_filter.dart';
 import 'package:mml_admin/models/federation/record_sync_state.dart';
-import 'package:mml_admin/models/record.dart';
-import 'package:mml_admin/models/record_language.dart';
-import 'package:mml_admin/models/record_folder.dart';
-import 'package:mml_admin/types/record_grouping.dart';
-import 'package:mml_admin/models/subfilter.dart';
+import 'package:mml_admin/models/records/record.dart';
+import 'package:mml_admin/models/records/record_language.dart';
+import 'package:mml_admin/models/records/record_folder.dart';
+import 'package:mml_admin/types/records/record_grouping.dart';
+import 'package:mml_admin/models/common/subfilter.dart';
 import 'package:mml_admin/views/records/edit.dart';
 import 'package:mml_admin/views/records/record_tag_filter.dart';
 import 'package:mml_admin/components/common/expandable_fab.dart';
-import 'package:mml_admin/models/model_base.dart';
+import 'package:mml_admin/models/common/model_base.dart';
 import 'package:mml_admin/view_models/records/overview.dart';
 import 'package:mml_admin/views/records/upload.dart';
-import 'package:mml_admin/view_models/main.dart';
+import 'package:mml_admin/view_models/main/main.dart';
 import 'package:mml_admin/views/upload/tagging.dart';
 import 'package:mml_admin/components/upload/upload_drop_target.dart';
 import 'package:provider/provider.dart';
@@ -206,34 +206,7 @@ class RecordsScreen extends StatelessWidget {
                     onChangedAvailableTags: (item, changedTags) =>
                         vm.groupsChanged(item, changedTags),
                     itemActions: [
-                      if (vm.canAssignGroups)
-                        ItemAction(
-                          icon: Symbols.assignment_add,
-                          label: locales.assignTo,
-                          run: <T>(List<T> items) async {
-                            var selectedGroups =
-                                await AsyncSelectListDialog.assign(
-                                  context,
-                                  title: locales.permissionAssignGroups,
-                                  loadData: ({filter, offset, take}) =>
-                                      vm.loadGroups(),
-                                  loadInitial: () =>
-                                      vm.loadAssignedGroups(items),
-                                );
-                            if (selectedGroups == null) {
-                              return false;
-                            }
-
-                            await withProgress(
-                              () => vm.assignGroups(
-                                items,
-                                selectedGroups.$1,
-                                selectedGroups.$2,
-                              ),
-                            );
-                            return true;
-                          },
-                        ),
+                      if (vm.canAssignGroups) assignGroupsAction(context, vm),
                       if (vm.isShareSupported && vm.canShare)
                         ItemAction(
                           icon: Symbols.share,

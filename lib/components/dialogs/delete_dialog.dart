@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/components/dialogs/dialog_primary_button.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 
@@ -54,4 +55,27 @@ Future<bool> showDeleteDialog(BuildContext context, {String? message}) {
     action: locales.remove,
     destructive: true,
   );
+}
+
+/// Runs [delete] behind the progress indicator after the user confirmed it,
+/// see [showDeleteDialog]. Returns whether it succeeded, so lists are only
+/// loaded again after a deletion. Errors are shown by the api service, others
+/// are passed to [onError].
+Future<bool> deleteConfirmed(
+  BuildContext context,
+  Future<void> Function() delete, {
+  String? message,
+  void Function(Object error)? onError,
+}) async {
+  if (!await showDeleteDialog(context, message: message)) {
+    return false;
+  }
+
+  try {
+    await withProgress(delete);
+    return true;
+  } catch (e) {
+    onError?.call(e);
+    return false;
+  }
 }

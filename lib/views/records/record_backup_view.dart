@@ -5,14 +5,14 @@ import 'package:mml_admin/components/backup/backup_file_dialog.dart';
 import 'package:mml_admin/components/common/inline_status.dart';
 import 'package:mml_admin/components/common/wkd_switch_tile.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
-import 'package:mml_admin/extensions/backup_display.dart';
-import 'package:mml_admin/extensions/required_label.dart';
+import 'package:mml_admin/extensions/backup/backup_display.dart';
+import 'package:mml_admin/extensions/common/required_label.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/backup/record_backup.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/types/backup_file_state.dart';
-import 'package:mml_admin/types/inline_status_kind.dart';
-import 'package:mml_admin/types/record_backup_state.dart';
+import 'package:mml_admin/types/backup/backup_file_state.dart';
+import 'package:mml_admin/types/backup/record_backup_state.dart';
+import 'package:mml_admin/types/common/inline_status_kind.dart';
 import 'package:mml_admin/view_models/records/record_backup.dart';
 
 /// Section of the form of a record with its file in the backup. A new path or a

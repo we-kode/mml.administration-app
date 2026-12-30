@@ -1,15 +1,11 @@
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/common/progress_indicator.dart';
-import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/components/lists/assign_groups_action.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
 import 'package:mml_admin/components/forms/side_sheet.dart';
 import 'package:mml_admin/components/lists/async_list_view.dart';
-import 'package:mml_admin/components/lists/item_action.dart';
-import 'package:mml_admin/components/dialogs/async_select_list_dialog.dart';
-import 'package:mml_admin/models/client.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/models/subfilter.dart';
+import 'package:mml_admin/models/clients/client.dart';
+import 'package:mml_admin/models/common/model_base.dart';
+import 'package:mml_admin/models/common/subfilter.dart';
 import 'package:mml_admin/view_models/clients/overview.dart';
 import 'package:mml_admin/views/clients/client_tag_filter.dart';
 import 'package:mml_admin/views/clients/edit.dart';
@@ -71,36 +67,7 @@ class ClientsScreen extends StatelessWidget {
                   onChangedAvailableTags: (item, changedTags) =>
                       vm.groupsChanged(item, changedTags),
                   itemActions: [
-                    if (vm.canAssignGroups)
-                      ItemAction(
-                        icon: Symbols.assignment_add,
-                        label: AppLocalizations.of(context)!.assignTo,
-                        run: <T>(List<T> clients) async {
-                          var result = await AsyncSelectListDialog.assign(
-                            context,
-                            title: AppLocalizations.of(
-                              context,
-                            )!.permissionAssignGroups,
-                            loadData: ({filter, offset, take}) =>
-                                vm.loadGroups(),
-                            loadInitial: () => vm.loadAssignedGroups(
-                              clients
-                                  .map((e) => (e as Client).clientId!)
-                                  .toList(),
-                            ),
-                          );
-
-                          if (result == null) {
-                            return false;
-                          }
-
-                          await withProgress(
-                            () =>
-                                vm.assignGroups(clients, result.$1, result.$2),
-                          );
-                          return true;
-                        },
-                      ),
+                    if (vm.canAssignGroups) assignGroupsAction(context, vm),
                   ],
                   enableFastActionSwitch: vm.canAssignGroups,
                 );

@@ -1,12 +1,13 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/forms/save_and_close.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/tag_list_field.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/record_validation.dart';
+import 'package:mml_admin/models/records/record_validation.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/types/record_validation_state.dart';
+import 'package:mml_admin/types/records/record_validation_state.dart';
 import 'package:mml_admin/view_models/settings/settings_upload_validation.dart';
 import 'package:provider/provider.dart';
 
@@ -32,8 +33,8 @@ class SettingsUploadValidationScreen extends StatelessWidget {
 
         return FormPane(
           title: locales.uploadValidation,
-          onClose: vm.abort,
-          onSave: vm.save,
+          onClose: () => Navigator.pop(context, false),
+          onSave: () => saveAndClose(context, vm.save),
           child: AsyncContent<bool>(
             load: () => vm.init(context),
             builder: (context, result) {
@@ -90,7 +91,7 @@ class SettingsUploadValidationScreen extends StatelessWidget {
                               load: vm.getAlbums,
                               onChanged: (values) =>
                                   vm.model.albums = values.join(','),
-                              onSubmitted: vm.save,
+                              onSubmitted: () => saveAndClose(context, vm.save),
                             ),
                           ),
                           _namesFormField(
@@ -108,11 +109,12 @@ class SettingsUploadValidationScreen extends StatelessWidget {
                               load: vm.getGenres,
                               onChanged: (values) =>
                                   vm.model.genres = values.join(','),
-                              onSubmitted: vm.save,
+                              onSubmitted: () => saveAndClose(context, vm.save),
                             ),
                           ),
                           TextFormField(
-                            onFieldSubmitted: (_) => vm.save(),
+                            onFieldSubmitted: (_) =>
+                                saveAndClose(context, vm.save),
                             decoration: InputDecoration(
                               labelText: vm.locales.uploadValidFilename,
                               helperText: vm.locales.uploadValidFilenameInfo,

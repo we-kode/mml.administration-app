@@ -6,14 +6,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/lib_color_schemes.g.dart';
 import 'package:mml_admin/components/common/progress_indicator.dart';
-import 'package:mml_admin/extensions/file_name.dart';
+import 'package:mml_admin/extensions/common/file_name.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/transcript.dart';
-import 'package:mml_admin/services/ai.dart';
-import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/services/transcript_export.dart';
-import 'package:mml_admin/types/permissions.dart';
+import 'package:mml_admin/services/ai/ai.dart';
+import 'package:mml_admin/services/common/messenger.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/services/ai/transcript_export.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
 
 /// View model of the transcript tab, in which an admin reads and edits the
 /// transcript of a record.

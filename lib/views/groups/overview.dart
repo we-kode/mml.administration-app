@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/forms/side_sheet.dart';
 import 'package:mml_admin/components/lists/async_list_view.dart';
-import 'package:mml_admin/models/group.dart';
-import 'package:mml_admin/models/subfilter.dart';
+import 'package:mml_admin/models/groups/group.dart';
+import 'package:mml_admin/models/common/subfilter.dart';
 import 'package:mml_admin/view_models/groups/overview.dart';
-import 'package:mml_admin/models/model_base.dart';
+import 'package:mml_admin/models/common/model_base.dart';
 import 'package:mml_admin/views/groups/edit.dart';
 import 'package:provider/provider.dart';
 

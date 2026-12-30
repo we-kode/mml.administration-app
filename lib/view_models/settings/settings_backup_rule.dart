@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/extensions/backup_display.dart';
-import 'package:mml_admin/extensions/backup_template.dart';
+import 'package:mml_admin/extensions/backup/backup_display.dart';
+import 'package:mml_admin/extensions/backup/backup_template.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/backup/backup_part.dart';
 import 'package:mml_admin/models/backup/backup_preview.dart';
 import 'package:mml_admin/models/backup/backup_rule.dart';
 import 'package:mml_admin/models/backup/backup_settings.dart';
-import 'package:mml_admin/services/backup.dart';
-import 'package:mml_admin/types/backup_template.dart';
+import 'package:mml_admin/services/backup/backup.dart';
+import 'package:mml_admin/types/backup/backup_template.dart';
 
 /// View model of the form for the folders and file names of the backup.
 class SettingsBackupRuleViewModel extends ChangeNotifier {

@@ -1,10 +1,10 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/common/key_hint.dart';
-import 'package:mml_admin/extensions/theme_mode.dart';
+import 'package:mml_admin/extensions/settings/theme_mode.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/models/shortcut_keys.dart';
+import 'package:mml_admin/models/common/shortcut_keys.dart';
 
 /// Avatar of the signed in admin, which opens the profile menu with the
 /// settings, the password, the sessions, the appearance, an available update

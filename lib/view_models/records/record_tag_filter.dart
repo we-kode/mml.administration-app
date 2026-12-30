@@ -1,23 +1,20 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/types/storage_key.dart';
+import 'package:mml_admin/types/common/storage_key.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/backup/backup_state_option.dart';
 import 'package:mml_admin/models/federation/record_sync_state.dart';
-import 'package:mml_admin/types/record_backup_state.dart';
+import 'package:mml_admin/types/backup/record_backup_state.dart';
 import 'package:mml_admin/models/federation/sync_state_option.dart';
-import 'package:mml_admin/models/id3_tag_filter.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/services/backup.dart';
-import 'package:mml_admin/services/federation.dart';
-import 'package:mml_admin/services/group.dart';
-import 'package:mml_admin/services/record.dart';
-import 'package:mml_admin/services/secure_storage.dart';
+import 'package:mml_admin/models/records/id3_tag_filter.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/services/backup/backup.dart';
+import 'package:mml_admin/services/federation/federation.dart';
+import 'package:mml_admin/services/groups/group.dart';
+import 'package:mml_admin/services/records/record.dart';
+import 'package:mml_admin/services/common/secure_storage.dart';
+import 'package:mml_admin/view_models/common/tag_filter.dart';
 
 /// View model for the records tag filter.
-class RecordTagFilterViewModel extends ChangeNotifier {
-  /// The active [ID3TagFilter].
-  final ID3TagFilter tagFilter;
-
+class RecordTagFilterViewModel extends TagFilterViewModel<ID3TagFilter> {
   /// [RecordService] used to load data for the tag filter.
   final RecordService _service = RecordService.getInstance();
 
@@ -30,7 +27,7 @@ class RecordTagFilterViewModel extends ChangeNotifier {
   bool get hasBackup => _backup.status.value?.isSetUp ?? false;
 
   /// Initializes the view model.
-  RecordTagFilterViewModel(this.tagFilter) {
+  RecordTagFilterViewModel(super.tagFilter) {
     tagFilter.addListener(notifyListeners);
     _backup.status.addListener(notifyListeners);
   }
@@ -42,34 +39,24 @@ class RecordTagFilterViewModel extends ChangeNotifier {
     super.dispose();
   }
 
-  /// Clears the filter value of the [identifier].
-  void clear(String identifier) async {
-    tagFilter.clear(identifier);
+  @override
+  Future<void> clear(String identifier) async {
+    await super.clear(identifier);
     if (identifier == ID3TagFilters.folderView) {
       await _storage.setFlag(StorageKey.folderView, false);
     }
-    notifyListeners();
   }
 
-  /// Clears all filters, which narrow the shown records.
-  void clearFilters() {
-    tagFilter.clearFilters();
-    notifyListeners();
-  }
-
-  /// Updates the tag filter [identifier] with the [selectedValues]. Records
-  /// matching none of the values are loaded, if [inverted] is set.
-  Future updateFilter(
+  @override
+  Future<void> updateFilter(
     String identifier,
     dynamic selectedValues, {
     bool inverted = false,
   }) async {
-    tagFilter.setInverted(identifier, inverted);
-    tagFilter[identifier] = selectedValues;
+    await super.updateFilter(identifier, selectedValues, inverted: inverted);
     if (identifier == ID3TagFilters.folderView) {
       await _storage.setFlag(StorageKey.folderView, selectedValues as bool);
     }
-    notifyListeners();
   }
 
   /// Loads data by [identifier] function. The [locales] are used for the
