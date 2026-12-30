@@ -3,7 +3,7 @@ import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/models/upload/upload_item.dart';
 import 'package:mml_admin/services/upload/upload.dart';
 import 'package:mml_admin/services/upload/upload_formats.dart';
-import 'package:mml_admin/view_models/upload/upload_list_item.dart';
+import 'package:mml_admin/components/upload/upload_list_item.dart';
 
 /// View model of the queue of the uploads. It keeps no state of its own, so
 /// widgets create it, whenever they are built.

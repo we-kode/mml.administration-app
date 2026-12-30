@@ -15,6 +15,7 @@ import 'package:mml_admin/models/statistics/statistics_timeline_point.dart';
 import 'package:mml_admin/models/statistics/statistics_top_item.dart';
 import 'package:mml_admin/models/statistics/statistics_trends.dart';
 import 'package:mml_admin/services/statistics/statistics_export.dart';
+import 'package:mml_admin/services/statistics/statistics_pdf.dart';
 import 'package:mml_admin/types/statistics/heatmap_layout.dart';
 import 'package:mml_admin/types/statistics/statistics_dimension.dart';
 
@@ -109,7 +110,9 @@ void main() {
   });
 
   test('the pdf is created', () async {
-    var bytes = await export.pdf(report, lightColorScheme);
+    var bytes = await StatisticsPdf(
+      AppLocalizationsEn(),
+    ).create(report, lightColorScheme);
 
     expect(ascii.decode(bytes.take(4).toList()), '%PDF');
   });

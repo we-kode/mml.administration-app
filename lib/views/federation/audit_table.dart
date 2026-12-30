@@ -2,28 +2,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:mml_admin/components/common/mouse_drag_scroll.dart';
 import 'package:mml_admin/components/forms/side_sheet.dart';
-import 'package:intl/intl.dart';
-import 'package:material_symbols_icons/symbols.dart';
-import 'package:mml_admin/components/dialogs/async_select_list_dialog.dart';
-import 'package:mml_admin/components/filter/date_range_dialog.dart';
-import 'package:mml_admin/components/common/horizontal_spacer.dart';
-import 'package:mml_admin/components/common/progress_ring.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/federation/audit_action.dart';
-import 'package:mml_admin/models/federation/audit_entry.dart';
-import 'package:mml_admin/models/federation/audit_sort_field.dart';
-import 'package:mml_admin/models/federation/audit_status.dart';
-import 'package:mml_admin/models/federation/sync_direction.dart';
-import 'package:mml_admin/models/federation/transfer_progress.dart';
-import 'package:mml_admin/models/federation/audit_filter.dart';
-import 'package:mml_admin/models/common/model_list.dart';
-import 'package:mml_admin/models/common/select_option.dart';
 import 'package:mml_admin/theme/wkd_shape.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 import 'package:mml_admin/view_models/federation/audit.dart';
+import 'package:mml_admin/views/federation/audit_columns.dart';
 import 'package:mml_admin/views/federation/audit_entry_pane.dart';
 import 'package:mml_admin/views/federation/audit_column.dart';
-import 'package:mml_admin/views/federation/audit_icons.dart';
+import 'package:mml_admin/views/federation/audit_footer.dart';
+import 'package:mml_admin/views/federation/audit_header_cell.dart';
+import 'package:mml_admin/views/federation/audit_row.dart';
 
 /// Paged table of the audit log with a fixed header and footer, sortable,
 /// filterable and resizable columns and a selection of entries. Only the rows
@@ -42,7 +30,6 @@ class AuditTable extends StatefulWidget {
 
 class _AuditTableState extends State<AuditTable> {
   static const double _rowHeight = WkdSpace.s12;
-  static const double _checkboxWidth = WkdSpace.s12;
   static const double _minColumnWidth = WkdSpace.s4 * 5;
 
   final ScrollController _horizontal = ScrollController();
@@ -126,9 +113,8 @@ class _AuditTableState extends State<AuditTable> {
 
   @override
   Widget build(BuildContext context) {
-    var locales = AppLocalizations.of(context)!;
     var colors = Theme.of(context).colorScheme;
-    var columns = _columns(context, locales);
+    var columns = auditColumns(context, vm);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -143,7 +129,10 @@ class _AuditTableState extends State<AuditTable> {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   var widths = _columnWidths(columns, constraints.maxWidth);
-                  var tableWidth = widths.fold(_checkboxWidth, (a, b) => a + b);
+                  var tableWidth = widths.fold(
+                    AuditRow.checkboxWidth,
+                    (a, b) => a + b,
+                  );
                   return Scrollbar(
                     controller: _horizontal,
                     child: MouseDragScroll(
@@ -161,7 +150,7 @@ class _AuditTableState extends State<AuditTable> {
               ),
             ),
             Divider(height: 1, color: colors.outlineVariant),
-            _createFooter(context),
+            AuditFooter(vm: vm),
           ],
         ),
       ),
@@ -173,7 +162,8 @@ class _AuditTableState extends State<AuditTable> {
     var widths = [
       for (var i = 0; i < columns.length; i++) _widths[i] ?? columns[i].width,
     ];
-    var used = widths.fold(_checkboxWidth, (a, b) => a + b) - widths.last;
+    var used =
+        widths.fold(AuditRow.checkboxWidth, (a, b) => a + b) - widths.last;
     if (available - used > widths.last) {
       widths[widths.length - 1] = available - used;
     }
@@ -196,7 +186,7 @@ class _AuditTableState extends State<AuditTable> {
           child: Row(
             children: [
               SizedBox(
-                width: _checkboxWidth,
+                width: AuditRow.checkboxWidth,
                 child: Checkbox(
                   tristate: true,
                   value: vm.pageSelection,
@@ -211,7 +201,9 @@ class _AuditTableState extends State<AuditTable> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: _pad(_createHeaderCell(context, columns[i])),
+                        child: _pad(
+                          AuditHeaderCell(vm: vm, column: columns[i]),
+                        ),
                       ),
                       _createResizeHandle(context, i, widths[i]),
                     ],
@@ -234,12 +226,13 @@ class _AuditTableState extends State<AuditTable> {
                     controller: _vertical,
                     itemCount: vm.rows.length,
                     itemExtent: _rowHeight,
-                    itemBuilder: (context, index) => _createRow(
-                      context,
-                      columns,
-                      widths,
-                      vm.rows[index],
-                      index,
+                    itemBuilder: (context, index) => AuditRow(
+                      vm: vm,
+                      entry: vm.rows[index],
+                      columns: columns,
+                      widths: widths,
+                      isOpen: vm.rows[index].entryId == _openId,
+                      onTap: () => _open(index),
                     ),
                   ),
                 ),
@@ -272,392 +265,6 @@ class _AuditTableState extends State<AuditTable> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: WkdSpace.s2),
       child: child,
-    );
-  }
-
-  List<AuditColumn> _columns(BuildContext context, AppLocalizations locales) {
-    var filter = vm.filter;
-    return [
-      AuditColumn(
-        label: locales.date,
-        width: WkdSpace.s4 * 11.875,
-        sortField: AuditSortField.timestamp,
-        filterActive: filter.dates != null,
-        onFilter: () async {
-          var dates = await showDateRangeDialog(context, initial: filter.dates);
-          if (dates != null) {
-            filter.dates = dates;
-          }
-        },
-        onClearFilter: () => filter.dates = null,
-        content: (entry) =>
-            Text(DateFormat.yMd().add_Hms().format(entry.timestamp.toLocal())),
-      ),
-      AuditColumn(
-        label: locales.auditResult,
-        width: WkdSpace.s4 * 7,
-        sortField: AuditSortField.status,
-        filterActive: filter.statuses.isNotEmpty,
-        filterInverted: filter.isInverted(AuditFilter.status),
-        onFilter: () async {
-          var values = await _selectValues(
-            context,
-            AuditFilter.status,
-            filter.statuses,
-            [
-              for (var status in AuditStatus.values)
-                SelectOption(status, AuditEntry.statusText(status, locales)),
-            ],
-          );
-          if (values != null) {
-            filter.statuses = values.cast<int>();
-          }
-        },
-        onClearFilter: () => filter.statuses = [],
-        content: (entry) {
-          var icon = Tooltip(
-            message: entry.statusName(locales),
-            child: statusIcon(context, entry.status),
-          );
-          var fraction = transferFraction(entry.transferred, entry.size);
-          if (fraction == null) {
-            return icon;
-          }
-
-          return Align(
-            alignment: Alignment.centerLeft,
-            child: Tooltip(
-              message: entry.statusName(locales),
-              child: ProgressRing(value: fraction),
-            ),
-          );
-        },
-      ),
-      AuditColumn(
-        label: locales.auditDirection,
-        width: WkdSpace.s4 * 7,
-        sortField: AuditSortField.direction,
-        filterActive: filter.directions.isNotEmpty,
-        filterInverted: filter.isInverted(AuditFilter.direction),
-        onFilter: () async {
-          var values = await _selectValues(
-            context,
-            AuditFilter.direction,
-            filter.directions,
-            [
-              for (var direction in [
-                SyncDirection.incoming,
-                SyncDirection.outgoing,
-              ])
-                SelectOption(
-                  direction,
-                  AuditEntry.directionText(direction, locales),
-                ),
-            ],
-          );
-          if (values != null) {
-            filter.directions = values.cast<int>();
-          }
-        },
-        onClearFilter: () => filter.directions = [],
-        content: (entry) => Tooltip(
-          message: entry.directionName(locales),
-          child: directionIcon(context, entry.direction),
-        ),
-      ),
-      AuditColumn(
-        label: locales.auditAction,
-        width: WkdSpace.s4 * 15,
-        sortField: AuditSortField.action,
-        filterActive: filter.actions.isNotEmpty,
-        filterInverted: filter.isInverted(AuditFilter.action),
-        onFilter: () async {
-          var values =
-              await _selectValues(context, AuditFilter.action, filter.actions, [
-                for (var action in AuditAction.values)
-                  SelectOption(action, AuditEntry.actionText(action, locales)),
-              ]);
-          if (values != null) {
-            filter.actions = values.cast<int>();
-          }
-        },
-        onClearFilter: () => filter.actions = [],
-        content: (entry) => _text(entry.actionName(locales)),
-      ),
-      AuditColumn(
-        label: locales.instance,
-        width: WkdSpace.s4 * 9,
-        sortField: AuditSortField.instance,
-        filterActive: filter.instances.isNotEmpty,
-        filterInverted: filter.isInverted(AuditFilter.instance),
-        onFilter: () async {
-          var values = await _selectValues(
-            context,
-            AuditFilter.instance,
-            filter.instances,
-            [
-              for (var instance in vm.instances)
-                SelectOption(instance, instance),
-            ],
-          );
-          if (values != null) {
-            filter.instances = values.cast<String>();
-          }
-        },
-        onClearFilter: () => filter.instances = [],
-        content: (entry) => _text(entry.instance),
-      ),
-      AuditColumn(
-        label: locales.records,
-        width: WkdSpace.s4 * 6,
-        numeric: true,
-        content: (entry) =>
-            Text(entry.recordIds.isEmpty ? '' : '${entry.recordIds.length}'),
-      ),
-      AuditColumn(
-        label: locales.auditMessage,
-        width: WkdSpace.s4 * 20,
-        content: (entry) => Tooltip(
-          message: entry.message ?? '',
-          child: _text(entry.message ?? ''),
-        ),
-      ),
-    ];
-  }
-
-  Widget _createHeaderCell(BuildContext context, AuditColumn column) {
-    var theme = Theme.of(context);
-    var sort = column.sortField == null
-        ? null
-        : vm.filter.sortOf(column.sortField!);
-    var label = Row(
-      mainAxisAlignment: column.numeric
-          ? MainAxisAlignment.end
-          : MainAxisAlignment.start,
-      children: [
-        Flexible(
-          child: Text(
-            column.label,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleSmall,
-          ),
-        ),
-        if (sort != null) ...[
-          Icon(
-            sort.descending ? Symbols.arrow_downward : Symbols.arrow_upward,
-            size: WkdSpace.s4,
-          ),
-          if (vm.filter.sort.length > 1)
-            Text('${sort.priority}', style: theme.textTheme.labelSmall),
-        ],
-      ],
-    );
-
-    return Row(
-      children: [
-        Flexible(
-          child: column.sortField == null
-              ? label
-              : InkWell(
-                  onTap: () => vm.filter.cycleSort(column.sortField!),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: WkdSpace.s2),
-                    child: label,
-                  ),
-                ),
-        ),
-        if (column.onFilter != null)
-          _iconButton(
-            icon: Icon(
-              column.filterActive && column.filterInverted
-                  ? Symbols.filter_list_off
-                  : Symbols.filter_list,
-              fill: column.filterActive ? 1 : 0,
-              color: column.filterActive ? theme.colorScheme.primary : null,
-            ),
-            tooltip: AppLocalizations.of(context)!.filter,
-            onPressed: column.onFilter!,
-          ),
-        if (column.filterActive)
-          _iconButton(
-            icon: const Icon(Symbols.close),
-            tooltip: AppLocalizations.of(context)!.auditFilterRemove,
-            onPressed: column.onClearFilter!,
-          ),
-      ],
-    );
-  }
-
-  Widget _createRow(
-    BuildContext context,
-    List<AuditColumn> columns,
-    List<double> widths,
-    AuditEntry entry,
-    int index,
-  ) {
-    var colors = Theme.of(context).colorScheme;
-    var selected = vm.isSelected(entry.entryId);
-
-    return Material(
-      color: selected
-          ? colors.secondaryContainer
-          : entry.entryId == _openId
-          ? colors.surfaceContainerHighest
-          : Colors.transparent,
-      child: InkWell(
-        onTap: () => _open(index),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: colors.outlineVariant)),
-          ),
-          child: Row(
-            children: [
-              SizedBox(
-                width: _checkboxWidth,
-                child: Checkbox(
-                  value: selected,
-                  onChanged: (value) =>
-                      vm.select(entry.entryId, value ?? false),
-                ),
-              ),
-              for (var i = 0; i < columns.length; i++)
-                SizedBox(
-                  width: widths[i],
-                  child: Padding(
-                    padding: const EdgeInsets.only(
-                      left: WkdSpace.s2,
-                      right: WkdSpace.s4,
-                    ),
-                    child: Align(
-                      alignment: columns[i].numeric
-                          ? Alignment.centerRight
-                          : Alignment.centerLeft,
-                      // Keeps the tooltips of the cells apart, merged tooltips
-                      // break the accessibility tree on Windows.
-                      child: Semantics(
-                        container: true,
-                        child: columns[i].content(entry),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _createFooter(BuildContext context) {
-    var locales = MaterialLocalizations.of(context);
-    var first = vm.firstRow;
-    var last = first + vm.rowsPerPage;
-    var total = vm.totalCount;
-    var isLastPage = last >= total;
-
-    return SizedBox(
-      height: WkdSpace.s4 * 3.5,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          Text(locales.rowsPerPageTitle),
-          horizontalSpacer,
-          DropdownButton<int>(
-            value: vm.rowsPerPage,
-            underline: const SizedBox.shrink(),
-            items: [
-              for (var count in const [25, 50, 100])
-                DropdownMenuItem(value: count, child: Text('$count')),
-            ],
-            onChanged: vm.changeRowsPerPage,
-          ),
-          const SizedBox(width: WkdSpace.s8),
-          Text(
-            total == 0
-                ? '0'
-                : locales.pageRowsInfoTitle(
-                    first + 1,
-                    isLastPage ? total : last,
-                    total,
-                    false,
-                  ),
-          ),
-          const SizedBox(width: WkdSpace.s4),
-          IconButton(
-            icon: const Icon(Symbols.first_page),
-            tooltip: locales.firstPageTooltip,
-            onPressed: first > 0 ? () => vm.goTo(0) : null,
-          ),
-          IconButton(
-            icon: const Icon(Symbols.chevron_left),
-            tooltip: locales.previousPageTooltip,
-            onPressed: first > 0 ? () => vm.goTo(first - vm.rowsPerPage) : null,
-          ),
-          IconButton(
-            icon: const Icon(Symbols.chevron_right),
-            tooltip: locales.nextPageTooltip,
-            onPressed: isLastPage ? null : () => vm.goTo(last),
-          ),
-          IconButton(
-            icon: const Icon(Symbols.last_page),
-            tooltip: locales.lastPageTooltip,
-            onPressed: isLastPage ? null : () => vm.goTo(total - 1),
-          ),
-          const SizedBox(width: WkdSpace.s2),
-        ],
-      ),
-    );
-  }
-
-  // selects the values of the column filter [name] and whether they are excluded
-  Future<List<dynamic>?> _selectValues(
-    BuildContext context,
-    String name,
-    Set<dynamic> selected,
-    List<SelectOption> options,
-  ) async {
-    final result = await showDialog<(List<dynamic>, bool)>(
-      barrierDismissible: false,
-      context: context,
-      builder: (context) => AsyncSelectListDialog(
-        loadData: ({filter, offset, take}) async {
-          var text = filter?.toLowerCase() ?? '';
-          var items = options
-              .where((option) => option.label.toLowerCase().contains(text))
-              .toList();
-          return ModelList(items, 0, items.length);
-        },
-        initialSelected: selected.toList(),
-        initialExcluded: vm.filter.isInverted(name),
-      ),
-    );
-    if (result == null) {
-      return null;
-    }
-
-    vm.filter.setInverted(name, result.$2);
-    return result.$1;
-  }
-
-  static Widget _text(String text) {
-    return Text(text, maxLines: 1, overflow: TextOverflow.ellipsis);
-  }
-
-  static Widget _iconButton({
-    required Widget icon,
-    required String tooltip,
-    required VoidCallback onPressed,
-  }) {
-    return IconButton(
-      icon: icon,
-      tooltip: tooltip,
-      iconSize: 18,
-      padding: EdgeInsets.zero,
-      constraints: const BoxConstraints.tightFor(
-        width: WkdSpace.s4 * 1.75,
-        height: WkdSpace.s4 * 1.75,
-      ),
-      onPressed: onPressed,
     );
   }
 }

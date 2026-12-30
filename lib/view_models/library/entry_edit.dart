@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
+import 'package:mml_admin/components/federation/rule_list_item.dart';
 import 'package:mml_admin/components/forms/tag_field.dart';
 import 'package:mml_admin/extensions/library/library_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
@@ -15,7 +16,6 @@ import 'package:mml_admin/types/library/library_section.dart';
 import 'package:mml_admin/types/roles/permissions.dart';
 import 'package:mml_admin/view_models/common/backend_errors.dart';
 import 'package:mml_admin/view_models/common/disposable_notifier.dart';
-import 'package:mml_admin/view_models/federation/rules.dart';
 
 /// View model of the form of a genre, artist or album.
 class LibraryEntryEditViewModel extends ChangeNotifier

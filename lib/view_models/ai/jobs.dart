@@ -8,7 +8,7 @@ import 'package:mml_admin/models/ai/ai_job_filter.dart';
 import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/services/ai/ai.dart';
 import 'package:mml_admin/services/common/messenger.dart';
-import 'package:mml_admin/view_models/ai/job_item.dart';
+import 'package:mml_admin/components/ai/job_item.dart';
 
 /// View model of the list of AI jobs, which is updated live.
 class AiJobsViewModel extends ChangeNotifier {

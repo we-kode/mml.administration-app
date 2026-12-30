@@ -1,33 +1,23 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/common/mouse_drag_scroll.dart';
+import 'package:mml_admin/components/common/responsive_grid.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
 import 'package:mml_admin/components/filter/date_range_dialog.dart';
-import 'package:mml_admin/components/statistics/donut_chart.dart';
-import 'package:mml_admin/components/statistics/genre_trend_chart.dart';
-import 'package:mml_admin/components/statistics/heatmap_grid.dart';
-import 'package:mml_admin/components/statistics/kpi_tile.dart';
-import 'package:mml_admin/components/forms/section_dropdown.dart';
 import 'package:mml_admin/components/statistics/statistics_section.dart';
-import 'package:mml_admin/components/statistics/timeline_chart.dart';
-import 'package:mml_admin/components/statistics/top_list.dart';
-import 'package:mml_admin/components/statistics/trend_list.dart';
 import 'package:mml_admin/extensions/statistics/statistics_labels.dart';
 import 'package:mml_admin/models/records/record.dart';
-import 'package:mml_admin/models/statistics/statistics_genre_series.dart';
-import 'package:mml_admin/models/statistics/statistics_kpis.dart';
 import 'package:mml_admin/theme/wkd_chart_colors.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/types/statistics/heatmap_layout.dart';
-import 'package:mml_admin/types/statistics/statistics_dimension.dart';
-import 'package:mml_admin/types/statistics/statistics_metric.dart';
 import 'package:mml_admin/types/statistics/statistics_range.dart';
 import 'package:mml_admin/view_models/main/page_header.dart';
 import 'package:mml_admin/view_models/statistics/statistics.dart';
 import 'package:mml_admin/views/statistics/client_statistics_view.dart';
+import 'package:mml_admin/views/statistics/listening_statistics.dart';
+import 'package:mml_admin/views/statistics/livestream_usage_table.dart';
+import 'package:mml_admin/views/statistics/statistics_hint.dart';
+import 'package:mml_admin/views/statistics/statistics_kpis.dart';
 import 'package:provider/provider.dart';
-
-part 'statistics_sections.dart';
 
 /// Screen with the anonymous listening statistics of a period. The export
 /// is shown in the page header of the main screen.
@@ -276,18 +266,17 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       _heading(context, locales.statisticsOverview),
-                      _grid(
-                        width,
-                        _kpiWidth,
-                        WkdSpace.s4,
-                        _kpis(vm, summary.current, summary.previous),
+                      ResponsiveGrid(
+                        width: width,
+                        minWidth: _kpiWidth,
+                        gap: WkdSpace.s4,
+                        children: statisticsKpis(
+                          vm,
+                          summary.current,
+                          summary.previous,
+                        ),
                       ),
-                      ..._sections(
-                        context,
-                        vm,
-                        summary.current.discoveredRecords,
-                        width,
-                      ),
+                      ..._sections(context, vm, width),
                     ],
                   ),
                 ),
@@ -297,6 +286,108 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         );
       },
     );
+  }
+
+  /// Heading of the group of sections with the [title] and an optional
+  /// [hint], to which the chip of the group jumps.
+  Widget _heading(BuildContext context, String title, {String? hint}) {
+    return Padding(
+      key: _groups.putIfAbsent(title, GlobalKey.new),
+      padding: const EdgeInsets.only(top: WkdSpace.s6, bottom: WkdSpace.s3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: WkdSpace.s1,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.titleLarge),
+          if (hint != null) StatisticsHint(hint),
+        ],
+      ),
+    );
+  }
+
+  /// Groups of sections below the key figures.
+  List<Widget> _sections(
+    BuildContext context,
+    StatisticsViewModel vm,
+    double width,
+  ) {
+    var locales = vm.locales;
+    var chart = WkdChartColors.of(context);
+    const gap = SizedBox(height: WkdSpace.s6);
+    return [
+      _heading(
+        context,
+        locales.statisticsListening,
+        hint: locales.sharedHint(vm.clients?.sharingShare),
+      ),
+      if (vm.isEmpty)
+        _empty(context, vm)
+      else
+        ListeningStatistics(vm: vm, width: width),
+      if (vm.clients case var clients?) ...[
+        _heading(
+          context,
+          locales.statisticsClients,
+          hint: ClientStatisticsView.countedSince(locales, clients),
+        ),
+        ResponsiveGrid(
+          width: width,
+          minWidth: _kpiWidth,
+          gap: WkdSpace.s4,
+          children: ClientStatisticsView.kpis(locales, clients, chart),
+        ),
+        gap,
+        ResponsiveGrid(
+          width: width,
+          minWidth: ListeningStatistics.minWidth,
+          gap: WkdSpace.s6,
+          children: [
+            StatisticsSection(
+              title: locales.clientsCourse,
+              child: ClientStatisticsView(
+                statistics: clients,
+                yearly: vm.period.yearly,
+              ),
+            ),
+            StatisticsSection(
+              title: locales.clientsChanges,
+              child: ClientStatisticsView(
+                statistics: clients,
+                yearly: vm.period.yearly,
+                changes: true,
+              ),
+            ),
+          ],
+        ),
+      ],
+      if (vm.livestreams.isNotEmpty) ...[
+        _heading(context, locales.statisticsLivestreams),
+        StatisticsSection(child: LivestreamUsageTable(vm: vm)),
+      ],
+      _heading(context, locales.unplayedRecords, hint: locales.unplayedHint),
+      StatisticsSection(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var record in vm.unplayed.whereType<Record>())
+              ListTile(
+                dense: true,
+                leading: const Icon(Symbols.music_off),
+                title: Text(record.title ?? locales.unknown),
+                subtitle: record.artist == null ? null : Text(record.artist!),
+              ),
+            if (vm.unplayed.length < vm.unplayedCount)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: vm.loadMoreUnplayed,
+                  child: Text(locales.loadMore),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ];
   }
 
   /// Scrolls to the group with the [title] and marks its chip.
@@ -381,6 +472,3 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
 /// Smallest width of a key figure tile (13rem).
 const double _kpiWidth = WkdSpace.s4 * 13;
-
-/// Smallest width of a section next to another section (40rem).
-const double _sectionWidth = WkdSpace.s4 * 40;

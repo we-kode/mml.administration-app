@@ -12,7 +12,7 @@ import 'package:mml_admin/view_models/main/main.dart';
 import 'package:mml_admin/view_models/main/page_header.dart';
 import 'package:mml_admin/view_models/main/side_pane.dart';
 import 'package:mml_admin/view_models/upload/tagging.dart';
-import 'package:mml_admin/view_models/upload/tagging_list_item.dart';
+import 'package:mml_admin/components/upload/tagging_list_item.dart';
 import 'package:mml_admin/views/upload/tagging_form.dart';
 import 'package:mml_admin/views/upload/tagging_start.dart';
 import 'package:provider/provider.dart';

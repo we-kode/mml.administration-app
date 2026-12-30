@@ -3,7 +3,7 @@ import 'package:mml_admin/components/lists/async_list_view.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/common/model_base.dart';
 import 'package:mml_admin/models/common/subfilter.dart';
-import 'package:mml_admin/view_models/ai/genre_item.dart';
+import 'package:mml_admin/components/ai/genre_item.dart';
 import 'package:mml_admin/view_models/ai/genres.dart';
 import 'package:provider/provider.dart';
 

@@ -8,11 +8,11 @@ import 'package:mml_admin/l10n/admin_app_localizations_en.dart';
 import 'package:mml_admin/models/ai/ai_genre_setting.dart';
 import 'package:mml_admin/models/ai/ai_settings.dart';
 import 'package:mml_admin/services/ai/ai.dart';
-import 'package:mml_admin/view_models/ai/genre_item.dart';
+import 'package:mml_admin/components/ai/genre_item.dart';
 import 'package:mml_admin/view_models/ai/genres.dart';
-import 'package:mml_admin/view_models/ai/job_item.dart';
+import 'package:mml_admin/components/ai/job_item.dart';
 import 'package:mml_admin/view_models/ai/jobs.dart';
-import 'package:mml_admin/view_models/ai/template_item.dart';
+import 'package:mml_admin/components/ai/template_item.dart';
 import 'package:mml_admin/view_models/ai/templates.dart';
 import 'package:mml_admin/view_models/settings/settings_ai.dart';
 

@@ -11,7 +11,7 @@ import 'package:mml_admin/services/upload/tagging_session.dart';
 import 'package:mml_admin/services/upload/upload_formats.dart';
 import 'package:mml_admin/types/upload/tagging_state.dart';
 import 'package:mml_admin/view_models/common/disposable_notifier.dart';
-import 'package:mml_admin/view_models/upload/tagging_list_item.dart';
+import 'package:mml_admin/components/upload/tagging_list_item.dart';
 import 'package:mml_admin/view_models/upload/upload.dart';
 
 /// View model of the page with the raw files of the tagging session.

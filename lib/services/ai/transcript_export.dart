@@ -2,7 +2,7 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart' show Color, ColorScheme;
-import 'package:mml_admin/services/statistics/statistics_export.dart';
+import 'package:mml_admin/services/common/report_font.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -25,7 +25,7 @@ class TranscriptExport {
     String text,
     ColorScheme colors,
   ) async {
-    var font = await StatisticsExport.loadFont();
+    var font = await ReportFont.load();
     PdfColor color(Color c) => PdfColor.fromInt(c.toARGB32());
     var primary = color(colors.primary);
     var muted = color(colors.onSurfaceVariant);

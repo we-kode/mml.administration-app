@@ -7,7 +7,7 @@ import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/services/ai/ai.dart';
 import 'package:mml_admin/services/roles/permission.dart';
 import 'package:mml_admin/types/roles/permissions.dart';
-import 'package:mml_admin/view_models/ai/template_item.dart';
+import 'package:mml_admin/components/ai/template_item.dart';
 import 'package:mml_admin/views/ai/prompt_dialog.dart';
 
 /// View model of the list of prompt templates.

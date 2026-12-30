@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/common/inline_status.dart';
+import 'package:mml_admin/components/federation/rule_list_item.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/form_section_title.dart';
 import 'package:mml_admin/components/forms/area_form.dart';
@@ -17,7 +18,6 @@ import 'package:mml_admin/types/library/library_section.dart';
 import 'package:mml_admin/view_models/library/entry_edit.dart';
 import 'package:mml_admin/view_models/share/overview.dart';
 import 'package:mml_admin/view_models/federation/overview.dart';
-import 'package:mml_admin/view_models/federation/rules.dart';
 import 'package:mml_admin/views/share/edit.dart';
 import 'package:mml_admin/views/federation/rule.dart';
 import 'package:provider/provider.dart';

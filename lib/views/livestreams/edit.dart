@@ -1,33 +1,20 @@
-import 'dart:math';
-
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/extensions/common/required_label.dart';
-import 'package:mml_admin/components/forms/copy_field.dart';
 import 'package:mml_admin/components/livestreams/livestream_listen_button.dart';
-import 'package:mml_admin/components/forms/form_section_title.dart';
-import 'package:mml_admin/components/common/wkd_switch_tile.dart';
-import 'package:mml_admin/components/forms/connection_test.dart';
 import 'package:mml_admin/components/lists/selection_checklist.dart';
-import 'package:mml_admin/components/common/inline_status.dart';
-import 'package:mml_admin/types/common/inline_status_kind.dart';
-import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/livestreams/livestream_preview.dart';
 import 'package:mml_admin/components/livestreams/livestream_start_button.dart';
-import 'package:mml_admin/components/livestreams/livestream_state_label.dart';
-import 'package:mml_admin/components/common/vertical_spacer.dart';
-import 'package:mml_admin/components/forms/wkd_secret_field.dart';
-import 'package:mml_admin/extensions/livestreams/livestream_source_type_labels.dart';
 import 'package:mml_admin/models/groups/group.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/types/livestreams/livestream_source_type.dart';
 import 'package:mml_admin/types/livestreams/livestream_state.dart';
 import 'package:mml_admin/view_models/livestreams/edit.dart';
+import 'package:mml_admin/views/livestreams/livestream_general_tab.dart';
+import 'package:mml_admin/views/livestreams/livestream_note.dart';
+import 'package:mml_admin/views/livestreams/livestream_push_tab.dart';
+import 'package:mml_admin/views/livestreams/livestream_source_tab.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-
-part 'edit_source.dart';
 
 /// Form, which creates or edits a livestream with its source, credentials,
 /// diagnostics and preview as tabs, shown in a side sheet. A new livestream
@@ -73,10 +60,8 @@ class LivestreamEditDialog extends StatelessWidget {
                       actions: loaded && vm.exists && !vm.sourceChanged
                           ? _headerActions(vm)
                           : const [],
-                      headerBottom: loaded && vm.exists
-                          ? _preview(context, vm)
-                          : null,
-                      tabs: loaded ? _tabs(context, vm) : [],
+                      headerBottom: loaded && vm.exists ? _preview(vm) : null,
+                      tabs: loaded ? _tabs(vm) : [],
                       child: snapshot.hasData
                           ? null
                           : const Center(child: CircularProgressIndicator()),
@@ -89,48 +74,15 @@ class LivestreamEditDialog extends StatelessWidget {
     );
   }
 
-  List<(Tab, Widget)> _tabs(
-    BuildContext context,
-    LivestreamEditDialogViewModel vm,
-  ) {
+  List<(Tab, Widget)> _tabs(LivestreamEditDialogViewModel vm) {
     final locales = vm.locales;
     return [
-      (Tab(text: locales.general), _general(context, vm)),
-      (Tab(text: locales.livestreamSource), _source(context, vm)),
+      (Tab(text: locales.general), LivestreamGeneralTab(vm: vm)),
+      (Tab(text: locales.livestreamSource), LivestreamSourceTab(vm: vm)),
       if (vm.type.isPush)
-        (Tab(text: locales.livestreamPush), _push(context, vm)),
+        (Tab(text: locales.livestreamPush), LivestreamPushTab(vm: vm)),
       (Tab(text: locales.groups), _groups(vm)),
     ];
-  }
-
-  Widget _general(BuildContext context, LivestreamEditDialogViewModel vm) {
-    final locales = vm.locales;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (vm.stream.migrated) ...[
-          _note(context, locales.livestreamMigrated, Symbols.warning),
-          verticalSpacer,
-        ],
-        TextFormField(
-          initialValue: vm.stream.title,
-          decoration: InputDecoration(
-            labelText: vm.locales.displayName.required,
-          ),
-          onChanged: (String? name) {
-            vm.clearBackendErrors(vm.nameField);
-            vm.stream.title = name;
-          },
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          validator: vm.validateDisplayName,
-        ),
-        if (vm.exists) ...[
-          FormSectionTitle(locales.livestreamDiagnostics),
-          _status(context, vm),
-        ],
-      ],
-    );
   }
 
   Widget _groups(LivestreamEditDialogViewModel vm) {
@@ -140,50 +92,6 @@ class LivestreamEditDialog extends StatelessWidget {
       editable: vm.canAssignGroups,
       onChanged: (groups) =>
           vm.stream.groups = groups.map((e) => e as Group).toList(),
-    );
-  }
-
-  Widget _status(BuildContext context, LivestreamEditDialogViewModel vm) {
-    final locales = vm.locales;
-    final stream = vm.stream;
-    final push = stream.sourceType?.isPush ?? false;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Wrap(
-          spacing: WkdSpace.s6,
-          runSpacing: WkdSpace.s2,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            LivestreamStateLabel(state: stream.state, push: push),
-            Text(
-              locales.livestreamListenersInfo(
-                stream.listeners,
-                stream.fallbackListeners,
-              ),
-            ),
-            Text(locales.livestreamRestarts(stream.restarts)),
-          ],
-        ),
-        if (push && LivestreamStateLabel.waitsForSender(stream.state))
-          Padding(
-            padding: const EdgeInsets.only(top: WkdSpace.s2),
-            child: _note(
-              context,
-              locales.livestreamWaitingForSenderHint,
-              Symbols.info,
-            ),
-          ),
-        if (stream.lastError != null)
-          Padding(
-            padding: const EdgeInsets.only(top: WkdSpace.s2),
-            child: SelectableText(
-              '${locales.livestreamLastError}: ${stream.lastError}',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
-      ],
     );
   }
 
@@ -203,7 +111,7 @@ class LivestreamEditDialog extends StatelessWidget {
   }
 
   /// Creates the bar below the header with the loudness and the video.
-  Widget _preview(BuildContext context, LivestreamEditDialogViewModel vm) {
+  Widget _preview(LivestreamEditDialogViewModel vm) {
     final stream = vm.stream;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -213,7 +121,7 @@ class LivestreamEditDialog extends StatelessWidget {
         WkdSpace.s2,
       ),
       child: vm.sourceChanged
-          ? _note(context, vm.locales.livestreamSourceSaveFirst, Symbols.info)
+          ? LivestreamNote(vm.locales.livestreamSourceSaveFirst, Symbols.info)
           : LivestreamPreview(
               id: stream.recordId!,
               controller: vm.preview,
@@ -223,24 +131,4 @@ class LivestreamEditDialog extends StatelessWidget {
             ),
     );
   }
-
-  /// Shows a [text] with an [icon]; the error, warning and check icons show
-  /// it as error, warning and success.
-  Widget _note(BuildContext context, String text, IconData icon) {
-    return InlineStatus(
-      text: text,
-      kind: icon == Symbols.error
-          ? InlineStatusKind.error
-          : icon == Symbols.warning
-          ? InlineStatusKind.warning
-          : icon == Symbols.check_circle
-          ? InlineStatusKind.success
-          : InlineStatusKind.info,
-    );
-  }
-
-  Widget _copyField(String label, String value) => Padding(
-    padding: const EdgeInsets.only(bottom: WkdSpace.s3),
-    child: CopyField(label: label, value: value),
-  );
 }

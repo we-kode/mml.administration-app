@@ -24,7 +24,7 @@ import 'package:mml_admin/services/common/messenger.dart';
 import 'package:mml_admin/services/roles/permission.dart';
 import 'package:mml_admin/types/ai/ai_prompt_mode.dart';
 import 'package:mml_admin/types/ai/ai_title_mode.dart';
-import 'package:mml_admin/view_models/ai/genre_item.dart';
+import 'package:mml_admin/components/ai/genre_item.dart';
 import 'package:mml_admin/view_models/ai/genres.dart';
 import 'package:mml_admin/view_models/ai/templates.dart';
 import 'package:mml_admin/view_models/records/edit.dart';

@@ -7,7 +7,7 @@ import 'package:mml_admin/lib_color_schemes.g.dart';
 import 'package:mml_admin/models/upload/upload_item.dart';
 import 'package:mml_admin/theme/wkd_theme.dart';
 import 'package:mml_admin/types/upload/upload_state.dart';
-import 'package:mml_admin/view_models/upload/upload_list_item.dart';
+import 'package:mml_admin/components/upload/upload_list_item.dart';
 
 void main() {
   testWidgets('shows the progress of an uploading file and the state of a '

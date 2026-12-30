@@ -7,8 +7,8 @@ import 'package:mml_admin/models/ai/ai_genre_setting.dart';
 import 'package:mml_admin/models/ai/ai_job.dart';
 import 'package:mml_admin/models/common/model_base.dart';
 import 'package:mml_admin/models/common/model_list.dart';
-import 'package:mml_admin/view_models/ai/genre_item.dart';
-import 'package:mml_admin/view_models/ai/job_item.dart';
+import 'package:mml_admin/components/ai/genre_item.dart';
+import 'package:mml_admin/components/ai/job_item.dart';
 
 import '../../util/semantics_recorder.dart';
 
