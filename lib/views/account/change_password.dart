@@ -75,7 +75,7 @@ class ChangePasswordScreen extends StatelessWidget {
                   vm.actualPassword = password!;
                 },
                 onChanged: (String? password) {
-                  vm.clearActualPasswordError();
+                  vm.clearBackendErrors(vm.actualPasswordField);
                   vm.actualPassword = password;
                 },
                 autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -92,7 +92,7 @@ class ChangePasswordScreen extends StatelessWidget {
                   vm.newPassword = password!;
                 },
                 onChanged: (String? password) {
-                  vm.clearNewPasswordError();
+                  vm.clearBackendErrors(vm.newPasswordField);
                   vm.newPassword = password;
                 },
                 autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -109,7 +109,7 @@ class ChangePasswordScreen extends StatelessWidget {
                   vm.newConfirmPassword = password!;
                 },
                 onChanged: (String? password) {
-                  vm.clearNewPasswordError();
+                  vm.clearBackendErrors(vm.newPasswordField);
                   vm.newConfirmPassword = password;
                 },
                 autovalidateMode: AutovalidateMode.onUserInteraction,

@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
-import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/models/clients/client.dart';
 import 'package:mml_admin/models/clients/client_tag_filter.dart';
 import 'package:mml_admin/models/groups/group.dart';
@@ -95,25 +94,13 @@ class ClientsViewModel extends ChangeNotifier with DisposableNotifier {
 
   /// Deletes the clients with the passed [clients] or or aborts, if the user
   /// cancels the operation.
-  Future<bool> deleteClients<T>(List<T> clients, BuildContext context) async {
-    var shouldDelete = await showDeleteDialog(context);
-
-    if (shouldDelete) {
-      try {
-        await withProgress(
-          () => _service.deleteClients(
-            clients
-                .map<String>((T e) => (e as Client).getIdentifier())
-                .toList(),
-          ),
-        );
-      } catch (e) {
-        // Do not reload list on error!
-        return false;
-      }
-    }
-
-    return shouldDelete;
+  Future<bool> deleteClients<T>(List<T> clients, BuildContext context) {
+    return deleteConfirmed(
+      context,
+      () => _service.deleteClients(
+        clients.map<String>((T e) => (e as Client).getIdentifier()).toList(),
+      ),
+    );
   }
 
   /// Updates the groups of the [item].

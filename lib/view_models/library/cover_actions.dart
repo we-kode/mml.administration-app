@@ -146,25 +146,19 @@ abstract final class CoverActions {
     CoverService? service,
   }) async {
     var locales = AppLocalizations.of(context)!;
-    if (ids.isEmpty || !await showDeleteDialog(context)) {
+    if (ids.isEmpty) {
       return false;
     }
 
-    try {
-      var used = await withProgress(
-        () => (service ?? CoverService.getInstance()).delete(ids),
-      );
+    return deleteConfirmed(context, () async {
+      var used = await (service ?? CoverService.getInstance()).delete(ids);
       if (used.isNotEmpty) {
         MessengerService.getInstance().showMessage(
           '${locales.coverName(used.first)}: '
           '${locales.stillUsed(locales.coverUsage(used.first))}',
         );
       }
-      return true;
-    } catch (_) {
-      // Errors are shown by the api service.
-      return false;
-    }
+    });
   }
 
   /// Uploads the images of the [paths], named by their files, and shows how

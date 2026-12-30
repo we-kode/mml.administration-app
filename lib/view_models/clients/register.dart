@@ -8,7 +8,6 @@ import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/models/clients/client.dart';
 import 'package:mml_admin/models/clients/client_registration.dart';
-import 'package:mml_admin/models/common/model_base.dart';
 import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/services/clients/clients.dart';
 import 'package:mml_admin/services/groups/group.dart';
@@ -211,27 +210,13 @@ class ClientsRegisterViewModel extends ChangeNotifier
 
   /// Deletes one client from list.
   Future<bool> deleteClient(int index, BuildContext context) async {
-    var shouldDelete = await showDeleteDialog(context);
-
-    if (shouldDelete) {
-      try {
-        var client = similarClients[index];
-        await withProgress(
-          () => _service.deleteClients(
-            List<ModelBase>.of({client!})
-                .map<String>((ModelBase e) => (e as Client).getIdentifier())
-                .toList(),
-          ),
-        );
-        removeSimilarClient(index);
-      } catch (e) {
-        // Do not reload list on error!
-        return false;
-      }
-    }
-
+    var deleted = await deleteConfirmed(context, () async {
+      var client = similarClients[index] as Client;
+      await _service.deleteClients([client.getIdentifier()]);
+      removeSimilarClient(index);
+    });
     notifyListeners();
-    return shouldDelete;
+    return deleted;
   }
 
   /// Copies the groups, the favorites and the personal settings of the similar
@@ -261,31 +246,23 @@ class ClientsRegisterViewModel extends ChangeNotifier
   /// client at [index] for the new client and deletes the similar client. The
   /// similar client is kept, if its data can not be transferred.
   Future<bool> assignAndDeleteClient(int index, BuildContext context) async {
-    var shouldDelete = await showDeleteDialog(
+    var deleted = await deleteConfirmed(
       context,
-      message: locales.assignAndRemoveConfirmation,
-    );
-
-    if (shouldDelete) {
-      try {
+      () async {
         var client = similarClients[index] as Client;
-        await withProgress(
-          () => _service.transferDataAndDelete(
-            client.getIdentifier(),
-            this.client!.getIdentifier(),
-          ),
+        await _service.transferDataAndDelete(
+          client.getIdentifier(),
+          this.client!.getIdentifier(),
         );
         this.client!.groups = client.groups;
         removeSimilarClient(index);
-      } catch (e) {
-        _messengerService.showMessage(locales.favoritesTransferFailed);
-        // Do not reload list on error!
-        return false;
-      }
-    }
-
+      },
+      message: locales.assignAndRemoveConfirmation,
+      onError: (_) =>
+          _messengerService.showMessage(locales.favoritesTransferFailed),
+    );
     notifyListeners();
-    return shouldDelete;
+    return deleted;
   }
 }
 

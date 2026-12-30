@@ -210,35 +210,21 @@ class RecordsViewModel extends ChangeNotifier {
   Future<bool> delete<T>(List<T> items, BuildContext context) async {
     var locales = AppLocalizations.of(context)!;
     var hasBackup = BackupService.getInstance().status.value?.isSetUp ?? false;
-    var shouldDelete = await showDeleteDialog(
+    return deleteConfirmed(
       context,
+      () => items.first is Record
+          ? _service.delete(
+              items
+                  .map<String>((T e) => (e as Record).getIdentifier())
+                  .toList(),
+            )
+          : _service.deleteFolder(
+              items.map<RecordFolder>((T e) => (e as RecordFolder)).toList(),
+            ),
       message: hasBackup
           ? '${locales.deleteConfirmation}\n\n${locales.backupDeleteInfo}'
           : null,
     );
-
-    if (shouldDelete && items.isNotEmpty) {
-      try {
-        await withProgress(
-          () => items.first is Record
-              ? _service.delete(
-                  items
-                      .map<String>((T e) => (e as Record).getIdentifier())
-                      .toList(),
-                )
-              : _service.deleteFolder(
-                  items
-                      .map<RecordFolder>((T e) => (e as RecordFolder))
-                      .toList(),
-                ),
-        );
-      } catch (e) {
-        // Do not reload list on error!
-        return false;
-      }
-    }
-
-    return shouldDelete;
   }
 
   /// Loads the next folder which is before actual date range filtered by [subFilter].

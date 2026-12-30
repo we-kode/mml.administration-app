@@ -1,7 +1,5 @@
-import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/extensions/common/required_label.dart';
-import 'package:mml_admin/extensions/roles/permission_labels.dart';
 import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/models/roles/role.dart';
 import 'package:mml_admin/models/users/user.dart';
@@ -9,15 +7,14 @@ import 'package:mml_admin/services/roles/permission.dart';
 import 'package:mml_admin/services/roles/role.dart';
 import 'package:mml_admin/types/roles/permissions.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/services/common/messenger.dart';
 import 'package:mml_admin/services/users/user.dart';
 import 'package:mml_admin/view_models/common/backend_errors.dart';
 import 'package:mml_admin/view_models/common/disposable_notifier.dart';
+import 'package:mml_admin/view_models/roles/admin_change_error.dart';
 
 /// ViewModel of the create/edit dialog for users.
 class UsersEditDialogViewModel extends ChangeNotifier
     with DisposableNotifier, BackendErrors {
-  final MessengerService _messengerService = MessengerService.getInstance();
   final PermissionService _permissions = PermissionService.getInstance();
 
   /// [UserService] that handles the requests to the server.
@@ -125,16 +122,9 @@ class UsersEditDialogViewModel extends ChangeNotifier
           () => user.id != null
               ? _userService.updateUser(user)
               : _userService.createUser(user),
-          onError: _showChangeError,
+          onError: (e) => showAdminChangeError(locales, e),
         )) {
       nav.pop(true);
-    }
-  }
-
-  void _showChangeError(DioException e) {
-    var message = locales.adminChangeError(e.response?.data);
-    if (message != null) {
-      _messengerService.showMessage(message);
     }
   }
 }

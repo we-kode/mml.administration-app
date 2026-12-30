@@ -1,19 +1,17 @@
-import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/extensions/roles/permission_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/roles/role.dart';
-import 'package:mml_admin/services/common/messenger.dart';
 import 'package:mml_admin/services/roles/permission.dart';
 import 'package:mml_admin/services/roles/role.dart';
 import 'package:mml_admin/view_models/common/backend_errors.dart';
 import 'package:mml_admin/types/roles/permissions.dart';
 import 'package:mml_admin/view_models/common/disposable_notifier.dart';
+import 'package:mml_admin/view_models/roles/admin_change_error.dart';
 
 /// View model for the role edit and create dialog.
 class RoleEditDialogViewModel extends ChangeNotifier
     with DisposableNotifier, BackendErrors {
-  final MessengerService _messengerService = MessengerService.getInstance();
   final PermissionService _permissions = PermissionService.getInstance();
 
   final RoleService _roleService;
@@ -175,16 +173,9 @@ class RoleEditDialogViewModel extends ChangeNotifier
         await saveForm(
           formKey,
           () => _roleService.saveRole(role),
-          onError: _showChangeError,
+          onError: (e) => showAdminChangeError(locales, e),
         )) {
       nav.pop(true);
-    }
-  }
-
-  void _showChangeError(DioException e) {
-    var message = locales.adminChangeError(e.response?.data);
-    if (message != null) {
-      _messengerService.showMessage(message);
     }
   }
 }

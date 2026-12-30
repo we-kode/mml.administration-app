@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/extensions/library/library_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
@@ -60,22 +59,18 @@ class LibraryEntriesViewModel extends ChangeNotifier {
       for (var item in items.whereType<LibraryEntry>())
         if (item.isDeletable) item.id,
     ];
-    if (ids.isEmpty || !await showDeleteDialog(context)) {
+    if (ids.isEmpty) {
       return false;
     }
 
-    try {
-      var used = await withProgress(() => _service.delete(section, ids));
+    return deleteConfirmed(context, () async {
+      var used = await _service.delete(section, ids);
       if (used.isNotEmpty) {
         MessengerService.getInstance().showMessage(
           '${used.first.name}: '
           '${locales.stillUsed(locales.entryUsage(used.first))}',
         );
       }
-      return true;
-    } catch (_) {
-      // Errors are shown by the api service.
-      return false;
-    }
+    });
   }
 }

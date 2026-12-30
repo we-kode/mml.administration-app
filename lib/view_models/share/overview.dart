@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
-import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/models/groups/group.dart';
 import 'package:mml_admin/models/common/model_base.dart';
 import 'package:mml_admin/models/common/model_list.dart';
@@ -72,22 +71,11 @@ class ShareRulesViewModel extends ChangeNotifier {
   }
 
   /// Deletes [items] after the user confirmed it.
-  Future<bool> delete<T>(BuildContext context, List<T> items) async {
-    var shouldDelete = await showDeleteDialog(context);
-
-    if (shouldDelete && items.isNotEmpty) {
-      try {
-        await withProgress(
-          () => _service.deleteRules(
-            items.map((e) => (e as ShareRule).id!).toList(),
-          ),
-        );
-      } catch (e) {
-        // Do not reload list on error!
-        return false;
-      }
-    }
-
-    return shouldDelete;
+  Future<bool> delete<T>(BuildContext context, List<T> items) {
+    return deleteConfirmed(
+      context,
+      () =>
+          _service.deleteRules(items.map((e) => (e as ShareRule).id!).toList()),
+    );
   }
 }

@@ -54,25 +54,12 @@ class InvitationsViewModel extends ChangeNotifier {
   }
 
   /// Revokes the given [invitations] after the admin confirmed it.
-  Future<bool> delete<T>(BuildContext context, List<T> invitations) async {
-    var shouldDelete = await showDeleteDialog(context);
-    if (!shouldDelete) {
-      return false;
-    }
-
-    try {
-      await withProgress(
-        () => _service.deleteInvitations(
-          invitations
-              .whereType<Invitation>()
-              .map((e) => e.invitationId)
-              .toList(),
-        ),
-      );
-      return true;
-    } catch (_) {
-      // Do not reload list on error!
-      return false;
-    }
+  Future<bool> delete<T>(BuildContext context, List<T> invitations) {
+    return deleteConfirmed(
+      context,
+      () => _service.deleteInvitations(
+        invitations.whereType<Invitation>().map((e) => e.invitationId).toList(),
+      ),
+    );
   }
 }

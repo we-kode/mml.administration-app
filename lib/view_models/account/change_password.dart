@@ -1,23 +1,27 @@
-import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/route_arguments/change_password.dart';
 import 'package:mml_admin/services/common/messenger.dart';
 import 'package:mml_admin/services/users/user.dart';
+import 'package:mml_admin/view_models/common/backend_errors.dart';
 import 'package:mml_admin/view_models/main/main.dart';
 import 'package:mml_admin/models/users/user.dart';
 import 'package:mml_admin/services/common/router.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 
 /// View model of the change password screen.
-class ChangePasswordViewModel extends ChangeNotifier {
+class ChangePasswordViewModel extends ChangeNotifier with BackendErrors {
   /// Route of the change password screen.
   static String route = '/change_password';
 
   final RouterService _routerService = RouterService.getInstance();
 
   /// [UserService] used to load data of the current user.
-  final UserService _userService = UserService.getInstance();
+  final UserService _userService;
+
+  /// Creates the view model. The [service] is only passed in tests.
+  ChangePasswordViewModel({UserService? service})
+    : _userService = service ?? UserService.getInstance();
 
   /// Instance of the messenger service, to show messages with.
   final MessengerService _messenger = MessengerService.getInstance();
@@ -40,17 +44,17 @@ class ChangePasswordViewModel extends ChangeNotifier {
   /// Is used to call validate and save on the form.
   final formKey = GlobalKey<FormState>();
 
+  /// Name of the old password field in the errors response.
+  final String actualPasswordField = 'OldPassword';
+
+  /// Name of the new password field in the errors response.
+  final String newPasswordField = 'NewPassword';
+
   /// The old password set in the form.
   String? actualPassword;
 
-  /// Server side validation error for the old password.
-  String? _actualPasswordError;
-
   /// The new entered password.
   String? newPassword;
-
-  /// Server side validation error for the new password.
-  String? _newPasswordError;
 
   /// The validation of right entered new password.
   String? newConfirmPassword;
@@ -81,11 +85,7 @@ class ChangePasswordViewModel extends ChangeNotifier {
       return locales.invalidPassword;
     }
 
-    if ((_actualPasswordError ?? '').isNotEmpty) {
-      return _actualPasswordError;
-    }
-
-    return null;
+    return withBackendErrors(actualPasswordField, null);
   }
 
   /// Validates the given [password] and returns an error message or null if
@@ -109,72 +109,34 @@ class ChangePasswordViewModel extends ChangeNotifier {
       return locales.invalidConfirmPasswords;
     }
 
-    if ((_newPasswordError ?? '').isNotEmpty) {
-      return _newPasswordError;
-    }
-
-    return null;
-  }
-
-  /// Clears the server side validation error of the old password.
-  void clearActualPasswordError() {
-    _actualPasswordError = '';
-  }
-
-  /// Clears the server side validation error of the new password.
-  void clearNewPasswordError() {
-    _newPasswordError = '';
+    return withBackendErrors(newPasswordField, null);
   }
 
   /// Tries to confirm new password.
   ///
   /// On success the user will be transfered to the main view.
-  void confirmPassword() async {
-    clearActualPasswordError();
-    clearNewPasswordError();
-    if (!formKey.currentState!.validate()) {
-      return;
-    }
-
-    formKey.currentState!.save();
-
-    try {
-      await withProgress(
-        () => _userService.updateUser(
-          User(
-            name: user.name,
-            oldPassword: actualPassword,
-            newPassword: newPassword,
+  Future<void> confirmPassword() async {
+    errors.clear();
+    await saveForm(
+      formKey,
+      () async {
+        await withProgress(
+          () => _userService.updateUser(
+            User(
+              name: user.name,
+              oldPassword: actualPassword,
+              newPassword: newPassword,
+            ),
           ),
-        ),
-      );
-      await afterConfirmation();
-    } on DioException catch (e) {
-      var errData = e.response!;
-      if (errData.data is String && errData.data == 'USER_UPDATE_FAILED') {
-        _messenger.showMessage(locales.updatePasswordFailed);
-        return;
-      }
-
-      if (errData.data is! Map) {
-        return;
-      }
-
-      var errors = ((errData.data as Map)['errors'] as Map);
-      errors.forEach((key, value) {
-        switch (key) {
-          case 'NewPassword':
-            _newPasswordError = value[0];
-            break;
-          case 'OldPassword':
-            _actualPasswordError = value[0];
-            break;
+        );
+        await afterConfirmation();
+      },
+      onError: (e) {
+        if (e.response?.data == 'USER_UPDATE_FAILED') {
+          _messenger.showMessage(locales.updatePasswordFailed);
         }
-        formKey.currentState!.validate();
-      });
-    } catch (e) {
-      // other errors will be handled by api service or else
-    }
+      },
+    );
   }
 
   /// Redirects to the [MainScreen].

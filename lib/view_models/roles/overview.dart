@@ -1,15 +1,12 @@
-import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
-import 'package:mml_admin/components/common/progress_indicator.dart';
-import 'package:mml_admin/extensions/roles/permission_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/models/roles/role.dart';
-import 'package:mml_admin/services/common/messenger.dart';
 import 'package:mml_admin/services/roles/permission.dart';
 import 'package:mml_admin/services/roles/role.dart';
 import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/view_models/roles/admin_change_error.dart';
 
 /// View model for the admin roles overview screen.
 class RolesOverviewViewModel extends ChangeNotifier {
@@ -41,27 +38,14 @@ class RolesOverviewViewModel extends ChangeNotifier {
   Future<bool> deleteRoles<ModelBase>(
     BuildContext context,
     List<ModelBase> roles,
-  ) async {
+  ) {
     var locales = AppLocalizations.of(context)!;
-    var shouldDelete = await showDeleteDialog(context);
-    if (!shouldDelete) {
-      return false;
-    }
-
-    try {
-      await withProgress(
-        () => _roleService.deleteRoles(
-          roles.map<int>((ModelBase e) => (e as Role).getIdentifier()).toList(),
-        ),
-      );
-      return true;
-    } on DioException catch (e) {
-      var message = locales.adminChangeError(e.response?.data);
-      if (message != null) {
-        MessengerService.getInstance().showMessage(message);
-      }
-
-      return false;
-    }
+    return deleteConfirmed(
+      context,
+      () => _roleService.deleteRoles(
+        roles.map<int>((ModelBase e) => (e as Role).getIdentifier()).toList(),
+      ),
+      onError: (e) => showAdminChangeError(locales, e),
+    );
   }
 }

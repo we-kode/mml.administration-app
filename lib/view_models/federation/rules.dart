@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/components/lists/list_pill.dart';
-import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/federation/rule.dart';
 import 'package:mml_admin/models/federation/sync_direction.dart';
@@ -117,22 +116,12 @@ class RulesViewModel extends ChangeNotifier {
   }
 
   /// Removes the given [items] after the admin confirmed it.
-  Future<bool> delete<T>(BuildContext context, List<T> items) async {
-    var shouldDelete = await showDeleteDialog(context);
-    if (!shouldDelete) {
-      return false;
-    }
-
-    try {
-      await withProgress(
-        () => _service.deleteRules(
-          items.whereType<RuleListItem>().map((e) => e.rule.ruleId!).toList(),
-        ),
-      );
-      return true;
-    } catch (_) {
-      // Do not reload list on error!
-      return false;
-    }
+  Future<bool> delete<T>(BuildContext context, List<T> items) {
+    return deleteConfirmed(
+      context,
+      () => _service.deleteRules(
+        items.whereType<RuleListItem>().map((e) => e.rule.ruleId!).toList(),
+      ),
+    );
   }
 }

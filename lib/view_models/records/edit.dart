@@ -273,49 +273,45 @@ class RecordEditViewModel extends ChangeNotifier
   Future<void> saveRecord() async {
     var nav = Navigator.of(_context);
 
-    if (!loadedSuccessfully || !formKey.currentState!.validate()) {
+    if (!loadedSuccessfully) {
       return;
     }
 
-    formKey.currentState!.save();
-
-    var shouldClose = false;
-
-    try {
-      if (_canUpdateRecord) {
-        await _service.updateRecord(
-          record,
-          cover: newCover,
-          coverId: chosenCover?.coverId,
-          removeCover: coverRemoved,
-        );
-      }
-      if (_transcript?.changed ?? false) {
-        await _transcript!.save();
-      }
-      shouldClose = await backup?.save() ?? true;
-      if (shouldClose) {
-        // The form may stay open and then follows the state of the file.
-        unawaited(backup?.load(saved: true));
-      } else {
-        // Shows the reason at the field of the path.
-        formKey.currentState?.validate();
-      }
-    } on DioException catch (e) {
-      var statusCode = e.response?.statusCode;
-
-      if (statusCode == HttpStatus.badRequest) {
-        _messengerService.showMessage(locales.invalidCover);
-      } else if (statusCode == HttpStatus.unprocessableEntity) {
-        _showErrors(e.response!.data);
-      } else if (statusCode == HttpStatus.notFound) {
-        _messengerService.showMessage(_messengerService.notFound);
-        shouldClose = true;
-      }
-    } finally {
-      if (shouldClose) {
-        nav.pop(true);
-      }
+    var stayOpen = false;
+    var done = await saveForm(
+      formKey,
+      () async {
+        if (_canUpdateRecord) {
+          await _service.updateRecord(
+            record,
+            cover: newCover,
+            coverId: chosenCover?.coverId,
+            removeCover: coverRemoved,
+          );
+        }
+        if (_transcript?.changed ?? false) {
+          await _transcript!.save();
+        }
+        if (await backup?.save() ?? true) {
+          // The form may stay open and then follows the state of the file.
+          unawaited(backup?.load(saved: true));
+        } else {
+          stayOpen = true;
+          // Shows the reason at the field of the path.
+          formKey.currentState?.validate();
+        }
+      },
+      onError: (e) {
+        var statusCode = e.response?.statusCode;
+        if (statusCode == HttpStatus.badRequest) {
+          _messengerService.showMessage(locales.invalidCover);
+        } else if (statusCode == HttpStatus.unprocessableEntity) {
+          _showErrors(e.response!.data);
+        }
+      },
+    );
+    if (done && !stayOpen) {
+      nav.pop(true);
     }
   }
 
