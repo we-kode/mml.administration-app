@@ -1,53 +1,28 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/common/inline_status.dart';
-import 'package:mml_admin/components/forms/section_dropdown.dart';
-import 'package:mml_admin/extensions/settings/app_language.dart';
-import 'package:mml_admin/extensions/backup/backup_display.dart';
-import 'package:mml_admin/extensions/settings/color_palette.dart';
-import 'package:mml_admin/extensions/records/record_grouping.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
-import 'package:mml_admin/components/forms/form_section_title.dart';
-import 'package:mml_admin/components/common/wkd_switch_tile.dart';
-import 'package:mml_admin/components/common/key_hint.dart';
-import 'package:mml_admin/components/common/profile_button.dart';
-import 'package:mml_admin/components/forms/side_sheet.dart';
-import 'package:mml_admin/components/common/storage_warning_banner.dart';
 import 'package:mml_admin/components/common/sub_navigation.dart';
 import 'package:mml_admin/extensions/settings/settings_category.dart';
-import 'package:mml_admin/extensions/settings/theme_mode.dart';
-import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/ai/ai_status.dart';
-import 'package:mml_admin/models/backup/backup_status.dart';
-import 'package:mml_admin/models/statistics/statistics_status.dart';
-import 'package:mml_admin/models/settings/storage_status.dart';
-import 'package:mml_admin/models/settings/storage_usage.dart';
 import 'package:mml_admin/theme/wkd_breakpoint.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/services/federation/federation.dart';
-import 'package:mml_admin/services/statistics/statistics.dart';
-import 'package:mml_admin/types/settings/app_language.dart';
-import 'package:mml_admin/types/backup/backup_target_state.dart';
-import 'package:mml_admin/types/settings/color_palette.dart';
-import 'package:mml_admin/types/records/record_grouping.dart';
 import 'package:mml_admin/types/settings/settings_category.dart';
 import 'package:mml_admin/view_models/settings/settings.dart';
 import 'package:mml_admin/view_models/main/page_header.dart';
 import 'package:mml_admin/view_models/main/side_pane.dart';
-import 'package:mml_admin/views/settings/licenses.dart';
-import 'package:mml_admin/views/settings/sessions.dart';
-import 'package:mml_admin/views/settings/settings_ai.dart';
-import 'package:mml_admin/views/settings/settings_backup_rule.dart';
-import 'package:mml_admin/views/settings/settings_compression.dart';
-import 'package:mml_admin/views/settings/settings_connection.dart';
-import 'package:mml_admin/views/settings/settings_genre_bitrate.dart';
-import 'package:mml_admin/views/settings/settings_share.dart';
-import 'package:mml_admin/views/settings/settings_upload_validation.dart';
-import 'package:mml_admin/views/settings/share_links.dart';
+import 'package:mml_admin/view_models/settings/settings_forms.dart';
+import 'package:mml_admin/views/settings/categories/settings_account.dart';
+import 'package:mml_admin/views/settings/categories/settings_ai.dart';
+import 'package:mml_admin/views/settings/categories/settings_appearance.dart';
+import 'package:mml_admin/views/settings/categories/settings_cache.dart';
+import 'package:mml_admin/views/settings/categories/settings_info.dart';
+import 'package:mml_admin/views/settings/categories/settings_records.dart';
+import 'package:mml_admin/views/settings/categories/settings_share.dart';
+import 'package:mml_admin/views/settings/categories/settings_shortcuts.dart';
+import 'package:mml_admin/views/settings/categories/settings_statistics.dart';
+import 'package:mml_admin/views/settings/categories/settings_storage.dart';
+import 'package:mml_admin/views/settings/categories/settings_sync.dart';
+import 'package:mml_admin/views/settings/categories/settings_upload.dart';
 import 'package:provider/provider.dart';
-import 'package:mml_admin/models/common/shortcut_keys.dart';
-
-part 'settings_categories.dart';
 
 /// Screen to modify own app settings. Wide windows show the categories next
 /// to the settings of the selected category, narrow windows show the
@@ -65,9 +40,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final TextEditingController _search = TextEditingController();
   PageHeaderViewModel? _header;
   String _query = '';
-
-  /// Title of the entry, whose form is shown.
-  String? _opened;
 
   @override
   void didChangeDependencies() {
@@ -98,8 +70,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: ChangeNotifierProvider<SettingsViewModel>(
-        create: (context) => SettingsViewModel(),
+      body: MultiProvider(
+        providers: [
+          ChangeNotifierProvider<SettingsViewModel>(
+            create: (context) => SettingsViewModel(),
+          ),
+          ChangeNotifierProvider<SettingsForms>(
+            create: (context) => SettingsForms(
+              Provider.of<SidePaneController?>(context, listen: false),
+            ),
+          ),
+        ],
         builder: (context, _) {
           var vm = Provider.of<SettingsViewModel>(context, listen: false);
           return AsyncContent<bool>(
@@ -122,19 +103,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// Shows the [category] and closes the form of the previous one, unless the
   /// admin keeps its unsaved changes.
   Future<void> _select(BuildContext context, SettingsCategory category) async {
-    if (await _leave(context) && mounted) {
+    if (await Provider.of<SettingsForms>(
+          context,
+          listen: false,
+        ).leave(context) &&
+        mounted) {
       setState(() => _selected = category);
     }
   }
-
-  /// Closes the shown form. Returns false, if the admin keeps its unsaved
-  /// changes.
-  Future<bool> _leave(BuildContext context) async =>
-      await Provider.of<SidePaneController?>(
-        context,
-        listen: false,
-      )?.leave(context) ??
-      true;
 
   /// Categories the admin may see, which match the search.
   List<SettingsCategory> _found(SettingsViewModel vm) => [
@@ -282,51 +258,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
               ),
-            ..._content(context, vm, category),
+            _content(vm, category),
           ],
         ),
       ),
     );
   }
 
-  List<Widget> _content(
-    BuildContext context,
-    SettingsViewModel vm,
-    SettingsCategory category,
-  ) {
-    return switch (category) {
-      SettingsCategory.account => _account(context, vm),
-      SettingsCategory.appearance => _appearance(context, vm),
-      SettingsCategory.records => _records(context, vm),
-      SettingsCategory.upload => _upload(context, vm),
-      SettingsCategory.share => _share(context, vm),
-      SettingsCategory.sync => _sync(vm),
-      SettingsCategory.ai => _ai(context, vm, vm.ai!),
-      SettingsCategory.statistics => _statistics(vm, vm.statistics!),
-      SettingsCategory.storage => _storage(context, vm, vm.storage!),
-      SettingsCategory.cache => _cache(vm),
-      SettingsCategory.shortcuts => _shortcuts(context, vm),
-      SettingsCategory.info => _info(context, vm),
-    };
-  }
-
-  /// Opens the [form] in the side pane next to the settings.
-  /// Shows the [form] of the entry with the [title], which is marked while
-  /// its form is shown.
-  Future<void> _open(BuildContext context, String title, Widget form) async {
-    var pane = Provider.of<SidePaneController?>(context, listen: false);
-    var previous = _opened;
-    setState(() => _opened = title);
-    await showSideSheet<void>(
-      context: context,
-      reopen: true,
-      builder: (_) => form,
-    );
-    if (mounted && _opened == title) {
-      // The previous form stays, if its changes were not discarded.
-      setState(() => _opened = (pane?.isOpen ?? false) ? previous : null);
-    }
-  }
+  Widget _content(SettingsViewModel vm, SettingsCategory category) =>
+      switch (category) {
+        SettingsCategory.account => SettingsAccount(vm: vm),
+        SettingsCategory.appearance => SettingsAppearance(vm: vm.appearance),
+        SettingsCategory.records => SettingsRecords(vm: vm.records),
+        SettingsCategory.upload => SettingsUpload(vm: vm),
+        SettingsCategory.share => SettingsShare(vm: vm),
+        SettingsCategory.sync => SettingsSync(vm: vm.sync),
+        SettingsCategory.ai => SettingsAi(vm: vm, status: vm.ai!),
+        SettingsCategory.statistics => SettingsStatistics(
+          vm: vm,
+          status: vm.statistics!,
+        ),
+        SettingsCategory.storage => SettingsStorage(
+          vm: vm,
+          status: vm.storage!,
+        ),
+        SettingsCategory.cache => SettingsCache(vm: vm.cache),
+        SettingsCategory.shortcuts => const SettingsShortcuts(),
+        SettingsCategory.info => const SettingsInfo(),
+      };
 }
 
 /// Largest width of the settings of a category (45rem).
