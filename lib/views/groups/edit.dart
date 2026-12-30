@@ -72,32 +72,22 @@ class GroupEditDialog extends StatelessWidget {
           verticalSpacer,
           FormField(
             initialValue: vm.group.isDefault,
-            builder: (FormFieldState<bool> state) {
-              return InputDecorator(
-                decoration: InputDecoration(errorText: state.errorText),
-                child: WkdSwitchTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    vm.locales.groupIsDefault,
-                    style: state.isValid
-                        ? null
-                        : TextStyle(color: Theme.of(context).colorScheme.error),
-                  ),
-                  subtitle: Text(
-                    vm.locales.groupIsDefaultHint,
-                    style: state.isValid
-                        ? null
-                        : TextStyle(color: Theme.of(context).colorScheme.error),
-                  ),
-                  value: state.value ?? false,
-                  onChanged: (bool? isDefault) {
-                    state.didChange(isDefault);
-                    vm.clearBackendErrors(vm.isDefaultField);
-                    vm.group.isDefault = isDefault ?? false;
-                  },
-                ),
-              );
-            },
+            builder: (FormFieldState<bool> state) => WkdSwitchTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(vm.locales.groupIsDefault),
+              subtitle: Text(
+                state.errorText ?? vm.locales.groupIsDefaultHint,
+                style: state.hasError
+                    ? TextStyle(color: Theme.of(context).colorScheme.error)
+                    : null,
+              ),
+              value: state.value ?? false,
+              onChanged: (isDefault) {
+                state.didChange(isDefault);
+                vm.clearBackendErrors(vm.isDefaultField);
+                vm.group.isDefault = isDefault;
+              },
+            ),
             onSaved: (bool? isDefault) {
               vm.clearBackendErrors(vm.isDefaultField);
               vm.group.isDefault = isDefault ?? false;

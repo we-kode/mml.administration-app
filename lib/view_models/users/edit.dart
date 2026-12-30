@@ -73,15 +73,16 @@ class UsersEditDialogViewModel extends ChangeNotifier
     });
   }
 
+  /// Whether an existing user keeps the password, as no new one is entered.
+  bool get keepsPassword => user.id != null && (user.password ?? '').isEmpty;
+
   /// Label for the password field.
   String get passwordLabel {
     if (user.id == null) {
       return locales.password.required;
     }
 
-    return (user.password ?? '').isEmpty
-        ? locales.passwordUnchanged
-        : locales.password;
+    return keepsPassword ? locales.passwordUnchanged : locales.password;
   }
 
   /// Validates the given [username] and returns an error message or null if

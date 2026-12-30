@@ -91,6 +91,7 @@ class UsersEditDialog extends StatelessWidget {
               onFieldSubmitted: (_) => saveAndClose(context, vm.saveUser),
               enabled: vm.canEditUser,
               decoration: InputDecoration(labelText: vm.passwordLabel),
+              showsToggle: !vm.keepsPassword,
               onChanged: (String? password) {
                 vm.clearBackendErrors(vm.passwordField);
                 vm.password = password;
