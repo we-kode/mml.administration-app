@@ -10,11 +10,11 @@
 # After an update of flutter_webrtc the build stops, until the version and the
 # hashes below match its libwebrtc_version.ini.
 
-set(MML_LIBWEBRTC_VERSION "m150.7871.09")
-set(MML_LIBWEBRTC_SHA256_win-x64 "b297072c3e38a4d16d4a5bbb32292ced6ef32d9917381549cde98d1d05c7de24")
-set(MML_LIBWEBRTC_SHA256_win-arm64 "c25391c7a7d0345a8f317a5e843da745eabdeaaf4bd8da654c090fc7b13b513a")
-set(MML_LIBWEBRTC_SHA256_linux-x64 "12be84ca25facca48cc49c4e5fdb3aa64bc71f09a798d82c377430fe783ebce3")
-set(MML_LIBWEBRTC_SHA256_linux-arm64 "3f0299c474765d5fb77da3a8462e4d4f3eeb6df72ff5671d4595a7dab5e8a5fe")
+set(MML_LIBWEBRTC_VERSION "m150.7871.10")
+set(MML_LIBWEBRTC_SHA256_win-x64 "07bbc368878aa79b4e1dc30f94f6184f34ce6d9b7bec48452b0850221be98120")
+set(MML_LIBWEBRTC_SHA256_win-arm64 "f1bd5513f09f1420d72aa49c730ac84a0b4cac2c3277c67fbc8825c4c07ef155")
+set(MML_LIBWEBRTC_SHA256_linux-x64 "74472289b318d4302ac70ab6d1a55ae051b6914dac13935fd7a63954c3f407ab")
+set(MML_LIBWEBRTC_SHA256_linux-arm64 "f5e55c772548796797212fa3bfdb456ef7858f676ae8d0771b39e805216e9bda")
 
 set(_plugin "${CMAKE_CURRENT_SOURCE_DIR}/flutter/ephemeral/.plugin_symlinks/flutter_webrtc")
 if(NOT EXISTS "${_plugin}/third_party/libwebrtc_version.ini")
