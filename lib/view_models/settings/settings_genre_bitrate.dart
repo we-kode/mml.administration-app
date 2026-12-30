@@ -12,17 +12,13 @@ class SettingsGenreBitrateViewModel extends ChangeNotifier
   final RecordSettingsService _recordService =
       RecordSettingsService.getInstance();
 
-  /// Current build context.
-  late BuildContext _context;
-
   /// Available bitrates.
   // List<GenreBitrate> bitrates = List.empty(growable: true);
   List<GenreBitrate> bitrates = List.empty(growable: true);
 
   /// Initialize the registration client view model.
-  Future<bool> init(BuildContext context) async {
+  Future<bool> init() async {
     return Future<bool>.microtask(() async {
-      _context = context;
       try {
         bitrates = await _recordService.loadBitrates();
       } catch (e) {
@@ -68,28 +64,16 @@ class SettingsGenreBitrateViewModel extends ChangeNotifier
     }
   }
 
-  /// Updates the registered client or aborts, if the user cancels the operation.
-  Future<void> save() async {
-    var nav = Navigator.of(_context);
-
-    var shouldClose = false;
-
+  /// Saves the bitrates and returns whether it succeeded.
+  Future<bool> save() async {
+    var saved = false;
     try {
       await _recordService.updateBitrates(bitrates);
-      shouldClose = true;
+      saved = true;
       assignGenreIds(await _recordService.loadBitrates());
-    } catch (e) {
-      // Catch all errors and do nothing, since handled by api service!
-    } finally {
-      if (shouldClose) {
-        nav.pop(true);
-      }
+    } catch (_) {
+      // Errors are shown by the api service.
     }
-  }
-
-  /// Closes the view if user aborts registration view.
-  Future<void> abort() async {
-    var nav = Navigator.of(_context);
-    nav.pop(false);
+    return saved;
   }
 }

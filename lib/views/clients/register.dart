@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_admin/components/common/mouse_drag_scroll.dart';
+import 'package:mml_admin/components/forms/save_and_close.dart';
 import 'package:mml_admin/extensions/common/required_label.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
@@ -51,10 +52,10 @@ class ClientRegisterDialog extends StatelessWidget {
                 vm.state == RegistrationState.register ||
                     vm.state == RegistrationState.preCheck ||
                     vm.state == RegistrationState.scan
-                ? vm.abort
+                ? () => _abort(context, vm)
                 : null,
             onSave: vm.state == RegistrationState.register
-                ? vm.saveClient
+                ? () => saveAndClose(context, vm.saveClient)
                 : vm.state == RegistrationState.preCheck
                 ? vm.preCheckFinished
                 : null,
@@ -216,7 +217,7 @@ class ClientRegisterDialog extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               TextFormField(
-                onFieldSubmitted: (_) => vm.saveClient(),
+                onFieldSubmitted: (_) => saveAndClose(context, vm.saveClient),
                 initialValue: vm.client!.displayName,
                 decoration: InputDecoration(
                   labelText: vm.locales.displayName.required,
@@ -229,7 +230,7 @@ class ClientRegisterDialog extends StatelessWidget {
               ),
               verticalSpacer,
               TextFormField(
-                onFieldSubmitted: (_) => vm.saveClient(),
+                onFieldSubmitted: (_) => saveAndClose(context, vm.saveClient),
                 initialValue: vm.client!.deviceIdentifier,
                 decoration: InputDecoration(
                   labelText: vm.locales.deviceName.required,
@@ -255,12 +256,16 @@ class ClientRegisterDialog extends StatelessWidget {
           alignment: Alignment.center,
           height: _qrSize,
           child: ErrorAnimation(
-            onStop: () async {
-              vm.stopErrorAnimation();
-            },
+            onStop: () async => Navigator.pop(context, true),
           ),
         );
     }
+  }
+
+  Future<void> _abort(BuildContext context, ClientsRegisterViewModel vm) async {
+    var nav = Navigator.of(context);
+    await vm.abort();
+    nav.pop(false);
   }
 
   /// Returns the current step of the registration.

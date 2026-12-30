@@ -39,9 +39,6 @@ class PeerViewModel extends ChangeNotifier {
   /// Locales of the application.
   late AppLocalizations locales;
 
-  /// Current build context.
-  late BuildContext _context;
-
   /// The outgoing rules which apply to the partner.
   List<Rule> outgoingRules = [];
 
@@ -53,7 +50,6 @@ class PeerViewModel extends ChangeNotifier {
 
   /// Loads the rules which apply to the partner.
   Future<bool> init(BuildContext context) async {
-    _context = context;
     locales = AppLocalizations.of(context)!;
     try {
       var rules = await _service.getRules(peerId: peer.peerId);
@@ -72,10 +68,10 @@ class PeerViewModel extends ChangeNotifier {
 
   /// Approves the registration request of the partner after the admin
   /// confirmed it and closes the dialog.
-  Future<void> approve() async {
-    var nav = Navigator.of(_context);
+  Future<void> approve(BuildContext context) async {
+    var nav = Navigator.of(context);
     if (!await showApproveDialog(
-      _context,
+      context,
       peer.instance,
       outgoingRules.length,
     )) {
@@ -90,22 +86,18 @@ class PeerViewModel extends ChangeNotifier {
 
   /// Rejects the registration request of the partner after the admin
   /// confirmed it and closes the dialog.
-  Future<void> reject() async {
-    var nav = Navigator.of(_context);
-    if (await rejectPeer(_context, peer)) {
+  Future<void> reject(BuildContext context) async {
+    var nav = Navigator.of(context);
+    if (await rejectPeer(context, peer)) {
       nav.pop(true);
     }
   }
 
   /// Changes the address of the partner to the one the admin enters and
   /// closes the dialog.
-  Future<void> changeAddress() async {
-    var nav = Navigator.of(_context);
-    var baseUrl = await showAddressDialog(
-      _context,
-      peer.instance,
-      peer.baseUrl,
-    );
+  Future<void> changeAddress(BuildContext context) async {
+    var nav = Navigator.of(context);
+    var baseUrl = await showAddressDialog(context, peer.instance, peer.baseUrl);
     if (baseUrl == null) {
       return;
     }
@@ -122,9 +114,9 @@ class PeerViewModel extends ChangeNotifier {
   }
 
   /// Removes the registration of the partner and closes the dialog.
-  Future<void> unlink() async {
-    var nav = Navigator.of(_context);
-    if (await unlinkPeer(_context, peer)) {
+  Future<void> unlink(BuildContext context) async {
+    var nav = Navigator.of(context);
+    if (await unlinkPeer(context, peer)) {
       nav.pop(true);
     }
   }

@@ -41,9 +41,6 @@ class ClientsEditViewModel extends ChangeNotifier
   /// Name of the groups field in the errors response.
   final String groupsField = 'Groups';
 
-  /// Current build context.
-  late BuildContext _context;
-
   /// Locales of the application.
   late AppLocalizations locales;
 
@@ -55,7 +52,6 @@ class ClientsEditViewModel extends ChangeNotifier
 
   /// Initialize the edit client view model.
   Future<bool> init(BuildContext context, String? clientId) async {
-    _context = context;
     locales = AppLocalizations.of(context)!;
     return loadForm(context, () async {
       client = await _service.getClient(clientId!);
@@ -89,14 +85,10 @@ class ClientsEditViewModel extends ChangeNotifier
     return withBackendErrors(groupsField, error);
   }
 
-  /// Updates the client and closes the dialog on success.
-  Future<void> saveClient() async {
-    var nav = Navigator.of(_context);
-    if (clientLoadedSuccessfully &&
-        await saveForm(formKey, () => _service.updateClient(client))) {
-      nav.pop(true);
-    }
-  }
+  /// Updates the client and returns whether the form is done.
+  Future<bool> saveClient() async =>
+      clientLoadedSuccessfully &&
+      await saveForm(formKey, () => _service.updateClient(client));
 
   /// Loads all groups from the server.
   Future<ModelList> getGroups() async {

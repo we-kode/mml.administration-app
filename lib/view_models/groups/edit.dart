@@ -14,9 +14,6 @@ class GroupEditDialogViewModel extends ChangeNotifier
   /// Key of the group edit form.
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-  /// Current build context.
-  late BuildContext _context;
-
   /// The group to be created or edited.
   late Group group;
 
@@ -36,8 +33,6 @@ class GroupEditDialogViewModel extends ChangeNotifier
   /// creates an new group model if the id is not passed.
   Future<bool> init(BuildContext context, String? groupId) async {
     locales = AppLocalizations.of(context)!;
-    _context = context;
-
     return loadForm(context, () async {
       group = groupId == null ? Group() : await _groupService.getGroup(groupId);
       groupLoadedSuccessfully = true;
@@ -61,18 +56,13 @@ class GroupEditDialogViewModel extends ChangeNotifier
     return withBackendErrors(isDefaultField, error);
   }
 
-  /// Saves (creates or updates) the group and closes the group dialog on
-  /// success.
-  Future<void> saveGroup() async {
-    var nav = Navigator.of(_context);
-    if (groupLoadedSuccessfully &&
-        await saveForm(
-          formKey,
-          () => group.id != null
-              ? _groupService.updateGroup(group)
-              : _groupService.createGroup(group),
-        )) {
-      nav.pop(true);
-    }
-  }
+  /// Saves (creates or updates) the group and returns whether the form is done.
+  Future<bool> saveGroup() async =>
+      groupLoadedSuccessfully &&
+      await saveForm(
+        formKey,
+        () => group.id != null
+            ? _groupService.updateGroup(group)
+            : _groupService.createGroup(group),
+      );
 }

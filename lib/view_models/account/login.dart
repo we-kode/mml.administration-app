@@ -27,9 +27,6 @@ class LoginViewModel extends ChangeNotifier with DisposableNotifier {
   /// Name of the server persisted in the secure storage.
   late String? _persistedServerName;
 
-  /// Current build context.
-  late BuildContext _context;
-
   /// [SecureStorageService] used to load data from the secure storage.
   final SecureStorageService _storage = SecureStorageService.getInstance();
 
@@ -67,8 +64,7 @@ class LoginViewModel extends ChangeNotifier with DisposableNotifier {
   /// Otherwise an empty [User] model will be returned, to show the login page.
   /// Also the persisted credentials will be loaded from the secure storage.
   Future<User> init(BuildContext context) async {
-    _context = context;
-    locales = AppLocalizations.of(_context)!;
+    locales = AppLocalizations.of(context)!;
 
     return Future<User>.microtask(() async {
       User? user;

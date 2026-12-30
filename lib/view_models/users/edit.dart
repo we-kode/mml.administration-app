@@ -29,9 +29,6 @@ class UsersEditDialogViewModel extends ChangeNotifier
   /// Name of password field in the errors response.
   final String passwordField = 'Password';
 
-  /// Current build context.
-  late BuildContext _context;
-
   /// User model for creationd or modification.
   late User user;
 
@@ -69,8 +66,6 @@ class UsersEditDialogViewModel extends ChangeNotifier
   /// creates an new user model if the id is not passed.
   Future<bool> init(BuildContext context, int? userId) async {
     locales = AppLocalizations.of(context)!;
-    _context = context;
-
     return loadForm(context, () async {
       user = userId == null ? User() : await _userService.getUser(userId);
       userLoadedSuccessfully = true;
@@ -113,18 +108,14 @@ class UsersEditDialogViewModel extends ChangeNotifier
     notifyListeners();
   }
 
-  /// Saves (creates or updates) the user and closes the user dialog on success.
-  Future<void> saveUser() async {
-    var nav = Navigator.of(_context);
-    if (userLoadedSuccessfully &&
-        await saveForm(
-          formKey,
-          () => user.id != null
-              ? _userService.updateUser(user)
-              : _userService.createUser(user),
-          onError: (e) => showAdminChangeError(locales, e),
-        )) {
-      nav.pop(true);
-    }
-  }
+  /// Saves (creates or updates) the user and returns whether the form is done.
+  Future<bool> saveUser() async =>
+      userLoadedSuccessfully &&
+      await saveForm(
+        formKey,
+        () => user.id != null
+            ? _userService.updateUser(user)
+            : _userService.createUser(user),
+        onError: (e) => showAdminChangeError(locales, e),
+      );
 }

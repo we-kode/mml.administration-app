@@ -39,8 +39,6 @@ class LivestreamEditDialogViewModel extends ChangeNotifier
   /// Key of the Livestream edit form.
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-  late BuildContext _context;
-
   LivestreamSourceType? _storedType;
   String? _storedUrl;
   String? _storedSource;
@@ -139,7 +137,6 @@ class LivestreamEditDialogViewModel extends ChangeNotifier
   /// creates an new Livestream model if the id is not passed.
   Future<bool> init(BuildContext context, String? id) async {
     locales = AppLocalizations.of(context)!;
-    _context = context;
     if (!await loadForm(context, () async {
       server =
           await SecureStorageService.getInstance().get(StorageKey.serverName) ??
@@ -560,12 +557,11 @@ class LivestreamEditDialogViewModel extends ChangeNotifier
         contentType: contentType,
       );
 
-  /// Saves the livestream settings and closes the dialog or, if [close] is
-  /// false, loads the saved livestream again to go on with it.
-  Future<void> save({bool close = true}) async {
-    var nav = Navigator.of(_context);
+  /// Saves the livestream settings and returns whether the form is done. If
+  /// [close] is false, the saved livestream is loaded again to go on with it.
+  Future<bool> save({bool close = true}) async {
     if (!loadedSuccessfully) {
-      return;
+      return false;
     }
 
     var reloaded = false;
@@ -595,9 +591,7 @@ class LivestreamEditDialogViewModel extends ChangeNotifier
         }
       },
     );
-    if (done && !reloaded) {
-      nav.pop(true);
-    }
+    return done && !reloaded;
   }
 
   /// Returns the livestream with only the fields of the chosen source type.

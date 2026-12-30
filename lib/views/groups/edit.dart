@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/forms/save_and_close.dart';
 import 'package:mml_admin/extensions/common/required_label.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
 import 'package:mml_admin/components/common/wkd_switch_tile.dart';
@@ -31,7 +32,9 @@ class GroupEditDialog extends StatelessWidget {
             onClose: value.groupLoadedSuccessfully
                 ? () => Navigator.pop(context, false)
                 : null,
-            onSave: value.groupLoadedSuccessfully ? vm.saveGroup : null,
+            onSave: value.groupLoadedSuccessfully
+                ? () => saveAndClose(context, vm.saveGroup)
+                : null,
             child: content!,
           ),
           child: AsyncContent<bool>(
@@ -54,7 +57,7 @@ class GroupEditDialog extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TextFormField(
-            onFieldSubmitted: (_) => vm.saveGroup(),
+            onFieldSubmitted: (_) => saveAndClose(context, vm.saveGroup),
             initialValue: vm.group.name,
             decoration: InputDecoration(
               labelText: vm.locales.groupName.required,

@@ -21,9 +21,6 @@ class AnnouncementEditViewModel extends ChangeNotifier
   /// Key of the edit form.
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-  /// Current build context.
-  late BuildContext _context;
-
   /// Locales of the application.
   late AppLocalizations locales;
 
@@ -56,8 +53,6 @@ class AnnouncementEditViewModel extends ChangeNotifier
   /// Loads the announcement with the given [id] or creates a new one.
   Future<bool> init(BuildContext context, String? id) async {
     locales = AppLocalizations.of(context)!;
-    _context = context;
-
     return loadForm(context, () async {
       announcement = id == null
           ? Announcement()
@@ -149,15 +144,11 @@ class AnnouncementEditViewModel extends ChangeNotifier
     return GroupService.getInstance().getMediaGroups(null, 0, -1);
   }
 
-  /// Saves the announcement and closes the dialog.
-  Future<void> save() async {
-    var nav = Navigator.of(_context);
-    if (loadedSuccessfully &&
-        validatePeriod() == null &&
-        await saveForm(formKey, () => _service.update(announcement))) {
-      nav.pop(true);
-    }
-  }
+  /// Saves the announcement and returns whether the form is done.
+  Future<bool> save() async =>
+      loadedSuccessfully &&
+      validatePeriod() == null &&
+      await saveForm(formKey, () => _service.update(announcement));
 }
 
 /// Number of clients loaded per request.

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/forms/save_and_close.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
 import 'package:mml_admin/extensions/common/required_label.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
@@ -43,9 +44,9 @@ class ClientEditDialog extends StatelessWidget {
               child: FormPane(
                 title: locales.editClient,
                 onClose: () => Navigator.pop(context, false),
-                onSave: vm.saveClient,
+                onSave: () => saveAndClose(context, vm.saveClient),
                 tabs: [
-                  (Tab(text: locales.general), _createEditForm(vm)),
+                  (Tab(text: locales.general), _createEditForm(context, vm)),
                   (
                     Tab(text: locales.groups),
                     SelectionChecklist(
@@ -67,14 +68,14 @@ class ClientEditDialog extends StatelessWidget {
   }
 
   /// Creates the fields of the client.
-  Widget _createEditForm(ClientsEditViewModel vm) {
+  Widget _createEditForm(BuildContext context, ClientsEditViewModel vm) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TextFormField(
           enabled: vm.canEdit,
-          onFieldSubmitted: (_) => vm.saveClient(),
+          onFieldSubmitted: (_) => saveAndClose(context, vm.saveClient),
           initialValue: vm.client.displayName,
           decoration: InputDecoration(
             labelText: vm.locales.displayName.required,
@@ -89,7 +90,7 @@ class ClientEditDialog extends StatelessWidget {
         verticalSpacer,
         TextFormField(
           enabled: vm.canEdit,
-          onFieldSubmitted: (_) => vm.saveClient(),
+          onFieldSubmitted: (_) => saveAndClose(context, vm.saveClient),
           initialValue: vm.client.deviceIdentifier,
           decoration: InputDecoration(
             labelText: vm.locales.deviceName.required,

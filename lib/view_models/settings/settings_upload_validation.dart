@@ -19,9 +19,6 @@ class SettingsUploadValidationViewModel extends ChangeNotifier
   /// Is used to call validate and save on the form.
   final uploadValidationSettingsKey = GlobalKey<FormState>();
 
-  /// Current build context.
-  late BuildContext _context;
-
   /// Locales of the application.
   late AppLocalizations locales;
 
@@ -35,11 +32,10 @@ class SettingsUploadValidationViewModel extends ChangeNotifier
   /// Initialize the registration client view model.
   Future<bool> init(BuildContext context) async {
     return Future<bool>.microtask(() async {
-      _context = context;
-      if (!_context.mounted) {
+      if (!context.mounted) {
         return false;
       }
-      locales = AppLocalizations.of(_context)!;
+      locales = AppLocalizations.of(context)!;
       model = await _recordService.getValidationSettings();
       return true;
     });
@@ -93,15 +89,11 @@ class SettingsUploadValidationViewModel extends ChangeNotifier
     }
   }
 
-  /// Updates the registered client or aborts, if the user cancels the operation.
-  Future<void> save() async {
-    var nav = Navigator.of(_context);
-
-    var shouldClose = false;
-
+  /// Saves the validation and returns whether it succeeded.
+  Future<bool> save() async {
     try {
       await _recordService.saveValidationSettings(model);
-      shouldClose = true;
+      return true;
     } on DioException catch (e) {
       // Other errors are handled by the api service.
       if (e.response?.statusCode == HttpStatus.badRequest) {
@@ -109,18 +101,9 @@ class SettingsUploadValidationViewModel extends ChangeNotifier
           locales.invalidFilenameFormat,
         );
       }
-    } catch (e) {
-      // Catch all errors and do nothing, since handled by api service!
-    } finally {
-      if (shouldClose) {
-        nav.pop(true);
-      }
+    } catch (_) {
+      // Errors are shown by the api service.
     }
-  }
-
-  /// Closes the view if user aborts registration view.
-  Future<void> abort() async {
-    var nav = Navigator.of(_context);
-    nav.pop(false);
+    return false;
   }
 }

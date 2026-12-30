@@ -13,6 +13,8 @@ Flutter desktop client for managing MML admins, groups, clients, and records. It
 - `views`, `view_models`, `services`, `models`, `types`, `extensions`, and the tests are grouped by the same modules: `account` (login, password, sessions), `ai`, `announcements`, `backup`, `clients`, `federation` (synchronization with partner instances), `groups`, `library`, `livestreams`, `player`, `records`, `roles`, `settings`, `share`, `statistics`, `upload`, `users`, and `common` for everything used by several modules. Put new files into the module, never directly into the folder of the layer.
 - `assets/` contains images and animations; generated files live under `lib/gen` and localization under `lib/l10n`.
 
+View models do not keep a `BuildContext`. Methods that open a dialog take it as parameter, and saving returns whether the form is done, which the view closes with `saveAndClose`.
+
 Preserve the existing Provider-based state-management and service boundaries. Keep generated files generated and do not hand-edit them unless the generator workflow requires it.
 
 ## Local commands

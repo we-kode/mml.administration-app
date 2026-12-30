@@ -23,8 +23,6 @@ class RoleEditDialogViewModel extends ChangeNotifier
   /// Key of the role edit form.
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-  late BuildContext _context;
-
   /// The role to be created or edited.
   late Role role;
 
@@ -66,8 +64,6 @@ class RoleEditDialogViewModel extends ChangeNotifier
   /// creates a new role if the id is not passed.
   Future<bool> init(BuildContext context, int? roleId) async {
     locales = AppLocalizations.of(context)!;
-    _context = context;
-
     return loadForm(context, () async {
       requirements = await _roleService.getCatalog();
       catalog = {};
@@ -166,16 +162,12 @@ class RoleEditDialogViewModel extends ChangeNotifier
     return withBackendErrors(nameField, error);
   }
 
-  /// Saves (creates or updates) the role and closes the dialog on success.
-  Future<void> saveRole() async {
-    var nav = Navigator.of(_context);
-    if (roleLoadedSuccessfully &&
-        await saveForm(
-          formKey,
-          () => _roleService.saveRole(role),
-          onError: (e) => showAdminChangeError(locales, e),
-        )) {
-      nav.pop(true);
-    }
-  }
+  /// Saves (creates or updates) the role and returns whether the form is done.
+  Future<bool> saveRole() async =>
+      roleLoadedSuccessfully &&
+      await saveForm(
+        formKey,
+        () => _roleService.saveRole(role),
+        onError: (e) => showAdminChangeError(locales, e),
+      );
 }

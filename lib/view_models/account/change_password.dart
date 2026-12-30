@@ -26,9 +26,6 @@ class ChangePasswordViewModel extends ChangeNotifier with BackendErrors {
   /// Instance of the messenger service, to show messages with.
   final MessengerService _messenger = MessengerService.getInstance();
 
-  /// Current build context.
-  late BuildContext _context;
-
   /// Current user passed to this route after successfull login.
   late User user;
 
@@ -62,17 +59,15 @@ class ChangePasswordViewModel extends ChangeNotifier with BackendErrors {
   /// Initialize the change password view model.
   Future<bool> init(BuildContext context) async {
     return Future<bool>.microtask(() async {
-      _context = context;
-      if (!_context.mounted) {
+      if (!context.mounted) {
         return false;
       }
 
       var args =
-          ModalRoute.of(_context)!.settings.arguments
-              as ChangePasswordArguments;
+          ModalRoute.of(context)!.settings.arguments as ChangePasswordArguments;
       user = args.user;
       isCloseable = args.isManualTriggered;
-      locales = AppLocalizations.of(_context)!;
+      locales = AppLocalizations.of(context)!;
 
       return true;
     });

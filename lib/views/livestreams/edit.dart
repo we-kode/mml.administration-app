@@ -1,5 +1,6 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/forms/save_and_close.dart';
 import 'package:mml_admin/components/livestreams/livestream_listen_button.dart';
 import 'package:mml_admin/components/lists/selection_checklist.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
@@ -55,7 +56,9 @@ class LivestreamEditDialog extends StatelessWidget {
                       onClose: vm.loadedSuccessfully
                           ? () => Navigator.pop(context, vm.saved)
                           : null,
-                      onSave: editable ? vm.save : null,
+                      onSave: editable
+                          ? () => saveAndClose(context, vm.save)
+                          : null,
                       onSaveNow: editable ? () => vm.save(close: false) : null,
                       actions: loaded && vm.exists && !vm.sourceChanged
                           ? _headerActions(vm)

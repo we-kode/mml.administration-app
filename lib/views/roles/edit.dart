@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/forms/save_and_close.dart';
 import 'package:mml_admin/extensions/common/required_label.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
 import 'package:mml_admin/components/common/wkd_switch_tile.dart';
@@ -35,7 +36,9 @@ class RoleEditDialog extends StatelessWidget {
           builder: (context, value, content) => FormPane(
             title: roleId != null ? locales.editRole : locales.createRole,
             onClose: () => Navigator.pop(context, false),
-            onSave: value.roleLoadedSuccessfully ? vm.saveRole : null,
+            onSave: value.roleLoadedSuccessfully
+                ? () => saveAndClose(context, vm.saveRole)
+                : null,
             readOnly: value.roleLoadedSuccessfully && !value.isEditable,
             child: content!,
           ),

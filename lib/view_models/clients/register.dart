@@ -37,9 +37,6 @@ class ClientsRegisterViewModel extends ChangeNotifier
   /// Key of the user edit form.
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-  /// Current build context.
-  late BuildContext _context;
-
   /// Locales of the application.
   late AppLocalizations locales;
 
@@ -62,8 +59,12 @@ class ClientsRegisterViewModel extends ChangeNotifier
 
   /// Initialize the registration client view model.
   Future<bool> init(BuildContext context) async {
-    _context = context;
     locales = AppLocalizations.of(context)!;
+    // Closes the dialog, when the connection fails.
+    void close() {
+      if (context.mounted) Navigator.of(context).pop(false);
+    }
+
     _socket = RegistrationService(
       onUpdate: (tokenInfo) => updateCode(tokenInfo),
       onRegistered: (clientId) => registerClient(clientId),
@@ -76,7 +77,7 @@ class ClientsRegisterViewModel extends ChangeNotifier
         _messengerService.showMessage(
           _messengerService.unexpectedError(e.message),
         );
-        if (context.mounted) Navigator.of(_context).pop(false);
+        close();
         return false;
       }
 
@@ -84,43 +85,34 @@ class ClientsRegisterViewModel extends ChangeNotifier
       try {
         await _socket!.connect();
       } catch (_) {
-        _closeOnError();
+        _showError(close);
       }
     } catch (_) {
-      _closeOnError();
+      _showError(close);
     }
 
     return true;
   }
 
-  // on errors close Dialog
-  void _closeOnError() {
+  void _showError(VoidCallback close) {
     _messengerService.showMessage(
       _messengerService.unexpectedError(locales.retrieveTokenFailed),
     );
-    Navigator.of(_context).pop(false);
+    close();
   }
 
-  /// Updates the registered client or aborts, if the user cancels the operation.
-  Future<void> saveClient() async {
-    var nav = Navigator.of(_context);
-    if (client != null &&
-        await saveForm(formKey, () => _service.updateClient(client!))) {
-      nav.pop(true);
-    }
-  }
+  /// Updates the registered client and returns whether the form is done.
+  Future<bool> saveClient() async =>
+      client != null &&
+      await saveForm(formKey, () => _service.updateClient(client!));
 
   /// Loads all groups from the server.
   Future<ModelList> getGroups() async {
     return await _groupService.getGroups(null, 0, -1);
   }
 
-  /// Closes the view if user aborts registration view.
-  void abort() async {
-    var nav = Navigator.of(_context);
-    await withProgress(() async => _socket?.close());
-    nav.pop(false);
-  }
+  /// Ends the registration.
+  Future<void> abort() => withProgress(() async => _socket?.close());
 
   @override
   void dispose() {
@@ -186,11 +178,6 @@ class ClientsRegisterViewModel extends ChangeNotifier
   Future preCheckFinished() async {
     _state = RegistrationState.register;
     notifyListeners();
-  }
-
-  /// Function called when error animation stops.
-  Future stopErrorAnimation() async {
-    Navigator.pop(_context, true);
   }
 
   /// Returns the current [state] of the registration process.

@@ -104,12 +104,12 @@ class RecordSyncTab extends StatelessWidget {
             children: [
               if (vm.sentTo.isNotEmpty)
                 IconButton(
-                  onPressed: vm.revokeSync,
+                  onPressed: () => vm.revokeSync(context),
                   icon: const Icon(Symbols.sync_disabled),
                   tooltip: vm.locales.revokeSync,
                 ),
               IconButton(
-                onPressed: vm.synchronize,
+                onPressed: () => vm.synchronize(context),
                 icon: const Icon(Symbols.sync),
                 tooltip: vm.locales.synchronize,
               ),

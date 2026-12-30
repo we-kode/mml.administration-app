@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/forms/save_and_close.dart';
 import 'package:mml_admin/components/lists/selection_checklist.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/player/record_play_button.dart';
@@ -48,7 +49,7 @@ class RecordEditDialog extends StatelessWidget {
                           ? () => Navigator.pop(context, false)
                           : null,
                       onSave: vm.loadedSuccessfully && vm.canSave
-                          ? vm.saveRecord
+                          ? () => saveAndClose(context, vm.saveRecord)
                           : null,
                       actions: [
                         if (loaded) RecordPlayButton(recordId: recordId!),
@@ -76,7 +77,13 @@ class RecordEditDialog extends StatelessWidget {
   ) {
     var locales = vm.locales;
     return [
-      (Tab(text: locales.general), RecordMetadataTab(vm: vm)),
+      (
+        Tab(text: locales.general),
+        RecordMetadataTab(
+          vm: vm,
+          onSave: () => saveAndClose(context, vm.saveRecord),
+        ),
+      ),
       (
         Tab(text: locales.groups),
         SelectionChecklist(

@@ -89,7 +89,7 @@ class PeerDialog extends StatelessWidget {
                 !vm.canChangeAddress
             ? null
             : IconButton(
-                onPressed: vm.changeAddress,
+                onPressed: () => vm.changeAddress(context),
                 icon: const Icon(Symbols.edit),
                 tooltip: locales.changeAddress,
               ),
@@ -156,12 +156,21 @@ class PeerDialog extends StatelessWidget {
     return [
       if (peer.isPendingApproval) ...[
         if (vm.canApprove) ...[
-          TextButton(onPressed: vm.reject, child: Text(locales.reject)),
+          TextButton(
+            onPressed: () => vm.reject(context),
+            child: Text(locales.reject),
+          ),
           const SizedBox(width: WkdSpace.s2),
-          FilledButton(onPressed: vm.approve, child: Text(locales.approve)),
+          FilledButton(
+            onPressed: () => vm.approve(context),
+            child: Text(locales.approve),
+          ),
         ],
       ] else if (vm.canUnlink)
-        TextButton(onPressed: vm.unlink, child: Text(locales.unlink)),
+        TextButton(
+          onPressed: () => vm.unlink(context),
+          child: Text(locales.unlink),
+        ),
     ];
   }
 }

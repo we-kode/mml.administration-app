@@ -26,8 +26,11 @@ class RecordMetadataTab extends StatelessWidget {
   /// View model of the form.
   final RecordEditViewModel vm;
 
+  /// Saves and closes the form.
+  final VoidCallback onSave;
+
   /// Initializes the tab.
-  const RecordMetadataTab({super.key, required this.vm});
+  const RecordMetadataTab({super.key, required this.vm, required this.onSave});
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +95,7 @@ class RecordMetadataTab extends StatelessWidget {
             vm.clearBackendErrors(RecordValidationKeys.language);
             vm.record.language = value;
           },
-          onSubmitted: vm.saveRecord,
+          onSubmitted: onSave,
         ),
         WkdSwitchTile(
           contentPadding: EdgeInsets.zero,
@@ -137,7 +140,7 @@ class RecordMetadataTab extends StatelessWidget {
       vm.clearBackendErrors(key);
       onChanged(value);
     },
-    onSubmitted: vm.saveRecord,
+    onSubmitted: onSave,
   );
 
   Widget _trackField() => TextFormField(
@@ -156,12 +159,12 @@ class RecordMetadataTab extends StatelessWidget {
       vm.clearBackendErrors(RecordValidationKeys.number);
       vm.record.trackNumber = int.tryParse(value) ?? 0;
     },
-    onFieldSubmitted: (_) => vm.saveRecord(),
+    onFieldSubmitted: (_) => onSave(),
   );
 
   Widget _titleField(BuildContext context) => TextFormField(
     controller: vm.title,
-    onFieldSubmitted: (_) => vm.saveRecord(),
+    onFieldSubmitted: (_) => onSave(),
     enabled: vm.canEditMetadata,
     decoration: InputDecoration(
       labelText: vm.locales.title.required,

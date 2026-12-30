@@ -107,9 +107,6 @@ class RecordEditViewModel extends ChangeNotifier
   /// Key of the user edit form.
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-  /// Current build context.
-  late BuildContext _context;
-
   /// Locales of the application.
   late AppLocalizations locales;
 
@@ -185,7 +182,6 @@ class RecordEditViewModel extends ChangeNotifier
 
   /// Initialize the edit record view model.
   Future<bool> init(BuildContext context, String? recordId) async {
-    _context = context;
     locales = AppLocalizations.of(context)!;
     return loadForm(context, () async {
       instance = await SyncService.getInstance().get();
@@ -270,12 +266,10 @@ class RecordEditViewModel extends ChangeNotifier
         : validate(RecordValidationKeys.number, number);
   }
 
-  /// Updates the record or aborts, if the user cancels the operation.
-  Future<void> saveRecord() async {
-    var nav = Navigator.of(_context);
-
+  /// Updates the record and returns whether the form is done.
+  Future<bool> saveRecord() async {
     if (!loadedSuccessfully) {
-      return;
+      return false;
     }
 
     var stayOpen = false;
@@ -311,9 +305,7 @@ class RecordEditViewModel extends ChangeNotifier
         }
       },
     );
-    if (done && !stayOpen) {
-      nav.pop(true);
-    }
+    return done && !stayOpen;
   }
 
   /// Shows the errors of the fields, which the server rejected.
@@ -505,8 +497,8 @@ class RecordEditViewModel extends ChangeNotifier
 
   /// Synchronizes the record with the partner instances the admin selects,
   /// even if its synchronization was revoked, and shows the result.
-  Future<void> synchronize() async {
-    await synchronizeRecords(_context, recordIds: [record.recordId!]);
+  Future<void> synchronize(BuildContext context) async {
+    await synchronizeRecords(context, recordIds: [record.recordId!]);
     await _reloadSync();
   }
 
@@ -519,9 +511,9 @@ class RecordEditViewModel extends ChangeNotifier
 
   /// Revokes the synchronization of the record with the partner instances the
   /// admin selects of [sentTo] and shows the result.
-  Future<void> revokeSync() async {
+  Future<void> revokeSync(BuildContext context) async {
     await revokeRecords(
-      _context,
+      context,
       recordIds: [record.recordId!],
       instances: sentTo,
     );
