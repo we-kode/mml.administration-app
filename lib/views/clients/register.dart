@@ -7,12 +7,16 @@ import 'package:mml_admin/theme/wkd_space.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/form_section_title.dart';
 import 'package:mml_admin/components/common/check_animation.dart';
+import 'package:mml_admin/components/clients/confirmation_step.dart';
 import 'package:mml_admin/components/clients/connection_qr_code.dart';
+import 'package:mml_admin/components/dialogs/pending_client_dialog.dart';
 import 'package:mml_admin/components/common/zoomable_image.dart';
 import 'package:mml_admin/components/lists/selection_checklist.dart';
 import 'package:mml_admin/components/common/error_animation.dart';
 import 'package:mml_admin/components/common/vertical_spacer.dart';
 import 'package:mml_admin/models/groups/group.dart';
+import 'package:mml_admin/types/clients/confirmation_result.dart';
+import 'package:mml_admin/types/clients/pending_decision.dart';
 import 'package:mml_admin/view_models/clients/register.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
@@ -48,8 +52,14 @@ class ClientRegisterDialog extends StatelessWidget {
                 ? locales.registerClient
                 : locales.similarClients,
             requireChange: false,
+            saveLabel:
+                vm.state == RegistrationState.register &&
+                    (vm.client?.isPending ?? false)
+                ? locales.approveClient
+                : null,
             onClose:
                 vm.state == RegistrationState.register ||
+                    vm.state == RegistrationState.confirm ||
                     vm.state == RegistrationState.preCheck ||
                     vm.state == RegistrationState.scan
                 ? () => _abort(context, vm)
@@ -62,9 +72,11 @@ class ClientRegisterDialog extends StatelessWidget {
             readOnly:
                 vm.state == RegistrationState.scan ||
                 vm.state == RegistrationState.success ||
+                vm.state == RegistrationState.confirm ||
                 vm.state == RegistrationState.error,
             steps: [
               locales.registerStepScan,
+              if (vm.usesCode) locales.registerStepConfirm,
               locales.registerStepCheck,
               locales.registerStepData,
             ],
@@ -131,6 +143,19 @@ class ClientRegisterDialog extends StatelessWidget {
               await vm.stopAnimation();
             },
           ),
+        );
+      case RegistrationState.confirm:
+        return ConfirmationStep(
+          client: vm.client!,
+          isWrong: vm.isCodeWrong,
+          onConfirm: ({code, withoutCode = false}) async {
+            final nav = Navigator.of(context);
+            if (await vm.confirm(code: code, withoutCode: withoutCode) ==
+                ConfirmationResult.rejected) {
+              nav.pop(true);
+            }
+          },
+          onReject: () => _reject(context, vm),
         );
       case RegistrationState.preCheck:
         return SizedBox(
@@ -264,16 +289,37 @@ class ClientRegisterDialog extends StatelessWidget {
 
   Future<void> _abort(BuildContext context, ClientsRegisterViewModel vm) async {
     var nav = Navigator.of(context);
+    final isPending = vm.client?.isPending ?? false;
+    if (isPending) {
+      final decision = await showPendingClientDialog(context);
+      if (decision == null ||
+          (decision == PendingDecision.reject && !await vm.reject())) {
+        return;
+      }
+    }
+
     await vm.abort();
-    nav.pop(false);
+    nav.pop(isPending);
+  }
+
+  Future<void> _reject(
+    BuildContext context,
+    ClientsRegisterViewModel vm,
+  ) async {
+    final nav = Navigator.of(context);
+    if (await vm.reject()) {
+      await vm.abort();
+      nav.pop(true);
+    }
   }
 
   /// Returns the current step of the registration.
   int _step(ClientsRegisterViewModel vm) => switch (vm.state) {
     RegistrationState.scan || RegistrationState.error => 0,
-    RegistrationState.preCheck => 1,
-    RegistrationState.register => 2,
-    RegistrationState.success => 3,
+    // The scan is done, the next step follows after the animation.
+    RegistrationState.success || RegistrationState.confirm => 1,
+    RegistrationState.preCheck => vm.usesCode ? 2 : 1,
+    RegistrationState.register => vm.usesCode ? 3 : 2,
   };
 }
 

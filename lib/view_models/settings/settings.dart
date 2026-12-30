@@ -13,7 +13,9 @@ import 'package:mml_admin/services/roles/permission.dart';
 import 'package:mml_admin/services/common/router.dart';
 import 'package:mml_admin/services/share/share.dart';
 import 'package:mml_admin/services/statistics/statistics.dart';
+import 'package:mml_admin/services/settings/registration_settings.dart';
 import 'package:mml_admin/services/settings/storage.dart';
+import 'package:mml_admin/types/clients/client_confirmation.dart';
 import 'package:mml_admin/services/federation/sync.dart';
 import 'package:mml_admin/types/roles/permissions.dart';
 import 'package:mml_admin/types/settings/settings_category.dart';
@@ -34,6 +36,8 @@ class SettingsViewModel extends ChangeNotifier with DisposableNotifier {
   final BackupService _backupService = BackupService.getInstance();
   final AiService _aiService = AiService.getInstance();
   final StatisticsService _statisticsService = StatisticsService.getInstance();
+  final RegistrationSettingsService _registrationSettings =
+      RegistrationSettingsService.getInstance();
 
   final PermissionService _permissions = PermissionService.getInstance();
 
@@ -43,6 +47,7 @@ class SettingsViewModel extends ChangeNotifier with DisposableNotifier {
     _statisticsService.status,
     _storageService.status,
     _backupService.status,
+    _registrationSettings.confirmation,
   ]);
 
   /// View model of the appearance.
@@ -102,6 +107,7 @@ class SettingsViewModel extends ChangeNotifier with DisposableNotifier {
       SettingsCategory.upload,
     if (isShareSupported && (canShare || canChangeShareSettings))
       SettingsCategory.share,
+    if (confirmation != null) SettingsCategory.devices,
     if (instance != null) SettingsCategory.sync,
     if (ai != null) SettingsCategory.ai,
     if (statistics != null) SettingsCategory.statistics,
@@ -142,6 +148,15 @@ class SettingsViewModel extends ChangeNotifier with DisposableNotifier {
   /// Whether the backup settings can be changed.
   bool get canChangeBackup => _permissions.can([Permissions.settingsBackup]);
 
+  /// Whether the admin may change the registration of devices.
+  bool get canChangeRegistration =>
+      _permissions.can([Permissions.settingsRegistration]);
+
+  /// How the code of a new device is confirmed, or null, if the admin may not
+  /// change it or the server does not support it.
+  ClientConfirmation? get confirmation =>
+      canChangeRegistration ? _registrationSettings.confirmation.value : null;
+
   /// Whether the records list is shown.
   bool get canViewRecords => _permissions.can([Permissions.recordsView]);
 
@@ -179,6 +194,9 @@ class SettingsViewModel extends ChangeNotifier with DisposableNotifier {
         if (canChangeStorage) {
           await _storageService.refresh();
         }
+        if (canChangeRegistration) {
+          await _registrationSettings.refresh();
+        }
         if (canChangeBackup) {
           await _backupService.refresh();
         }
@@ -208,6 +226,10 @@ class SettingsViewModel extends ChangeNotifier with DisposableNotifier {
   /// Switches the AI features of the server on or off.
   Future<void> updateAiEnabled(bool enabled) =>
       _try(() => _aiService.setEnabled(enabled));
+
+  /// Changes how the code of a new device is confirmed.
+  Future<void> updateConfirmation(ClientConfirmation value) =>
+      _try(() => _registrationSettings.setConfirmation(value));
 
   // Errors are shown by the api service.
   Future<void> _try(Future<void> Function() change) async {

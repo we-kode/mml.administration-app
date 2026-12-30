@@ -135,6 +135,18 @@ void main() {
       expect(settings.apiKey, 'key');
     });
 
+    test('keep the signature of the server for the QR code', () async {
+      final settings = await ClientService.withApi(
+        _Api({'apiKey': 'key', 'serverName': null, 'signature': 'signed'}),
+      ).getConnectionSettings();
+
+      expect(settings.toJson(), {
+        'apiKey': 'key',
+        'serverName': 'old.example.com',
+        'signature': 'signed',
+      });
+    });
+
     test('use the server of the admin app without announcement', () async {
       final service = ClientService.withApi(
         _Api({'apiKey': 'key', 'serverName': null}),

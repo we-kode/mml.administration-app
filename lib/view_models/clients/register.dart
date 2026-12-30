@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -16,19 +17,36 @@ import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/services/clients/registration.dart';
 import 'package:signalr_pure/signalr_pure.dart';
 import 'package:mml_admin/extensions/common/dio_exception.dart';
+import 'package:mml_admin/services/settings/registration_settings.dart';
+import 'package:mml_admin/types/clients/client_confirmation.dart';
+import 'package:mml_admin/types/clients/confirmation_result.dart';
+import 'package:mml_admin/view_models/clients/client_approval.dart';
 import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// View model for the register client dialog.
 class ClientsRegisterViewModel extends ChangeNotifier
-    with DisposableNotifier, BackendErrors {
+    with DisposableNotifier, BackendErrors, ClientApproval {
   final MessengerService _messengerService = MessengerService.getInstance();
 
   /// [ClientService] used to load data for the client registration dialog.
   final ClientService _service;
 
-  /// Initializes the view model. The [service] can be replaced in tests.
-  ClientsRegisterViewModel({ClientService? service})
-    : _service = service ?? ClientService.getInstance();
+  /// [RegistrationSettingsService] used to load, how codes are confirmed.
+  final RegistrationSettingsService _settings;
+
+  /// Initializes the view model. The [service] and the [settings] can be
+  /// replaced in tests.
+  ClientsRegisterViewModel({
+    ClientService? service,
+    RegistrationSettingsService? settings,
+  }) : _service = service ?? ClientService.getInstance(),
+       _settings = settings ?? RegistrationSettingsService.getInstance();
+
+  @override
+  ClientService get clientService => _service;
+
+  @override
+  Client? get pendingClient => client;
 
   /// [GroupService] used to load data for the groups of the client register
   /// screen.
@@ -51,6 +69,13 @@ class ClientsRegisterViewModel extends ChangeNotifier
   /// If the client is not registered yet the value will be null.
   Client? client;
 
+  /// How the code is confirmed: of the new client, or as set on the server
+  /// until a client registered.
+  ClientConfirmation _confirmation = ClientConfirmation.off;
+
+  /// Whether the registration has the step, in which the code is confirmed.
+  bool get usesCode => _confirmation != ClientConfirmation.off;
+
   /// [ClientRegistration] Information needed by the user to register a new client.
   ClientRegistration? registration;
 
@@ -65,6 +90,7 @@ class ClientsRegisterViewModel extends ChangeNotifier
       if (context.mounted) Navigator.of(context).pop(false);
     }
 
+    unawaited(loadConfirmation());
     _socket = RegistrationService(
       onUpdate: (tokenInfo) => updateCode(tokenInfo),
       onRegistered: (clientId) => registerClient(clientId),
@@ -136,6 +162,16 @@ class ClientsRegisterViewModel extends ChangeNotifier
         : locales.invalidDeviceName;
   }
 
+  /// Loads, whether the step for the code is shown before a client registered.
+  @visibleForTesting
+  Future<void> loadConfirmation() async {
+    await _settings.refresh();
+    if (client == null) {
+      _confirmation = _settings.confirmation.value ?? ClientConfirmation.off;
+      notifyListeners();
+    }
+  }
+
   /// Updates the [ClientRegistration] information if the token was updated.
   void updateCode(ClientRegistration tokenInfo) {
     registration = tokenInfo;
@@ -146,6 +182,7 @@ class ClientsRegisterViewModel extends ChangeNotifier
   void registerClient(String clientId) async {
     try {
       client = await _service.getClient(clientId);
+      _confirmation = client!.confirmation;
       _state = RegistrationState.success;
       notifyListeners();
     } catch (e) {
@@ -159,6 +196,28 @@ class ClientsRegisterViewModel extends ChangeNotifier
 
   /// Stops the playing animation.
   Future stopAnimation() async {
+    if (client!.confirmation != ClientConfirmation.off) {
+      _state = RegistrationState.confirm;
+      notifyListeners();
+      return;
+    }
+
+    await _findSimilarClients();
+  }
+
+  @override
+  Future<ConfirmationResult?> confirm({
+    String? code,
+    bool withoutCode = false,
+  }) async {
+    final result = await super.confirm(code: code, withoutCode: withoutCode);
+    if (result == ConfirmationResult.confirmed) {
+      await _findSimilarClients();
+    }
+    return result;
+  }
+
+  Future<void> _findSimilarClients() async {
     similarClients = await _service.getClients(
       client!.displayName,
       0,
@@ -254,4 +313,4 @@ class ClientsRegisterViewModel extends ChangeNotifier
 }
 
 /// State of the registration process.
-enum RegistrationState { scan, register, error, success, preCheck }
+enum RegistrationState { scan, register, error, success, confirm, preCheck }

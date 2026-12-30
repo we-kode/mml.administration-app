@@ -42,6 +42,12 @@ class MessengerService {
   /// Translated string for incorrect credentials errors.
   String get incorrectCredentials => _locales.incorrectCredentials;
 
+  /// Message, when a device was deleted instead of approved.
+  String get clientRejected => _locales.clientRejected;
+
+  /// Message, when the login failed too often.
+  String get tooManyLogins => _locales.tooManyLogins;
+
   /// Translated string for a message if the user gets automatically logged out.
   String get relogin => _locales.relogin;
 

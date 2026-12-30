@@ -15,6 +15,9 @@ enum SettingsCategory {
   /// Share settings and own share links.
   share,
 
+  /// Registration of devices.
+  devices,
+
   /// Retention of the sync audit log.
   sync,
 

@@ -96,6 +96,7 @@ extension PermissionLabels on AppLocalizations {
     'federation' => auditRetention,
     'storage' => permissionSettingsStorage,
     'backup' => backup,
+    'registration' => confirmationCode,
     _ => permission,
   };
 
@@ -109,6 +110,7 @@ extension PermissionLabels on AppLocalizations {
     'ROLE_PROTECTED' => errorRoleProtected,
     'OWN_PASSWORD' => errorOwnPassword,
     'MORE_PERMISSIONS' => errorMorePermissions,
+    'MISSING_PERMISSIONS' => errorMissingPermissions,
     _ => null,
   };
 }

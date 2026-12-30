@@ -37,6 +37,7 @@ class ClientsScreen extends StatelessWidget {
                     tagFilter: vm.tagFilter,
                     clients: vm.clientCount,
                     onlineSupported: vm.onlineSupported,
+                    pendingSupported: vm.pendingSupported,
                   ),
                   deleteItems: vm.canDelete
                       ? <T>(List<T> items) => vm.deleteClients(items, context)
@@ -70,6 +71,8 @@ class ClientsScreen extends StatelessWidget {
                     if (vm.canAssignGroups) assignGroupsAction(context, vm),
                   ],
                   enableFastActionSwitch: vm.canAssignGroups,
+                  // saving a waiting client approves it, which needs the form
+                  canEditTags: (item) => !(item as Client).isPending,
                 );
               },
             );

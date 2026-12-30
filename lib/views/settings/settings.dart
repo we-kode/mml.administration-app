@@ -14,6 +14,7 @@ import 'package:mml_admin/views/settings/categories/settings_account.dart';
 import 'package:mml_admin/views/settings/categories/settings_ai.dart';
 import 'package:mml_admin/views/settings/categories/settings_appearance.dart';
 import 'package:mml_admin/views/settings/categories/settings_cache.dart';
+import 'package:mml_admin/views/settings/categories/settings_devices.dart';
 import 'package:mml_admin/views/settings/categories/settings_info.dart';
 import 'package:mml_admin/views/settings/categories/settings_records.dart';
 import 'package:mml_admin/views/settings/categories/settings_share.dart';
@@ -151,6 +152,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ],
         ],
         SettingsCategory.share => [l.shareSettings, l.shareMyLinks],
+        SettingsCategory.devices => [l.confirmationCode],
         SettingsCategory.sync => [l.auditRetention],
         SettingsCategory.ai => [l.aiEnabled, l.aiProcessing],
         SettingsCategory.statistics => [
@@ -272,6 +274,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         SettingsCategory.records => SettingsRecords(vm: vm.records),
         SettingsCategory.upload => SettingsUpload(vm: vm),
         SettingsCategory.share => SettingsShare(vm: vm),
+        SettingsCategory.devices => SettingsDevices(
+          vm: vm,
+          confirmation: vm.confirmation!,
+        ),
         SettingsCategory.sync => SettingsSync(vm: vm.sync),
         SettingsCategory.ai => SettingsAi(vm: vm, status: vm.ai!),
         SettingsCategory.statistics => SettingsStatistics(
