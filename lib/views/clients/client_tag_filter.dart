@@ -16,6 +16,9 @@ class ClientTagFilterView extends ListSubfilterView {
   /// Whether the server knows the online status of the clients.
   final bool onlineSupported;
 
+  /// Whether the server knows clients, which wait for the approval.
+  final bool pendingSupported;
+
   /// Number of the clients, which match the filters.
   final int clients;
 
@@ -25,6 +28,7 @@ class ClientTagFilterView extends ListSubfilterView {
     required this.tagFilter,
     required this.clients,
     this.onlineSupported = false,
+    this.pendingSupported = false,
   }) : super(filter: tagFilter);
 
   @override
@@ -76,6 +80,13 @@ class ClientTagFilterView extends ListSubfilterView {
                 label: locales.inactive,
                 icon: Symbols.mobile_off,
               ),
+              if (pendingSupported)
+                TagFilterChip(
+                  viewModel: vm,
+                  identifier: ClientTagFilters.pending,
+                  label: locales.clientPending,
+                  icon: Symbols.hourglass_top,
+                ),
               if (onlineSupported)
                 TagFilterChip(
                   viewModel: vm,

@@ -78,6 +78,89 @@ class AppLocalizationsEn extends AppLocalizations {
   String get incorrectCredentials => 'Login failed!';
 
   @override
+  String get tooManyLogins =>
+      'Too many login attempts. Wait a moment and try again.';
+
+  @override
+  String get approveClient => 'Approve';
+
+  @override
+  String get approveClientTitle => 'Approve device';
+
+  @override
+  String get rejectClient => 'Reject';
+
+  @override
+  String get clientRejected =>
+      'The device was rejected or does not exist anymore.';
+
+  @override
+  String get clientPending => 'Waiting for approval';
+
+  @override
+  String get decideLater => 'Decide later';
+
+  @override
+  String get pendingClientQuestion => 'Device not approved yet';
+
+  @override
+  String get pendingClientInfo =>
+      'The device receives no data until you approve it. You find it in the list of devices. Rejecting deletes it.';
+
+  @override
+  String get confirmationCode => 'Confirmation code';
+
+  @override
+  String get codeMatches => 'Matches';
+
+  @override
+  String get codeDiffers => 'Does not match';
+
+  @override
+  String get personChecked => 'Person checked';
+
+  @override
+  String get codeNotSupported =>
+      'The app of the device is too old and shows no code. Check that you know the person and that they are registering the device right now.';
+
+  @override
+  String get enterCodeHint => 'Enter the 4 digits shown on the device.';
+
+  @override
+  String get compareCodeHint => 'Does the device show the same digits?';
+
+  @override
+  String get wrongCode =>
+      'The code is wrong. The device is deleted after 5 wrong codes.';
+
+  @override
+  String get settingsDevicesInfo => 'Registration of new devices';
+
+  @override
+  String get confirmationOff => 'Off';
+
+  @override
+  String get confirmationCompare => 'Compare';
+
+  @override
+  String get confirmationEnter => 'Enter';
+
+  @override
+  String get confirmationOffInfo => 'New devices are approved without a code.';
+
+  @override
+  String get confirmationCompareInfo =>
+      'Device and admin app show the same 4 digits, the admin compares them.';
+
+  @override
+  String get confirmationEnterInfo =>
+      'Only the device shows 4 digits, the admin enters them.';
+
+  @override
+  String get confirmationOldApps =>
+      'Update all admin and registration apps of this server first. Versions before 4.1.0 can not approve devices with this setting.';
+
+  @override
   String get records => 'Records';
 
   @override
@@ -287,7 +370,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uploadDone => 'Uploads done';
 
   @override
-  String get registerStepScan => 'Scan the QR code';
+  String get registerStepScan => 'Scan';
+
+  @override
+  String get registerStepConfirm => 'Validation';
 
   @override
   String get registerStepCheck => 'Check similar';
@@ -3209,6 +3295,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorMorePermissions =>
       'The admin has permissions you lack. Only an admin with the same permissions can reset the password.';
+
+  @override
+  String get errorMissingPermissions =>
+      'The role contains permissions you lack. You can only grant permissions you have yourself.';
 
   @override
   String permissionRequires(String permissions) {

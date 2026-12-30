@@ -234,6 +234,156 @@ abstract class AppLocalizations {
   /// **'Anmeldung fehlgeschlagen!'**
   String get incorrectCredentials;
 
+  /// No description provided for @tooManyLogins.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu viele Anmeldeversuche. Warte kurz und versuche es dann erneut.'**
+  String get tooManyLogins;
+
+  /// No description provided for @approveClient.
+  ///
+  /// In de, this message translates to:
+  /// **'Freigeben'**
+  String get approveClient;
+
+  /// No description provided for @approveClientTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerät freigeben'**
+  String get approveClientTitle;
+
+  /// No description provided for @rejectClient.
+  ///
+  /// In de, this message translates to:
+  /// **'Ablehnen'**
+  String get rejectClient;
+
+  /// No description provided for @clientRejected.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Gerät wurde abgelehnt oder existiert nicht mehr.'**
+  String get clientRejected;
+
+  /// No description provided for @clientPending.
+  ///
+  /// In de, this message translates to:
+  /// **'Wartet auf Freigabe'**
+  String get clientPending;
+
+  /// No description provided for @decideLater.
+  ///
+  /// In de, this message translates to:
+  /// **'Später entscheiden'**
+  String get decideLater;
+
+  /// No description provided for @pendingClientQuestion.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerät noch nicht freigegeben'**
+  String get pendingClientQuestion;
+
+  /// No description provided for @pendingClientInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Gerät bekommt keine Daten, bis du es freigibst. Du findest es in der Liste der Geräte. Beim Ablehnen wird es gelöscht.'**
+  String get pendingClientInfo;
+
+  /// No description provided for @confirmationCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestätigungscode'**
+  String get confirmationCode;
+
+  /// No description provided for @codeMatches.
+  ///
+  /// In de, this message translates to:
+  /// **'Stimmt überein'**
+  String get codeMatches;
+
+  /// No description provided for @codeDiffers.
+  ///
+  /// In de, this message translates to:
+  /// **'Stimmt nicht'**
+  String get codeDiffers;
+
+  /// No description provided for @personChecked.
+  ///
+  /// In de, this message translates to:
+  /// **'Person geprüft'**
+  String get personChecked;
+
+  /// No description provided for @codeNotSupported.
+  ///
+  /// In de, this message translates to:
+  /// **'Die App des Geräts ist zu alt und zeigt keinen Code. Prüfe, ob du die Person kennst und sie das Gerät gerade registriert.'**
+  String get codeNotSupported;
+
+  /// No description provided for @enterCodeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gib die 4 Ziffern ein, die das Gerät anzeigt.'**
+  String get enterCodeHint;
+
+  /// No description provided for @compareCodeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeigt das Gerät dieselben Ziffern?'**
+  String get compareCodeHint;
+
+  /// No description provided for @wrongCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Code stimmt nicht. Nach 5 falschen Codes wird das Gerät gelöscht.'**
+  String get wrongCode;
+
+  /// No description provided for @settingsDevicesInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Registrierung neuer Geräte'**
+  String get settingsDevicesInfo;
+
+  /// No description provided for @confirmationOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus'**
+  String get confirmationOff;
+
+  /// No description provided for @confirmationCompare.
+  ///
+  /// In de, this message translates to:
+  /// **'Vergleichen'**
+  String get confirmationCompare;
+
+  /// No description provided for @confirmationEnter.
+  ///
+  /// In de, this message translates to:
+  /// **'Eintippen'**
+  String get confirmationEnter;
+
+  /// No description provided for @confirmationOffInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Geräte werden ohne Code freigegeben.'**
+  String get confirmationOffInfo;
+
+  /// No description provided for @confirmationCompareInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerät und Admin-App zeigen dieselben 4 Ziffern, der Admin vergleicht sie.'**
+  String get confirmationCompareInfo;
+
+  /// No description provided for @confirmationEnterInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur das Gerät zeigt 4 Ziffern, der Admin tippt sie ein.'**
+  String get confirmationEnterInfo;
+
+  /// No description provided for @confirmationOldApps.
+  ///
+  /// In de, this message translates to:
+  /// **'Aktualisiere zuerst alle Admin- und Registrierungs-Apps dieses Servers. Versionen vor 4.1.0 können mit dieser Einstellung keine Geräte freigeben.'**
+  String get confirmationOldApps;
+
   /// No description provided for @records.
   ///
   /// In de, this message translates to:
@@ -645,8 +795,14 @@ abstract class AppLocalizations {
   /// No description provided for @registerStepScan.
   ///
   /// In de, this message translates to:
-  /// **'QR-Code scannen'**
+  /// **'Scannen'**
   String get registerStepScan;
+
+  /// No description provided for @registerStepConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Validierung'**
+  String get registerStepConfirm;
 
   /// No description provided for @registerStepCheck.
   ///
@@ -5687,6 +5843,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Der Admin hat Rechte, die dir fehlen. Sein Passwort kann nur ein Admin mit denselben Rechten zurücksetzen.'**
   String get errorMorePermissions;
+
+  /// No description provided for @errorMissingPermissions.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Rolle enthält Rechte, die dir fehlen. Du kannst nur Rechte vergeben, die du selbst hast.'**
+  String get errorMissingPermissions;
 
   /// No description provided for @permissionRequires.
   ///

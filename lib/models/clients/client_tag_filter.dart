@@ -18,12 +18,16 @@ class ClientTagFilter extends TagFilter {
   /// Shows only clients, which are online.
   bool online = false;
 
+  /// Whether only clients, which wait for the approval, should be shown.
+  bool pending = false;
+
   /// Initializes the model.
   ClientTagFilter({
     List<String>? groups,
     this.onlyNew = false,
     this.inactive = false,
     this.online = false,
+    this.pending = false,
   }) {
     this.groups = groups ?? [];
   }
@@ -46,6 +50,8 @@ class ClientTagFilter extends TagFilter {
         inactive = value as bool;
       case ClientTagFilters.online:
         online = value as bool;
+      case ClientTagFilters.pending:
+        pending = value as bool;
     }
   }
 
@@ -55,6 +61,7 @@ class ClientTagFilter extends TagFilter {
     ClientTagFilters.onlyNew => onlyNew,
     ClientTagFilters.inactive => inactive,
     ClientTagFilters.online => online,
+    ClientTagFilters.pending => pending,
     _ => null,
   };
 
@@ -68,6 +75,7 @@ class ClientTagFilter extends TagFilter {
     ClientTagFilters.onlyNew,
     ClientTagFilters.inactive,
     ClientTagFilters.online,
+    ClientTagFilters.pending,
   ];
 }
 
@@ -84,6 +92,9 @@ abstract class ClientTagFilters {
 
   /// Online tag identifier.
   static const String online = "online";
+
+  /// Clients, which wait for the approval.
+  static const String pending = "pending";
 
   /// Identifiers of the filters, whose selected values can be excluded.
   static const List<String> invertible = [groups];

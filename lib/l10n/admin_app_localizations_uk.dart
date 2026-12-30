@@ -77,6 +77,88 @@ class AppLocalizationsUk extends AppLocalizations {
   String get incorrectCredentials => 'Не вдалося увійти!';
 
   @override
+  String get tooManyLogins =>
+      'Забагато спроб входу. Зачекайте трохи й повторіть спробу.';
+
+  @override
+  String get approveClient => 'Підтвердити';
+
+  @override
+  String get approveClientTitle => 'Підтвердити пристрій';
+
+  @override
+  String get rejectClient => 'Відхилити';
+
+  @override
+  String get clientRejected => 'Пристрій відхилено або він більше не існує.';
+
+  @override
+  String get clientPending => 'Очікує підтвердження';
+
+  @override
+  String get decideLater => 'Вирішити пізніше';
+
+  @override
+  String get pendingClientQuestion => 'Пристрій ще не підтверджено';
+
+  @override
+  String get pendingClientInfo =>
+      'Пристрій не отримає даних, доки ви його не підтвердите. Він є у списку пристроїв. У разі відхилення його буде видалено.';
+
+  @override
+  String get confirmationCode => 'Код підтвердження';
+
+  @override
+  String get codeMatches => 'Збігається';
+
+  @override
+  String get codeDiffers => 'Не збігається';
+
+  @override
+  String get personChecked => 'Особу перевірено';
+
+  @override
+  String get codeNotSupported =>
+      'Застосунок на пристрої застарий і не показує код. Перевірте, чи знаєте ви цю особу та чи вона саме зараз реєструє пристрій.';
+
+  @override
+  String get enterCodeHint => 'Введіть 4 цифри, які показує пристрій.';
+
+  @override
+  String get compareCodeHint => 'Чи показує пристрій ті самі цифри?';
+
+  @override
+  String get wrongCode =>
+      'Неправильний код. Після 5 неправильних кодів пристрій видаляється.';
+
+  @override
+  String get settingsDevicesInfo => 'Реєстрація нових пристроїв';
+
+  @override
+  String get confirmationOff => 'Вимк.';
+
+  @override
+  String get confirmationCompare => 'Порівняти';
+
+  @override
+  String get confirmationEnter => 'Ввести';
+
+  @override
+  String get confirmationOffInfo => 'Нові пристрої підтверджуються без коду.';
+
+  @override
+  String get confirmationCompareInfo =>
+      'Пристрій і застосунок адміністратора показують ті самі 4 цифри, адміністратор порівнює їх.';
+
+  @override
+  String get confirmationEnterInfo =>
+      'Лише пристрій показує 4 цифри, адміністратор вводить їх.';
+
+  @override
+  String get confirmationOldApps =>
+      'Спершу оновіть усі застосунки адміністратора та реєстрації цього сервера. Версії до 4.1.0 із цим налаштуванням не можуть підтверджувати пристрої.';
+
+  @override
   String get records => 'Записи';
 
   @override
@@ -287,13 +369,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get uploadDone => 'Завантаження завершено';
 
   @override
-  String get registerStepScan => 'Сканувати QR-код';
+  String get registerStepScan => 'Сканування';
 
   @override
-  String get registerStepCheck => 'Перевірити схожі';
+  String get registerStepConfirm => 'Перевірка коду';
 
   @override
-  String get registerStepData => 'Назвати пристрій';
+  String get registerStepCheck => 'Схожі';
+
+  @override
+  String get registerStepData => 'Назва';
 
   @override
   String get registerStepDone => 'Зареєстровано';
@@ -3222,6 +3307,10 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get errorMorePermissions =>
       'Адмін має права, яких немає у вас. Скинути його пароль може лише адмін з такими самими правами.';
+
+  @override
+  String get errorMissingPermissions =>
+      'Роль містить права, яких у вас немає. Ви можете надавати лише ті права, які маєте самі.';
 
   @override
   String permissionRequires(String permissions) {

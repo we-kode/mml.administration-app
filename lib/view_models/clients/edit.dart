@@ -8,17 +8,29 @@ import 'package:mml_admin/services/groups/group.dart';
 import 'package:mml_admin/services/roles/permission.dart';
 import 'package:mml_admin/view_models/common/backend_errors.dart';
 import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/view_models/clients/client_approval.dart';
 import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// View model for the edit client screen.
 class ClientsEditViewModel extends ChangeNotifier
-    with DisposableNotifier, BackendErrors {
+    with DisposableNotifier, BackendErrors, ClientApproval {
   /// [ClientService] used to load data for the client editing screen.
   final ClientService _service = ClientService.getInstance();
 
   final PermissionService _permissions = PermissionService.getInstance();
 
   /// Whether the names of the client can be changed.
+  /// Whether the admin may approve or reject the client, because it waits.
+  bool get canApprove =>
+      client.isPending && _permissions.can([Permissions.clientsRegister]);
+
+  @override
+  ClientService get clientService => _service;
+
+  @override
+  Client? get pendingClient => client;
+
+  /// Whether the admin may change the name and the device.
   bool get canEdit => _permissions.can([Permissions.clientsEdit]);
 
   /// Whether groups can be assigned.

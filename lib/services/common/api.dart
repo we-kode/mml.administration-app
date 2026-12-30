@@ -184,11 +184,16 @@ class ApiService {
               // Unauthorized on login page, must be handled extra!
               _messenger.showMessage(_messenger.incorrectCredentials);
               return handler.reject(e);
+            } else if (statusCode == HttpStatus.tooManyRequests &&
+                e.requestOptions.path.endsWith('/connect/token')) {
+              _messenger.showMessage(_messenger.tooManyLogins);
+              return handler.reject(e);
             } else if (statusCode == HttpStatus.forbidden) {
               // The specific widget explains these reasons.
               if (!const [
                 'SUPERADMIN_REQUIRED',
                 'MORE_PERMISSIONS',
+                'MISSING_PERMISSIONS',
               ].contains(e.response!.data)) {
                 _messenger.showMessage(_messenger.forbidden);
               }

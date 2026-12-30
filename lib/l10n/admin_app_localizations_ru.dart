@@ -78,6 +78,88 @@ class AppLocalizationsRu extends AppLocalizations {
   String get incorrectCredentials => 'Не удалось войти в систему!';
 
   @override
+  String get tooManyLogins =>
+      'Слишком много попыток входа. Подождите немного и повторите попытку.';
+
+  @override
+  String get approveClient => 'Подтвердить';
+
+  @override
+  String get approveClientTitle => 'Подтвердить устройство';
+
+  @override
+  String get rejectClient => 'Отклонить';
+
+  @override
+  String get clientRejected => 'Устройство отклонено или больше не существует.';
+
+  @override
+  String get clientPending => 'Ожидает подтверждения';
+
+  @override
+  String get decideLater => 'Решить позже';
+
+  @override
+  String get pendingClientQuestion => 'Устройство ещё не подтверждено';
+
+  @override
+  String get pendingClientInfo =>
+      'Устройство не получит данных, пока вы его не подтвердите. Оно есть в списке устройств. При отклонении оно удаляется.';
+
+  @override
+  String get confirmationCode => 'Код подтверждения';
+
+  @override
+  String get codeMatches => 'Совпадает';
+
+  @override
+  String get codeDiffers => 'Не совпадает';
+
+  @override
+  String get personChecked => 'Человек проверен';
+
+  @override
+  String get codeNotSupported =>
+      'Приложение на устройстве слишком старое и не показывает код. Проверьте, что вы знаете этого человека и он сейчас регистрирует устройство.';
+
+  @override
+  String get enterCodeHint => 'Введите 4 цифры, которые показывает устройство.';
+
+  @override
+  String get compareCodeHint => 'Показывает ли устройство те же цифры?';
+
+  @override
+  String get wrongCode =>
+      'Неверный код. После 5 неверных кодов устройство удаляется.';
+
+  @override
+  String get settingsDevicesInfo => 'Регистрация новых устройств';
+
+  @override
+  String get confirmationOff => 'Выкл.';
+
+  @override
+  String get confirmationCompare => 'Сравнить';
+
+  @override
+  String get confirmationEnter => 'Ввести';
+
+  @override
+  String get confirmationOffInfo => 'Новые устройства подтверждаются без кода.';
+
+  @override
+  String get confirmationCompareInfo =>
+      'Устройство и приложение администратора показывают одни и те же 4 цифры, администратор сравнивает их.';
+
+  @override
+  String get confirmationEnterInfo =>
+      'Только устройство показывает 4 цифры, администратор вводит их.';
+
+  @override
+  String get confirmationOldApps =>
+      'Сначала обновите все приложения администратора и регистрации этого сервера. Версии до 4.1.0 с этой настройкой не могут подтверждать устройства.';
+
+  @override
   String get records => 'Записи';
 
   @override
@@ -289,13 +371,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get uploadDone => 'Загрузки завершены';
 
   @override
-  String get registerStepScan => 'Сканировать QR-код';
+  String get registerStepScan => 'Сканирование';
 
   @override
-  String get registerStepCheck => 'Проверить похожие';
+  String get registerStepConfirm => 'Проверка кода';
 
   @override
-  String get registerStepData => 'Назвать устройство';
+  String get registerStepCheck => 'Похожие';
+
+  @override
+  String get registerStepData => 'Название';
 
   @override
   String get registerStepDone => 'Зарегистрировано';
@@ -3224,6 +3309,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get errorMorePermissions =>
       'У админа есть права, которых нет у вас. Сбросить его пароль может только админ с такими же правами.';
+
+  @override
+  String get errorMissingPermissions =>
+      'Роль содержит права, которых у вас нет. Вы можете выдавать только те права, которые есть у вас.';
 
   @override
   String permissionRequires(String permissions) {

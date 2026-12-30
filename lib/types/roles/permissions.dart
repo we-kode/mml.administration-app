@@ -269,6 +269,9 @@ class Permissions {
   /// Permission `settings.backup`.
   static const String settingsBackup = 'settings.backup';
 
+  /// Permission `settings.registration`.
+  static const String settingsRegistration = 'settings.registration';
+
   /// Permission `settings.statistics`.
   static const String settingsStatistics = 'settings.statistics';
 

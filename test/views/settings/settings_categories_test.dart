@@ -17,9 +17,11 @@ import 'package:mml_admin/services/ai/ai.dart';
 import 'package:mml_admin/services/backup/backup.dart';
 import 'package:mml_admin/services/roles/permission.dart';
 import 'package:mml_admin/services/settings/appearance.dart';
+import 'package:mml_admin/services/settings/registration_settings.dart';
 import 'package:mml_admin/services/settings/storage.dart';
 import 'package:mml_admin/services/statistics/statistics.dart';
 import 'package:mml_admin/types/backup/backup_target_state.dart';
+import 'package:mml_admin/types/clients/client_confirmation.dart';
 import 'package:mml_admin/types/settings/settings_category.dart';
 import 'package:mml_admin/views/settings/settings.dart';
 
@@ -37,6 +39,10 @@ void main() {
     SettingsCategory.records: [locales.grouping, locales.groupAlbumFirst],
     SettingsCategory.upload: [locales.uploadValidation, locales.backupNames],
     SettingsCategory.share: [locales.shareSettings, locales.shareMyLinks],
+    SettingsCategory.devices: [
+      locales.confirmationCode,
+      locales.confirmationOldApps,
+    ],
     SettingsCategory.sync: [locales.auditRetention],
     SettingsCategory.ai: [locales.aiEnabled, locales.aiProcessing],
     SettingsCategory.statistics: [
@@ -66,6 +72,8 @@ void main() {
     await tester.runAsync(ImageCacheManager.init);
     PermissionService.getInstance().permissions.value = AdminPermissions.all;
     AiService.getInstance().status.value = const AiStatus(enabled: true);
+    RegistrationSettingsService.getInstance().confirmation.value =
+        ClientConfirmation.compare;
     StatisticsService.getInstance().status.value = StatisticsStatus(
       enabled: true,
       retentionDays: 400,

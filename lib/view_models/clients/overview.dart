@@ -47,6 +47,9 @@ class ClientsViewModel extends ChangeNotifier
   /// Whether the server knows the online status of the clients.
   bool onlineSupported = false;
 
+  /// Whether the server knows clients, which wait for the approval.
+  bool pendingSupported = false;
+
   /// Number of the clients, which match the filters.
   int clientCount = 0;
 
@@ -84,6 +87,7 @@ class ClientsViewModel extends ChangeNotifier
       subfilter as ClientTagFilter?,
     );
     for (var client in clients.whereType<Client>()) {
+      pendingSupported |= client.isApproved != null;
       if (client.status case var status?) {
         onlineSupported = true;
         ClientStatusService.getInstance().update(client.clientId!, status);

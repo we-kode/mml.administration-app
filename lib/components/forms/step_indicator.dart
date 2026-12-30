@@ -58,6 +58,8 @@ class StepIndicator extends StatelessWidget {
     }
 
     return Flexible(
+      // longer names get more of the line, the icon counts as 4 letters
+      flex: name.length + 4,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: WkdSpace.s1,

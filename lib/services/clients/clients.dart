@@ -8,6 +8,7 @@ import 'package:mml_admin/models/groups/group.dart';
 import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/services/common/api.dart';
 import 'package:mml_admin/services/common/secure_storage.dart';
+import 'package:mml_admin/types/clients/confirmation_result.dart';
 import 'package:mml_admin/extensions/common/dio_exception.dart';
 
 /// Service that handles the clients data of the server.
@@ -112,6 +113,32 @@ class ClientService {
     await _apiService.post('/identity/client', data: client.toJson());
   }
 
+  /// Confirms, that the waiting client with the [id] is the expected device,
+  /// with the entered [code], by comparing it or, if its app shows no code,
+  /// [withoutCode].
+  Future<ConfirmationResult> confirmClient(
+    String id, {
+    String? code,
+    bool withoutCode = false,
+  }) async {
+    try {
+      await _apiService.post(
+        '/identity/client/$id/confirm',
+        data: {'code': code, 'withoutCode': withoutCode},
+        options: Options(contentType: Headers.jsonContentType),
+      );
+      return ConfirmationResult.confirmed;
+    } on DioException catch (e) {
+      if (e.response?.data == 'WRONG_CODE') {
+        return ConfirmationResult.wrongCode;
+      }
+      if (e.isNotFound || e.response?.data == 'CLIENT_REJECTED') {
+        return ConfirmationResult.rejected;
+      }
+      rethrow;
+    }
+  }
+
   /// Loads the client with the given [id] from the server.
   ///
   /// Returns the [Client] instance or null if the client was not found.
@@ -126,12 +153,15 @@ class ClientService {
   /// Uses the server name announced by the server or the server of the admin
   /// app, if none is announced.
   Future<ConnectionSettings> getConnectionSettings() async {
+    final server = await SecureStorageService.getInstance().get(
+      StorageKey.serverName,
+    );
     var response = await _apiService.get(
       '/identity/client/connection_settings',
+      queryParameters: {'serverName': server},
     );
 
-    response.data['serverName'] ??= await SecureStorageService.getInstance()
-        .get(StorageKey.serverName);
+    response.data['serverName'] ??= server;
 
     return ConnectionSettings.fromJson(response.data);
   }

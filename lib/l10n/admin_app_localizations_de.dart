@@ -81,6 +81,89 @@ class AppLocalizationsDe extends AppLocalizations {
   String get incorrectCredentials => 'Anmeldung fehlgeschlagen!';
 
   @override
+  String get tooManyLogins =>
+      'Zu viele Anmeldeversuche. Warte kurz und versuche es dann erneut.';
+
+  @override
+  String get approveClient => 'Freigeben';
+
+  @override
+  String get approveClientTitle => 'Gerät freigeben';
+
+  @override
+  String get rejectClient => 'Ablehnen';
+
+  @override
+  String get clientRejected =>
+      'Das Gerät wurde abgelehnt oder existiert nicht mehr.';
+
+  @override
+  String get clientPending => 'Wartet auf Freigabe';
+
+  @override
+  String get decideLater => 'Später entscheiden';
+
+  @override
+  String get pendingClientQuestion => 'Gerät noch nicht freigegeben';
+
+  @override
+  String get pendingClientInfo =>
+      'Das Gerät bekommt keine Daten, bis du es freigibst. Du findest es in der Liste der Geräte. Beim Ablehnen wird es gelöscht.';
+
+  @override
+  String get confirmationCode => 'Bestätigungscode';
+
+  @override
+  String get codeMatches => 'Stimmt überein';
+
+  @override
+  String get codeDiffers => 'Stimmt nicht';
+
+  @override
+  String get personChecked => 'Person geprüft';
+
+  @override
+  String get codeNotSupported =>
+      'Die App des Geräts ist zu alt und zeigt keinen Code. Prüfe, ob du die Person kennst und sie das Gerät gerade registriert.';
+
+  @override
+  String get enterCodeHint => 'Gib die 4 Ziffern ein, die das Gerät anzeigt.';
+
+  @override
+  String get compareCodeHint => 'Zeigt das Gerät dieselben Ziffern?';
+
+  @override
+  String get wrongCode =>
+      'Der Code stimmt nicht. Nach 5 falschen Codes wird das Gerät gelöscht.';
+
+  @override
+  String get settingsDevicesInfo => 'Registrierung neuer Geräte';
+
+  @override
+  String get confirmationOff => 'Aus';
+
+  @override
+  String get confirmationCompare => 'Vergleichen';
+
+  @override
+  String get confirmationEnter => 'Eintippen';
+
+  @override
+  String get confirmationOffInfo => 'Neue Geräte werden ohne Code freigegeben.';
+
+  @override
+  String get confirmationCompareInfo =>
+      'Gerät und Admin-App zeigen dieselben 4 Ziffern, der Admin vergleicht sie.';
+
+  @override
+  String get confirmationEnterInfo =>
+      'Nur das Gerät zeigt 4 Ziffern, der Admin tippt sie ein.';
+
+  @override
+  String get confirmationOldApps =>
+      'Aktualisiere zuerst alle Admin- und Registrierungs-Apps dieses Servers. Versionen vor 4.1.0 können mit dieser Einstellung keine Geräte freigeben.';
+
+  @override
   String get records => 'Aufnahmen';
 
   @override
@@ -295,7 +378,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get uploadDone => 'Uploads fertig';
 
   @override
-  String get registerStepScan => 'QR-Code scannen';
+  String get registerStepScan => 'Scannen';
+
+  @override
+  String get registerStepConfirm => 'Validierung';
 
   @override
   String get registerStepCheck => 'Ähnliche prüfen';
@@ -3228,6 +3314,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get errorMorePermissions =>
       'Der Admin hat Rechte, die dir fehlen. Sein Passwort kann nur ein Admin mit denselben Rechten zurücksetzen.';
+
+  @override
+  String get errorMissingPermissions =>
+      'Die Rolle enthält Rechte, die dir fehlen. Du kannst nur Rechte vergeben, die du selbst hast.';
 
   @override
   String permissionRequires(String permissions) {
