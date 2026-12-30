@@ -41,9 +41,7 @@ class $AssetsImagesGen {
   List<AssetGenImage> get values => [logo, logoAdmin];
 }
 
-class Assets {
-  const Assets._();
-
+abstract final class Assets {
   static const $AssetsAnimationsGen animations = $AssetsAnimationsGen();
   static const $AssetsImagesGen images = $AssetsImagesGen();
 }
