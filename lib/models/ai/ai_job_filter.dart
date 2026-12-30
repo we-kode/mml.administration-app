@@ -1,6 +1,6 @@
-import 'package:mml_admin/models/subfilter.dart';
-import 'package:mml_admin/types/ai_job_state.dart';
-import 'package:mml_admin/types/ai_job_step.dart';
+import 'package:mml_admin/models/common/subfilter.dart';
+import 'package:mml_admin/types/ai/ai_job_state.dart';
+import 'package:mml_admin/types/ai/ai_job_step.dart';
 
 /// Filter of the AI jobs by their states and steps. Empty sets do not filter.
 /// An excluded set shows the jobs in the other states or steps.

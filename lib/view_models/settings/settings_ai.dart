@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/ai_settings.dart';
-import 'package:mml_admin/services/ai.dart';
-import 'package:mml_admin/view_models/disposable_notifier.dart';
+import 'package:mml_admin/services/ai/ai.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// View model of the dialog, that edits the settings of the AI processing.
 class SettingsAiViewModel extends ChangeNotifier with DisposableNotifier {

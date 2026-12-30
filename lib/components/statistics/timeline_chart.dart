@@ -2,11 +2,11 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/theme/wkd_state.dart';
-import 'package:mml_admin/extensions/statistics_labels.dart';
+import 'package:mml_admin/extensions/statistics/statistics_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/statistics/statistics_period.dart';
 import 'package:mml_admin/models/statistics/statistics_timeline_point.dart';
-import 'package:mml_admin/types/statistics_metric.dart';
+import 'package:mml_admin/types/statistics/statistics_metric.dart';
 
 /// Line chart of one metric per day or, in yearly periods, per year. Plays
 /// and listening time are shown relative to the highest value, since only a

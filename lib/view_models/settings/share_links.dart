@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/share_link.dart';
-import 'package:mml_admin/services/share.dart';
-import 'package:mml_admin/view_models/disposable_notifier.dart';
+import 'package:mml_admin/models/share/share_link.dart';
+import 'package:mml_admin/services/share/share.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// View model for the dialog, that manages the active share links of the admin.
 class ShareLinksViewModel extends ChangeNotifier with DisposableNotifier {

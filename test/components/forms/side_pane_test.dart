@@ -7,9 +7,9 @@ import 'package:mml_admin/components/forms/side_sheet.dart';
 import 'package:mml_admin/components/lists/async_list_view.dart';
 import 'package:mml_admin/components/lists/selected_row.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/group.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/view_models/side_pane.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/groups/group.dart';
+import 'package:mml_admin/view_models/main/side_pane.dart';
 import 'package:provider/provider.dart';
 
 void main() {

@@ -2,8 +2,8 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/livestreams/listening_indicator.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/client_status.dart';
-import 'package:mml_admin/services/client_status.dart';
+import 'package:mml_admin/models/clients/client_status.dart';
+import 'package:mml_admin/services/clients/client_status.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 
 /// Subtitle of a client, which shows live whether it is listening or online.

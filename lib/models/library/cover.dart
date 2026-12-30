@@ -1,7 +1,7 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:mml_admin/models/album.dart';
-import 'package:mml_admin/models/artist.dart';
-import 'package:mml_admin/models/genre.dart';
+import 'package:mml_admin/models/library/album.dart';
+import 'package:mml_admin/models/library/artist.dart';
+import 'package:mml_admin/models/library/genre.dart';
 
 part 'cover.g.dart';
 

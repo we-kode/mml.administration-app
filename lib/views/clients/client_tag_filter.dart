@@ -5,7 +5,7 @@ import 'package:mml_admin/components/filter/filter_tag_bar.dart';
 import 'package:mml_admin/components/filter/filter_tag_chip.dart';
 import 'package:mml_admin/components/lists/list_subfilter_view.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/client_tag_filter.dart';
+import 'package:mml_admin/models/clients/client_tag_filter.dart';
 import 'package:mml_admin/view_models/clients/client_tag_filter.dart';
 import 'package:provider/provider.dart';
 

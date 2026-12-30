@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/models/connection_settings.dart';
-import 'package:mml_admin/services/clients.dart';
+import 'package:mml_admin/models/clients/connection_settings.dart';
+import 'package:mml_admin/services/clients/clients.dart';
 
 class SettingsConnectionViewModel extends ChangeNotifier {
   /// Current build context.

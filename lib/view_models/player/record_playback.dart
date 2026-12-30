@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:mml_admin/services/record_player.dart';
+import 'package:mml_admin/services/player/record_player.dart';
 
 /// View model of the playback of one record. It keeps no state of its own, so
 /// widgets create it, whenever they are built.

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/forms/side_pane.dart';
-import 'package:mml_admin/view_models/side_pane.dart';
+import 'package:mml_admin/view_models/main/side_pane.dart';
 
 /// Shows the [page] with the side pane of the [controller] next to it. If the
 /// window gets too narrow for both while a form is open, the form stays open

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/upload/upload_item_tile.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/services/upload.dart';
+import 'package:mml_admin/services/upload/upload.dart';
 import 'package:mml_admin/view_models/upload/upload_queue.dart';
 
 /// Button in the page header, which shows the state of the upload queue and

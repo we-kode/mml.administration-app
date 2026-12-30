@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/types/permissions.dart';
-import 'package:mml_admin/types/ai_section.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/types/ai/ai_section.dart';
 
 /// View model of the AI page with the jobs, prompt templates and genre
 /// settings.

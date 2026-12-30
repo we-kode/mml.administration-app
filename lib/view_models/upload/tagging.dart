@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:mml_admin/models/backup/upload_backup.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/models/open_files_filter.dart';
-import 'package:mml_admin/services/backup.dart';
-import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/services/tagging.dart';
-import 'package:mml_admin/services/tagging_session.dart';
-import 'package:mml_admin/services/upload_formats.dart';
-import 'package:mml_admin/types/tagging_state.dart';
-import 'package:mml_admin/view_models/disposable_notifier.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/upload/open_files_filter.dart';
+import 'package:mml_admin/services/backup/backup.dart';
+import 'package:mml_admin/services/common/messenger.dart';
+import 'package:mml_admin/services/upload/tagging.dart';
+import 'package:mml_admin/services/upload/tagging_session.dart';
+import 'package:mml_admin/services/upload/upload_formats.dart';
+import 'package:mml_admin/types/upload/tagging_state.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 import 'package:mml_admin/view_models/upload/tagging_list_item.dart';
 import 'package:mml_admin/view_models/upload/upload.dart';
 

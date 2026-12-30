@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
-import 'package:mml_admin/extensions/required_label.dart';
+import 'package:mml_admin/extensions/common/required_label.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/wkd_password_field.dart';
 import 'package:mml_admin/components/lists/selection_checklist.dart';
 import 'package:mml_admin/components/common/vertical_spacer.dart';
-import 'package:mml_admin/models/role.dart';
+import 'package:mml_admin/models/roles/role.dart';
 import 'package:mml_admin/view_models/users/edit.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';

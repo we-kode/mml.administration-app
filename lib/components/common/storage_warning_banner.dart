@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/common/warning_banner.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/storage_usage.dart';
+import 'package:mml_admin/models/settings/storage_usage.dart';
 import 'package:mml_admin/view_models/common/warnings.dart';
 
 /// Banner that asks to extend the server storages whose usage reached the

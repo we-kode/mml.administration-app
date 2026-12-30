@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/models/backup/record_backup.dart';
-import 'package:mml_admin/services/backup.dart';
-import 'package:mml_admin/services/backup_link_exception.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/types/backup_link_error.dart';
-import 'package:mml_admin/types/permissions.dart';
-import 'package:mml_admin/types/record_backup_state.dart';
+import 'package:mml_admin/services/backup/backup.dart';
+import 'package:mml_admin/services/backup/backup_link_exception.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/types/backup/backup_link_error.dart';
+import 'package:mml_admin/types/backup/record_backup_state.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
 
 /// View model of the backup of a record, whose changes are saved with the
 /// record. It follows the state, while the record waits for its backup.

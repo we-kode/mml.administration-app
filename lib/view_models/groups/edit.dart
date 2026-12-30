@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/models/group.dart';
+import 'package:mml_admin/models/groups/group.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/services/group.dart';
-import 'package:mml_admin/view_models/backend_errors.dart';
-import 'package:mml_admin/view_models/disposable_notifier.dart';
+import 'package:mml_admin/services/groups/group.dart';
+import 'package:mml_admin/view_models/common/backend_errors.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// View model for the group edit and create dialog.
 class GroupEditDialogViewModel extends ChangeNotifier

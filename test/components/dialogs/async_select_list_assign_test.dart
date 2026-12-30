@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/dialogs/async_select_list_dialog.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/group.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/view_models/side_pane.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/groups/group.dart';
+import 'package:mml_admin/view_models/main/side_pane.dart';
 import 'package:provider/provider.dart';
 
 void main() {

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/common/wkd_switch_tile.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/share_options.dart';
+import 'package:mml_admin/models/share/share_options.dart';
 
 /// Fields to choose validity and usage of a share link. The fields change the
 /// passed [options].

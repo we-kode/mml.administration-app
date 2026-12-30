@@ -4,13 +4,13 @@ import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/components/forms/tag_field.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/models/record_validation.dart';
-import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/services/record.dart';
-import 'package:mml_admin/services/record_settings.dart';
-import 'package:mml_admin/types/record_validation_state.dart';
-import 'package:mml_admin/view_models/disposable_notifier.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/records/record_validation.dart';
+import 'package:mml_admin/services/common/messenger.dart';
+import 'package:mml_admin/services/records/record.dart';
+import 'package:mml_admin/services/settings/record_settings.dart';
+import 'package:mml_admin/types/records/record_validation_state.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 class SettingsUploadValidationViewModel extends ChangeNotifier
     with DisposableNotifier {

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/models/client_tag_filter.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/services/group.dart';
+import 'package:mml_admin/models/clients/client_tag_filter.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/services/groups/group.dart';
 
 /// View model for the clients tag filter.
 class ClientTagFilterViewModel extends ChangeNotifier {

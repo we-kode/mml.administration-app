@@ -2,11 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/lib_color_schemes.g.dart';
-import 'package:mml_admin/models/admin_permissions.dart';
-import 'package:mml_admin/services/library.dart';
-import 'package:mml_admin/services/permission.dart';
+import 'package:mml_admin/models/roles/admin_permissions.dart';
+import 'package:mml_admin/services/library/library.dart';
+import 'package:mml_admin/services/roles/permission.dart';
 import 'package:mml_admin/theme/wkd_theme.dart';
-import 'package:mml_admin/types/library_section.dart';
+import 'package:mml_admin/types/library/library_section.dart';
 import 'package:mml_admin/view_models/library/entry_edit.dart';
 import 'package:mml_admin/views/library/entry_edit.dart';
 

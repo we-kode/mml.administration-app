@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/player/transcript_timeline.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/transcript_segment.dart';
-import 'package:mml_admin/services/record_player.dart';
+import 'package:mml_admin/services/player/record_player.dart';
 
 class _Player extends RecordPlayerService {
   final plays = <(String, Duration)>[];

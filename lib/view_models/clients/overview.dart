@@ -1,18 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/components/common/progress_indicator.dart';
-import 'package:mml_admin/models/client.dart';
-import 'package:mml_admin/models/client_tag_filter.dart';
-import 'package:mml_admin/models/group.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/models/subfilter.dart';
-import 'package:mml_admin/services/client_status.dart';
-import 'package:mml_admin/services/clients.dart';
-import 'package:mml_admin/services/group.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/types/permissions.dart';
-import 'package:mml_admin/view_models/disposable_notifier.dart';
+import 'package:mml_admin/models/clients/client.dart';
+import 'package:mml_admin/models/clients/client_tag_filter.dart';
+import 'package:mml_admin/models/groups/group.dart';
+import 'package:mml_admin/models/common/model_base.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/common/subfilter.dart';
+import 'package:mml_admin/services/clients/client_status.dart';
+import 'package:mml_admin/services/clients/clients.dart';
+import 'package:mml_admin/services/groups/group.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// View model for the app clients overview screen.
 class ClientsViewModel extends ChangeNotifier with DisposableNotifier {

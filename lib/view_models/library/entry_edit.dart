@@ -1,21 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/components/forms/tag_field.dart';
-import 'package:mml_admin/extensions/library_labels.dart';
+import 'package:mml_admin/extensions/library/library_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/id3_tag_filter.dart';
+import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/models/library/library_entry.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/services/federation.dart';
-import 'package:mml_admin/services/library.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/services/record.dart';
-import 'package:mml_admin/services/share.dart';
-import 'package:mml_admin/types/library_section.dart';
-import 'package:mml_admin/types/permissions.dart';
-import 'package:mml_admin/view_models/backend_errors.dart';
-import 'package:mml_admin/view_models/disposable_notifier.dart';
-import 'package:mml_admin/view_models/sync/rules.dart';
+import 'package:mml_admin/models/records/id3_tag_filter.dart';
+import 'package:mml_admin/services/federation/federation.dart';
+import 'package:mml_admin/services/library/library.dart';
+import 'package:mml_admin/services/records/record.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/services/share/share.dart';
+import 'package:mml_admin/types/library/library_section.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/view_models/common/backend_errors.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
+import 'package:mml_admin/view_models/federation/rules.dart';
 
 /// View model of the form of a genre, artist or album.
 class LibraryEntryEditViewModel extends ChangeNotifier

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/lists/list_pill.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/ai_prompt_template.dart';
-import 'package:mml_admin/models/model_base.dart';
+import 'package:mml_admin/models/common/model_base.dart';
 
 /// A prompt template shown in the list of templates. Built-in templates
 /// cannot be deleted and are marked with a badge.

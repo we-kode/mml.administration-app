@@ -4,7 +4,7 @@ import 'package:mml_admin/components/common/wkd_switch.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/ai_genre_setting.dart';
 import 'package:mml_admin/models/ai/ai_prompt_template.dart';
-import 'package:mml_admin/models/model_base.dart';
+import 'package:mml_admin/models/common/model_base.dart';
 
 /// The AI setting of a genre shown in the list of genres with a switch, which
 /// activates the transcription.

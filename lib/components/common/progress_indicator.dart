@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/services/common/router.dart';
 
 /// Shows a progress indicator overlay.
 ///

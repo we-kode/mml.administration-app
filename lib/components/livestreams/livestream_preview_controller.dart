@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/services/livestreams/whep_player.dart';
-import 'package:mml_admin/types/whep_failure.dart';
+import 'package:mml_admin/types/livestreams/whep_failure.dart';
 
 /// Plays a livestream in real time for the admin, shared by the listen button
 /// in the header of the form and the preview below it.

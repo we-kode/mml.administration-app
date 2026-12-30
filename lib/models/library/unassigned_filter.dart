@@ -1,4 +1,4 @@
-import 'package:mml_admin/models/subfilter.dart';
+import 'package:mml_admin/models/common/subfilter.dart';
 
 /// Filter of the entries of the catalog, which are used nowhere.
 class UnassignedFilter extends Subfilter {

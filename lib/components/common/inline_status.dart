@@ -2,7 +2,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 import 'package:mml_admin/theme/wkd_status_colors.dart';
-import 'package:mml_admin/types/inline_status_kind.dart';
+import 'package:mml_admin/types/common/inline_status_kind.dart';
 import 'package:mml_admin/theme/wkd_size.dart';
 
 /// Result or note shown in one line with an icon and a colored [text], e.g.

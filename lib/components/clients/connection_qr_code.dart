@@ -2,7 +2,7 @@ import 'package:barcode_widget/barcode_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/gen/assets.gen.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/services/appearance.dart';
+import 'package:mml_admin/services/settings/appearance.dart';
 
 /// QR code of the [data], which devices scan to connect, with the logo in
 /// its middle. It fills the square, which its parent gives it, and keeps the

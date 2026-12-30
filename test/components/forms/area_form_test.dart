@@ -2,12 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/forms/area_form.dart';
 import 'package:mml_admin/components/forms/side_pane_layout.dart';
-import 'package:mml_admin/models/admin_permissions.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/view_models/main.dart';
+import 'package:mml_admin/models/roles/admin_permissions.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/view_models/main/main.dart';
+import 'package:mml_admin/view_models/main/side_pane.dart';
 import 'package:mml_admin/view_models/records/overview.dart';
-import 'package:mml_admin/view_models/share_rules/overview.dart';
-import 'package:mml_admin/view_models/side_pane.dart';
+import 'package:mml_admin/view_models/share/overview.dart';
 import 'package:provider/provider.dart';
 
 void main() {

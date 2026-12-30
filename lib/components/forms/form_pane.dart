@@ -14,9 +14,9 @@ import 'package:mml_admin/components/forms/view_only.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/view_models/side_pane.dart';
+import 'package:mml_admin/view_models/main/side_pane.dart';
 import 'package:provider/provider.dart';
-import 'package:mml_admin/models/shortcut_keys.dart';
+import 'package:mml_admin/models/common/shortcut_keys.dart';
 
 /// Content of a side sheet with a form: a header with the close button, the
 /// [title], further [actions] and the save button followed by the scrollable

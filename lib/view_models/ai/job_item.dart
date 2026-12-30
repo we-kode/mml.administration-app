@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/common/progress_ring.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/ai_job.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/types/ai_job_step.dart';
+import 'package:mml_admin/models/common/model_base.dart';
+import 'package:mml_admin/types/ai/ai_job_step.dart';
 
 /// An AI job shown in the list of jobs with its state, step and progress. Its
 /// context menu cancels the job and retries a failed job.

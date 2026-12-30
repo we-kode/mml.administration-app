@@ -2,14 +2,14 @@ import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/components/common/progress_indicator.dart';
-import 'package:mml_admin/extensions/permission_labels.dart';
+import 'package:mml_admin/extensions/roles/permission_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/models/role.dart';
-import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/services/role.dart';
-import 'package:mml_admin/types/permissions.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/roles/role.dart';
+import 'package:mml_admin/services/common/messenger.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/services/roles/role.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
 
 /// View model for the admin roles overview screen.
 class RolesOverviewViewModel extends ChangeNotifier {

@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/suggestion_field.dart';
-import 'package:mml_admin/extensions/flag.dart';
-import 'package:mml_admin/models/language.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/models/record_language.dart';
+import 'package:mml_admin/extensions/common/flag.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/library/language.dart';
+import 'package:mml_admin/models/records/record_language.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/types/record_languages.dart';
+import 'package:mml_admin/types/records/record_languages.dart';
 
 /// Field of the languages of a record, which are chosen from the supported
 /// languages.

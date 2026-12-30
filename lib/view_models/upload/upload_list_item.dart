@@ -2,13 +2,13 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/lists/list_pill.dart';
 import 'package:mml_admin/components/common/progress_ring.dart';
-import 'package:mml_admin/extensions/upload_error.dart';
+import 'package:mml_admin/extensions/upload/upload_error.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/models/upload_item.dart';
+import 'package:mml_admin/models/common/model_base.dart';
+import 'package:mml_admin/models/upload/upload_item.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 import 'package:mml_admin/theme/wkd_status_colors.dart';
-import 'package:mml_admin/types/upload_state.dart';
+import 'package:mml_admin/types/upload/upload_state.dart';
 
 /// A file of the upload queue in the list of uploads with its progress, its
 /// state and the reason, why it was not uploaded.

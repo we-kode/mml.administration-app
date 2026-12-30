@@ -6,11 +6,11 @@ import 'package:mml_admin/components/lists/async_list_view.dart';
 import 'package:mml_admin/components/lists/item_action.dart';
 import 'package:mml_admin/components/dialogs/async_select_list_dialog.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/subfilter.dart';
+import 'package:mml_admin/models/common/subfilter.dart';
 import 'package:mml_admin/view_models/users/overview.dart';
 import 'package:mml_admin/views/users/edit.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/models/user.dart';
+import 'package:mml_admin/models/common/model_base.dart';
+import 'package:mml_admin/models/users/user.dart';
 import 'package:provider/provider.dart';
 
 /// Overview screen of the administration users of the music lib.

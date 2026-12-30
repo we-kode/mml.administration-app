@@ -4,7 +4,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/statistics/donut_chart.dart';
 import 'package:mml_admin/components/statistics/kpi_tile.dart';
-import 'package:mml_admin/extensions/statistics_labels.dart';
+import 'package:mml_admin/extensions/statistics/statistics_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/statistics/client_statistics.dart';
 import 'package:mml_admin/models/statistics/client_statistics_day.dart';

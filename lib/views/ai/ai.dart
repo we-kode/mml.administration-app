@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/types/ai_section.dart';
+import 'package:mml_admin/types/ai/ai_section.dart';
 import 'package:mml_admin/view_models/ai/ai.dart';
 import 'package:mml_admin/views/ai/genres.dart';
 import 'package:mml_admin/views/ai/jobs.dart';

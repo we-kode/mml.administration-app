@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/forms/date_time_field.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/language_field.dart';
-import 'package:mml_admin/models/model_list.dart';
+import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 
 void main() {

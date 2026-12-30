@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/services/ai.dart';
-import 'package:mml_admin/services/ai_suggestion_exception.dart';
+import 'package:mml_admin/services/ai/ai.dart';
+import 'package:mml_admin/services/ai/ai_suggestion_exception.dart';
 
 /// View model of the dialog, in which the AI creates a cover.
 class CoverDesignViewModel extends ChangeNotifier {

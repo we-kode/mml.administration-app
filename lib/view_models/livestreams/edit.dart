@@ -4,11 +4,11 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/types/storage_key.dart';
+import 'package:mml_admin/types/common/storage_key.dart';
 import 'package:mml_admin/components/livestreams/livestream_preview_controller.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/types/permissions.dart';
-import 'package:mml_admin/extensions/livestream_error_labels.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/extensions/livestreams/livestream_error_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/livestreams/audio_device.dart';
 import 'package:mml_admin/models/livestreams/livestream.dart';
@@ -16,14 +16,14 @@ import 'package:mml_admin/models/livestreams/livestream_capabilities.dart';
 import 'package:mml_admin/models/livestreams/livestream_channel.dart';
 import 'package:mml_admin/models/livestreams/livestream_secret.dart';
 import 'package:mml_admin/models/livestreams/livestream_source.dart';
-import 'package:mml_admin/models/model_list.dart';
+import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/models/livestreams/push_credentials.dart';
-import 'package:mml_admin/services/group.dart';
+import 'package:mml_admin/services/groups/group.dart';
 import 'package:mml_admin/services/livestreams/livestream_hub.dart';
 import 'package:mml_admin/services/livestreams/livestreams.dart';
-import 'package:mml_admin/view_models/backend_errors.dart';
-import 'package:mml_admin/services/secure_storage.dart';
-import 'package:mml_admin/types/livestream_source_type.dart';
+import 'package:mml_admin/view_models/common/backend_errors.dart';
+import 'package:mml_admin/services/common/secure_storage.dart';
+import 'package:mml_admin/types/livestreams/livestream_source_type.dart';
 
 /// View model of the dialog, which creates or edits a livestream with its
 /// source.

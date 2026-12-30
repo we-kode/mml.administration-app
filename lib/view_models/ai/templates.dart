@@ -3,10 +3,10 @@ import 'package:mml_admin/components/forms/side_sheet.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/ai_prompt_template.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/services/ai.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/types/permissions.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/services/ai/ai.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
 import 'package:mml_admin/view_models/ai/template_item.dart';
 import 'package:mml_admin/views/ai/prompt_dialog.dart';
 

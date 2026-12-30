@@ -27,15 +27,15 @@ import 'package:mml_admin/components/backup/backup_warning_banner.dart';
 import 'package:mml_admin/components/common/storage_warning_banner.dart';
 import 'package:mml_admin/components/common/vertical_spacer.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/models/navigation_state.dart';
-import 'package:mml_admin/models/subfilter.dart';
-import 'package:mml_admin/view_models/page_header.dart';
-import 'package:mml_admin/view_models/side_pane.dart';
+import 'package:mml_admin/models/common/model_base.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/common/navigation_state.dart';
+import 'package:mml_admin/models/common/subfilter.dart';
+import 'package:mml_admin/view_models/main/page_header.dart';
+import 'package:mml_admin/view_models/main/side_pane.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:mml_admin/models/shortcut_keys.dart';
+import 'package:mml_admin/models/common/shortcut_keys.dart';
 import 'package:mml_admin/theme/wkd_size.dart';
 
 /// Function to load data with the passed [filter], starting from [offset] and

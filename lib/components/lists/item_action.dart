@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/models/model_base.dart';
+import 'package:mml_admin/models/common/model_base.dart';
 
 /// Function, which runs an action on the passed [itemIdentifiers].
 ///

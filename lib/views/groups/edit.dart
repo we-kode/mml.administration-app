@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/extensions/required_label.dart';
+import 'package:mml_admin/extensions/common/required_label.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
 import 'package:mml_admin/components/common/wkd_switch_tile.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';

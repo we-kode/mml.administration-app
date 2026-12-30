@@ -2,16 +2,16 @@ import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/components/common/progress_indicator.dart';
-import 'package:mml_admin/models/announcement.dart';
-import 'package:mml_admin/models/group.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/models/subfilter.dart';
-import 'package:mml_admin/services/announcements.dart';
-import 'package:mml_admin/services/group.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/types/permissions.dart';
-import 'package:mml_admin/extensions/dio_exception.dart';
+import 'package:mml_admin/models/announcements/announcement.dart';
+import 'package:mml_admin/models/groups/group.dart';
+import 'package:mml_admin/models/common/model_base.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/common/subfilter.dart';
+import 'package:mml_admin/services/announcements/announcements.dart';
+import 'package:mml_admin/services/groups/group.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/extensions/common/dio_exception.dart';
 
 /// View model of the announcements overview screen.
 class AnnouncementsViewModel extends ChangeNotifier {

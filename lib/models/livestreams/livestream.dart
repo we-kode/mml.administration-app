@@ -2,18 +2,18 @@ import 'package:json_annotation/json_annotation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_admin/services/livestreams/livestreams.dart';
-import 'package:mml_admin/types/permissions.dart';
-import 'package:mml_admin/services/permission.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/services/roles/permission.dart';
 import 'package:mml_admin/components/livestreams/livestream_level_ring.dart';
 import 'package:mml_admin/components/livestreams/livestream_live_builder.dart';
 import 'package:mml_admin/components/livestreams/livestream_state_label.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/group.dart';
+import 'package:mml_admin/models/groups/group.dart';
 import 'package:mml_admin/models/livestreams/livestream_secret.dart';
 import 'package:mml_admin/models/livestreams/livestream_source.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/types/livestream_source_type.dart';
-import 'package:mml_admin/types/livestream_state.dart';
+import 'package:mml_admin/models/common/model_base.dart';
+import 'package:mml_admin/types/livestreams/livestream_source_type.dart';
+import 'package:mml_admin/types/livestreams/livestream_state.dart';
 
 part 'livestream.g.dart';
 

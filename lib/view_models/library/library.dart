@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/types/library_section.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/types/library/library_section.dart';
 
 /// View model of the catalog with the genres, artists, albums and covers of
 /// the records.

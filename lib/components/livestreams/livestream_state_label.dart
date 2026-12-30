@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/lists/list_pill.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/theme/wkd_status_colors.dart';
-import 'package:mml_admin/types/livestream_state.dart';
+import 'package:mml_admin/types/livestreams/livestream_state.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 
 /// State of a livestream as colored icon with text.

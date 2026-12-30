@@ -1,14 +1,14 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/filter/wkd_search_bar.dart';
-import 'package:mml_admin/extensions/backup_display.dart';
+import 'package:mml_admin/extensions/backup/backup_display.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/backup/backup_entry.dart';
-import 'package:mml_admin/services/backup.dart';
-import 'package:mml_admin/services/backup_link_exception.dart';
+import 'package:mml_admin/services/backup/backup.dart';
+import 'package:mml_admin/services/backup/backup_link_exception.dart';
 import 'package:mml_admin/theme/wkd_size.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/types/backup_link_error.dart';
+import 'package:mml_admin/types/backup/backup_link_error.dart';
 
 /// Dialog to choose an MP3 file of the backup folder of the server. It is
 /// closed with the path of the clicked file.

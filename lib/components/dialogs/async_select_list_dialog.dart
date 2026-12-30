@@ -9,7 +9,7 @@ import 'package:mml_admin/components/dialogs/dialog_primary_button.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/side_sheet.dart';
 import 'package:mml_admin/components/lists/lazy_list_loader.dart';
-import 'package:mml_admin/models/model_list.dart';
+import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:mml_admin/theme/wkd_shape.dart';

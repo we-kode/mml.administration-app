@@ -2,22 +2,22 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/services/auth.dart';
-import 'package:mml_admin/view_models/backend_errors.dart';
+import 'package:mml_admin/services/account/auth.dart';
+import 'package:mml_admin/view_models/common/backend_errors.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/components/common/progress_indicator.dart';
-import 'package:mml_admin/models/client.dart';
-import 'package:mml_admin/models/client_registration.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/services/clients.dart';
-import 'package:mml_admin/services/group.dart';
-import 'package:mml_admin/services/messenger.dart';
+import 'package:mml_admin/models/clients/client.dart';
+import 'package:mml_admin/models/clients/client_registration.dart';
+import 'package:mml_admin/models/common/model_base.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/services/clients/clients.dart';
+import 'package:mml_admin/services/groups/group.dart';
+import 'package:mml_admin/services/common/messenger.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/services/registration.dart';
+import 'package:mml_admin/services/clients/registration.dart';
 import 'package:signalr_pure/signalr_pure.dart';
-import 'package:mml_admin/extensions/dio_exception.dart';
-import 'package:mml_admin/view_models/disposable_notifier.dart';
+import 'package:mml_admin/extensions/common/dio_exception.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// View model for the register client dialog.
 class ClientsRegisterViewModel extends ChangeNotifier

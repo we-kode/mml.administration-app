@@ -1,13 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/dialogs/dialog_primary_button.dart';
-import 'package:mml_admin/extensions/backup_display.dart';
+import 'package:mml_admin/extensions/backup/backup_display.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/backup/backup_part.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/types/backup_date_name.dart';
-import 'package:mml_admin/types/backup_letter_case.dart';
-import 'package:mml_admin/types/backup_part_type.dart';
+import 'package:mml_admin/types/backup/backup_date_name.dart';
+import 'package:mml_admin/types/backup/backup_letter_case.dart';
+import 'package:mml_admin/types/backup/backup_part_type.dart';
 
 /// Shows the options of the [part] in a dialog. Returns the changed part or
 /// null, if the dialog was cancelled.

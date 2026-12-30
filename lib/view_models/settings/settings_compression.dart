@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/models/settings.dart';
-import 'package:mml_admin/services/record_settings.dart';
-import 'package:mml_admin/view_models/backend_errors.dart';
+import 'package:mml_admin/models/settings/settings.dart';
+import 'package:mml_admin/services/settings/record_settings.dart';
+import 'package:mml_admin/view_models/common/backend_errors.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 
 class SettingsCompressionViewModel extends ChangeNotifier with BackendErrors {

@@ -1,7 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/record.dart';
+import 'package:mml_admin/models/records/record.dart';
 
 /// List of the records similar to a record: versions with the same title
 /// first, then records with similar transcripts.

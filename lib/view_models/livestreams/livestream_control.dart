@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:mml_admin/services/livestreams/livestreams.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/types/permissions.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
 
 /// View model of the button, which starts and stops a livestream.
 class LivestreamControlViewModel extends ChangeNotifier {

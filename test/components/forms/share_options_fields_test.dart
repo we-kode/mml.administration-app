@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_admin/components/common/wkd_switch_tile.dart';
 import 'package:mml_admin/components/forms/share_options_fields.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/share_options.dart';
+import 'package:mml_admin/models/share/share_options.dart';
 
 void main() {
   Future<void> pump(WidgetTester tester, Widget child) {

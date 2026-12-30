@@ -1,6 +1,6 @@
-import 'package:mml_admin/types/backup_date_name.dart';
-import 'package:mml_admin/types/backup_letter_case.dart';
-import 'package:mml_admin/types/backup_part_type.dart';
+import 'package:mml_admin/types/backup/backup_date_name.dart';
+import 'package:mml_admin/types/backup/backup_letter_case.dart';
+import 'package:mml_admin/types/backup/backup_part_type.dart';
 
 /// Part of a folder or file name of the backup.
 class BackupPart {

@@ -1,5 +1,5 @@
 import 'package:mml_admin/models/backup/backup_part.dart';
-import 'package:mml_admin/types/backup_part_type.dart';
+import 'package:mml_admin/types/backup/backup_part_type.dart';
 
 /// Rule for the folders and file names of the backup.
 class BackupRule {

@@ -1,13 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mml_admin/models/livestreams/audio_device.dart';
-import 'package:mml_admin/models/group.dart';
+import 'package:mml_admin/models/groups/group.dart';
 import 'package:mml_admin/models/livestreams/livestream.dart';
 import 'package:mml_admin/models/livestreams/livestream_capabilities.dart';
 import 'package:mml_admin/models/livestreams/livestream_channel.dart';
 import 'package:mml_admin/models/livestreams/push_credentials.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/services/api.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/services/common/api.dart';
 
 /// Loads and changes livestreams of the server.
 class LivestreamService {

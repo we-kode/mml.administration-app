@@ -6,7 +6,7 @@ import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/share_options_fields.dart';
 import 'package:mml_admin/components/common/vertical_spacer.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/share_settings.dart';
+import 'package:mml_admin/models/share/share_settings.dart';
 import 'package:mml_admin/view_models/settings/settings_share.dart';
 import 'package:provider/provider.dart';
 

@@ -5,8 +5,8 @@ import 'package:mml_admin/components/lists/selection_row.dart';
 import 'package:mml_admin/components/lists/list_message.dart';
 import 'package:mml_admin/components/filter/wkd_search_bar.dart';
 import 'package:mml_admin/components/common/info_tooltip.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/models/model_list.dart';
+import 'package:mml_admin/models/common/model_base.dart';
+import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 
 /// Scrollable list of items, e.g. groups or devices, with a checkbox each,

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/common/progress_ring.dart';
-import 'package:mml_admin/models/record.dart';
-import 'package:mml_admin/view_models/sync/transfer.dart';
+import 'package:mml_admin/models/records/record.dart';
+import 'package:mml_admin/view_models/federation/transfer.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 
 /// Shows the progress of the transfers of a record to partners, which is

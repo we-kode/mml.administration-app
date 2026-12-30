@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/extensions/required_label.dart';
+import 'package:mml_admin/extensions/common/required_label.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/common/vertical_spacer.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/ai_prompt_template.dart';
-import 'package:mml_admin/types/ai_prompt_mode.dart';
+import 'package:mml_admin/types/ai/ai_prompt_mode.dart';
 import 'package:mml_admin/views/ai/prompt_fields.dart';
 
 /// Form, shown in a side sheet, to edit a prompt template. Returns true after

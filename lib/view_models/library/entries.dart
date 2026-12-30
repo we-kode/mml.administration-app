@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
-import 'package:mml_admin/extensions/library_labels.dart';
+import 'package:mml_admin/extensions/library/library_labels.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/common/subfilter.dart';
 import 'package:mml_admin/models/library/library_entry.dart';
 import 'package:mml_admin/models/library/unassigned_filter.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/models/subfilter.dart';
-import 'package:mml_admin/services/library.dart';
-import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/types/library_section.dart';
+import 'package:mml_admin/services/common/messenger.dart';
+import 'package:mml_admin/services/library/library.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/types/library/library_section.dart';
 
 /// View model of the list of the genres, artists or albums.
 class LibraryEntriesViewModel extends ChangeNotifier {

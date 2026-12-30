@@ -1,20 +1,20 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/extensions/required_label.dart';
-import 'package:mml_admin/extensions/upload_error.dart';
+import 'package:mml_admin/extensions/common/required_label.dart';
+import 'package:mml_admin/extensions/upload/upload_error.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/models/record_validation.dart';
-import 'package:mml_admin/models/tagging_cover.dart';
-import 'package:mml_admin/models/tagging_draft.dart';
-import 'package:mml_admin/models/tagging_file.dart';
-import 'package:mml_admin/models/upload_defaults.dart';
-import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/services/record.dart';
-import 'package:mml_admin/services/record_player.dart';
-import 'package:mml_admin/services/tagging_session.dart';
-import 'package:mml_admin/types/record_validation_state.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/records/record_validation.dart';
+import 'package:mml_admin/models/upload/tagging_cover.dart';
+import 'package:mml_admin/models/upload/tagging_draft.dart';
+import 'package:mml_admin/models/upload/tagging_file.dart';
+import 'package:mml_admin/models/upload/upload_defaults.dart';
+import 'package:mml_admin/services/common/messenger.dart';
+import 'package:mml_admin/services/player/record_player.dart';
+import 'package:mml_admin/services/records/record.dart';
+import 'package:mml_admin/services/upload/tagging_session.dart';
+import 'package:mml_admin/types/records/record_validation_state.dart';
 
 /// View model of the form, in which the admin enters the metadata of one raw
 /// file of a tagging session.

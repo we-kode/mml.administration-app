@@ -1,17 +1,17 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/types/storage_key.dart';
+import 'package:mml_admin/types/common/storage_key.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/backup/backup_state_option.dart';
 import 'package:mml_admin/models/federation/record_sync_state.dart';
-import 'package:mml_admin/types/record_backup_state.dart';
+import 'package:mml_admin/types/backup/record_backup_state.dart';
 import 'package:mml_admin/models/federation/sync_state_option.dart';
-import 'package:mml_admin/models/id3_tag_filter.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/services/backup.dart';
-import 'package:mml_admin/services/federation.dart';
-import 'package:mml_admin/services/group.dart';
-import 'package:mml_admin/services/record.dart';
-import 'package:mml_admin/services/secure_storage.dart';
+import 'package:mml_admin/models/records/id3_tag_filter.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/services/backup/backup.dart';
+import 'package:mml_admin/services/federation/federation.dart';
+import 'package:mml_admin/services/groups/group.dart';
+import 'package:mml_admin/services/records/record.dart';
+import 'package:mml_admin/services/common/secure_storage.dart';
 
 /// View model for the records tag filter.
 class RecordTagFilterViewModel extends ChangeNotifier {

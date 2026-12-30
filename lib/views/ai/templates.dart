@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/lists/async_list_view.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/models/subfilter.dart';
+import 'package:mml_admin/models/common/model_base.dart';
+import 'package:mml_admin/models/common/subfilter.dart';
 import 'package:mml_admin/view_models/ai/template_item.dart';
 import 'package:mml_admin/view_models/ai/templates.dart';
 import 'package:provider/provider.dart';

@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/services/messenger.dart';
+import 'package:mml_admin/services/common/messenger.dart';
 
 /// Route of a form, which can stay open after saving. With [keepOpen],
 /// popping the route with true while the form has unsaved changes confirms

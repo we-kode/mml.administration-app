@@ -1,4 +1,4 @@
-import 'package:mml_admin/types/backup_target_state.dart';
+import 'package:mml_admin/types/backup/backup_target_state.dart';
 
 /// State of the backup and what is asked for new uploads.
 class BackupStatus {

@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/lists/list_message.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/models/model_list.dart';
+import 'package:mml_admin/models/common/model_base.dart';
+import 'package:mml_admin/models/common/model_list.dart';
 
 /// List of the items, e.g. records or rules, which use an entry of the
 /// catalog. Further items are loaded with a button.

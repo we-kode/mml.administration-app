@@ -4,7 +4,7 @@ import 'package:mml_admin/components/filter/filter_tag_bar.dart';
 import 'package:mml_admin/components/filter/filter_tag_chip.dart';
 import 'package:mml_admin/components/lists/list_subfilter_view.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/open_files_filter.dart';
+import 'package:mml_admin/models/upload/open_files_filter.dart';
 
 /// Filter tag of the open files of a tagging session. Without it all files
 /// are shown.

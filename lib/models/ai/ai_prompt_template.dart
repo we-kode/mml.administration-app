@@ -1,5 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:mml_admin/types/ai_prompt_mode.dart';
+import 'package:mml_admin/types/ai/ai_prompt_mode.dart';
 
 part 'ai_prompt_template.g.dart';
 

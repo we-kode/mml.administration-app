@@ -1,4 +1,4 @@
-import 'package:mml_admin/models/model_base.dart';
+import 'package:mml_admin/models/common/model_base.dart';
 
 /// An instance owning records.
 class OwnerInstance extends ModelBase {

@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/models/backup/backup_status.dart';
 import 'package:mml_admin/models/backup/upload_backup.dart';
-import 'package:mml_admin/services/backup.dart';
-import 'package:mml_admin/view_models/disposable_notifier.dart';
+import 'package:mml_admin/services/backup/backup.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// View model of the fields, which choose the backup of the raw files of a
 /// session.

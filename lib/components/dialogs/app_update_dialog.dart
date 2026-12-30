@@ -3,9 +3,9 @@ import 'package:mml_admin/components/dialogs/dialog_primary_button.dart';
 import 'package:mml_admin/components/common/inline_status.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/types/app_update_status.dart';
-import 'package:mml_admin/types/inline_status_kind.dart';
-import 'package:mml_admin/view_models/app_update.dart';
+import 'package:mml_admin/types/settings/app_update_status.dart';
+import 'package:mml_admin/types/common/inline_status_kind.dart';
+import 'package:mml_admin/view_models/settings/app_update.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_admin/theme/wkd_size.dart';
 

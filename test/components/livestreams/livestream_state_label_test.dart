@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/livestreams/livestream_state_label.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/lib_color_schemes.g.dart';
-import 'package:mml_admin/types/livestream_state.dart';
+import 'package:mml_admin/types/livestreams/livestream_state.dart';
 
 void main() {
   Future<void> show(

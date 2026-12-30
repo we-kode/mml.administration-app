@@ -1,5 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:mml_admin/types/ai_job_step.dart';
+import 'package:mml_admin/types/ai/ai_job_step.dart';
 
 part 'ai_job.g.dart';
 

@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/lists/async_list_view.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/view_models/page_header.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/view_models/main/page_header.dart';
 import 'package:provider/provider.dart';
 
 void main() {

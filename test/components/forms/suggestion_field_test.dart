@@ -7,9 +7,9 @@ import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/language_field.dart';
 import 'package:mml_admin/components/forms/tag_field.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/artist.dart';
-import 'package:mml_admin/models/language.dart';
-import 'package:mml_admin/models/model_list.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/library/artist.dart';
+import 'package:mml_admin/models/library/language.dart';
 
 Widget _app(Widget child, {Locale locale = const Locale('en')}) => MaterialApp(
   locale: locale,

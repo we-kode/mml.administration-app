@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/components/common/progress_indicator.dart';
-import 'package:mml_admin/models/group.dart';
+import 'package:mml_admin/models/groups/group.dart';
 import 'package:mml_admin/models/livestreams/livestream.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/models/subfilter.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/services/group.dart';
+import 'package:mml_admin/models/common/model_base.dart';
+import 'package:mml_admin/models/common/subfilter.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/services/groups/group.dart';
 import 'package:mml_admin/services/livestreams/livestream_hub.dart';
 import 'package:mml_admin/services/livestreams/livestreams.dart';
-import 'package:mml_admin/services/permission.dart';
-import 'package:mml_admin/types/permissions.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
 
 /// View model of the livestream overview, which keeps the livestream hub
 /// connected while it is shown.

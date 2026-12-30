@@ -4,9 +4,9 @@ import 'package:mml_admin/components/lists/async_content.dart';
 import 'package:mml_admin/components/forms/form_pane.dart';
 import 'package:mml_admin/components/forms/tag_list_field.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/record_validation.dart';
+import 'package:mml_admin/models/records/record_validation.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
-import 'package:mml_admin/types/record_validation_state.dart';
+import 'package:mml_admin/types/records/record_validation_state.dart';
 import 'package:mml_admin/view_models/settings/settings_upload_validation.dart';
 import 'package:provider/provider.dart';
 

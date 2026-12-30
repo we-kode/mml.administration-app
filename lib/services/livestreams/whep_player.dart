@@ -4,9 +4,9 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
-import 'package:mml_admin/services/auth.dart';
-import 'package:mml_admin/services/server_connection.dart';
-import 'package:mml_admin/types/whep_failure.dart';
+import 'package:mml_admin/services/account/auth.dart';
+import 'package:mml_admin/services/settings/server_connection.dart';
+import 'package:mml_admin/types/livestreams/whep_failure.dart';
 
 /// Plays a livestream in real time with WHEP. Audio is played on the default
 /// output device, video is rendered with [renderer].

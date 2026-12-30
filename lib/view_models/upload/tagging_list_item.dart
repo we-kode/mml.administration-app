@@ -2,14 +2,14 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/common/progress_ring.dart';
 import 'package:mml_admin/components/lists/list_pill.dart';
-import 'package:mml_admin/extensions/upload_error.dart';
+import 'package:mml_admin/extensions/upload/upload_error.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/models/tagging_file.dart';
-import 'package:mml_admin/services/upload.dart';
+import 'package:mml_admin/models/common/model_base.dart';
+import 'package:mml_admin/models/upload/tagging_file.dart';
+import 'package:mml_admin/services/upload/upload.dart';
 import 'package:mml_admin/theme/wkd_space.dart';
 import 'package:mml_admin/theme/wkd_status_colors.dart';
-import 'package:mml_admin/types/tagging_state.dart';
+import 'package:mml_admin/types/upload/tagging_state.dart';
 
 /// A raw file in the list of a tagging session with its state.
 class TaggingListItem extends ModelBase {
