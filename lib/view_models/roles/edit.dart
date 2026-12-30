@@ -8,9 +8,11 @@ import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/services/role.dart';
 import 'package:mml_admin/view_models/backend_errors.dart';
 import 'package:mml_admin/types/permissions.dart';
+import 'package:mml_admin/view_models/disposable_notifier.dart';
 
 /// View model for the role edit and create dialog.
-class RoleEditDialogViewModel extends ChangeNotifier with BackendErrors {
+class RoleEditDialogViewModel extends ChangeNotifier
+    with DisposableNotifier, BackendErrors {
   final MessengerService _messengerService = MessengerService.getInstance();
   final PermissionService _permissions = PermissionService.getInstance();
 

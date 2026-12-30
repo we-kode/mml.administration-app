@@ -2,15 +2,16 @@ part of 'settings.dart';
 
 extension _SettingsCategories on _SettingsScreenState {
   List<Widget> _account(BuildContext context, SettingsViewModel vm) => [
-    Padding(
-      padding: const EdgeInsets.fromLTRB(
-        WkdSpace.s4,
-        0,
-        WkdSpace.s4,
-        WkdSpace.s2,
+    if (vm.user?.name case final name?)
+      Padding(
+        padding: const EdgeInsets.fromLTRB(
+          WkdSpace.s4,
+          0,
+          WkdSpace.s4,
+          WkdSpace.s2,
+        ),
+        child: _accountCard(context, vm, name),
       ),
-      child: _accountCard(context, vm),
-    ),
     if (vm.canShowConnection)
       _entry(
         context,
@@ -30,9 +31,8 @@ extension _SettingsCategories on _SettingsScreenState {
 
   /// Creates the card of the signed in admin with the instance and the
   /// action to change the password.
-  Widget _accountCard(BuildContext context, SettingsViewModel vm) {
+  Widget _accountCard(BuildContext context, SettingsViewModel vm, String name) {
     var theme = Theme.of(context);
-    var name = vm.user!.name!;
     var initials = ProfileButton.initials(name);
     var muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,

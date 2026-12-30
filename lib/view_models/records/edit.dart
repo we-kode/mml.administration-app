@@ -13,6 +13,7 @@ import 'package:mml_admin/models/record_validation.dart';
 import 'package:mml_admin/services/library.dart';
 import 'package:mml_admin/services/record_settings.dart';
 import 'package:mml_admin/types/record_validation_state.dart';
+import 'package:mml_admin/view_models/disposable_notifier.dart';
 import 'package:mml_admin/view_models/records/record_backup.dart';
 import 'package:mml_admin/view_models/library/cover_actions.dart';
 import 'package:mml_admin/models/ai/ai_suggestions.dart';
@@ -36,7 +37,8 @@ import 'package:mml_admin/services/sync.dart';
 import 'package:mml_admin/view_models/sync/overview.dart';
 
 /// View model for the edit record screen.
-class RecordEditViewModel extends ChangeNotifier with BackendErrors {
+class RecordEditViewModel extends ChangeNotifier
+    with DisposableNotifier, BackendErrors {
   final FederationService _federationService = FederationService.getInstance();
   final MessengerService _messengerService = MessengerService.getInstance();
 

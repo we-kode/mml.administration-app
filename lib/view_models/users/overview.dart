@@ -14,9 +14,10 @@ import 'package:mml_admin/services/user.dart';
 import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/components/common/progress_indicator.dart';
 import 'package:mml_admin/types/permissions.dart';
+import 'package:mml_admin/view_models/disposable_notifier.dart';
 
 /// View model for the users overview screen.
-class UsersOverviewViewModel extends ChangeNotifier {
+class UsersOverviewViewModel extends ChangeNotifier with DisposableNotifier {
   /// Route for the users overview screen.
   static String route = '/users';
 

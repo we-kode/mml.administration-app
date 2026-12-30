@@ -14,10 +14,12 @@ import 'package:mml_admin/services/share.dart';
 import 'package:mml_admin/types/library_section.dart';
 import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/view_models/backend_errors.dart';
+import 'package:mml_admin/view_models/disposable_notifier.dart';
 import 'package:mml_admin/view_models/sync/rules.dart';
 
 /// View model of the form of a genre, artist or album.
-class LibraryEntryEditViewModel extends ChangeNotifier with BackendErrors {
+class LibraryEntryEditViewModel extends ChangeNotifier
+    with DisposableNotifier, BackendErrors {
   /// The section of the entry.
   final LibrarySection section;
 

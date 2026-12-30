@@ -10,11 +10,12 @@ import 'package:mml_admin/services/tagging.dart';
 import 'package:mml_admin/services/tagging_session.dart';
 import 'package:mml_admin/services/upload_formats.dart';
 import 'package:mml_admin/types/tagging_state.dart';
+import 'package:mml_admin/view_models/disposable_notifier.dart';
 import 'package:mml_admin/view_models/upload/tagging_list_item.dart';
 import 'package:mml_admin/view_models/upload/upload.dart';
 
 /// View model of the page with the raw files of the tagging session.
-class TaggingViewModel extends ChangeNotifier {
+class TaggingViewModel extends ChangeNotifier with DisposableNotifier {
   final TaggingService _tagging = TaggingService.getInstance();
   final BackupService _backup = BackupService.getInstance();
   TaggingSession? _session;

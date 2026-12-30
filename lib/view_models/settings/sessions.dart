@@ -3,9 +3,10 @@ import 'package:mml_admin/components/dialogs/delete_dialog.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/session.dart';
 import 'package:mml_admin/services/auth.dart';
+import 'package:mml_admin/view_models/disposable_notifier.dart';
 
 /// View model for the dialog, that manages the login sessions of the admin.
-class SessionsViewModel extends ChangeNotifier {
+class SessionsViewModel extends ChangeNotifier with DisposableNotifier {
   /// [AuthService] used to load and end the sessions.
   final AuthService _service;
 

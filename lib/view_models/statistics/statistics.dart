@@ -36,9 +36,10 @@ import 'package:mml_admin/types/heatmap_layout.dart';
 import 'package:mml_admin/types/statistics_dimension.dart';
 import 'package:mml_admin/types/statistics_metric.dart';
 import 'package:mml_admin/types/statistics_range.dart';
+import 'package:mml_admin/view_models/disposable_notifier.dart';
 
 /// View model of the statistics screen.
-class StatisticsViewModel extends ChangeNotifier {
+class StatisticsViewModel extends ChangeNotifier with DisposableNotifier {
   /// Route of the statistics screen.
   static String route = '/statistics';
 

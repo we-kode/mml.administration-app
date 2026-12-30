@@ -16,10 +16,12 @@ import 'package:mml_admin/services/record.dart';
 import 'package:mml_admin/types/library_section.dart';
 import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/view_models/backend_errors.dart';
+import 'package:mml_admin/view_models/disposable_notifier.dart';
 import 'package:mml_admin/view_models/library/cover_actions.dart';
 
 /// View model of the form of a cover.
-class CoverEditViewModel extends ChangeNotifier with BackendErrors {
+class CoverEditViewModel extends ChangeNotifier
+    with DisposableNotifier, BackendErrors {
   /// Id of the cover or null to create one.
   final String? id;
 

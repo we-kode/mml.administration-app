@@ -9,9 +9,10 @@ import 'package:mml_admin/services/federation.dart';
 import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/record.dart';
+import 'package:mml_admin/view_models/disposable_notifier.dart';
 
 /// View model of the dialog to create or change a rule.
-class RuleEditViewModel extends ChangeNotifier {
+class RuleEditViewModel extends ChangeNotifier with DisposableNotifier {
   /// [FederationService] used to save the rule.
   final FederationService _service = FederationService.getInstance();
 

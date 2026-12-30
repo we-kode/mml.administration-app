@@ -4,9 +4,10 @@ import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/models/share_options.dart';
 import 'package:mml_admin/models/share_settings.dart';
 import 'package:mml_admin/services/share.dart';
+import 'package:mml_admin/view_models/disposable_notifier.dart';
 
 /// View model for the dialog, that edits the settings of share links.
-class SettingsShareViewModel extends ChangeNotifier {
+class SettingsShareViewModel extends ChangeNotifier with DisposableNotifier {
   final PermissionService _permissions = PermissionService.getInstance();
 
   /// [ShareService] used to load and save the settings.

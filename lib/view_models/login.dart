@@ -11,10 +11,11 @@ import 'package:mml_admin/models/user.dart';
 import 'package:mml_admin/services/admin_settings.dart';
 import 'package:mml_admin/services/router.dart';
 import 'package:mml_admin/view_models/change_password.dart';
+import 'package:mml_admin/view_models/disposable_notifier.dart';
 import 'package:mml_admin/view_models/main.dart';
 
 /// View model of the login screen.
-class LoginViewModel extends ChangeNotifier {
+class LoginViewModel extends ChangeNotifier with DisposableNotifier {
   final RouterService _routerService = RouterService.getInstance();
 
   /// Key of the app persisted in the secure storage.

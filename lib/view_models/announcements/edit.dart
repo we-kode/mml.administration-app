@@ -10,9 +10,11 @@ import 'package:mml_admin/services/clients.dart';
 import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/services/group.dart';
+import 'package:mml_admin/view_models/disposable_notifier.dart';
 
 /// View model of the dialog to create or edit an announcement.
-class AnnouncementEditViewModel extends ChangeNotifier with BackendErrors {
+class AnnouncementEditViewModel extends ChangeNotifier
+    with DisposableNotifier, BackendErrors {
   /// [AnnouncementService] used to load and store the announcement.
   final AnnouncementService _service = AnnouncementService.getInstance();
 

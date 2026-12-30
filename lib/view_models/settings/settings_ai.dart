@@ -2,9 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/models/ai/ai_settings.dart';
 import 'package:mml_admin/services/ai.dart';
+import 'package:mml_admin/view_models/disposable_notifier.dart';
 
 /// View model of the dialog, that edits the settings of the AI processing.
-class SettingsAiViewModel extends ChangeNotifier {
+class SettingsAiViewModel extends ChangeNotifier with DisposableNotifier {
   /// Smallest accepted context window.
   static const int minContextTokens = 2048;
 
@@ -78,8 +79,6 @@ class SettingsAiViewModel extends ChangeNotifier {
     }
   }
 
-  bool _disposed = false;
-
   /// Whether the server supports a shared api.
   bool get supportsShared => settings.sharedEndpoint != null;
 
@@ -96,7 +95,6 @@ class SettingsAiViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    _disposed = true;
     for (var controller in [...keys.values, ...models.values]) {
       controller.dispose();
     }
@@ -127,7 +125,7 @@ class SettingsAiViewModel extends ChangeNotifier {
       } catch (_) {
         // Servers without the list of models or invalid other settings.
       }
-      if (_disposed) {
+      if (disposed) {
         return [];
       }
       if (error != (modelErrors[api] ?? '')) {

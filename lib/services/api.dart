@@ -29,9 +29,23 @@ class ApiService {
   /// storage.
   final SecureStorageService _store = SecureStorageService.getInstance();
 
+  final Future<void> Function() _refreshToken;
+
   /// Private constructor of the service.
-  ApiService._() {
+  ApiService._()
+    : _refreshToken = (() => AuthService.getInstance().refreshToken()) {
     initDio(_dio, true);
+  }
+
+  /// Creates a service, that sends its requests with the [adapter] and
+  /// refreshes the access token with [refreshToken].
+  @visibleForTesting
+  ApiService.withAdapter(
+    HttpClientAdapter adapter, {
+    required Future<void> Function() refreshToken,
+  }) : _refreshToken = refreshToken {
+    initDio(_dio, true);
+    _dio.httpClientAdapter = adapter;
   }
 
   /// Key of [Options.extra], which marks a request, whose server errors the
@@ -147,40 +161,23 @@ class ApiService {
               RequestOptions requestOptions = e.requestOptions;
 
               if (await _store.has(StorageKey.refreshToken)) {
-                await AuthService.getInstance().refreshToken();
+                await _refreshToken();
 
                 if (!(await _store.has(StorageKey.refreshToken))) {
                   // Logout was called, since token incorrect or expired!
                   return handler.reject(e);
                 }
 
-                // Retry request with the new token.
-                var retryDio = Dio();
-                initDio(retryDio, true);
-
-                var options = Options(
-                  method: requestOptions.method,
-                  contentType: requestOptions.contentType,
-                  headers: requestOptions.headers,
-                );
+                // Retry the same request with the new token. Form data can
+                // be sent only once.
+                if (requestOptions.data is FormData) {
+                  requestOptions.data = _reinitFormData(requestOptions.data);
+                }
 
                 try {
-                  var retryResponse = await retryDio.request(
-                    requestOptions.path,
-                    cancelToken: requestOptions.cancelToken,
-                    onReceiveProgress: requestOptions.onReceiveProgress,
-                    options: options,
-                    data: requestOptions.data is FormData
-                        ? _reinitFormData(requestOptions.data)
-                        : (requestOptions.data is Map
-                              ? Map<String, dynamic>.from(requestOptions.data)
-                              : requestOptions.data),
-                    queryParameters: requestOptions.queryParameters,
-                  );
-
-                  return handler.resolve(retryResponse);
-                } catch (e) {
-                  return handler.reject(e as DioException);
+                  return handler.resolve(await dio.fetch(requestOptions));
+                } on DioException catch (retryError) {
+                  return handler.reject(retryError);
                 }
               }
 

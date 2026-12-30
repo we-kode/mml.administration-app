@@ -8,9 +8,11 @@ import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/view_models/backend_errors.dart';
 import 'package:mml_admin/types/permissions.dart';
+import 'package:mml_admin/view_models/disposable_notifier.dart';
 
 /// View model for the edit client screen.
-class ClientsEditViewModel extends ChangeNotifier with BackendErrors {
+class ClientsEditViewModel extends ChangeNotifier
+    with DisposableNotifier, BackendErrors {
   /// [ClientService] used to load data for the client editing screen.
   final ClientService _service = ClientService.getInstance();
 

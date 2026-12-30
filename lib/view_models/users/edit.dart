@@ -12,9 +12,11 @@ import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/user.dart';
 import 'package:mml_admin/view_models/backend_errors.dart';
+import 'package:mml_admin/view_models/disposable_notifier.dart';
 
 /// ViewModel of the create/edit dialog for users.
-class UsersEditDialogViewModel extends ChangeNotifier with BackendErrors {
+class UsersEditDialogViewModel extends ChangeNotifier
+    with DisposableNotifier, BackendErrors {
   final MessengerService _messengerService = MessengerService.getInstance();
   final PermissionService _permissions = PermissionService.getInstance();
 

@@ -17,9 +17,11 @@ import 'package:mml_admin/l10n/admin_app_localizations.dart';
 import 'package:mml_admin/services/registration.dart';
 import 'package:signalr_pure/signalr_pure.dart';
 import 'package:mml_admin/extensions/dio_exception.dart';
+import 'package:mml_admin/view_models/disposable_notifier.dart';
 
 /// View model for the register client dialog.
-class ClientsRegisterViewModel extends ChangeNotifier with BackendErrors {
+class ClientsRegisterViewModel extends ChangeNotifier
+    with DisposableNotifier, BackendErrors {
   final MessengerService _messengerService = MessengerService.getInstance();
 
   /// [ClientService] used to load data for the client registration dialog.

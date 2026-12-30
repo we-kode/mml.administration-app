@@ -29,9 +29,10 @@ import 'package:mml_admin/types/permissions.dart';
 import 'package:mml_admin/types/record_grouping.dart';
 import 'package:mml_admin/types/settings_category.dart';
 import 'package:mml_admin/view_models/change_password.dart';
+import 'package:mml_admin/view_models/disposable_notifier.dart';
 
 /// View model for the settings screen.
-class SettingsViewModel extends ChangeNotifier {
+class SettingsViewModel extends ChangeNotifier with DisposableNotifier {
   /// Route for the settings screen.
   static String route = '/settings';
 
@@ -159,10 +160,10 @@ class SettingsViewModel extends ChangeNotifier {
   final AppearanceService appearance = AppearanceService.getInstance();
 
   /// Cache manager for the app images.
-  final ImageCacheManager cacheManager = ImageCacheManager();
+  ImageCacheManager get cacheManager => ImageCacheManager();
 
-  /// Current user
-  late User? user;
+  /// Signed in user or null, if it could not be loaded.
+  User? user;
 
   String? instance = '';
 
@@ -264,7 +265,7 @@ class SettingsViewModel extends ChangeNotifier {
 
   /// Sets the cache limit to [value] and notifies listeners.
   Future<void> updateCacheLimits({int? duration = 0}) async {
-    cacheManager.updateLimits(maxCacheTime: duration);
+    await cacheManager.updateLimits(maxCacheTime: duration);
     notifyListeners();
   }
 

@@ -6,9 +6,10 @@ import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/record.dart';
 import 'package:mml_admin/services/share.dart';
+import 'package:mml_admin/view_models/disposable_notifier.dart';
 
 /// View model of the dialog to create or edit a share rule.
-class ShareRuleEditViewModel extends ChangeNotifier {
+class ShareRuleEditViewModel extends ChangeNotifier with DisposableNotifier {
   /// [ShareService] used to load and save the rule.
   final ShareService _service = ShareService.getInstance();
 

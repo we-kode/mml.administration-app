@@ -16,12 +16,8 @@ class SettingsConnectionViewModel extends ChangeNotifier {
   Future<bool> init(BuildContext context) async {
     return Future<bool>.microtask(() async {
       _context = context;
-      try {
-        connectionSettings = await ClientService.getInstance()
-            .getConnectionSettings();
-      } catch (e) {
-        // Catch all errors and do nothing, since handled by api service!
-      }
+      connectionSettings = await ClientService.getInstance()
+          .getConnectionSettings();
       return true;
     });
   }

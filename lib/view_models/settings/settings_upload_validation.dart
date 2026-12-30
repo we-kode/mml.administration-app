@@ -10,8 +10,10 @@ import 'package:mml_admin/services/messenger.dart';
 import 'package:mml_admin/services/record.dart';
 import 'package:mml_admin/services/record_settings.dart';
 import 'package:mml_admin/types/record_validation_state.dart';
+import 'package:mml_admin/view_models/disposable_notifier.dart';
 
-class SettingsUploadValidationViewModel extends ChangeNotifier {
+class SettingsUploadValidationViewModel extends ChangeNotifier
+    with DisposableNotifier {
   /// Global key of the upload settings form.
   ///
   /// Is used to call validate and save on the form.
@@ -38,11 +40,7 @@ class SettingsUploadValidationViewModel extends ChangeNotifier {
         return false;
       }
       locales = AppLocalizations.of(_context)!;
-      try {
-        model = await _recordService.getValidationSettings();
-      } catch (e) {
-        // Catch all errors and do nothing, since handled by api service!
-      }
+      model = await _recordService.getValidationSettings();
       return true;
     });
   }

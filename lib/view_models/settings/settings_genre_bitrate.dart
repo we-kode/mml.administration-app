@@ -4,8 +4,10 @@ import 'package:mml_admin/models/genre_bitrate.dart';
 import 'package:mml_admin/models/model_list.dart';
 import 'package:mml_admin/services/record.dart';
 import 'package:mml_admin/services/record_settings.dart';
+import 'package:mml_admin/view_models/disposable_notifier.dart';
 
-class SettingsGenreBitrateViewModel extends ChangeNotifier {
+class SettingsGenreBitrateViewModel extends ChangeNotifier
+    with DisposableNotifier {
   /// [RecordService] used to load data of the record settings.
   final RecordSettingsService _recordService =
       RecordSettingsService.getInstance();

@@ -12,9 +12,10 @@ import 'package:mml_admin/services/clients.dart';
 import 'package:mml_admin/services/group.dart';
 import 'package:mml_admin/services/permission.dart';
 import 'package:mml_admin/types/permissions.dart';
+import 'package:mml_admin/view_models/disposable_notifier.dart';
 
 /// View model for the app clients overview screen.
-class ClientsViewModel extends ChangeNotifier {
+class ClientsViewModel extends ChangeNotifier with DisposableNotifier {
   /// Route for the app clients overview screen.
   static String route = '/clients';
 
