@@ -521,6 +521,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get updatePasswordFailed => 'Не удалось обновить пароль!';
 
   @override
+  String get passwordNotChanged =>
+      'Новый пароль должен отличаться от текущего.';
+
+  @override
   String get actualUser => 'Текущий пользователь';
 
   @override

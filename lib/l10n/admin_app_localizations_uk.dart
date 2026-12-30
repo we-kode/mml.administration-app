@@ -518,6 +518,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get updatePasswordFailed => 'Не вдалося змінити пароль!';
 
   @override
+  String get passwordNotChanged =>
+      'Новий пароль має відрізнятися від поточного.';
+
+  @override
   String get actualUser => 'Поточний користувач';
 
   @override

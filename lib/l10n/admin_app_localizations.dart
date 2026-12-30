@@ -1086,6 +1086,12 @@ abstract class AppLocalizations {
   /// **'Passwortaktualisierung fehlgeschlagen!'**
   String get updatePasswordFailed;
 
+  /// No description provided for @passwordNotChanged.
+  ///
+  /// In de, this message translates to:
+  /// **'Das neue Passwort muss sich vom aktuellen unterscheiden.'**
+  String get passwordNotChanged;
+
   /// No description provided for @actualUser.
   ///
   /// In de, this message translates to:

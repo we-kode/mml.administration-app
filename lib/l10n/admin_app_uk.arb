@@ -164,6 +164,7 @@
   "confirmNewPassword": "Підтвердьте пароль",
   "invalidConfirmPasswords": "Новий пароль не збігається з підтвердженням.",
   "updatePasswordFailed": "Не вдалося змінити пароль!",
+  "passwordNotChanged": "Новий пароль має відрізнятися від поточного.",
   "actualUser": "Поточний користувач",
   "changePassword": "Змінити пароль",
   "reload": "Оновити",

@@ -201,6 +201,7 @@
   "confirmNewPassword": "Passwort bestätigen",
   "invalidConfirmPasswords": "Neues Passwort stimmt mit Überprüfung nicht überein.",
   "updatePasswordFailed": "Passwortaktualisierung fehlgeschlagen!",
+  "passwordNotChanged": "Das neue Passwort muss sich vom aktuellen unterscheiden.",
   "actualUser": "Aktueller Benutzer",
   "changePassword": "Passwort ändern",
   "noData": "Keine Datensätze wurden gefunden!",

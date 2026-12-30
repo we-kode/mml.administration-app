@@ -528,6 +528,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get updatePasswordFailed => 'Passwortaktualisierung fehlgeschlagen!';
 
   @override
+  String get passwordNotChanged =>
+      'Das neue Passwort muss sich vom aktuellen unterscheiden.';
+
+  @override
   String get actualUser => 'Aktueller Benutzer';
 
   @override

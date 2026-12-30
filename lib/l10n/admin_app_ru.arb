@@ -164,6 +164,7 @@
   "confirmNewPassword": "Подтвердить пароль",
   "invalidConfirmPasswords": "Новый пароль не соответствует проверке.",
   "updatePasswordFailed": "Не удалось обновить пароль!",
+  "passwordNotChanged": "Новый пароль должен отличаться от текущего.",
   "actualUser": "Текущий пользователь",
   "changePassword": "Сменить пароль",
   "noData": "Никаких записей найдено не было!",

@@ -164,6 +164,7 @@
   "confirmNewPassword": "Confirm password",
   "invalidConfirmPasswords": "New password does not match verification.",
   "updatePasswordFailed": "Updating password failed!",
+  "passwordNotChanged": "The new password must differ from the current one.",
   "actualUser": "Actual user",
   "changePassword": "Change Password",
   "reload": "Reload",
