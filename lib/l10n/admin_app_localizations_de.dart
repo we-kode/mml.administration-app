@@ -528,6 +528,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get updatePasswordFailed => 'Passwortaktualisierung fehlgeschlagen!';
 
   @override
+  String get passwordNotChanged =>
+      'Das neue Passwort muss sich vom aktuellen unterscheiden.';
+
+  @override
   String get actualUser => 'Aktueller Benutzer';
 
   @override
@@ -3196,6 +3200,34 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get errorRoleProtected =>
       'Die Superadmin-Rolle kann weder geändert noch gelöscht werden.';
+
+  @override
+  String get resetPassword => 'Passwort zurücksetzen';
+
+  @override
+  String get resetPasswordQuestion => 'Passwort zurücksetzen?';
+
+  @override
+  String get resetPasswordInfo =>
+      'Das bisherige Passwort gilt dann nicht mehr und der Admin wird auf allen Geräten abgemeldet. Für die nächste Anmeldung wird ein Einmalpasswort erstellt.';
+
+  @override
+  String get resetPasswordAction => 'Zurücksetzen';
+
+  @override
+  String get oneTimePassword => 'Einmalpasswort';
+
+  @override
+  String get oneTimePasswordInfo =>
+      'Gib das Passwort an den Admin weiter. Es wird nach dem Schließen nicht mehr angezeigt und muss bei der nächsten Anmeldung geändert werden.';
+
+  @override
+  String get errorOwnPassword =>
+      'Das eigene Passwort kann nur mit dem aktuellen Passwort geändert werden.';
+
+  @override
+  String get errorMorePermissions =>
+      'Der Admin hat Rechte, die dir fehlen. Sein Passwort kann nur ein Admin mit denselben Rechten zurücksetzen.';
 
   @override
   String permissionRequires(String permissions) {

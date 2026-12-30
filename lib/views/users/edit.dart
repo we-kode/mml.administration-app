@@ -1,3 +1,4 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/components/forms/save_and_close.dart';
 import 'package:mml_admin/components/lists/async_content.dart';
@@ -16,14 +17,21 @@ class UsersEditDialog extends StatelessWidget {
   /// Id of the user to edit or null if a new user should be created.
   final int? userId;
 
+  /// View model of the dialog, a new one by default.
+  final UsersEditDialogViewModel? viewModel;
+
   /// Initializes the view for the user create/edit dialog.
-  const UsersEditDialog({super.key, required this.userId});
+  const UsersEditDialog({
+    super.key,
+    required this.userId,
+    @visibleForTesting this.viewModel,
+  });
 
   /// Builds the user create/edit dialog.
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<UsersEditDialogViewModel>(
-      create: (context) => UsersEditDialogViewModel(),
+      create: (context) => viewModel ?? UsersEditDialogViewModel(),
       builder: (context, _) {
         var vm = Provider.of<UsersEditDialogViewModel>(context, listen: false);
         var locales = AppLocalizations.of(context)!;
@@ -84,23 +92,35 @@ class UsersEditDialog extends StatelessWidget {
           autovalidateMode: AutovalidateMode.onUserInteraction,
           validator: vm.validateUsername,
         ),
-        verticalSpacer,
-        Consumer<UsersEditDialogViewModel>(
-          builder: (context, value, child) {
-            return WkdPasswordField(
-              onFieldSubmitted: (_) => saveAndClose(context, vm.saveUser),
-              enabled: vm.canEditUser,
-              decoration: InputDecoration(labelText: vm.passwordLabel),
-              showsToggle: !vm.keepsPassword,
-              onChanged: (String? password) {
-                vm.clearBackendErrors(vm.passwordField);
-                vm.password = password;
-              },
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-              validator: vm.validatePassword,
-            );
-          },
-        ),
+        if (vm.entersPassword) ...[
+          verticalSpacer,
+          Consumer<UsersEditDialogViewModel>(
+            builder: (context, value, child) {
+              return WkdPasswordField(
+                onFieldSubmitted: (_) => saveAndClose(context, vm.saveUser),
+                enabled: vm.canEditUser,
+                decoration: InputDecoration(labelText: vm.passwordLabel),
+                showsToggle: !vm.keepsPassword,
+                onChanged: (String? password) {
+                  vm.clearBackendErrors(vm.passwordField);
+                  vm.password = password;
+                },
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                validator: vm.validatePassword,
+              );
+            },
+          ),
+        ] else if (vm.canResetPassword) ...[
+          verticalSpacer,
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: FilledButton.tonalIcon(
+              onPressed: () => vm.resetPassword(context),
+              icon: const Icon(Symbols.lock_reset),
+              label: Text(vm.locales.resetPassword),
+            ),
+          ),
+        ],
       ],
     );
   }

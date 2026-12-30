@@ -136,6 +136,17 @@ void main() {
     expect(find.text('main'), findsNothing);
   });
 
+  testWidgets('a one-time password must not be kept', (tester) async {
+    await show(tester);
+    vm.actualPassword = 'secret654321';
+
+    vm.confirmPassword();
+    await tester.pumpAndSettle();
+
+    expect(service.requests, 0);
+    expect(find.text(locales.passwordNotChanged), findsOneWidget);
+  });
+
   testWidgets('sends nothing, if the new passwords differ', (tester) async {
     await show(tester);
     vm.newConfirmPassword = 'other';

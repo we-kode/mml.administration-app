@@ -519,6 +519,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updatePasswordFailed => 'Updating password failed!';
 
   @override
+  String get passwordNotChanged =>
+      'The new password must differ from the current one.';
+
+  @override
   String get actualUser => 'Actual user';
 
   @override
@@ -3177,6 +3181,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorRoleProtected =>
       'The superadmin role can neither be changed nor deleted.';
+
+  @override
+  String get resetPassword => 'Reset password';
+
+  @override
+  String get resetPasswordQuestion => 'Reset password?';
+
+  @override
+  String get resetPasswordInfo =>
+      'The current password becomes invalid and the admin is signed out on all devices. A one-time password is created for the next login.';
+
+  @override
+  String get resetPasswordAction => 'Reset';
+
+  @override
+  String get oneTimePassword => 'One-time password';
+
+  @override
+  String get oneTimePasswordInfo =>
+      'Pass the password on to the admin. It is not shown again after closing and has to be changed at the next login.';
+
+  @override
+  String get errorOwnPassword =>
+      'You can only change your own password with the current one.';
+
+  @override
+  String get errorMorePermissions =>
+      'The admin has permissions you lack. Only an admin with the same permissions can reset the password.';
 
   @override
   String permissionRequires(String permissions) {

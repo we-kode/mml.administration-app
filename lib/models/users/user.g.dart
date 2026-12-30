@@ -16,6 +16,7 @@ User _$UserFromJson(Map<String, dynamic> json) => User(
   roles: (json['roles'] as List<dynamic>?)
       ?.map((e) => Role.fromJson(e as Map<String, dynamic>))
       .toList(),
+  canResetPassword: json['canResetPassword'] as bool?,
   isDeletable: json['isDeletable'] as bool? ?? true,
 );
 

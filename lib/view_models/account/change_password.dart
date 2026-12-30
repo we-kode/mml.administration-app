@@ -84,8 +84,14 @@ class ChangePasswordViewModel extends ChangeNotifier with BackendErrors {
   }
 
   /// Validates the given [password] and returns an error message or null if
-  /// the password is valid.
+  /// the password is valid. An initial or one-time password must not be kept.
   String? validateNewPassword(String? password) {
+    if (!isCloseable &&
+        (password ?? '').isNotEmpty &&
+        password == actualPassword) {
+      return locales.passwordNotChanged;
+    }
+
     return _validatePassword(password);
   }
 

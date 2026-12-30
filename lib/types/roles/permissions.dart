@@ -287,6 +287,9 @@ class Permissions {
   /// Permission `admins.assignRoles`.
   static const String adminsAssignRoles = 'admins.assignRoles';
 
+  /// Permission `admins.resetPassword`.
+  static const String adminsResetPassword = 'admins.resetPassword';
+
   /// Permission `roles.view`.
   static const String rolesView = 'roles.view';
 

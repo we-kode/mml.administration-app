@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/models/users/user.dart';
 import 'package:mml_admin/services/common/api.dart';
@@ -6,13 +7,17 @@ import 'package:mml_admin/services/common/api.dart';
 /// Service that handles the admins on the server.
 class UserService {
   /// Instance of the user service.
-  static final UserService _instance = UserService._();
+  static final UserService _instance = UserService._(ApiService.getInstance());
 
   /// Instance of the [ApiService] to access the server with.
-  final ApiService _apiService = ApiService.getInstance();
+  final ApiService _apiService;
 
   /// Private constructor of the service.
-  UserService._();
+  UserService._(this._apiService);
+
+  /// Creates a service, which uses the given api.
+  @visibleForTesting
+  UserService.test(this._apiService);
 
   /// Returns the singleton instance of the [UserService].
   static UserService getInstance() {
@@ -47,6 +52,14 @@ class UserService {
       data: userIds,
       options: Options(contentType: Headers.jsonContentType),
     );
+  }
+
+  /// Replaces the password of the user with the given [id] and returns the
+  /// one-time password for the next login.
+  Future<String> resetPassword(int id) async {
+    var response = await _apiService.post('/identity/user/$id/resetPassword');
+
+    return response.data['password'];
   }
 
   /// Creates the given [User] on the server.

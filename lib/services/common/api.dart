@@ -185,8 +185,11 @@ class ApiService {
               _messenger.showMessage(_messenger.incorrectCredentials);
               return handler.reject(e);
             } else if (statusCode == HttpStatus.forbidden) {
-              // The specific widget explains this reason.
-              if (e.response!.data != 'SUPERADMIN_REQUIRED') {
+              // The specific widget explains these reasons.
+              if (!const [
+                'SUPERADMIN_REQUIRED',
+                'MORE_PERMISSIONS',
+              ].contains(e.response!.data)) {
                 _messenger.showMessage(_messenger.forbidden);
               }
               // The permissions may have been revoked, so the app hides the
