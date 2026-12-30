@@ -113,7 +113,7 @@ class UsersEditDialog extends StatelessWidget {
         ] else if (vm.canResetPassword) ...[
           verticalSpacer,
           Align(
-            alignment: AlignmentDirectional.centerStart,
+            alignment: AlignmentDirectional.centerEnd,
             child: FilledButton.tonalIcon(
               onPressed: () => vm.resetPassword(context),
               icon: const Icon(Symbols.lock_reset),
