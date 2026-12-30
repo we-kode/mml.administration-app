@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/common/progress_indicator.dart';
+import 'package:mml_admin/components/dialogs/delete_dialog.dart';
+import 'package:mml_admin/components/dialogs/one_time_password_dialog.dart';
 import 'package:mml_admin/extensions/common/required_label.dart';
 import 'package:mml_admin/models/common/model_list.dart';
 import 'package:mml_admin/models/roles/role.dart';
@@ -18,7 +21,7 @@ class UsersEditDialogViewModel extends ChangeNotifier
   final PermissionService _permissions = PermissionService.getInstance();
 
   /// [UserService] that handles the requests to the server.
-  final UserService _userService = UserService.getInstance();
+  final UserService _userService;
 
   /// Key of the user edit form.
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
@@ -37,6 +40,17 @@ class UsersEditDialogViewModel extends ChangeNotifier
 
   /// Flag that indicates whether the user is successful loaded.
   bool userLoadedSuccessfully = false;
+
+  /// Initializes the view model.
+  UsersEditDialogViewModel({@visibleForTesting UserService? service})
+    : _userService = service ?? UserService.getInstance();
+
+  /// Whether the password is entered: for new admins and on servers, which
+  /// cannot reset it.
+  bool get entersPassword => user.id == null || user.canResetPassword == null;
+
+  /// Whether the password can be reset.
+  bool get canResetPassword => user.canResetPassword ?? false;
 
   /// Whether name and password may be changed.
   bool get canEditUser => _permissions.can([
@@ -107,6 +121,31 @@ class UsersEditDialogViewModel extends ChangeNotifier
   set password(String? password) {
     user.password = password;
     notifyListeners();
+  }
+
+  /// Resets the password after the admin confirmed it and shows the one-time
+  /// password.
+  Future<void> resetPassword(BuildContext context) async {
+    if (!await showConfirmDialog(
+      context,
+      title: locales.resetPasswordQuestion,
+      message: locales.resetPasswordInfo,
+      action: locales.resetPasswordAction,
+      destructive: true,
+    )) {
+      return;
+    }
+
+    try {
+      var password = await withProgress(
+        () => _userService.resetPassword(user.id!),
+      );
+      if (context.mounted) {
+        await showOneTimePasswordDialog(context, password);
+      }
+    } catch (e) {
+      showAdminChangeError(locales, e);
+    }
   }
 
   /// Saves (creates or updates) the user and returns whether the form is done.

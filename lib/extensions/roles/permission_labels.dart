@@ -88,6 +88,7 @@ extension PermissionLabels on AppLocalizations {
     'cancel' => permissionCancel,
     'reprocess' => permissionReprocess,
     'assignRoles' => permissionAssignRoles,
+    'resetPassword' => resetPassword,
     'compression' => permissionSettingsCompression,
     'uploadValidation' => uploadValidation,
     'share' => shareSettings,
@@ -106,6 +107,8 @@ extension PermissionLabels on AppLocalizations {
     'LAST_SUPERADMIN' => errorLastSuperadmin,
     'SUPERADMIN_REQUIRED' => errorSuperadminRequired,
     'ROLE_PROTECTED' => errorRoleProtected,
+    'OWN_PASSWORD' => errorOwnPassword,
+    'MORE_PERMISSIONS' => errorMorePermissions,
     _ => null,
   };
 }

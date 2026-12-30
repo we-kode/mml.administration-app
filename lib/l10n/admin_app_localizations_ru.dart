@@ -3194,6 +3194,34 @@ class AppLocalizationsRu extends AppLocalizations {
       'Роль суперадмина нельзя изменить или удалить.';
 
   @override
+  String get resetPassword => 'Сбросить пароль';
+
+  @override
+  String get resetPasswordQuestion => 'Сбросить пароль?';
+
+  @override
+  String get resetPasswordInfo =>
+      'Текущий пароль перестанет действовать, и админ будет отключён на всех устройствах. Для следующего входа будет создан одноразовый пароль.';
+
+  @override
+  String get resetPasswordAction => 'Сбросить';
+
+  @override
+  String get oneTimePassword => 'Одноразовый пароль';
+
+  @override
+  String get oneTimePasswordInfo =>
+      'Передайте пароль админу. После закрытия он больше не отображается, и его нужно изменить при следующем входе.';
+
+  @override
+  String get errorOwnPassword =>
+      'Собственный пароль можно изменить только с помощью текущего пароля.';
+
+  @override
+  String get errorMorePermissions =>
+      'У админа есть права, которых нет у вас. Сбросить его пароль может только админ с такими же правами.';
+
+  @override
   String permissionRequires(String permissions) {
     return 'Требуется: $permissions';
   }

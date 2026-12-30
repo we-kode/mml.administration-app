@@ -38,6 +38,11 @@ class User extends ModelBase {
   @JsonKey(toJson: _roleIds)
   List<Role>? roles;
 
+  /// Whether the signed in admin may reset the password. Null on servers,
+  /// which cannot reset it and take a new password with the user instead.
+  @JsonKey(includeToJson: false)
+  final bool? canResetPassword;
+
   /// Creates a new user instance with the given values.
   User({
     this.id,
@@ -47,6 +52,7 @@ class User extends ModelBase {
     this.oldPassword,
     this.newPassword,
     this.roles,
+    this.canResetPassword,
     super.isDeletable,
   });
 

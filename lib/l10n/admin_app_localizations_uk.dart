@@ -3192,6 +3192,34 @@ class AppLocalizationsUk extends AppLocalizations {
       'Роль суперадміна не можна змінити або видалити.';
 
   @override
+  String get resetPassword => 'Скинути пароль';
+
+  @override
+  String get resetPasswordQuestion => 'Скинути пароль?';
+
+  @override
+  String get resetPasswordInfo =>
+      'Поточний пароль більше не діятиме, і адміна буде відключено на всіх пристроях. Для наступного входу буде створено одноразовий пароль.';
+
+  @override
+  String get resetPasswordAction => 'Скинути';
+
+  @override
+  String get oneTimePassword => 'Одноразовий пароль';
+
+  @override
+  String get oneTimePasswordInfo =>
+      'Передайте пароль адміну. Після закриття він більше не відображається, і його потрібно змінити під час наступного входу.';
+
+  @override
+  String get errorOwnPassword =>
+      'Власний пароль можна змінити лише за допомогою поточного пароля.';
+
+  @override
+  String get errorMorePermissions =>
+      'Адмін має права, яких немає у вас. Скинути його пароль може лише адмін з такими самими правами.';
+
+  @override
   String permissionRequires(String permissions) {
     return 'Потрібно: $permissions';
   }

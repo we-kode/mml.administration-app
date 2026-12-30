@@ -5634,6 +5634,54 @@ abstract class AppLocalizations {
   /// **'Die Superadmin-Rolle kann weder geändert noch gelöscht werden.'**
   String get errorRoleProtected;
 
+  /// No description provided for @resetPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort zurücksetzen'**
+  String get resetPassword;
+
+  /// No description provided for @resetPasswordQuestion.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort zurücksetzen?'**
+  String get resetPasswordQuestion;
+
+  /// No description provided for @resetPasswordInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Das bisherige Passwort gilt dann nicht mehr und der Admin wird auf allen Geräten abgemeldet. Für die nächste Anmeldung wird ein Einmalpasswort erstellt.'**
+  String get resetPasswordInfo;
+
+  /// No description provided for @resetPasswordAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurücksetzen'**
+  String get resetPasswordAction;
+
+  /// No description provided for @oneTimePassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Einmalpasswort'**
+  String get oneTimePassword;
+
+  /// No description provided for @oneTimePasswordInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Gib das Passwort an den Admin weiter. Es wird nach dem Schließen nicht mehr angezeigt und muss bei der nächsten Anmeldung geändert werden.'**
+  String get oneTimePasswordInfo;
+
+  /// No description provided for @errorOwnPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Das eigene Passwort kann nur mit dem aktuellen Passwort geändert werden.'**
+  String get errorOwnPassword;
+
+  /// No description provided for @errorMorePermissions.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Admin hat Rechte, die dir fehlen. Sein Passwort kann nur ein Admin mit denselben Rechten zurücksetzen.'**
+  String get errorMorePermissions;
+
   /// No description provided for @permissionRequires.
   ///
   /// In de, this message translates to:

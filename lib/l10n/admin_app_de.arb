@@ -1499,6 +1499,14 @@
   "errorLastSuperadmin": "Es muss immer mindestens einen Superadmin geben.",
   "errorSuperadminRequired": "Nur ein Superadmin darf Vollzugriff vergeben oder Admins und Rollen mit Vollzugriff ändern.",
   "errorRoleProtected": "Die Superadmin-Rolle kann weder geändert noch gelöscht werden.",
+  "resetPassword": "Passwort zurücksetzen",
+  "resetPasswordQuestion": "Passwort zurücksetzen?",
+  "resetPasswordInfo": "Das bisherige Passwort gilt dann nicht mehr und der Admin wird auf allen Geräten abgemeldet. Für die nächste Anmeldung wird ein Einmalpasswort erstellt.",
+  "resetPasswordAction": "Zurücksetzen",
+  "oneTimePassword": "Einmalpasswort",
+  "oneTimePasswordInfo": "Gib das Passwort an den Admin weiter. Es wird nach dem Schließen nicht mehr angezeigt und muss bei der nächsten Anmeldung geändert werden.",
+  "errorOwnPassword": "Das eigene Passwort kann nur mit dem aktuellen Passwort geändert werden.",
+  "errorMorePermissions": "Der Admin hat Rechte, die dir fehlen. Sein Passwort kann nur ein Admin mit denselben Rechten zurücksetzen.",
   "permissionRequires": "Benötigt: {permissions}",
   "@permissionRequires": {
     "placeholders": {
