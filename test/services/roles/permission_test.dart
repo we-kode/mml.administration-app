@@ -9,6 +9,7 @@ import 'package:mml_admin/services/settings/admin_settings.dart';
 import 'package:mml_admin/services/settings/appearance.dart';
 import 'package:mml_admin/services/roles/permission.dart';
 import 'package:mml_admin/services/common/router.dart';
+import 'package:mml_admin/services/common/api.dart';
 import 'package:mml_admin/services/common/secure_storage.dart';
 import 'package:mml_admin/types/settings/app_language.dart';
 import 'package:mml_admin/types/roles/permissions.dart';
@@ -221,6 +222,29 @@ void main() {
 
       expect(requests.last.$1, 'PUT');
       expect(requests.last.$2, {'language': AppLanguage.values.last.name});
+    });
+
+    test('are kept without a message, if the server refuses them', () async {
+      Options? sent;
+      var service = AdminSettingsService.test((
+        path, {
+        data,
+        queryParameters,
+        options,
+      }) async {
+        sent = options;
+        throw DioException.connectionError(
+          requestOptions: RequestOptions(),
+          reason: 'Connection closed before full header was received',
+        );
+      });
+      await service.save();
+
+      expect(sent?.extra?[ApiService.silentKey], isTrue);
+      expect(
+        await storage.get(StorageKey.language),
+        AppLanguage.values.last.name,
+      );
     });
 
     test('are sent once after several changes', () async {
