@@ -9,6 +9,7 @@ class AuditFilter extends ChangeNotifier {
   Set<int> _actions = {};
   Set<int> _directions = {};
   Set<String> _instances = {};
+  Set<String> _inverted = {};
   DateTimeRange? _dates;
   String? _message;
   final List<AuditSort> _sort = [];
@@ -28,6 +29,28 @@ class AuditFilter extends ChangeNotifier {
   /// Only entries concerning one of these partner instances are loaded, all
   /// if empty.
   Set<String> get instances => Set.unmodifiable(_instances);
+
+  /// Whether the column filter [name] loads the entries matching none of its
+  /// values. The names are the query parameters [status], [action],
+  /// [direction] and [instance].
+  bool isInverted(String name) => _inverted.contains(name);
+
+  /// Sets whether the column filter [name] loads the entries matching none of
+  /// its values. Listeners are notified when its values are set.
+  void setInverted(String name, bool value) =>
+      value ? _inverted.add(name) : _inverted.remove(name);
+
+  /// Query parameter of the status filter.
+  static const String status = 'status';
+
+  /// Query parameter of the action filter.
+  static const String action = 'action';
+
+  /// Query parameter of the direction filter.
+  static const String direction = 'direction';
+
+  /// Query parameter of the partner instance filter.
+  static const String instance = 'instance';
 
   /// Only entries created within these local days are loaded if set.
   DateTimeRange? get dates => _dates;
@@ -111,6 +134,7 @@ class AuditFilter extends ChangeNotifier {
 
   /// Removes all column filters. The message and the sort order are kept.
   void reset() {
+    _inverted = {};
     _statuses = {};
     _actions = {};
     _directions = {};
@@ -122,10 +146,16 @@ class AuditFilter extends ChangeNotifier {
   /// Returns the query parameters of the filter for the server.
   Map<String, dynamic> toQuery() {
     return {
-      if (_statuses.isNotEmpty) 'status': _statuses.toList(),
-      if (_actions.isNotEmpty) 'action': _actions.toList(),
-      if (_directions.length == 1) 'direction': _directions.first,
-      if (_instances.isNotEmpty) 'instance': _instances.toList(),
+      if (_statuses.isNotEmpty) status: _statuses.toList(),
+      if (_actions.isNotEmpty) action: _actions.toList(),
+      if (_directions.length == 1) direction: _directions.first,
+      if (_instances.isNotEmpty) instance: _instances.toList(),
+      'inverted': [
+        if (_statuses.isNotEmpty && isInverted(status)) status,
+        if (_actions.isNotEmpty && isInverted(action)) action,
+        if (_directions.length == 1 && isInverted(direction)) direction,
+        if (_instances.isNotEmpty && isInverted(instance)) instance,
+      ],
       if (_dates != null) ...{
         'from': _dates!.start.toUtc().toIso8601String(),
         'to': DateUtils.addDaysToDate(

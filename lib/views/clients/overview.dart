@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/async_list_view.dart';
-import 'package:mml_admin/components/async_select_list_dialog.dart';
-import 'package:mml_admin/models/client.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/models/subfilter.dart';
+import 'package:mml_admin/components/lists/assign_groups_action.dart';
+import 'package:mml_admin/components/lists/async_content.dart';
+import 'package:mml_admin/components/forms/side_sheet.dart';
+import 'package:mml_admin/components/lists/async_list_view.dart';
+import 'package:mml_admin/models/clients/client.dart';
+import 'package:mml_admin/models/common/model_base.dart';
+import 'package:mml_admin/models/common/subfilter.dart';
 import 'package:mml_admin/view_models/clients/overview.dart';
 import 'package:mml_admin/views/clients/client_tag_filter.dart';
 import 'package:mml_admin/views/clients/edit.dart';
@@ -23,75 +25,54 @@ class ClientsScreen extends StatelessWidget {
       builder: (context, _) {
         var vm = Provider.of<ClientsViewModel>(context, listen: false);
 
-        return FutureBuilder(
-          future: vm.init(context),
-          builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
-            if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
+        return AsyncContent<bool>(
+          load: () => vm.init(context),
+          builder: (context, _) {
             return Consumer<ClientsViewModel>(
               builder: (context, vm, child) {
                 return AsyncListView(
+                  showAddButton: vm.canRegister,
+                  addRequested: ClientsViewModel.registerRequested,
                   subfilter: ClientTagFilterView(
-                    clients: vm.clientCount,
                     tagFilter: vm.tagFilter,
+                    clients: vm.clientCount,
+                    onlineSupported: vm.onlineSupported,
+                    pendingSupported: vm.pendingSupported,
                   ),
-                  deleteItems: <T>(List<T> items) =>
-                      vm.deleteClients(items, context),
+                  deleteItems: vm.canDelete
+                      ? <T>(List<T> items) => vm.deleteClients(items, context)
+                      : null,
                   addItem: () async {
-                    return await showDialog(
-                      barrierDismissible: false,
+                    return await showSideSheet(
                       context: context,
                       builder: (BuildContext context) {
                         return const ClientRegisterDialog();
                       },
                     );
                   },
-                  editItem: (ModelBase client, Subfilter? subfilter) async {
-                    return await showDialog(
-                      barrierDismissible: false,
-                      context: context,
-                      builder: (BuildContext context) {
-                        return ClientEditDialog(
-                          clientId: (client as Client).clientId,
-                        );
-                      },
-                    );
-                  },
+                  editItem: !vm.canEdit
+                      ? null
+                      : (ModelBase client, Subfilter? subfilter) async {
+                          return await showSideSheet(
+                            context: context,
+                            reopen: true,
+                            builder: (BuildContext context) {
+                              return ClientEditDialog(
+                                clientId: (client as Client).clientId,
+                              );
+                            },
+                          );
+                        },
                   loadData: vm.loadClients,
                   availableTags: vm.groups,
                   onChangedAvailableTags: (item, changedTags) =>
                       vm.groupsChanged(item, changedTags),
-                  assignItems: <T>(List<T> clients) async {
-                    var result = await showDialog(
-                      barrierDismissible: false,
-                      context: context,
-                      builder: (BuildContext context) {
-                        return AsyncSelectListDialog(
-                          loadData: ({filter, offset, take}) => vm.loadGroups(),
-                          threeState: true,
-                          loadInitial: () => vm.loadAssignedGroups(
-                            clients
-                                .map((e) => (e as Client).clientId!)
-                                .toList(),
-                          ),
-                          initialSelected: const [],
-                        );
-                      },
-                    );
-
-                    if (result == null) {
-                      return false;
-                    }
-
-                    await vm.assignGroups(
-                      clients,
-                      List<String>.from(result[0]),
-                      List<String>.from(result[1]),
-                    );
-                    return true;
-                  },
-                  enableFastActionSwitch: true,
+                  itemActions: [
+                    if (vm.canAssignGroups) assignGroupsAction(context, vm),
+                  ],
+                  enableFastActionSwitch: vm.canAssignGroups,
+                  // saving a waiting client approves it, which needs the form
+                  canEditTags: (item) => !(item as Client).isPending,
                 );
               },
             );

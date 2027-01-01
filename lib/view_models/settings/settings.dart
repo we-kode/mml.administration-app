@@ -1,45 +1,176 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/delete_dialog.dart';
-import 'package:mml_admin/manager/image_cache_manager.dart';
-import 'package:mml_admin/models/user.dart';
-import 'package:mml_admin/route_arguments/change_password.dart';
-import 'package:mml_admin/services/federation.dart';
-import 'package:mml_admin/services/sync.dart';
-import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/services/router.dart';
-import 'package:mml_admin/services/share.dart';
-import 'package:mml_admin/services/user.dart';
+import 'package:mml_admin/services/account/auth.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/view_models/change_password.dart';
+import 'package:mml_admin/models/ai/ai_status.dart';
+import 'package:mml_admin/models/backup/backup_status.dart';
+import 'package:mml_admin/models/statistics/statistics_status.dart';
+import 'package:mml_admin/models/settings/storage_status.dart';
+import 'package:mml_admin/models/users/user.dart';
+import 'package:mml_admin/route_arguments/change_password.dart';
+import 'package:mml_admin/services/ai/ai.dart';
+import 'package:mml_admin/services/backup/backup.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/services/common/router.dart';
+import 'package:mml_admin/services/share/share.dart';
+import 'package:mml_admin/services/statistics/statistics.dart';
+import 'package:mml_admin/services/settings/registration_settings.dart';
+import 'package:mml_admin/services/settings/storage.dart';
+import 'package:mml_admin/types/clients/client_confirmation.dart';
+import 'package:mml_admin/services/federation/sync.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/types/settings/settings_category.dart';
+import 'package:mml_admin/view_models/account/change_password.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
+import 'package:mml_admin/view_models/settings/settings_appearance.dart';
+import 'package:mml_admin/view_models/settings/settings_backup.dart';
+import 'package:mml_admin/view_models/settings/settings_cache.dart';
+import 'package:mml_admin/view_models/settings/settings_records.dart';
+import 'package:mml_admin/view_models/settings/settings_sync.dart';
 
 /// View model for the settings screen.
-class SettingsViewModel extends ChangeNotifier {
+class SettingsViewModel extends ChangeNotifier with DisposableNotifier {
   /// Route for the settings screen.
   static String route = '/settings';
 
-  /// [UserService] used to load data of the current user.
-  final UserService _userService = UserService.getInstance();
+  final StorageService _storageService = StorageService.getInstance();
+  final BackupService _backupService = BackupService.getInstance();
+  final AiService _aiService = AiService.getInstance();
+  final StatisticsService _statisticsService = StatisticsService.getInstance();
+  final RegistrationSettingsService _registrationSettings =
+      RegistrationSettingsService.getInstance();
 
-  /// [MessengerService] used to show messages in the app snackbar.
-  final MessengerService _messengerService = MessengerService.getInstance();
+  final PermissionService _permissions = PermissionService.getInstance();
 
-  /// Cache manager for the app images.
-  final ImageCacheManager cacheManager = ImageCacheManager();
+  /// States of the server, which decide on the shown settings.
+  late final Listenable _statuses = Listenable.merge([
+    _aiService.status,
+    _statisticsService.status,
+    _storageService.status,
+    _backupService.status,
+    _registrationSettings.confirmation,
+  ]);
 
-  /// Current user
-  late User? user;
+  /// View model of the appearance.
+  final SettingsAppearanceViewModel appearance = SettingsAppearanceViewModel();
 
+  /// View model of the settings of the records list.
+  final SettingsRecordsViewModel records = SettingsRecordsViewModel();
+
+  /// View model of the settings of the synchronization.
+  final SettingsSyncViewModel sync = SettingsSyncViewModel();
+
+  /// View model of the backup.
+  final SettingsBackupViewModel backupSettings = SettingsBackupViewModel();
+
+  /// View model of the image cache.
+  final SettingsCacheViewModel cache = SettingsCacheViewModel();
+
+  /// Initializes the view model.
+  SettingsViewModel() {
+    _statuses.addListener(notifyListeners);
+  }
+
+  @override
+  void dispose() {
+    _statuses.removeListener(notifyListeners);
+    for (var vm in [records, sync, backupSettings, cache]) {
+      vm.dispose();
+    }
+    super.dispose();
+  }
+
+  /// State of the AI or null, if the server does not support it or the admin
+  /// may not change its settings.
+  AiStatus? get ai => canChangeAi ? _aiService.status.value : null;
+
+  /// State of the statistics or null, if the server does not support them or
+  /// the admin may not change their settings.
+  StatisticsStatus? get statistics =>
+      canChangeStatistics ? _statisticsService.status.value : null;
+
+  /// State of the storages or null, if the server does not support it or the
+  /// admin may not change its settings.
+  StorageStatus? get storage =>
+      canChangeStorage ? _storageService.status.value : null;
+
+  /// State of the backup or null, if the server does not support it or the
+  /// admin may not change its settings.
+  BackupStatus? get backup =>
+      canChangeBackup ? _backupService.status.value : null;
+
+  /// Categories the admin may see.
+  List<SettingsCategory> get categories => [
+    SettingsCategory.account,
+    SettingsCategory.appearance,
+    if (canViewRecords) SettingsCategory.records,
+    if (canChangeCompression || canChangeUploadValidation || backup != null)
+      SettingsCategory.upload,
+    if (isShareSupported && (canShare || canChangeShareSettings))
+      SettingsCategory.share,
+    if (confirmation != null) SettingsCategory.devices,
+    if (instance != null) SettingsCategory.sync,
+    if (ai != null) SettingsCategory.ai,
+    if (statistics != null) SettingsCategory.statistics,
+    if (storage != null) SettingsCategory.storage,
+    SettingsCategory.cache,
+    SettingsCategory.shortcuts,
+    SettingsCategory.info,
+  ];
+
+  /// Whether the connection settings for devices are shown.
+  bool get canShowConnection => _permissions.can([Permissions.clientsRegister]);
+
+  /// Whether the compression can be changed.
+  bool get canChangeCompression =>
+      _permissions.can([Permissions.settingsCompression]);
+
+  /// Whether the upload validation can be changed.
+  bool get canChangeUploadValidation =>
+      _permissions.can([Permissions.settingsUploadValidation]);
+
+  /// Whether records can be shared.
+  bool get canShare => _permissions.can([Permissions.shareCreate]);
+
+  /// Whether the share settings can be changed.
+  bool get canChangeShareSettings =>
+      _permissions.can([Permissions.settingsShare]);
+
+  /// Whether the AI settings can be changed.
+  bool get canChangeAi => _permissions.can([Permissions.settingsAi]);
+
+  /// Whether the statistics settings can be changed.
+  bool get canChangeStatistics =>
+      _permissions.can([Permissions.settingsStatistics]);
+
+  /// Whether the storage settings can be changed.
+  bool get canChangeStorage => _permissions.can([Permissions.settingsStorage]);
+
+  /// Whether the backup settings can be changed.
+  bool get canChangeBackup => _permissions.can([Permissions.settingsBackup]);
+
+  /// Whether the admin may change the registration of devices.
+  bool get canChangeRegistration =>
+      _permissions.can([Permissions.settingsRegistration]);
+
+  /// How the code of a new device is confirmed, or null, if the admin may not
+  /// change it or the server does not support it.
+  ClientConfirmation? get confirmation =>
+      canChangeRegistration ? _registrationSettings.confirmation.value : null;
+
+  /// Whether the records list is shown.
+  bool get canViewRecords => _permissions.can([Permissions.recordsView]);
+
+  final AuthService _authService = AuthService.getInstance();
+
+  /// Signed in user or null, if it could not be loaded.
+  User? user;
+
+  /// The running instance or null, if the server does not support the
+  /// synchronization.
   String? instance = '';
 
   /// Whether the server supports share links.
   bool isShareSupported = true;
-
-  /// Days the audit log of the synchronization is kept, 0 keeps it until it
-  /// is deleted manually.
-  int auditRetentionDays = AuditRetention.defaultDays;
-
-  /// Current build context.
-  late BuildContext _context;
 
   /// Locales of the application.
   late AppLocalizations locales;
@@ -50,17 +181,25 @@ class SettingsViewModel extends ChangeNotifier {
   /// Initialize the settings view model.
   Future<bool> init(BuildContext context) async {
     return Future<bool>.microtask(() async {
-      _context = context;
-      if (!_context.mounted) {
+      if (!context.mounted) {
         return false;
       }
-      locales = AppLocalizations.of(_context)!;
+      locales = AppLocalizations.of(context)!;
+      await records.load();
       try {
-        user = await _userService.getUserInfo();
+        user = await _authService.getUserInfo();
         isShareSupported = await ShareService.getInstance().isSupported();
         instance = await SyncService.getInstance().get();
-        auditRetentionDays = await FederationService.getInstance()
-            .getAuditRetention();
+        await sync.load();
+        if (canChangeStorage) {
+          await _storageService.refresh();
+        }
+        if (canChangeRegistration) {
+          await _registrationSettings.refresh();
+        }
+        if (canChangeBackup) {
+          await _backupService.refresh();
+        }
       } catch (e) {
         // Catch all errors and do nothing, since handled by api service!
       }
@@ -76,36 +215,26 @@ class SettingsViewModel extends ChangeNotifier {
     );
   }
 
-  /// Sets the cache limit to [value] and notifies listeners.
-  Future<void> updateCacheLimits({int? duration = 0}) async {
-    cacheManager.updateLimits(maxCacheTime: duration);
-    notifyListeners();
-  }
+  /// Sets the storage usage in [percent] from which the admin is warned.
+  Future<void> updateStorageThreshold(int percent) =>
+      _try(() => _storageService.setThreshold(percent));
 
-  /// Sets the days the audit log of the synchronization is kept to [days].
-  Future<void> updateAuditRetention(int days) async {
+  /// Saves the statistics setting [key] with [value].
+  Future<void> updateStatisticsSetting(String key, Object value) =>
+      _try(() => _statisticsService.saveSetting(key, value));
+
+  /// Switches the AI features of the server on or off.
+  Future<void> updateAiEnabled(bool enabled) =>
+      _try(() => _aiService.setEnabled(enabled));
+
+  /// Changes how the code of a new device is confirmed.
+  Future<void> updateConfirmation(ClientConfirmation value) =>
+      _try(() => _registrationSettings.setConfirmation(value));
+
+  // Errors are shown by the api service.
+  Future<void> _try(Future<void> Function() change) async {
     try {
-      await FederationService.getInstance().setAuditRetention(days);
-      auditRetentionDays = days;
-    } catch (e) {
-      // Catch all errors and do nothing, since handled by api service!
-    }
-    notifyListeners();
-  }
-
-  /// Clears the cache of the app.
-  Future<void> clearCache() async {
-    var shouldDelete = await showDeleteDialog(_context);
-
-    if (!shouldDelete) {
-      return;
-    }
-
-    try {
-      await cacheManager.clearCache();
-      _messengerService.showMessage(_messengerService.cacheCleared);
-    } catch (e) {
-      _messengerService.showMessage(_messengerService.cacheClearedFailed);
-    }
+      await change();
+    } catch (_) {}
   }
 }

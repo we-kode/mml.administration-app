@@ -1,19 +1,13 @@
-import 'dart:io';
-
-import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
-import 'package:mml_admin/models/settings.dart';
-import 'package:mml_admin/services/record.dart';
-import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/models/settings/settings.dart';
+import 'package:mml_admin/services/settings/record_settings.dart';
+import 'package:mml_admin/view_models/common/backend_errors.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 
-class SettingsCompressionViewModel extends ChangeNotifier {
+class SettingsCompressionViewModel extends ChangeNotifier with BackendErrors {
   /// [RecordService] used to load data of the record settings.
-  final RecordService _recordService = RecordService.getInstance();
-
-  /// Current build context.
-  late BuildContext _context;
+  final RecordSettingsService _recordService =
+      RecordSettingsService.getInstance();
 
   /// Locales of the application.
   late AppLocalizations locales;
@@ -26,20 +20,16 @@ class SettingsCompressionViewModel extends ChangeNotifier {
   /// Uplaod [Settings].
   late Settings settings = Settings();
 
-  /// Map of errors from the server.
-  Map<String, List<String>> errors = {};
-
   /// Name of compression rate field in the errors response.
   final String compressionField = 'CompressionRate';
 
   /// Initialize the registration client view model.
   Future<bool> init(BuildContext context) async {
     return Future<bool>.microtask(() async {
-      _context = context;
-      if (!_context.mounted) {
+      if (!context.mounted) {
         return false;
       }
-      locales = AppLocalizations.of(_context)!;
+      locales = AppLocalizations.of(context)!;
       try {
         settings = await _recordService.getSettings();
       } catch (e) {
@@ -55,60 +45,10 @@ class SettingsCompressionViewModel extends ChangeNotifier {
         ? null
         : locales.invalidCompressionRate;
 
-    return _addBackendErrors(compressionField, error);
+    return withBackendErrors(compressionField, error);
   }
 
-  /// Clears the errors from the backend for the field with the passed
-  /// [fieldName].
-  void clearBackendErrors(String fieldName) {
-    errors.remove(fieldName);
-  }
-
-  Future save() async {
-    var nav = Navigator.of(_context);
-    showProgressIndicator();
-
-    if (!uploadSettingsKey.currentState!.validate()) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
-      return;
-    }
-
-    uploadSettingsKey.currentState!.save();
-
-    try {
-      await _recordService.saveSettings(settings);
-    } on DioException catch (e) {
-      var statusCode = e.response?.statusCode;
-      if (statusCode == HttpStatus.badRequest) {
-        errors = ((e.response!.data as Map)['errors'] as Map).map((key, value) {
-          return MapEntry(key.toString(), List<String>.from(value));
-        });
-
-        uploadSettingsKey.currentState!.validate();
-      }
-    } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
-    }
-
-    nav.pop(false);
-  }
-
-  /// Adds errors from backend for passed [fieldName] to the [error] string
-  /// divided by new lines and returns the extended error string.
-  String? _addBackendErrors(String fieldName, String? error) {
-    if (errors.containsKey(fieldName) && errors[fieldName]!.isNotEmpty) {
-      error = (error != null ? '$error\n' : '');
-      error += errors[fieldName]!.join("\n");
-    }
-
-    return error;
-  }
-
-  /// Closes the view.
-  void abort() async {
-    var nav = Navigator.of(_context);
-    showProgressIndicator();
-    RouterService.getInstance().navigatorKey.currentState!.pop();
-    nav.pop(false);
-  }
+  /// Saves the settings and returns whether the form is done.
+  Future<bool> save() =>
+      saveForm(uploadSettingsKey, () => _recordService.saveSettings(settings));
 }

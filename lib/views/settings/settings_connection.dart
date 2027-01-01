@@ -1,15 +1,20 @@
-import 'package:barcode_widget/barcode_widget.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/gen/assets.gen.dart';
+import 'package:mml_admin/components/lists/async_content.dart';
+import 'package:mml_admin/components/clients/connection_qr_code.dart';
+import 'package:mml_admin/components/forms/form_pane.dart';
+import 'package:mml_admin/components/common/zoomable_image.dart';
 import 'package:mml_admin/view_models/settings/settings_connection.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/theme/wkd_space.dart';
 
+/// QR code with the connection settings for registering devices, shown in a
+/// side sheet.
 class SettingsConnectionScreen extends StatelessWidget {
   /// Initializes the instance.
   const SettingsConnectionScreen({super.key});
 
-  /// Builds the clients overview screen.
+  /// Builds the QR code.
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<SettingsConnectionViewModel>(
@@ -21,61 +26,30 @@ class SettingsConnectionScreen extends StatelessWidget {
         );
         var locales = AppLocalizations.of(context)!;
 
-        return AlertDialog(
-          title: Text(locales.actualConnectionSettings),
-          content: FutureBuilder(
-            future: vm.init(context),
-            builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
-              if (!snapshot.hasData) {
-                return const Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [CircularProgressIndicator()],
-                );
-              }
-
-              return snapshot.data!
-                  ? Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        BarcodeWidget(
-                          padding: const EdgeInsets.all(15),
-                          barcode: Barcode.qrCode(),
-                          color: Theme.of(context).colorScheme.primary,
-                          height: 256,
-                          width: 256,
-                          data: vm.connectionSettings.toString(),
-                          errorBuilder: (context, error) =>
-                              Center(child: Text(error)),
-                        ),
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,
-                            shape: BoxShape.circle,
+        return FormPane(
+          title: locales.actualConnectionSettings,
+          readOnly: true,
+          onClose: () => Navigator.pop(context, false),
+          child: AsyncContent<bool>(
+            load: () => vm.init(),
+            builder: (context, result) {
+              return result
+                  ? Center(
+                      child: SizedBox.square(
+                        dimension: WkdSpace.s4 * 16,
+                        child: ZoomableImage(
+                          image: ConnectionQrCode(
+                            data: vm.connectionSettings.toString(),
                           ),
-                          margin: const EdgeInsets.all(100.0),
-                          width: 50,
-                          height: 50,
-                          child: Assets.images.logo.image(scale: 20),
+                          label: locales.enlargeQrCode,
                         ),
-                      ],
+                      ),
                     )
                   : Container();
             },
           ),
-          actions: _createActions(context, vm),
         );
       },
     );
-  }
-
-  /// Creates a list of action widgets that should be shown at the bottom of the
-  /// edit dialog.
-  List<Widget> _createActions(
-    BuildContext context,
-    SettingsConnectionViewModel vm,
-  ) {
-    var locales = AppLocalizations.of(context)!;
-
-    return [TextButton(onPressed: vm.abort, child: Text(locales.ok))];
   }
 }

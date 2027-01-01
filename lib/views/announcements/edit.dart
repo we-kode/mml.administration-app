@@ -1,14 +1,17 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:material_symbols_icons/symbols.dart';
-import 'package:mml_admin/components/async_select_list_dialog.dart';
-import 'package:mml_admin/components/chip_choices.dart';
-import 'package:mml_admin/components/date_time_field.dart';
-import 'package:mml_admin/components/vertical_spacer.dart';
+import 'package:mml_admin/components/forms/save_and_close.dart';
+import 'package:mml_admin/extensions/common/required_label.dart';
+import 'package:mml_admin/components/common/wkd_switch_tile.dart';
+import 'package:mml_admin/components/forms/form_pane.dart';
+import 'package:mml_admin/components/lists/selection_checklist.dart';
+import 'package:mml_admin/components/forms/date_time_field.dart';
+import 'package:mml_admin/components/common/vertical_spacer.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/models/announcement_severity.dart';
-import 'package:mml_admin/models/group.dart';
+import 'package:mml_admin/models/announcements/announcement_severity.dart';
+import 'package:mml_admin/models/groups/group.dart';
 import 'package:mml_admin/view_models/announcements/edit.dart';
 import 'package:provider/provider.dart';
+import 'package:mml_admin/theme/wkd_space.dart';
 
 /// Dialog to create or edit an announcement shown to the clients.
 class AnnouncementEditDialog extends StatelessWidget {
@@ -26,74 +29,81 @@ class AnnouncementEditDialog extends StatelessWidget {
         var vm = Provider.of<AnnouncementEditViewModel>(context, listen: false);
         var locales = AppLocalizations.of(context)!;
 
-        return AlertDialog(
-          scrollable: true,
-          title: Text(
-            id != null ? locales.editAnnouncement : locales.createAnnouncement,
-          ),
-          content: FutureBuilder(
-            future: vm.init(context, id),
-            builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
-              if (!snapshot.hasData) {
-                return const Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [CircularProgressIndicator()],
-                );
-              }
-
-              return snapshot.data!
-                  ? SizedBox(width: 600, child: _createEditForm(context, vm))
-                  : Container();
-            },
-          ),
-          actions: [
-            Consumer<AnnouncementEditViewModel>(
-              builder: (context, value, _) => TextButton(
-                onPressed: value.loadedSuccessfully
-                    ? () => Navigator.pop(context, false)
-                    : null,
-                child: Text(locales.cancel),
+        return FutureBuilder(
+          future: vm.init(context, id),
+          builder: (BuildContext context, AsyncSnapshot<bool> snapshot) =>
+              Consumer<AnnouncementEditViewModel>(
+                builder: (context, value, _) {
+                  final loaded = snapshot.data ?? false;
+                  return Form(
+                    key: vm.formKey,
+                    child: FormPane(
+                      title: id != null
+                          ? locales.editAnnouncement
+                          : locales.createAnnouncement,
+                      onClose: value.loadedSuccessfully
+                          ? () => Navigator.pop(context, false)
+                          : null,
+                      onSave:
+                          value.loadedSuccessfully &&
+                              (value.canEdit || value.canAssign)
+                          ? () => saveAndClose(context, vm.save)
+                          : null,
+                      tabs: loaded ? _tabs(context, vm) : [],
+                      child: snapshot.hasData
+                          ? null
+                          : const Center(child: CircularProgressIndicator()),
+                    ),
+                  );
+                },
               ),
-            ),
-            Consumer<AnnouncementEditViewModel>(
-              builder: (context, value, _) => TextButton(
-                onPressed: value.loadedSuccessfully ? vm.save : null,
-                child: Text(locales.save),
-              ),
-            ),
-          ],
         );
       },
     );
   }
 
-  Widget _createEditForm(BuildContext context, AnnouncementEditViewModel vm) {
+  List<(Tab, Widget)> _tabs(
+    BuildContext context,
+    AnnouncementEditViewModel vm,
+  ) {
+    final locales = vm.locales;
+    return [
+      (Tab(text: locales.general), _general(context, vm)),
+      (Tab(text: locales.groups), _groups(vm)),
+      if (vm.canSelectClients) (Tab(text: locales.devices), _devices(vm)),
+    ];
+  }
+
+  Widget _general(BuildContext context, AnnouncementEditViewModel vm) {
     var announcement = vm.announcement;
-    return Form(
-      key: vm.formKey,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextFormField(
-            initialValue: announcement.title,
-            maxLength: 200,
-            decoration: InputDecoration(labelText: vm.locales.title),
-            onSaved: (value) => announcement.title = value?.trim(),
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            validator: vm.validateTitle,
-          ),
-          TextFormField(
-            initialValue: announcement.message,
-            minLines: 3,
-            maxLines: null,
-            decoration: InputDecoration(labelText: vm.locales.message),
-            onSaved: (value) => announcement.message = value?.trim(),
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            validator: vm.validateMessage,
-          ),
-          Consumer<AnnouncementEditViewModel>(
-            builder: (context, vm, _) => Column(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextFormField(
+          enabled: vm.canEdit,
+          initialValue: announcement.title,
+          maxLength: 200,
+          decoration: InputDecoration(labelText: vm.locales.title.required),
+          onSaved: (value) => announcement.title = value?.trim(),
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: vm.validateTitle,
+        ),
+        TextFormField(
+          enabled: vm.canEdit,
+          initialValue: announcement.message,
+          minLines: 3,
+          maxLines: null,
+          decoration: InputDecoration(labelText: vm.locales.message.required),
+          onSaved: (value) => announcement.message = value?.trim(),
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: vm.validateMessage,
+        ),
+        verticalSpacer,
+        Consumer<AnnouncementEditViewModel>(
+          builder: (context, vm, _) => IgnorePointer(
+            ignoring: !vm.canEdit,
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 DropdownButtonFormField<int>(
@@ -106,7 +116,7 @@ class AnnouncementEditDialog extends StatelessWidget {
                         child: Row(
                           children: [
                             Icon(AnnouncementSeverity.icon(severity)),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: WkdSpace.s2),
                             Text(
                               AnnouncementSeverity.text(severity, vm.locales),
                             ),
@@ -114,10 +124,12 @@ class AnnouncementEditDialog extends StatelessWidget {
                         ),
                       ),
                   ],
-                  onChanged: (value) => vm.setSeverity(value!),
+                  onChanged: vm.canEdit
+                      ? (value) => vm.setSeverity(value!)
+                      : null,
                 ),
                 verticalSpacer,
-                SwitchListTile(
+                WkdSwitchTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(vm.locales.limitPeriod),
                   subtitle: Text(
@@ -126,7 +138,7 @@ class AnnouncementEditDialog extends StatelessWidget {
                         : vm.locales.validUntilDeleted,
                   ),
                   value: vm.hasPeriod,
-                  onChanged: vm.setHasPeriod,
+                  onChanged: vm.canEdit ? vm.setHasPeriod : null,
                 ),
                 if (vm.hasPeriod) ...[
                   DateTimeField(
@@ -150,49 +162,29 @@ class AnnouncementEditDialog extends StatelessWidget {
               ],
             ),
           ),
-          verticalSpacer,
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Symbols.info),
-            title: Text(vm.locales.announcementTargetInfo),
-          ),
-          Text(vm.locales.groups, style: Theme.of(context).textTheme.bodySmall),
-          ChipChoices(
-            loadData: vm.getGroups,
-            initialSelectedItems: announcement.groups,
-            onSelectionChanged: (items) =>
-                announcement.groups = items.map((e) => e as Group).toList(),
-          ),
-          verticalSpacer,
-          Text(
-            vm.locales.devices,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          Consumer<AnnouncementEditViewModel>(
-            builder: (context, vm, _) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Symbols.phone_android),
-              title: Text(
-                vm.selectedClientNames ?? vm.locales.noDevicesSelected,
-              ),
-              trailing: const Icon(Symbols.edit),
-              onTap: () async {
-                var selected = await showDialog(
-                  barrierDismissible: false,
-                  context: context,
-                  builder: (context) => AsyncSelectListDialog(
-                    loadData: vm.loadClients,
-                    initialSelected: vm.announcement.clientIds,
-                  ),
-                );
-                if (selected != null) {
-                  vm.setClients(selected);
-                }
-              },
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
+    );
+  }
+
+  Widget _groups(AnnouncementEditViewModel vm) {
+    var announcement = vm.announcement;
+    return SelectionChecklist(
+      label: vm.locales.announcementTargetInfo,
+      load: vm.getGroups,
+      selected: announcement.groups,
+      editable: vm.canAssign,
+      onChanged: (items) =>
+          announcement.groups = items.map((e) => e as Group).toList(),
+    );
+  }
+
+  Widget _devices(AnnouncementEditViewModel vm) {
+    return SelectionChecklist(
+      label: vm.locales.announcementTargetInfo,
+      load: vm.getClients,
+      selected: vm.selectedClients,
+      onChanged: vm.setClients,
     );
   }
 }

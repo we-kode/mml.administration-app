@@ -1,24 +1,24 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
-import 'package:mml_admin/models/genre_bitrate.dart';
-import 'package:mml_admin/services/record.dart';
-import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/components/forms/tag_field.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/settings/genre_bitrate.dart';
+import 'package:mml_admin/services/records/record.dart';
+import 'package:mml_admin/services/settings/record_settings.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
-class SettingsGenreBitrateViewModel extends ChangeNotifier {
+class SettingsGenreBitrateViewModel extends ChangeNotifier
+    with DisposableNotifier {
   /// [RecordService] used to load data of the record settings.
-  final RecordService _recordService = RecordService.getInstance();
-
-  /// Current build context.
-  late BuildContext _context;
+  final RecordSettingsService _recordService =
+      RecordSettingsService.getInstance();
 
   /// Available bitrates.
   // List<GenreBitrate> bitrates = List.empty(growable: true);
   List<GenreBitrate> bitrates = List.empty(growable: true);
 
   /// Initialize the registration client view model.
-  Future<bool> init(BuildContext context) async {
+  Future<bool> init() async {
     return Future<bool>.microtask(() async {
-      _context = context;
       try {
         bitrates = await _recordService.loadBitrates();
       } catch (e) {
@@ -43,39 +43,37 @@ class SettingsGenreBitrateViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Returns the known genres, whose names contain the [text].
+  Future<ModelList> getGenres(String text) =>
+      RecordService.getInstance().getGenres(text, 0, suggestionsTake);
+
   /// Adds one new element.
   Future<void> add() async {
     bitrates.add(GenreBitrate());
     notifyListeners();
   }
 
-  /// Updates the registered client or aborts, if the user cancels the operation.
-  void save() async {
-    var nav = Navigator.of(_context);
-
-    showProgressIndicator();
-
-    var shouldClose = false;
-
-    try {
-      await _recordService.updateBitrates(bitrates);
-      shouldClose = true;
-    } catch (e) {
-      // Catch all errors and do nothing, since handled by api service!
-    } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
-
-      if (shouldClose) {
-        nav.pop(true);
-      }
+  /// Takes the ids of the [saved] genres, so new and renamed ones can be
+  /// removed while the form stays open.
+  @visibleForTesting
+  void assignGenreIds(List<GenreBitrate> saved) {
+    for (var bitrate in bitrates) {
+      bitrate.genreId =
+          saved.where((s) => s.name == bitrate.name).firstOrNull?.genreId ??
+          bitrate.genreId;
     }
   }
 
-  /// Closes the view if user aborts registration view.
-  void abort() async {
-    var nav = Navigator.of(_context);
-    showProgressIndicator();
-    RouterService.getInstance().navigatorKey.currentState!.pop();
-    nav.pop(false);
+  /// Saves the bitrates and returns whether it succeeded.
+  Future<bool> save() async {
+    var saved = false;
+    try {
+      await _recordService.updateBitrates(bitrates);
+      saved = true;
+      assignGenreIds(await _recordService.loadBitrates());
+    } catch (_) {
+      // Errors are shown by the api service.
+    }
+    return saved;
   }
 }

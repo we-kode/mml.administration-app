@@ -1,11 +1,25 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/chip_choices.dart';
-import 'package:mml_admin/components/vertical_spacer.dart';
-import 'package:mml_admin/models/group.dart';
+import 'package:mml_admin/components/forms/save_and_close.dart';
+import 'package:mml_admin/components/livestreams/livestream_listen_button.dart';
+import 'package:mml_admin/components/lists/selection_checklist.dart';
+import 'package:mml_admin/components/forms/form_pane.dart';
+import 'package:mml_admin/components/livestreams/livestream_preview.dart';
+import 'package:mml_admin/components/livestreams/livestream_start_button.dart';
+import 'package:mml_admin/models/groups/group.dart';
+import 'package:mml_admin/theme/wkd_space.dart';
+import 'package:mml_admin/types/livestreams/livestream_state.dart';
 import 'package:mml_admin/view_models/livestreams/edit.dart';
+import 'package:mml_admin/views/livestreams/livestream_general_tab.dart';
+import 'package:mml_admin/views/livestreams/livestream_note.dart';
+import 'package:mml_admin/views/livestreams/livestream_push_tab.dart';
+import 'package:mml_admin/views/livestreams/livestream_source_tab.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 
+/// Form, which creates or edits a livestream with its source, credentials,
+/// diagnostics and preview as tabs, shown in a side sheet. A new livestream
+/// is created step by step through the tabs.
 class LivestreamEditDialog extends StatelessWidget {
   /// Id of the live stream to edit or null if a new live stream should be created.
   final String? id;
@@ -13,7 +27,7 @@ class LivestreamEditDialog extends StatelessWidget {
   /// Initializes the view for the live stream create/edit dialog.
   const LivestreamEditDialog({super.key, required this.id});
 
-  /// Builds the live stream create/edit dialog.
+  /// Builds the live stream form.
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<LivestreamEditDialogViewModel>(
@@ -25,116 +39,99 @@ class LivestreamEditDialog extends StatelessWidget {
         );
         var locales = AppLocalizations.of(context)!;
 
-        return AlertDialog(
-          title: Text(
-            id != null ? locales.editLivestream : locales.createLivestream,
-          ),
-          content: FutureBuilder(
-            future: vm.init(context, id),
-            builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
-              if (!snapshot.hasData) {
-                return const Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [CircularProgressIndicator()],
-                );
-              }
-
-              return snapshot.data!
-                  ? _createEditForm(context, vm)
-                  : Container();
-            },
-          ),
-          actions: _createActions(context, vm),
+        return FutureBuilder(
+          future: vm.init(context, id),
+          builder: (BuildContext context, AsyncSnapshot<bool> snapshot) =>
+              Consumer<LivestreamEditDialogViewModel>(
+                builder: (context, vm, _) {
+                  var loaded = snapshot.data ?? false;
+                  var editable = vm.loadedSuccessfully && vm.canEditSource;
+                  return Form(
+                    key: vm.formKey,
+                    child: FormPane(
+                      title: id != null || vm.saved
+                          ? locales.editLivestream
+                          : locales.createLivestream,
+                      stepped: loaded && !vm.exists,
+                      onClose: vm.loadedSuccessfully
+                          ? () => Navigator.pop(context, vm.saved)
+                          : null,
+                      onSave: editable
+                          ? () => saveAndClose(context, vm.save)
+                          : null,
+                      onSaveNow: editable ? () => vm.save(close: false) : null,
+                      actions: loaded && vm.exists && !vm.sourceChanged
+                          ? _headerActions(vm)
+                          : const [],
+                      headerBottom: loaded && vm.exists ? _preview(vm) : null,
+                      tabs: loaded ? _tabs(vm) : [],
+                      child: snapshot.hasData
+                          ? null
+                          : const Center(child: CircularProgressIndicator()),
+                    ),
+                  );
+                },
+              ),
         );
       },
     );
   }
 
-  /// Creates the edit form that should be shown in the dialog.
-  Widget _createEditForm(
-    BuildContext context,
-    LivestreamEditDialogViewModel vm,
-  ) {
-    return Form(
-      key: vm.formKey,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextFormField(
-            onFieldSubmitted: (_) => vm.save(),
-            initialValue: vm.stream.title,
-            decoration: InputDecoration(
-              labelText: vm.locales.displayName,
-              errorMaxLines: 5,
-            ),
-            onSaved: (String? name) {
-              vm.clearBackendErrors(vm.nameField);
-              vm.stream.title = name;
-            },
-            onChanged: (String? name) {
-              vm.clearBackendErrors(vm.nameField);
-              vm.stream.title = name;
-            },
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            validator: vm.validateDisplayName,
-          ),
-          verticalSpacer,
-          TextFormField(
-            onFieldSubmitted: (_) => vm.save(),
-            initialValue: vm.stream.url,
-            decoration: InputDecoration(
-              labelText: vm.locales.streamUrl,
-              hintText: vm.locales.streamUrlHint,
-              errorMaxLines: 5,
-            ),
-            onSaved: (String? url) {
-              vm.stream.url = url;
-            },
-            onChanged: (String? url) {
-              vm.stream.url = url;
-            },
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-          ),
-          verticalSpacer,
-          ChipChoices(
-            loadData: vm.getGroups,
-            initialSelectedItems: vm.stream.groups,
-            onSelectionChanged: (selectableItems) => vm.stream.groups =
-                selectableItems.map((e) => e as Group).toList(),
-          ),
-        ],
-      ),
+  List<(Tab, Widget)> _tabs(LivestreamEditDialogViewModel vm) {
+    final locales = vm.locales;
+    return [
+      (Tab(text: locales.general), LivestreamGeneralTab(vm: vm)),
+      (Tab(text: locales.livestreamSource), LivestreamSourceTab(vm: vm)),
+      if (vm.type.isPush)
+        (Tab(text: locales.livestreamPush), LivestreamPushTab(vm: vm)),
+      (Tab(text: locales.groups), _groups(vm)),
+    ];
+  }
+
+  Widget _groups(LivestreamEditDialogViewModel vm) {
+    return SelectionChecklist(
+      load: vm.getGroups,
+      selected: vm.stream.groups,
+      editable: vm.canAssignGroups,
+      onChanged: (groups) =>
+          vm.stream.groups = groups.map((e) => e as Group).toList(),
     );
   }
 
-  /// Creates a list of action widgets that should be shown at the bottom of the
-  /// edit dialog.
-  List<Widget> _createActions(
-    BuildContext context,
-    LivestreamEditDialogViewModel vm,
-  ) {
-    var locales = AppLocalizations.of(context)!;
-
+  /// Creates the buttons in the header, which listen to or watch the
+  /// livestream and start or stop it.
+  List<Widget> _headerActions(LivestreamEditDialogViewModel vm) {
+    final stream = vm.stream;
     return [
-      Consumer<LivestreamEditDialogViewModel>(
-        builder: (context, value, child) {
-          return TextButton(
-            onPressed: value.loadedSuccessfully
-                ? () => Navigator.pop(context, false)
-                : null,
-            child: Text(locales.cancel),
-          );
-        },
-      ),
-      Consumer<LivestreamEditDialogViewModel>(
-        builder: (context, value, child) {
-          return TextButton(
-            onPressed: value.loadedSuccessfully ? vm.save : null,
-            child: Text(locales.save),
-          );
-        },
-      ),
+      if (vm.whepAddress != null)
+        LivestreamListenButton(
+          controller: vm.preview,
+          url: vm.whepAddress!,
+          video: stream.kind == 1,
+        ),
+      LivestreamStartButton(id: stream.recordId!, state: stream.state),
     ];
+  }
+
+  /// Creates the bar below the header with the loudness and the video.
+  Widget _preview(LivestreamEditDialogViewModel vm) {
+    final stream = vm.stream;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        WkdSpace.s4,
+        0,
+        WkdSpace.s4,
+        WkdSpace.s2,
+      ),
+      child: vm.sourceChanged
+          ? LivestreamNote(vm.locales.livestreamSourceSaveFirst, Symbols.info)
+          : LivestreamPreview(
+              id: stream.recordId!,
+              controller: vm.preview,
+              video: stream.kind == 1,
+              online: stream.state == LivestreamState.online,
+              url: vm.whepAddress,
+            ),
+    );
   }
 }

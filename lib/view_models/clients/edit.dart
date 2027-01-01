@@ -1,21 +1,41 @@
-import 'dart:io';
-
-import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
-import 'package:mml_admin/models/client.dart';
-import 'package:mml_admin/models/group.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/services/clients.dart';
+import 'package:mml_admin/models/clients/client.dart';
+import 'package:mml_admin/models/groups/group.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/services/clients/clients.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mml_admin/services/group.dart';
-import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/services/groups/group.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/view_models/common/backend_errors.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/view_models/clients/client_approval.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// View model for the edit client screen.
-class ClientsEditViewModel extends ChangeNotifier {
+class ClientsEditViewModel extends ChangeNotifier
+    with DisposableNotifier, BackendErrors, ClientApproval {
   /// [ClientService] used to load data for the client editing screen.
   final ClientService _service = ClientService.getInstance();
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether the names of the client can be changed.
+  /// Whether the admin may approve or reject the client, because it waits.
+  bool get canApprove =>
+      client.isPending && _permissions.can([Permissions.clientsRegister]);
+
+  @override
+  ClientService get clientService => _service;
+
+  @override
+  Client? get pendingClient => client;
+
+  /// Whether the admin may change the name and the device.
+  bool get canEdit => _permissions.can([Permissions.clientsEdit]);
+
+  /// Whether groups can be assigned.
+  bool get canAssignGroups =>
+      _permissions.can([Permissions.clientsAssignGroups]);
 
   /// [GroupService] used to load data for the groups of the client editing
   /// screen.
@@ -33,9 +53,6 @@ class ClientsEditViewModel extends ChangeNotifier {
   /// Name of the groups field in the errors response.
   final String groupsField = 'Groups';
 
-  /// Current build context.
-  late BuildContext _context;
-
   /// Locales of the application.
   late AppLocalizations locales;
 
@@ -45,28 +62,14 @@ class ClientsEditViewModel extends ChangeNotifier {
   /// Flag that indicates whether the client is successful loaded.
   bool clientLoadedSuccessfully = false;
 
-  /// Map of errors from the server.
-  Map<String, List<String>> errors = {};
-
   /// Initialize the edit client view model.
   Future<bool> init(BuildContext context, String? clientId) async {
-    _context = context;
     locales = AppLocalizations.of(context)!;
-    try {
+    return loadForm(context, () async {
       client = await _service.getClient(clientId!);
       clientLoadedSuccessfully = true;
       notifyListeners();
-      return true;
-    } catch (e) {
-      if (e is DioException && e.response?.statusCode == HttpStatus.notFound) {
-        var messenger = MessengerService.getInstance();
-
-        messenger.showMessage(messenger.notFound);
-      }
-
-      if (context.mounted) Navigator.pop(context, true);
-      return false;
-    }
+    });
   }
 
   /// Validates the given [displayName] and returns an error message or null if
@@ -75,7 +78,7 @@ class ClientsEditViewModel extends ChangeNotifier {
     var error = (client.displayName ?? '').isNotEmpty
         ? null
         : locales.invalidDisplayName;
-    return _addBackendErrors(displayNameField, error);
+    return withBackendErrors(displayNameField, error);
   }
 
   /// Validates the given [deviceIdentifier] and returns an error message or
@@ -84,76 +87,23 @@ class ClientsEditViewModel extends ChangeNotifier {
     var error = (client.deviceIdentifier ?? '').isNotEmpty
         ? null
         : locales.invalidDeviceName;
-    return _addBackendErrors(deviceNameField, error);
+    return withBackendErrors(deviceNameField, error);
   }
 
   /// Returns the backend errors for the group field or null if there are no
   /// validation errors.
   String? validateGroups(List<Group>? groups) {
     String? error;
-    return _addBackendErrors(groupsField, error);
+    return withBackendErrors(groupsField, error);
   }
 
-  /// Clears the errors from the backend for the field with the passed
-  /// [fieldName].
-  void clearBackendErrors(String fieldName) {
-    errors.remove(fieldName);
-  }
-
-  /// Updates the client or aborts, if the user cancels the operation.
-  void saveClient() async {
-    var nav = Navigator.of(_context);
-
-    showProgressIndicator();
-
-    if (!clientLoadedSuccessfully || !formKey.currentState!.validate()) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
-      return;
-    }
-
-    formKey.currentState!.save();
-
-    var shouldClose = false;
-
-    try {
-      await _service.updateClient(client);
-      shouldClose = true;
-    } on DioException catch (e) {
-      var statusCode = e.response?.statusCode;
-
-      if (statusCode == HttpStatus.notFound) {
-        var messenger = MessengerService.getInstance();
-        messenger.showMessage(messenger.notFound);
-        shouldClose = true;
-      } else if (statusCode == HttpStatus.badRequest) {
-        errors = ((e.response!.data as Map)['errors'] as Map).map((key, value) {
-          return MapEntry(key.toString(), List<String>.from(value));
-        });
-
-        formKey.currentState!.validate();
-      }
-    } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
-
-      if (shouldClose) {
-        nav.pop(true);
-      }
-    }
-  }
+  /// Updates the client and returns whether the form is done.
+  Future<bool> saveClient() async =>
+      clientLoadedSuccessfully &&
+      await saveForm(formKey, () => _service.updateClient(client));
 
   /// Loads all groups from the server.
   Future<ModelList> getGroups() async {
     return await _groupService.getGroups(null, 0, -1);
-  }
-
-  /// Adds errors from backend for passed [fieldName] to the [error] string
-  /// divided by new lines and returns the extended error string.
-  String? _addBackendErrors(String fieldName, String? error) {
-    if (errors.containsKey(fieldName) && errors[fieldName]!.isNotEmpty) {
-      error = (error != null ? '$error\n' : '');
-      error += errors[fieldName]!.join("\n");
-    }
-
-    return error;
   }
 }

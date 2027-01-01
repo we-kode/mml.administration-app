@@ -1,98 +1,55 @@
 import 'dart:io';
 
-import 'package:dio/dio.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
-import 'package:mime/mime.dart';
-import 'package:mml_admin/models/group.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/models/record_validation.dart';
-import 'package:mml_admin/services/group.dart';
-import 'package:mml_admin/services/messenger.dart';
-import 'package:mml_admin/services/record.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/groups/group.dart';
+import 'package:mml_admin/services/common/messenger.dart';
+import 'package:mml_admin/services/common/router.dart';
+import 'package:mml_admin/services/groups/group.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/services/upload/upload.dart';
+import 'package:mml_admin/services/upload/upload_formats.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
 
-/// ViewModel of the uplaod dialog for records.
+/// ViewModel of the form, which selects the groups of records to upload.
 class RecordsUploadDialogViewModel extends ChangeNotifier {
-  /// Locales of the application.
-  late AppLocalizations locales;
+  final PermissionService _permissions = PermissionService.getInstance();
 
-  /// [RecordService] used to load data for the records uplaod dialog.
-  final RecordService _service;
+  /// Whether groups can be assigned.
+  bool get canAssignGroups =>
+      _permissions.can([Permissions.recordsAssignGroups]);
 
-  /// [GroupService] used to load data for the groups of the client editing
-  /// screen.
+  /// [GroupService] used to load the groups.
   final GroupService _groupService;
 
-  final CancelToken _cancelToken = CancelToken();
-  bool _disposed = false;
+  /// [UploadService] which uploads the records.
+  final UploadService _uploadService;
 
-  /// Initializes the view model. A custom [service] and [groupService] can be
-  /// passed for tests.
+  /// Initializes the view model. A custom [groupService] and [uploadService]
+  /// can be passed for tests.
   RecordsUploadDialogViewModel({
-    RecordService? service,
     GroupService? groupService,
-  }) : _service = service ?? RecordService.getInstance(),
-       _groupService = groupService ?? GroupService.getInstance();
-
-  /// Stops the running upload, since the dialog was closed.
-  @override
-  void dispose() {
-    _disposed = true;
-    _cancelToken.cancel();
-    super.dispose();
-  }
-
-  /// Number of files to be uploaded.
-  int fileCount = 0;
-
-  /// Number of files already uploaded.
-  int uploadedFiles = 0;
-
-  /// Name of the file which is uploading.
-  String uploadingFileName = '';
-
-  /// List with files, which were not uploaded due errors.
-  Map<String, List<String>> notUploadedFiles = {};
+    UploadService? uploadService,
+  }) : _groupService = groupService ?? GroupService.getInstance(),
+       _uploadService = uploadService ?? UploadService.getInstance();
 
   /// Groups to which the uploaded records will be added.
   List<Group> selectedGroups = [];
 
-  /// [UploadProcessState] of the current process.
-  UploadProcessState _state = UploadProcessState.groups;
+  /// All groups.
+  List<Group> groups = [];
 
-  /// Folder to be uploaded or null if only files will be uploaded.
-  late String? folder;
+  Future<bool>? _loading;
 
-  /// Files to be uploaded or null if folder will be uploaded.
-  late List<PlatformFile>? files;
+  /// Loads the groups once, see [init].
+  Future<bool> load() => _loading ??= init();
 
-  /// validation settings
-  late RecordValidation _recordValidation;
-
-  /// Initializes the ViewModel and starts the upload process.
-  ///
-  /// If no [folderPath] is provided, files from the [fileList] will be uploaded, else
-  /// all files from the [folderPath] will be uploaded recursive.
-  Future<bool> init(
-    BuildContext context,
-    String? folderPath,
-    List<PlatformFile>? fileList,
-  ) async {
-    locales = AppLocalizations.of(context)!;
-    notUploadedFiles = {};
-    folder = folderPath;
-    files = fileList;
-    return Future<bool>.microtask(() async {
-      _recordValidation = await _service.getValidationSettings();
-      if (_state == UploadProcessState.upload) {
-        initUpload();
-      } else if (_state == UploadProcessState.groups) {
-        final groups = List<Group>.from(await getGroups());
-        selectedGroups = groups.where((element) => element.isDefault).toList();
-      }
-      return true;
-    });
+  /// Loads the groups and selects the default groups.
+  Future<bool> init() async {
+    groups = (await getGroups()).whereType<Group>().toList();
+    selectedGroups = groups.where((group) => group.isDefault).toList();
+    return true;
   }
 
   /// Loads all groups from the server.
@@ -100,140 +57,35 @@ class RecordsUploadDialogViewModel extends ChangeNotifier {
     return await _groupService.getGroups(null, 0, -1);
   }
 
-  /// Determines whether to upload files or folder and start uploading.
-  Future initUpload() async {
-    _state = UploadProcessState.upload;
-    notifyListeners();
-    return (folder ?? '').isNotEmpty
-        ? _uploadFolder(folder!)
-        : _uploadFiles(files!);
-  }
-
-  /// Uploads all file given in the [folderPath]. All files in subfolders will be uplaoded also.
-  Future _uploadFolder(String folderPath) async {
-    final files = await Directory(folderPath).list(recursive: true).toList();
-    fileCount = files
-        .where((element) => element is File && _isMp3(element))
-        .length;
-    for (var element in files) {
-      if (_disposed) {
-        return;
-      }
-      if (element is File) {
-        await _upload(element);
-      }
+  /// Returns the folders and audio files of the [paths]. The other files are
+  /// skipped with a message.
+  static List<String> accept(List<String> paths) {
+    var formats = UploadFormatsService.getInstance();
+    var accepted = <String>[];
+    var skipped = <String>[];
+    for (var path in paths) {
+      (FileSystemEntity.isDirectorySync(path) || formats.accepts(path)
+              ? accepted
+              : skipped)
+          .add(path);
     }
-  }
 
-  /// Uploads all files in the [fileList].
-  Future _uploadFiles(List<PlatformFile> fileList) async {
-    fileCount = fileList.length;
-    for (var element in fileList) {
-      if (_disposed) {
-        return;
-      }
-      var file = File(element.path!);
-      await _upload(file);
+    if (skipped.isNotEmpty) {
+      var context = RouterService.getInstance().navigatorKey.currentContext!;
+      MessengerService.getInstance().showMessage(
+        AppLocalizations.of(context)!.uploadUnsupported(
+          skipped.map((path) => path.split(RegExp(r'[\\/]')).last).join(', '),
+        ),
+      );
     }
+
+    return accepted;
   }
 
-  /// Uplaods the given [file].
-  Future _upload(File file) async {
-    if (!_isMp3(file)) {
-      return;
-    }
-    try {
-      uploadingFileName = file.path.split(Platform.pathSeparator).last;
-      notifyListeners();
-      // validate file before upload
-      if (!(await _recordValidation.isValid(uploadingFileName, file))) {
-        notUploadedFiles.addAll({
-          uploadingFileName: _recordValidation.validationErrors,
-        });
-      } else if (!_disposed) {
-        await _service.upload(
-          file,
-          uploadingFileName,
-          selectedGroups.map((e) => e.id!).toList(),
-          cancelToken: _cancelToken,
-        );
-      }
-      if (_disposed) {
-        return;
-      }
-      uploadedFiles++;
-      notifyListeners();
-    } on DioException catch (e) {
-      if (CancelToken.isCancel(e)) {
-        return;
-      }
-      notUploadedFiles.addAll({
-        uploadingFileName: List.from(["uploadValidFailed"]),
-      });
-      if (e.response?.statusCode == HttpStatus.requestEntityTooLarge) {
-        var messenger = MessengerService.getInstance();
-        messenger.showMessage(messenger.fileToLarge(uploadingFileName));
-        return;
-      }
-
-      if (e.response?.statusCode == HttpStatus.badRequest) {
-        var messenger = MessengerService.getInstance();
-        var uploadError = "";
-        final errorData = e.response?.data;
-        if (errorData is String) {
-          if (errorData == 'INVALID_FORMAT_MP3') {
-            uploadError = locales.invalidMp3File;
-          } else if (errorData == 'INVALID_FILE_EMPTY') {
-            uploadError = locales.invalidFileNoContent;
-          }
-        }
-        messenger.showMessage(
-          messenger.uploadingFileFailed(uploadingFileName, uploadError),
-        );
-        return;
-      }
-    }
-  }
-
-  /// Checks if [file] is a mp3 file.
-  bool _isMp3(File file) {
-    final mimeType = lookupMimeType(file.path);
-    return mimeType == 'audio/mpeg';
-  }
-
-  /// Returns the current [state] of the upload process.
-  UploadProcessState get state {
-    return _state;
-  }
-
-  /// Returns localized strings of validation erros.
-  String localizeError(String key) {
-    switch (key) {
-      case RecordValidationErrors.language:
-        return locales.uploadInvalidLanguage;
-      case RecordValidationErrors.album:
-        return locales.uploadInvalidAlbum;
-      case RecordValidationErrors.albums:
-        return locales.uploadInvalidAlbums;
-      case RecordValidationErrors.artist:
-        return locales.uploadInvalidArtist;
-      case RecordValidationErrors.cover:
-        return locales.uploadInvalidCover;
-      case RecordValidationErrors.filename:
-        return locales.uploadInvalidFilenameFormat;
-      case RecordValidationErrors.genre:
-        return locales.uploadInvalidGenre;
-      case RecordValidationErrors.genres:
-        return locales.uploadInvalidGenres;
-      case RecordValidationErrors.title:
-        return locales.uploadInvalidTitle;
-      case RecordValidationErrors.number:
-        return locales.uploadInvalidNumber;
-      default:
-        return locales.uploadValidFailed;
-    }
-  }
+  /// Adds the audio files of the [paths] with the selected groups to the
+  /// upload queue.
+  Future<void> upload(List<String> paths) => _uploadService.add(
+    paths,
+    selectedGroups.map((group) => group.id!).toList(),
+  );
 }
-
-/// State of the upload process.
-enum UploadProcessState { groups, upload, success }

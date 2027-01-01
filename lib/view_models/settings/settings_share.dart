@@ -1,12 +1,15 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
-import 'package:mml_admin/models/share_options.dart';
-import 'package:mml_admin/models/share_settings.dart';
-import 'package:mml_admin/services/router.dart';
-import 'package:mml_admin/services/share.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/models/share/share_options.dart';
+import 'package:mml_admin/models/share/share_settings.dart';
+import 'package:mml_admin/services/share/share.dart';
+import 'package:mml_admin/view_models/common/disposable_notifier.dart';
 
 /// View model for the dialog, that edits the settings of share links.
-class SettingsShareViewModel extends ChangeNotifier {
+class SettingsShareViewModel extends ChangeNotifier with DisposableNotifier {
+  final PermissionService _permissions = PermissionService.getInstance();
+
   /// [ShareService] used to load and save the settings.
   final ShareService _service = ShareService.getInstance();
 
@@ -44,19 +47,27 @@ class SettingsShareViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether the admin may share and so set the own defaults.
+  bool get canSetDefaults => _permissions.can([Permissions.shareCreate]);
+
+  /// Whether the admin may change the share settings of the server.
+  bool get canChangeServerSettings =>
+      _permissions.can([Permissions.settingsShare]);
+
   /// Saves the settings and closes the dialog.
   Future<void> save(BuildContext context) async {
     var nav = Navigator.of(context);
 
-    showProgressIndicator();
     try {
-      await _service.saveDefaults(options, useDefaults);
-      await _service.saveSettings(serverSettings);
-      nav.pop();
+      if (canSetDefaults) {
+        await _service.saveDefaults(options, useDefaults);
+      }
+      if (canChangeServerSettings) {
+        await _service.saveSettings(serverSettings);
+      }
+      nav.pop(true);
     } catch (_) {
       // Errors are shown by the api service.
-    } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
     }
   }
 }

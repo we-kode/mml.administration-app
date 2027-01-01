@@ -7,6 +7,8 @@
   "login": "Anmelden",
   "username": "Benutzername",
   "password": "Passwort",
+  "showPassword": "Passwort anzeigen",
+  "hidePassword": "Passwort verbergen",
   "passwordUnchanged": "Passwort (unverändert)",
   "clientId": "Client-ID",
   "clientIdUnchanged": "Client-ID (unverändert)",
@@ -27,35 +29,219 @@
   },
   "forbidden": "Sie haben nicht die notwendigen Rechte, die Aktion auszuführen!",
   "incorrectCredentials": "Anmeldung fehlgeschlagen!",
+  "tooManyLogins": "Zu viele Anmeldeversuche. Warte kurz und versuche es dann erneut.",
+  "approveClient": "Freigeben",
+  "approveClientTitle": "Gerät freigeben",
+  "rejectClient": "Ablehnen",
+  "clientRejected": "Das Gerät wurde abgelehnt oder existiert nicht mehr.",
+  "clientPending": "Wartet auf Freigabe",
+  "decideLater": "Später entscheiden",
+  "pendingClientQuestion": "Gerät noch nicht freigegeben",
+  "pendingClientInfo": "Das Gerät bekommt keine Daten, bis du es freigibst. Du findest es in der Liste der Geräte. Beim Ablehnen wird es gelöscht.",
+  "confirmationCode": "Bestätigungscode",
+  "codeMatches": "Stimmt überein",
+  "codeDiffers": "Stimmt nicht",
+  "personChecked": "Person geprüft",
+  "codeNotSupported": "Die App des Geräts ist zu alt und zeigt keinen Code. Prüfe, ob du die Person kennst und sie das Gerät gerade registriert.",
+  "enterCodeHint": "Gib die 4 Ziffern ein, die das Gerät anzeigt.",
+  "compareCodeHint": "Zeigt das Gerät dieselben Ziffern?",
+  "wrongCode": "Der Code stimmt nicht. Nach 5 falschen Codes wird das Gerät gelöscht.",
+  "settingsDevicesInfo": "Registrierung neuer Geräte",
+  "confirmationOff": "Aus",
+  "confirmationCompare": "Vergleichen",
+  "confirmationEnter": "Eintippen",
+  "confirmationOffInfo": "Neue Geräte werden ohne Code freigegeben.",
+  "confirmationCompareInfo": "Gerät und Admin-App zeigen dieselben 4 Ziffern, der Admin vergleicht sie.",
+  "confirmationEnterInfo": "Nur das Gerät zeigt 4 Ziffern, der Admin tippt sie ein.",
+  "confirmationOldApps": "Aktualisiere zuerst alle Admin- und Registrierungs-Apps dieses Servers. Versionen vor 4.1.0 können mit dieser Einstellung keine Geräte freigeben.",
   "records": "Aufnahmen",
   "adminUsers": "Admins",
   "devices": "Geräte",
   "settings": "Einstellungen",
   "logout": "Abmelden",
+  "navLibrary": "Bibliothek",
+  "navListeners": "Hörer",
+  "navAdministration": "Verwaltung",
+  "navOperations": "Betrieb",
+  "profile": "Profil",
   "relogin": "Sie wurden automatisch abgemeldet! Bitte melden Sie sich neu an!",
   "advanced": "Erweitert",
   "add": "Hinzufügen",
   "remove": "Löschen",
+  "open": "Öffnen",
+  "select": "Auswählen",
   "cancel": "Abbrechen",
   "filter": "Filter",
-  "save": "Anwenden",
+  "filterByGroup": "Nach dieser Gruppe filtern",
+  "@filterByGroup": {"description": "Tooltip of the button in a group header, which filters the list by the group"},
+  "removeAllFilters": "Alle Filter entfernen",
+  "play": "Abspielen",
+  "pause": "Pause",
+  "playbackPosition": "Wiedergabeposition",
+  "settingsAccount": "Konto",
+  "settingsAccountInfo": "Benutzer, Passwort und Sitzungen",
+  "settingsAppearance": "Darstellung & Sprache",
+  "settingsAppearanceInfo": "Hell oder dunkel, Farben und Sprache",
+  "settingsRecordsInfo": "Darstellung der Aufnahmenliste",
+  "groupingInfo": "Wonach die Aufnahmen in der Liste gruppiert werden",
+  "groupAlbumFirst": "Album vor dem Datum zeigen",
+  "@groupAlbumFirst": {"description": "Toggle: date and album group headers show the album above the date"},
+  "settingsUploadInfo": "Bitraten, Validierung und Backup",
+  "settingsShareInfo": "Standardwerte und eigene Links",
+  "settingsSyncInfo": "Aufbewahrung des Audit-Logs",
+  "settingsAiInfo": "Verarbeitung durch die KI",
+  "settingsStatisticsInfo": "Erfassung und Aufbewahrung",
+  "settingsStorageInfo": "Belegung und Warnschwelle",
+  "settingsCacheInfo": "Zwischengespeicherte Bilder",
+  "connectionSettingsInfo": "Adresse und QR-Code zum Verbinden der App",
+  "sessionsInfo": "Geräte, auf denen du angemeldet bist",
+  "defaultBitrateInfo": "Bitrate, mit der neue Aufnahmen komprimiert werden",
+  "genreBitratesInfo": "Eigene Bitrate für einzelne Genres",
+  "uploadValidationInfo": "Welche MP3-Tags beim Hochladen gesetzt sein müssen",
+  "shareSettingsInfo": "Gültigkeit und Grenzen geteilter Links",
+  "shareMyLinksInfo": "Von dir erstellte Links ansehen und löschen",
+  "themeModeInfo": "Hell, dunkel oder wie das System",
+  "colorsInfo": "Farbschema der App",
+  "languageInfo": "Sprache der Oberfläche",
+  "statisticsYearsInfo": "Wie viele Jahre zusammengefasst bleiben",
+  "cacheRemoveTimeInfo": "Wie lange Bilder zwischengespeichert bleiben",
+  "licensesInfo": "Lizenzen der verwendeten Pakete",
+  "versionInfo": "Version der Admin-App",
+  "noSettingsFound": "Keine passende Einstellung",
+  "shortcuts": "Tastenkürzel",
+  "shortcutsInfo": "Bedienung per Tastatur",
+  "shortcutSearch": "Suche fokussieren",
+  "shortcutSettings": "Einstellungen öffnen",
+  "shortcutSave": "Formular speichern",
+  "shortcutClose": "Formular schließen",
+  "shortcutReload": "Liste neu laden",
+  "keyControl": "Strg",
+  "keyDelete": "Entf",
+  "addGroup": "Gruppe",
+  "cover": "Cover",
+  "enlargeCover": "Cover vergrößern",
+  "enlargeQrCode": "QR-Code vergrößern",
+  "stepOf": "Schritt {step} von {count}",
+  "uploadRunning": "{count} laufen · {percent} %",
+  "@uploadRunning": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "percent": {"type": "int"}
+    }
+  },
+  "uploadDone": "Uploads fertig",
+  "registerStepScan": "Scannen",
+  "registerStepConfirm": "Validierung",
+  "registerStepCheck": "Ähnliche prüfen",
+  "registerStepData": "Gerät benennen",
+  "registerStepDone": "Registriert",
+  "deleteQuestion": "Endgültig löschen?",
+  "@stepOf": {
+    "placeholders": {
+      "step": {"type": "int"},
+      "count": {"type": "int"}
+    }
+  },
+  "saveNow": "Jetzt speichern",
+  "stepBack": "Zurück",
+  "uploadNavigation": "Upload",
+  "uploads": "Uploads",
+  "uploadStart": "Hochladen",
+  "uploadDrop": "Audiodateien oder Ordner hier ablegen",
+  "uploadUnsupported": "Format wird nicht unterstützt, übersprungen: {files}",
+  "uploadQueueEmpty": "Noch keine Uploads.",
+  "uploadCancel": "Upload abbrechen",
+  "uploadClear": "Erledigte entfernen",
+  "uploadOpen": "Upload-Seite öffnen",
+  "uploadProgress": "{done} von {total} erledigt",
+  "@uploadProgress": {
+    "placeholders": {
+      "done": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "uploadFileTooLarge": "Datei ist zu groß.",
+  "uploadStateWaiting": "Wartet",
+  "uploadStateUploading": "Wird hochgeladen",
+  "uploadStateDone": "Hochgeladen",
+  "uploadStateInvalid": "Ungültig",
+  "uploadStateFailed": "Fehlgeschlagen",
+  "uploadStateCancelled": "Abgebrochen",
+  "updateAvailable": "Update {version} verfügbar",
+  "selectedCount": "{count} ausgewählt",
+  "saved": "Gespeichert",
+  "discardChanges": "Änderungen verwerfen?",
+  "discardChangesInfo": "Die Änderungen in diesem Formular wurden noch nicht gespeichert.",
+  "discard": "Verwerfen",
+  "apply": "Anwenden",
+  "requiredHint": "* Pflichtfeld",
+  "grouping": "Gruppieren",
+  "groupingDateAlbum": "Datum + Album",
+  "groupingDate": "Datum",
+  "groupingNone": "Keine",
+  "groupingAlbum": "Album",
+  "groupingArtist": "Interpret",
+  "groupingGenre": "Genre",
+  "groupingMonth": "Monat",
+  "groupingYear": "Jahr",
+  "groupingLanguage": "Sprache",
+  "withoutAlbum": "Ohne Album",
+  "withoutArtist": "Ohne Interpret",
+  "withoutGenre": "Ohne Genre",
+  "withoutLanguage": "Ohne Sprache",
+  "shortcutNew": "Neu anlegen",
+  "shortcutDelete": "Löschen (mit Rückfrage)",
+  "shortcutMove": "Zeile wählen",
+  "shortcutOpen": "Zeile öffnen",
+  "shortcutArea": "Bereich öffnen",
+  "shortcutsGeneral": "Allgemein",
+  "shortcutsList": "Listen",
+  "shortcutsForm": "Formular",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "moreActions": "Weitere Aktionen",
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {"type": "String"}
+    }
+  },
+  "settingsInfo": "Version und Lizenzen",
+  "general": "Allgemein",
+  "next": "Weiter",
+  "edit": "Bearbeiten",
+  "secretStored": "Gespeichert",
+  "transcriptSave": "Transkript speichern",
+  "transcriptSaved": "Transkript gespeichert",
+  "transcriptTimed": "Mit Zeiten",
+  "transcriptSeek": "Ab hier abspielen",
+  "search": "Suchen",
+  "clearSearch": "Suche löschen",
+  "save": "Speichern",
+  "noChanges": "Keine Änderungen",
   "confirmAccount": "Bitte aktualisieren Sie Ihr Passwort, um fortzufahren.",
   "actualPassword": "Aktuelles Passwort",
   "newPassword": "Neues Passwort",
   "confirmNewPassword": "Passwort bestätigen",
   "invalidConfirmPasswords": "Neues Passwort stimmt mit Überprüfung nicht überein.",
   "updatePasswordFailed": "Passwortaktualisierung fehlgeschlagen!",
+  "passwordNotChanged": "Das neue Passwort muss sich vom aktuellen unterscheiden.",
   "actualUser": "Aktueller Benutzer",
   "changePassword": "Passwort ändern",
   "noData": "Keine Datensätze wurden gefunden!",
+  "loadFailed": "Konnte nicht geladen werden.",
   "reload": "Neu laden",
+  "folderUp": "Eine Ebene höher",
+  "fastActions": "Schnellbearbeitung",
   "editClient": "Gerät bearbeiten",
   "registerClient": "Gerät registrieren",
   "displayName": "Name",
   "invalidDisplayName": "Bitte geben Sie einen Namen an!",
   "deleteConfirmation": "Möchten Sie tatsächlich die gewählten Datensätze löschen?",
   "yes": "Ja",
-  "createUser": "Admin hinzufügen",
+  "createUser": "Admin erstellen",
   "editUser": "Admin bearbeiten",
   "notFound": "Der aufgerufene Datensatz wurde nicht gefunden!",
   "retrieveTokenFailed": "Es konnte kein Token geladen werden!",
@@ -103,7 +289,7 @@
       }
     }
   },
-  "invalidMp3File": "Datei ist keine gültige MP3-Datei.",
+  "invalidMp3File": "Datei ist keine gültige Audiodatei.",
   "invalidFileNoContent": "Datei hat keinen Inhalt.",
   "uploadFolder": "Ordner hochladen",
   "uploadFiles": "Dateien hochladen",
@@ -115,7 +301,7 @@
   "notUploadedFiles": "Folgende Dateien wurden nicht hochgeladen.",
   "uploadSettings": "Upload Einstellungen",
   "compressionRate": "Bitrate in kbit/s",
-  "compressionInfo": "Kompression erfolgt beim nächsten Upload. Bei leerer Bitrate erfolgt keine Kompression.",
+  "compressionInfo": "Kompression erfolgt beim nächsten Upload. Bei leerer Bitrate gelten 192 kbit/s.",
   "invalidCompressionRate": "Der Wert muss größer als Null sein.",
   "version": "Version",
   "back": "zurück",
@@ -144,9 +330,9 @@
   "uploadValidAlbum": "Album ist gesetzt",
   "uploadValidGenre": "Genre ist gesetzt",
   "uploadValidAlbums": "Gültige Alben",
-  "uploadValidAlbumInfo": "Alben-Namen getrennt mit einem Komma. Wenn leer, dann keine Eingrenzung der Alben.",
+  "uploadValidAlbumInfo": "Bekannte Alben auswählen oder andere eintippen. Ohne Auswahl sind alle Alben gültig.",
   "uploadValidGenres": "Gültige Genres",
-  "uploadValidGenreInfo": "Genre-Namen getrennt mit einem Komma. Wenn leer, dann keine Eingrenzung der Genres.",
+  "uploadValidGenreInfo": "Bekannte Genres auswählen oder andere eintippen. Ohne Auswahl sind alle Genres gültig.",
   "uploadValidFilename": "Dateinamen Format",
   "uploadValidFilenameInfo": "Dateiname muss spezielles Format erfüllen. Regex. Standard keine Begrenzung.",
   "uploadInvalidLanguage": "Sprache ist nicht gesetzt oder unbekannt.",
@@ -167,7 +353,7 @@
   "selectLoaded": "Alle geladenen Elemente auswählen",
   "makeUndeletable": "Nicht löschbar",
   "lock": "Sperren",
-  "newUpdate": "Neues Update",
+  "newUpdate": "Update installieren?",
   "later": "Später",
   "checkUpdate": "Neue Funktionen und Verbesserungen prüfen.",
   "updateInstall": "Aktualisieren",
@@ -181,7 +367,7 @@
       }
     }
   },
-  "oldVersion": "Sie verwenden derzeit die Version {appVersion}.",
+  "oldVersion": "Du verwendest derzeit die Version {appVersion}.",
   "@oldVersion": {
     "placeholders": {
       "appVersion": {
@@ -190,6 +376,8 @@
     }
   },
   "inactive": "Inaktiv",
+  "clientOnline": "Online",
+  "clientListening": "Hört gerade",
   "cacheSettings": "Speicherverwaltung",
   "cacheRemove": "Cache löschen",
   "cacheRemoveTime": "Löschen, nach",
@@ -210,7 +398,9 @@
       }
     }
   },
-  "assignAndRemove":"Gruppen übernehmen und löschen.",
+  "assignAndRemove": "Daten übernehmen und löschen.",
+  "assign": "Daten übernehmen, altes Gerät behalten.",
+  "assignFailed": "Favoriten und Einstellungen konnten nicht übernommen werden.",
   "peers": "Instanzen",
   "invitations": "Einladungen",
   "audit": "Protokoll",
@@ -218,6 +408,7 @@
   "reject": "Ablehnen",
   "close": "Schließen",
   "copy": "Kopieren",
+  "copied": "Kopiert.",
   "unlink": "Registrierung aufheben",
   "synchronize": "Synchronisieren",
   "unassigned": "Nicht zugeordnet",
@@ -603,6 +794,9 @@
   "validUntilDeleted": "Gültig, bis sie gelöscht wird",
   "validFrom": "Gültig ab",
   "validTo": "Gültig bis",
+  "validFromDate": "ab {date}",
+  "validToDate": "bis {date}",
+  "validAlways": "Unbegrenzt",
   "invalidPeriod": "Das Ende muss nach dem Beginn liegen.",
   "noDevicesSelected": "Keine Geräte ausgewählt",
   "share": "Teilen",
@@ -614,13 +808,18 @@
   "shareValid90Days": "90 Tage",
   "shareSingleUse": "Einmal-Link",
   "shareSingleUseHint": "Der Link kann nur einmal zum Herunterladen geöffnet werden.",
+  "shareAllowListening": "Anhören im Browser erlauben",
+  "shareAllowListeningHint": "Empfänger können die Aufnahmen auf der Share-Seite im Browser anhören.",
+  "shareListening": "Anhören erlauben",
   "shareUseAsDefault": "Als Standard verwenden und beim Teilen nicht mehr fragen",
   "shareLinkCreated": "Share-Link erstellt",
   "shareLinkHint": "Wer den Link öffnet, kann die Aufnahmen auch ohne die App herunterladen. Mehrere Aufnahmen werden als ZIP-Archiv bereitgestellt.",
   "linkCopied": "Link kopiert.",
   "shareRulesInfo": "Clients der gewählten Gruppen dürfen Aufnahmen teilen, die zur Regel passen. Innerhalb eines Kriteriums genügt ein Treffer, zwischen den Kriterien müssen alle zutreffen. Ohne Regel dürfen Clients nicht teilen.",
-  "addShareRule": "Regel hinzufügen",
+  "addShareRule": "Regel erstellen",
   "editShareRule": "Regel bearbeiten",
+  "shareRuleName": "Name",
+  "shareRuleNameHint": "Ohne Namen zeigt die Liste die Genres, Alben und Interpreten der Regel.",
   "shareRuleNoGroup": "Jede Regel braucht mindestens eine Gruppe.",
   "shareRuleEmpty": "Jede Regel braucht mindestens ein Genre, Album oder einen Interpreten, oder sie gilt für alle Aufnahmen.",
   "shareNotSupported": "Der Server unterstützt kein Teilen. Aktualisieren Sie den Server, um Aufnahmen zu teilen.",
@@ -645,7 +844,8 @@
       }
     }
   },
-  "shareLinkDeleteInfo": "Der Link wird sofort ungültig. Wer ihn bereits erhalten hat, kann nichts mehr herunterladen.",  "shareAdminLinks": "Meine Links",
+  "shareLinkDeleteInfo": "Der Link wird sofort ungültig. Wer ihn bereits erhalten hat, kann nichts mehr herunterladen.",
+  "shareAdminLinks": "Meine Links",
   "shareClientLinks": "Links von Clients",
   "shareSearchLinks": "Such-Links",
   "shareSearchLinksInfo": "Links zu Suchen enthalten nur ein kurzes Token. Der Server speichert die Filter der Suche, gleiche Suchen erhalten dasselbe Token. Wird ein Link so lange nicht geöffnet, wird er gelöscht und funktioniert nicht mehr.",
@@ -659,5 +859,1029 @@
         "type": "int"
       }
     }
-  }
+  },
+  "sessions": "Angemeldete Geräte",
+  "sessionThisDevice": "Dieses Gerät",
+  "sessionUnknownDevice": "Unbekanntes Gerät",
+  "sessionSignedInAt": "Angemeldet seit {date}",
+  "@sessionSignedInAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionLastActivity": "Zuletzt aktiv am {date}",
+  "@sessionLastActivity": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionEnd": "Sitzung beenden",
+  "sessionEndInfo": "Die Sitzung wird beendet. Das Gerät wird spätestens abgemeldet, wenn seine Anmeldung das nächste Mal erneuert wird.",
+  "logoutAllDevices": "Auf allen Geräten abmelden",
+  "logoutAllDevicesInfo": "Alle Sitzungen einschließlich dieser werden beendet. Danach ist auf jedem Gerät eine neue Anmeldung nötig.",
+  "storage": "Speicher",
+  "storageRecords": "Medien",
+  "storageData": "Server & Datenbank",
+  "storageUsage": "{used} von {total} belegt ({percent} %)",
+  "@storageUsage": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "storageWarningThreshold": "Warnen ab",
+  "storageWarningThresholdInfo": "Ab dieser Belegung wird ein Hinweis angezeigt, den Speicher zu erweitern.",
+  "storageFull": "Speicher „{name}“ ist zu {percent} % belegt. Bitte den Speicher erweitern.",
+  "@storageFull": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "assignAndRemoveConfirmation": "Gruppen sowie auf dem Server gesicherte Favoriten und Einstellungen werden für das neue Gerät übernommen. Danach wird das alte Gerät gelöscht. Fortfahren?",
+  "favoritesTransferFailed": "Favoriten und Einstellungen konnten nicht übertragen werden. Das alte Gerät wurde nicht gelöscht.",
+  "themeMode": "Modus",
+  "themeSystem": "System",
+  "themeLight": "Hell",
+  "themeDark": "Dunkel",
+  "colors": "Farben",
+  "paletteWekode": "Standard",
+  "paletteSystem": "Systemfarben",
+  "paletteOcean": "Ozean",
+  "paletteForest": "Wald",
+  "paletteViolet": "Violett",
+  "paletteCoral": "Koralle",
+  "paletteAmber": "Bernstein",
+  "paletteRose": "Rosé",
+  "languageSystem": "Systemsprache",
+  "display": "Darstellung",
+  "paletteSky": "Himmel",
+  "paletteIndigo": "Indigo",
+  "paletteOlive": "Olive",
+  "paletteSun": "Sonne",
+  "paletteGraphite": "Graphit",
+  "paletteCocoa": "Kakao",
+  "statistics": "Statistik",
+  "statisticsDisabled": "Statistik ist deaktiviert – in den Einstellungen aktivieren",
+  "statisticsEnabled": "Hörstatistik erfassen",
+  "statisticsEnabledInfo": "Nur anonyme Zähler pro Tag, ohne Zuordnung zu Geräten.",
+  "statisticsRetentionDays": "Tagesgenaue Statistik aufbewahren",
+  "statisticsRetentionDaysInfo": "Danach bleiben nur die Summen pro Jahr.",
+  "statisticsYears": "Jahresstatistik aufbewahren",
+  "daysCount": "{count} Tage",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yearsCount": "{count, plural, =1{1 Jahr} other{{count} Jahre}}",
+  "@yearsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "periodCustom": "Zeitraum",
+  "periodYears": "Jahre",
+  "kpiPlays": "Wiedergaben",
+  "kpiListeningTime": "Hördauer",
+  "kpiAveragePlay": "Ø pro Wiedergabe",
+  "kpiCompleted": "Bis zum Ende gehört",
+  "kpiSkipped": "Übersprungen",
+  "kpiListeners": "Ø Hörer pro Tag",
+  "kpiCoverage": "Katalog gehört",
+  "kpiLivestreamTime": "Livestream-Hördauer",
+  "kpiOnlineNow": "Gerade online",
+  "kpiListeningNow": "{count} hören gerade",
+  "@kpiListeningNow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "comparedToPrevious": "{change} zum Vorzeitraum",
+  "@comparedToPrevious": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "timeline": "Verlauf",
+  "topLists": "Top 10",
+  "artists": "Interpreten",
+  "albums": "Alben",
+  "genres": "Genres",
+  "languages": "Sprachen",
+  "similarTitles": "Ähnliche Titel",
+  "metricListeners": "Ø Hörer",
+  "metricLivestreamListeners": "Ø Live-Hörer",
+  "peakTimes": "Hörzeiten",
+  "layoutWeekdayHour": "Wochentag × Stunde",
+  "layoutMonthWeekday": "Monat × Wochentag",
+  "layoutYearMonth": "Jahr × Monat",
+  "unplayedRecords": "Nie gehört",
+  "deletedEntry": "Unbekannt",
+  "variantsCount": "{count} Versionen",
+  "@variantsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsEmpty": "In diesem Zeitraum wurde noch nichts gehört.",
+  "export": "Exportieren",
+  "exportPdf": "PDF-Bericht",
+  "exportCsv": "CSV (Excel)",
+  "exportSaved": "Bericht gespeichert",
+  "loadMore": "Mehr laden",
+  "heatmapCell": "Wiedergaben {plays} · Hördauer {time} · Ø {listeners} Hörer",
+  "@heatmapCell": {
+    "placeholders": {
+      "plays": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "listeners": {
+        "type": "String"
+      }
+    }
+  },
+  "heatmapLivestreamCell": "Ø {listeners} Live-Hörer",
+  "@heatmapLivestreamCell": {
+    "placeholders": {
+      "listeners": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHoursMinutes": "{hours} h {minutes} min",
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "durationMinutesSeconds": "{minutes}:{seconds} min",
+  "@durationMinutesSeconds": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "statisticsPrivacy": "Anonyme Zähler ohne Bezug zu einzelnen Geräten.",
+  "legendLess": "weniger",
+  "legendMore": "mehr",
+  "metricSkipRate": "Abbruchquote",
+  "skipRateHint": "Nur Einträge mit mindestens {count} Wiedergaben.",
+  "@skipRateHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skipRateValue": "{rate} übersprungen",
+  "@skipRateValue": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsTitle": "Aufsteiger und Absteiger",
+  "trendsRising": "Aufsteiger",
+  "trendsFalling": "Absteiger",
+  "trendsNone": "Keine Veränderung zum Vorzeitraum.",
+  "discoveredTitle": "Neu entdeckt",
+  "discoveredHint": "Aufnahmen, die in diesem Zeitraum zum ersten Mal gehört wurden.",
+  "discoveredUnknown": "Vor diesem Zeitraum gibt es noch keine Statistik.",
+  "kpiTopTenShare": "Anteil der Top 10",
+  "kpiTopTenShareNote": "der Wiedergaben",
+  "genreTrendTitle": "Genre-Verlauf",
+  "genreTrendHint": "Anteil an allen Wiedergaben pro {bucket}.",
+  "@genreTrendHint": {
+    "placeholders": {
+      "bucket": {
+        "type": "String"
+      }
+    }
+  },
+  "bucketWeek": "Woche",
+  "bucketMonth": "Monat",
+  "bucketYear": "Jahr",
+  "kpiOnlineNowInfo": "Geräte, die gerade mit dem Server verbunden sind, und wie viele davon gerade etwas abspielen. Nur Geräte, die ihren Online-Status teilen, es können also mehr sein.",
+  "kpiPlaysInfo": "Veränderung der Wiedergaben von mindestens 10 Sekunden zum Vorzeitraum. Nur Geräte, die ihre Hörstatistik teilen, ohne Offline-Playlists.",
+  "kpiListeningTimeInfo": "Veränderung der Hördauer von Aufnahmen zum Vorzeitraum. Nur Geräte, die ihre Hörstatistik teilen.",
+  "kpiAveragePlayInfo": "Durchschnittliche Hördauer einer Wiedergabe auf Geräten, die ihre Hörstatistik teilen.",
+  "kpiCompletedInfo": "Anteil der Wiedergaben, die bis zum Ende der Aufnahme liefen.",
+  "kpiSkippedInfo": "Anteil der Wiedergaben, die zum nächsten Titel übersprungen wurden.",
+  "kpiListenersInfo": "Durchschnittliche Zahl verschiedener Geräte pro Tag, die etwas gestreamt haben, Aufnahmen und Livestreams zusammen. Ein Gerät zählt pro Tag einmal. Der Server zählt sie selbst und vollständig.",
+  "kpiDistinctRecordsInfo": "Anteil des Katalogs, der gehört wurde. Nur Geräte, die ihre Hörstatistik teilen, der wirkliche Anteil kann höher sein.",
+  "kpiLivestreamTimeInfo": "Gesamte Zeit, in der Clients Livestreams gehört haben. Der Server misst sie jede Minute selbst.",
+  "kpiTopTenShareInfo": "Anteil der Wiedergaben, der auf die zehn meistgehörten Aufnahmen entfällt. Hoch heißt: Es wird immer dasselbe gehört.",
+  "kpiDiscoveredInfo": "Anteil der gehörten Aufnahmen, die in diesem Zeitraum zum ersten Mal gehört wurden, seit es Statistik gibt. Nur Geräte, die ihre Hörstatistik teilen.",
+  "livestreamServerTooOld": "Livestreams brauchen Media 4.1.0 oder neuer. Bitte aktualisiere den Server, um Livestreams zu bearbeiten.",
+  "livestreamStart": "Livestream starten",
+  "livestreamStop": "Livestream stoppen",
+  "livestreamListenersInfo": "{listeners, plural, =1{1 Hörer} other{{listeners} Hörer}}, davon {fallback} über HLS",
+  "@livestreamListenersInfo": {
+    "placeholders": {
+      "listeners": {"type": "int"},
+      "fallback": {"type": "int"}
+    }
+  },
+  "livestreamStateOnline": "Live",
+  "livestreamStateStandby": "Bereit",
+  "livestreamStateConnecting": "Verbindet",
+  "livestreamStateSourceLost": "Quelle verloren",
+  "livestreamStateError": "Fehler",
+  "livestreamStateStopped": "Gestoppt",
+  "livestreamStateOffline": "Offline",
+  "livestreamStateWaitingForSender": "Wartet auf Sender",
+  "livestreamWaitingForSenderHint": "Der Livestream ist bereit, aber der Sender ist noch nicht verbunden. Nach einem Stopp versucht OBS es erst nach einer wachsenden Pause von bis zu einer Minute erneut. Beende den Stream in OBS und starte ihn neu, dann ist der Livestream sofort live.",
+  "livestreamSource": "Quelle",
+  "livestreamSourceType": "Woher kommt der Ton?",
+  "livestreamTypeHttpPull": "Internetradio / Icecast / HLS",
+  "livestreamTypeLocalInput": "Soundkarte / Mischpult am Server",
+  "livestreamTypeVirtualInput": "Virtuelle Soundkarte am Server",
+  "livestreamTypeChannelServer": "Kanal eines Kanal-Servers",
+  "livestreamTypeWebRtcPull": "WebRTC-Quelle (WHEP)",
+  "livestreamTypeWebRtcPush": "OBS / Browser / Encoder (WHIP)",
+  "livestreamTypeRtspSrtPull": "Kamera / Encoder abrufen (RTSP, SRT)",
+  "livestreamTypeRtspSrtRtmpPush": "Encoder sendet an MML (RTMP, SRT)",
+  "livestreamTypeIcecastPush": "Sendeprogramm sendet an MML (Icecast, z. B. BUTT)",
+  "livestreamHelpHttpPull": "Für Webradios und Streams, die schon im Internet laufen. Du brauchst die Stream-Adresse.",
+  "livestreamHelpLocalInput": "Für ein Mischpult oder Mikrofon, das am Server angeschlossen ist. Wähle die Soundkarte und die Eingänge.",
+  "livestreamHelpVirtualInput": "Für Programme auf dem Server, die in eine virtuelle Soundkarte spielen. Wähle die Soundkarte und die Eingänge.",
+  "livestreamHelpChannelServer": "Für Kanäle eines Kanal-Servers. Du brauchst dessen Adresse und API-Key, danach wählst du den Kanal.",
+  "livestreamHelpWebRtcPull": "Für Quellen, die selbst per WHEP senden. Du brauchst die WHEP-Adresse und ggf. ein Token.",
+  "livestreamHelpWebRtcPush": "OBS, ein Browser oder ein Encoder sendet per WHIP an MML. Nach dem Speichern erzeugst du die Zugangsdaten unter „Senden an MML“.",
+  "livestreamHelpRtspSrtPull": "Für Kameras und Encoder, die MML per RTSP oder SRT abholt. Du brauchst die Adresse und ggf. Benutzer und Passwort.",
+  "livestreamHelpRtspSrtRtmpPush": "Ein Encoder sendet per RTMP oder SRT an MML. Nach dem Speichern erzeugst du die Zugangsdaten unter „Senden an MML“.",
+  "livestreamHelpIcecastPush": "Ein Sendeprogramm wie BUTT oder Mixxx sendet wie an einen Icecast-Server. Nach dem Speichern erzeugst du die Zugangsdaten unter „Senden an MML“.",
+  "livestreamDelayInstant": "Verzögerung: sofort (unter 0,2 s).",
+  "livestreamDelayOneSecond": "Verzögerung: sofort bis 1 s.",
+  "livestreamDelayBelowOneSecond": "Verzögerung: unter 1 s.",
+  "livestreamDelayAboutOneSecond": "Verzögerung: ca. 1 s.",
+  "livestreamDelaySource": "Verzögerung: wie die Quelle, meist 2 bis 10 s.",
+  "livestreamUrl": "Adresse der Quelle",
+  "livestreamChannelServerUrl": "Adresse des Kanal-Servers",
+  "livestreamUrlHint": "Zugangsdaten in der Adresse werden verschlüsselt gespeichert.",
+  "livestreamHttpWarning": "Die Zugangsdaten gehen unverschlüsselt über http. Nutze https, wenn die Quelle es kann.",
+  "livestreamUsername": "Benutzer",
+  "livestreamPassword": "Passwort",
+  "livestreamPasswordOrPassphrase": "Passwort oder SRT-Passphrase",
+  "livestreamToken": "Token",
+  "livestreamApiKey": "API-Key",
+  "livestreamHeaderName": "Header für das Token",
+  "livestreamHeaderNameHint": "Leer lassen, um das Token als Bearer-Token zu senden.",
+  "livestreamQueryName": "Query-Parameter für das Token",
+  "livestreamSecretStored": "Gespeichert. Leer lassen, um es zu behalten.",
+  "livestreamRemoveSecret": "Gespeicherte Zugangsdaten entfernen",
+  "livestreamOnDemand": "Nur bei Bedarf verbinden",
+  "livestreamOnDemandHint": "Die Quelle wird erst verbunden, wenn jemand zuhört, und 30 s nach dem letzten Hörer getrennt.",
+  "livestreamDevice": "Soundkarte",
+  "livestreamNoDevices": "Am Server ist keine Soundkarte eingebunden. Siehe die Doku zu Soundkarten im Media-Container.",
+  "livestreamNoVirtualDevices": "Kein Soundserver (PulseAudio oder PipeWire) ist für Media erreichbar. Siehe die Doku zu virtuellen Soundkarten im Media-Container.",
+  "livestreamInputs": "Eingänge",
+  "livestreamInputMono": "Eingang {input} (Mono)",
+  "livestreamInputStereo": "Eingänge {first}+{second} (Stereo)",
+  "livestreamChannel": "Kanal",
+  "livestreamChannelsLoading": "Kanäle werden geladen …",
+  "livestreamNoChannels": "Der Kanal-Server hat keine Kanäle.",
+  "livestreamChannelMissing": "Diesen Kanal gibt es auf dem Kanal-Server nicht mehr. Bitte einen anderen wählen.",
+  "livestreamUnknownChannel": "Der Kanal-Server kennt den gewählten Kanal nicht.",
+  "livestreamReasonChannelNotLive": "Der Kanal sendet gerade nicht. Sobald er sendet, wird der Livestream online.",
+  "livestreamSecretReenter": "Für die geänderte Adresse oder Art bitte neu eingeben.",
+  "livestreamRemoveSecretConfirm": "Gespeicherte Zugangsdaten jetzt entfernen? Die Quelle wird danach ohne Zugangsdaten verbunden, bis neue gespeichert werden.",
+  "livestreamKind": "Art",
+  "livestreamKindAudio": "Nur Ton",
+  "livestreamKindVideo": "Video mit Ton",
+  "livestreamAudio": "Audio",
+  "livestreamVideo": "Video",
+  "livestreamListening": "{count, plural, =1{1 hört zu} other{{count} hören zu}}",
+  "livestreamLiveBadge": "LIVE",
+  "livestreamTest": "Verbindung testen",
+  "livestreamTestOk": "Die Quelle funktioniert.",
+  "livestreamInvalidUrl": "Bitte eine gültige Adresse eingeben, z. B. https://radio.example.com/stream.",
+  "livestreamForbiddenHost": "Diese Adresse ist nicht erlaubt, z. B. weil sie auf den Server selbst zeigt.",
+  "livestreamNoDevice": "Bitte eine Soundkarte des Servers wählen.",
+  "livestreamInvalidInputs": "Diese Eingänge hat die Soundkarte nicht.",
+  "livestreamNoChannel": "Bitte einen Kanal wählen.",
+  "livestreamInvalidTokenName": "Header oder Query-Parameter, nicht beides, und nur Buchstaben, Ziffern und -.",
+  "livestreamNotTestable": "Diese Quelle lässt sich nicht testen, weil sie selbst an MML sendet.",
+  "livestreamSourceUnreachable": "Quelle nicht erreichbar.",
+  "livestreamSourceUnauthorized": "Die Quelle lehnt die Zugangsdaten ab.",
+  "livestreamInvalidResponse": "Die Quelle sendet ein Format, das nicht unterstützt wird.",
+  "livestreamReasonHostNotFound": "Der Server „{host}“ wurde nicht gefunden. Prüfe die Adresse auf Tippfehler.",
+  "@livestreamReasonHostNotFound": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "livestreamReasonConnectionRefused": "„{host}“ lehnt die Verbindung ab. Prüfe den Port und ob die Quelle gerade sendet.",
+  "@livestreamReasonConnectionRefused": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "livestreamReasonHostUnreachable": "„{host}“ ist vom Server aus nicht erreichbar. Prüfe, ob der Server ins Netz der Quelle kommt.",
+  "@livestreamReasonHostUnreachable": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "livestreamReasonTimeout": "„{host}“ hat nicht innerhalb von 10 Sekunden geantwortet. Eine Firewall blockiert die Verbindung oder die Quelle ist überlastet.",
+  "@livestreamReasonTimeout": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "livestreamReasonTlsFailed": "Die verschlüsselte Verbindung zu „{host}“ ist fehlgeschlagen, meist wegen eines ungültigen oder abgelaufenen Zertifikats.",
+  "@livestreamReasonTlsFailed": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "livestreamReasonHttpError": "Die Quelle antwortet mit dem Fehler {status}. Bei 404 stimmt der Pfad nicht, bei 5xx hat die Quelle ein Problem.",
+  "@livestreamReasonHttpError": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "livestreamReasonTooManyRedirects": "Die Quelle leitet zu oft weiter. Trage die Adresse ein, unter der der Stream direkt läuft.",
+  "livestreamReasonForbiddenTarget": "Die Quelle zeigt auf eine Adresse, die der Server nicht aufrufen darf, zum Beispiel ein internes Netz des Servers.",
+  "livestreamReasonUnsupportedFormat": "Die Quelle sendet „{contentType}“ statt Audio oder Video. Die Adresse zeigt vermutlich auf eine Webseite statt auf den Stream.",
+  "@livestreamReasonUnsupportedFormat": {
+    "placeholders": {
+      "contentType": {
+        "type": "String"
+      }
+    }
+  },
+  "livestreamReasonNotAPlaylist": "Unter der Adresse liegt keine HLS-Playlist (.m3u8), sondern „{contentType}“.",
+  "@livestreamReasonNotAPlaylist": {
+    "placeholders": {
+      "contentType": {
+        "type": "String"
+      }
+    }
+  },
+  "livestreamReasonEmptyResponse": "Die Quelle antwortet ohne Inhalt. Sie sendet gerade nichts.",
+  "livestreamUnknownError": "Unbekannter Fehler. Bitte erneut versuchen.",
+  "livestreamMigrated": "Dieser Livestream wurde übernommen. Bitte Zugangsdaten der Quelle neu eingeben und speichern.",
+  "livestreamPush": "Senden an MML",
+  "livestreamPushSaveFirst": "Speichere den Livestream, danach kannst du hier Zugangsdaten zum Senden erzeugen.",
+  "livestreamSourceSaveFirst": "Die Änderungen an der Quelle sind noch nicht gespeichert. Starten und Anhören nutzen die gespeicherte Quelle, speichere also zuerst. „Verbindung testen“ prüft schon die eingegebenen Daten.",
+  "livestreamSaveKeepOpen": "Speichern",
+  "livestreamSaveKeepOpenHint": "Speichert den Livestream, ohne den Dialog zu schließen.",
+  "livestreamPushNone": "Noch keine Zugangsdaten zum Senden.",
+
+  "livestreamPushExists": "Zugangsdaten zum Senden sind vergeben.",
+  "livestreamPushCredentials": "Zugangsdaten",
+  "livestreamPushCredentialsInfo": "Das Passwort wird nur beim Erzeugen angezeigt. Neue Zugangsdaten ersetzen die bisherigen.",
+  "livestreamPushAddresses": "Adresse im Sendeprogramm",
+  "livestreamPushCreate": "Zugangsdaten erzeugen",
+  "livestreamPushRecreate": "Neue Zugangsdaten erzeugen",
+  "livestreamPushRemove": "Zugangsdaten entfernen",
+  "livestreamPushShownOnce": "Das Passwort wird nur jetzt angezeigt. Kopiere es in dein Sendeprogramm.",
+  "livestreamPushUser": "Benutzer",
+  "livestreamPushPassword": "Passwort",
+  "livestreamPasswordPlaceholder": "<Passwort>",
+  "livestreamObs": "OBS (WHIP)",
+  "livestreamObsHint": "In OBS: Einstellungen → Stream → Dienst „WHIP“, Server = diese Adresse, Bearer-Token = Passwort. DTX im Encoder ausschalten, sonst steigt die Verzögerung nach Stille.",
+  "livestreamButt": "BUTT / Icecast",
+  "livestreamButtHint": "Servertyp Icecast, Adresse und Port aus dieser Adresse, Mount ingest/<ID>, Benutzer source, Passwort wie oben, TLS an.",
+  "livestreamRtmp": "RTMP",
+  "livestreamSrt": "SRT",
+  "livestreamNoIngest": "Für diesen Weg ist auf dem Server nichts eingeschaltet. RTMP und SRT werden im Deployment freigeschaltet.",
+  "livestreamDiagnostics": "Zustand",
+  "livestreamRestarts": "{count, plural, =0{Keine Neustarts heute} =1{1 Neustart heute} other{{count} Neustarts heute}}",
+  "livestreamLastError": "Letzter Fehler",
+  "livestreamPreviewListen": "Anhören",
+  "livestreamPreviewWatch": "Ansehen",
+  "livestreamPreviewStop": "Anhören beenden",
+  "livestreamPreviewOffline": "Der Livestream sendet gerade nicht.",
+  "livestreamPreviewFailed": "Keine Verbindung zum Livestream.",
+  "livestreamPreviewUnavailable": "Anhören ist auf diesem System nicht möglich. Die Pegelanzeige zeigt, ob Ton ankommt.",
+  "statisticsLivestreams": "Livestreams",
+  "livestreamPeak": "Spitze",
+  "livestreamAverageListeners": "Ø gleichzeitig",
+  "livestreamClientsPerDay": "Ø Geräte pro Tag",
+  "livestreamTimePerClient": "Ø Hörzeit pro Gerät und Tag",
+  "livestreamHlsShare": "Anteil HLS",
+  "livestreamAvailability": "Verfügbarkeit",
+  "livestreamDeleted": "Gelöschter Livestream",
+  "durationDaysDecimal": "{days} Tage",
+  "statisticsClients": "Geräte",
+  "statisticsOverview": "Übersicht",
+  "statisticsListening": "Hören",
+  "clientsCourse": "Geräte im Verlauf",
+  "clientsChanges": "Registriert und gelöscht",
+  "clientsTotal": "Registrierte Geräte",
+  "clientsTotalInfo": "Alle Geräte, die zurzeit registriert sind.",
+  "clientsActive": "Aktive Geräte",
+  "clientsActiveInfo": "Geräte, die sich in den letzten {days} Tagen beim Server gemeldet haben.",
+  "@clientsActiveInfo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "clientsActivePerDay": "Aktiv am Tag",
+  "clientsRegistered": "Neu registriert",
+  "clientsRegisteredInfo": "Geräte, die im Zeitraum registriert wurden.",
+  "clientsDeleted": "Gelöscht",
+  "clientsDeletedInfo": "Geräte, die im Zeitraum gelöscht wurden, vom Administrator oder durch Löschen der Registrierung in der App.",
+  "clientsDeletedNote": "{admin} Administrator, {client} selbst",
+  "@clientsDeletedNote": {
+    "placeholders": {
+      "admin": {
+        "type": "int"
+      },
+      "client": {
+        "type": "int"
+      }
+    }
+  },
+  "clientsDeletedByAdmin": "Vom Administrator gelöscht",
+  "clientsDeletedByClient": "Registrierung selbst gelöscht",
+  "clientsCountedSince": "Löschungen und aktive Geräte pro Tag werden seit {date} gezählt.",
+  "@clientsCountedSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clientsCountedSinceUnknown": "Löschungen und aktive Geräte pro Tag werden ab jetzt gezählt.",
+  "aiNavigation": "KI",
+  "aiProcessing": "KI-Aufbereitung",
+  "aiProcessingInfo": "Modelle, Titel und semantische Suche einstellen",
+  "aiEnabled": "KI-Funktionen verwenden",
+  "aiEnabledInfo": "Transkription, Aufbereitung, Vorschläge und semantische Suche. Audio und Text werden dazu an die eingestellten Endpunkte gesendet.",
+  "aiTitleGeneration": "Titel generieren",
+  "aiTitleGenerationInfo": "Für Dateien ohne Titel, mit höchstens 7 Wörtern aus dem Inhalt statt des Dateinamens.",
+  "aiTranscription": "Transkription",
+  "aiPreparation": "Aufbereitung",
+  "aiSemanticSearch": "Semantische Suche",
+  "aiSharedApi": "Gemeinsamer Endpunkt",
+  "aiSharedApiInfo": "Endpunkt und API-Key gelten für alle Bereiche ohne eigenen Endpunkt. Die Modelle wählen Sie in den einzelnen Bereichen.",
+  "aiSharedApiHint": "Leer lassen, um den gemeinsamen Endpunkt aus „Allgemein“ zu verwenden.",
+  "aiEndpoint": "Endpunkt (Basis-URL)",
+  "aiEndpointHint": "OpenAI-kompatibel, z. B. http://192.168.1.5:8000",
+  "aiModel": "Modell",
+  "aiApiKey": "API-Key",
+  "aiApiKeyStored": "Gespeichert – leer lassen, um ihn zu behalten",
+  "aiRemoveKey": "API-Key entfernen",
+  "aiLanguage": "Sprache (optional, z. B. de)",
+  "aiContextTokens": "Kontextfenster (Tokens)",
+  "aiContextTokensInfo": "Größe des Kontextfensters des Modells. Lange Aufnahmen werden in Teilen aufbereitet, die hineinpassen, ohne dass Text abgeschnitten wird.",
+  "aiReasoning": "Denkaufwand",
+  "aiReasoningDefault": "Modellstandard",
+  "aiReasoningEffort": "Stufe",
+  "aiReasoningToggle": "Thinking an/aus",
+  "aiReasoningEnabled": "Thinking aktivieren",
+  "aiReasoningInfo": "Nicht jedes Modell unterstützt jede Stufe. Der Verbindungstest prüft die eingegebene Einstellung.",
+  "aiSemanticThreshold": "Mindestähnlichkeit",
+  "aiVectorStoreMissing": "Die Datenbank bietet kein pgvector. Die semantische Suche ist nicht verfügbar.",
+  "aiTest": "Verbindung testen",
+  "aiTestInfo": "Getestet werden die eingegebenen Werte, ohne sie zu speichern.",
+  "aiTestSuccess": "Verbindung erfolgreich",
+  "aiTestRateLimited": "Erreichbar, aber der Anbieter begrenzt gerade die Anfragen: {message}",
+  "@aiTestRateLimited": {"placeholders": {"message": {"type": "String"}}},
+  "aiTestFailed": "Verbindung fehlgeschlagen: {message}",
+  "@aiTestFailed": {"placeholders": {"message": {"type": "String"}}},
+  "aiInvalidUrl": "Bitte geben Sie eine http- oder https-URL eines Servers ein. localhost und die Dienste von MML sind nicht erlaubt.",
+  "aiInvalidLanguage": "Bitte geben Sie einen Sprachcode aus 2–3 Kleinbuchstaben ein",
+  "aiGenres": "Genres",
+  "aiTemplates": "Vorlagen",
+  "aiJobs": "Aufträge",
+  "aiWithoutGenre": "Ohne Genre",
+  "aiTranscribe": "Transkribieren",
+  "aiNoPrompt": "Nur transkribieren",
+  "aiCustomPrompt": "Eigener Prompt",
+  "aiTemplateName": "Name",
+  "aiPrompt": "Prompt",
+  "aiBuiltIn": "Vorgegeben",
+  "aiAddTemplate": "Vorlage erstellen",
+  "aiEditTemplate": "Vorlage bearbeiten",
+  "aiEditGenre": "Genre bearbeiten",
+  "showInstance": "Instanz anzeigen",
+  "createRule": "Regel erstellen",
+  "editIncomingRule": "Eingehende Regel bearbeiten",
+  "editOutgoingRule": "Ausgehende Regel bearbeiten",
+  "aiShowTemplate": "Vorlage anzeigen",
+  "aiBackfill": "Bestehende Aufnahmen verarbeiten",
+  "aiBackfillDone": "{count} Aufnahmen werden verarbeitet",
+  "@aiBackfillDone": {"placeholders": {"count": {"type": "int"}}},
+  "aiFailedOnly": "Nur fehlgeschlagene",
+  "aiStepTranscribe": "Transkription",
+  "aiStepPrepare": "Aufbereitung",
+  "aiStepTitle": "Titel",
+  "aiStepEmbed": "Suchindex",
+  "aiJobRunning": "Läuft",
+  "aiJobFailed": "Fehlgeschlagen",
+  "aiJobPending": "Wartet",
+  "aiJobRetrying": "Wird wiederholt",
+
+  "aiJobStateFilter": "Status",
+  "aiJobStepFilter": "Schritt",
+  "aiRetry": "Erneut versuchen",
+  "transcript": "Transkript",
+  "transcriptPrepared": "Aufbereitet",
+  "transcriptRaw": "Original",
+  "transcriptEdited": "Von einem Admin bearbeitet",
+  "transcriptNone": "Noch kein Transkript vorhanden. Sie können es selbst eingeben oder die Aufnahme verarbeiten lassen.",
+  "transcriptReprocess": "Neu verarbeiten",
+  "transcriptReprocessQuestion": "Transkript neu erstellen? Ihre Änderungen am Transkript werden ersetzt.",
+  "transcriptReprocessStarted": "Die Aufnahme wird neu verarbeitet",
+  "aiInvalidContext": "Bitte geben Sie eine Zahl zwischen 2048 und 2000000 ein",
+  "aiInvalidThreshold": "Bitte geben Sie einen Wert zwischen 0,05 und 0,95 ein",
+  "aiRequired": "Bitte geben Sie einen Text ein",
+  "aiSummarize": "Text zusammenfassen",
+  "aiSummarizeInfo": "Aus: Der ganze Text bleibt erhalten und wird nur gegliedert und korrigiert, z. B. Liedtexte und Gedichte. Es wird geprüft, dass nichts fehlt oder doppelt ist. An: Der Text wird verdichtet, z. B. eine Rede zu Zusammenfassung, rotem Faden und Zitaten; lange Aufnahmen ergeben eine gemeinsame Zusammenfassung.",
+  "aiNotTranscribed": "Nicht transkribiert",
+  "aiAttempts": "{count, plural, =1{1 Fehlversuch} other{{count} Fehlversuche}}",
+  "aiDeleteTemplatesQuestion": "Die ausgewählten Vorlagen löschen? Genres mit diesen Vorlagen werden danach nur transkribiert.",
+  "@aiAttempts": {"placeholders": {"count": {"type": "int"}}},
+  "transcriptExportPdf": "Als PDF exportieren",
+  "transcriptExported": "Transkript gespeichert",
+  "aiCancelJob": "Auftrag abbrechen",
+  "transcribe": "Transkribieren",
+  "transcribeQuestion": "{count, plural, =1{Die ausgewählte Aufnahme transkribieren und aufbereiten? Ein vorhandenes Transkript wird ersetzt, außer es wurde von einem Admin bearbeitet.} other{Die {count} ausgewählten Aufnahmen transkribieren und aufbereiten? Vorhandene Transkripte werden ersetzt, außer sie wurden von einem Admin bearbeitet.}}",
+  "transcribeStarted": "{count, plural, =1{1 Aufnahme wird transkribiert} other{{count} Aufnahmen werden transkribiert}}",
+  "@transcribeQuestion": {"placeholders": {"count": {"type": "int"}}},
+  "@transcribeStarted": {"placeholders": {"count": {"type": "int"}}},
+  "similarRecords": "Ähnliche Aufnahmen",
+  "noSimilarRecords": "Keine ähnlichen Aufnahmen gefunden",
+  "aiParallelProcessing": "Transkription und Aufbereitung parallel",
+  "aiParallelProcessingInfo": "Nur einschalten, wenn Transkription und Chat-Modell nicht dieselbe GPU nutzen, sonst bremsen sie sich gegenseitig.",
+  "aiStagedProcessing": "Nach Stufen verarbeiten",
+  "aiStagedProcessingInfo": "Transkribiert erst alle wartenden Aufnahmen und bereitet sie dann auf. Sinnvoll, wenn ein lokaler Server nicht alle Modelle gleichzeitig im Speicher halten kann.",
+  "excludeSelectionDescription": "Umkehren: Einträge zeigen, die keinem gewählten Wert entsprechen",
+  "excludedTag": "Nicht {label}",
+  "@excludedTag": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "roles": "Rollen",
+  "role": "Rolle",
+  "fullAccess": "Vollzugriff",
+  "fullAccessHint": "Erlaubt alles, auch Funktionen künftiger Versionen.",
+  "permissionCount": "{count, plural, =0{Keine Berechtigungen} =1{1 Berechtigung} other{{count} Berechtigungen}}",
+  "@permissionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editRole": "Rolle bearbeiten",
+  "createRole": "Rolle erstellen",
+  "roleName": "Name der Rolle",
+  "invalidRoleName": "Bitte einen Namen angeben.",
+  "permissionAreaTranscripts": "Transkripte",
+  "permissionAreaShareRules": "Freigaberegeln",
+  "permissionAreaFederationPeers": "Synchronisation – Instanzen",
+  "permissionAreaFederationInvitations": "Synchronisation – Einladungen",
+  "permissionAreaFederationRules": "Synchronisation – Regeln",
+  "permissionAreaFederationAudit": "Synchronisation – Protokoll",
+  "permissionAreaAiJobs": "KI – Aufträge",
+  "permissionAreaAiTemplates": "KI – Vorlagen",
+  "permissionAreaAiGenres": "KI – Genres",
+  "permissionAreaSettings": "Globale Einstellungen ändern",
+  "permissionView": "Ansehen",
+  "permissionCreate": "Anlegen",
+  "permissionEdit": "Bearbeiten",
+  "permissionDelete": "Löschen",
+  "permissionUpload": "Hochladen",
+  "permissionAssignGroups": "Gruppen zuordnen",
+  "permissionLock": "Sperren",
+  "permissionSync": "Synchronisieren",
+  "permissionExport": "Exportieren",
+  "permissionRegister": "Registrieren",
+  "permissionStatistics": "Statistiken ansehen",
+  "permissionControl": "Starten und stoppen",
+  "permissionCredentials": "Zugangsdaten verwalten",
+  "permissionApprove": "Anfragen bestätigen oder ablehnen",
+  "permissionUnlink": "Verbindung trennen",
+  "permissionAddress": "Adresse ändern",
+  "permissionStart": "Starten",
+  "permissionCancel": "Abbrechen",
+  "permissionReprocess": "Neu verarbeiten",
+  "permissionAssignRoles": "Rollen zuordnen",
+  "permissionSettingsCompression": "Komprimierung",
+  "permissionSettingsAi": "KI",
+  "permissionSettingsStorage": "Speicher",
+  "errorSelfDelete": "Das eigene Konto kann nicht gelöscht werden.",
+  "errorOwnRoles": "Die eigenen Rollen kann nur ein anderer Admin ändern.",
+  "errorLastSuperadmin": "Es muss immer mindestens einen Superadmin geben.",
+  "errorSuperadminRequired": "Nur ein Superadmin darf Vollzugriff vergeben oder Admins und Rollen mit Vollzugriff ändern.",
+  "errorRoleProtected": "Die Superadmin-Rolle kann weder geändert noch gelöscht werden.",
+  "resetPassword": "Passwort zurücksetzen",
+  "resetPasswordQuestion": "Passwort zurücksetzen?",
+  "resetPasswordInfo": "Das bisherige Passwort gilt dann nicht mehr und der Admin wird auf allen Geräten abgemeldet. Für die nächste Anmeldung wird ein Einmalpasswort erstellt.",
+  "resetPasswordAction": "Zurücksetzen",
+  "oneTimePassword": "Einmalpasswort",
+  "oneTimePasswordInfo": "Gib das Passwort an den Admin weiter. Es wird nach dem Schließen nicht mehr angezeigt und muss bei der nächsten Anmeldung geändert werden.",
+  "errorOwnPassword": "Das eigene Passwort kann nur mit dem aktuellen Passwort geändert werden.",
+  "errorMorePermissions": "Der Admin hat Rechte, die dir fehlen. Sein Passwort kann nur ein Admin mit denselben Rechten zurücksetzen.",
+  "errorMissingPermissions": "Die Rolle enthält Rechte, die dir fehlen. Du kannst nur Rechte vergeben, die du selbst hast.",
+  "permissionRequires": "Benötigt: {permissions}",
+  "@permissionRequires": {
+    "placeholders": {
+      "permissions": {
+        "type": "String"
+      }
+    }
+  },
+  "rolesNotAssigned": "Die Rollen von {names} wurden nicht geändert, weil du sie nicht ändern darfst.",
+  "@rolesNotAssigned": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "livestreamFullscreen": "Vollbild",
+  "livestreamFullscreenExit": "Vollbild verlassen",
+  "shareStepOptions": "Einstellungen",
+  "shareStepLink": "Link",
+  "livestreamPlay": "Abspielen",
+  "livestreamPause": "Pausieren",
+  "playOutcome": "Ausgang der Wiedergaben",
+  "playOutcomeHint": "Wie die Wiedergaben im Zeitraum endeten.",
+  "playCompleted": "Bis zum Ende",
+  "playSkipped": "Übersprungen",
+  "playAborted": "Abgebrochen",
+  "clientsPlatforms": "Geräte nach System",
+  "clientsPlatformsHint": "Alle registrierten Geräte, unabhängig vom Zeitraum.",
+  "platformIos": "iOS",
+  "platformAndroid": "Android",
+  "kpiDiscoveredNote": "der gehörten Aufnahmen",
+  "trendNew": "neu",
+  "unplayedHint": "Ohne gemeldete Wiedergabe. Geräte, die ihre Hörstatistik nicht teilen, können sie trotzdem gehört haben.",
+  "statisticsShared": "Wiedergaben, Hördauer und Ranglisten stammen nur von Geräten, die ihre Hörstatistik teilen (zurzeit {share}). Sie stehen deshalb als Anteile da, 100 % ist der höchste Wert. Die Hörer zählt der Server vollständig.",
+  "statisticsSharedUnknown": "Wiedergaben, Hördauer und Ranglisten stammen nur von Geräten, die ihre Hörstatistik teilen. Sie stehen deshalb als Anteile da, 100 % ist der höchste Wert. Die Hörer zählt der Server vollständig.",
+  "@statisticsShared": {"placeholders": {"share": {"type": "String"}}},
+  "aiSuggestTitle": "Titel von der KI ermitteln",
+  "aiSuggestingTitle": "KI ermittelt den Titel …",
+  "aiSuggestLanguage": "Sprache von der KI ermitteln",
+  "aiSuggestingLanguage": "KI ermittelt die Sprache …",
+  "aiNoTitleFound": "Die KI konnte keinen Titel ermitteln",
+  "aiNoLanguageFound": "Die KI konnte die Sprache nicht ermitteln",
+  "aiSuggestionFailed": "Die KI hat nicht geantwortet: {message}",
+  "@aiSuggestionFailed": {"placeholders": {"message": {"type": "String"}}},
+  "aiModelsFailed": "Modelle konnten nicht geladen werden: {message}",
+  "@aiModelsFailed": {"placeholders": {"message": {"type": "String"}}},
+  "aiTitleMode": "Titel aus",
+  "aiTitleModeBeginning": "Anfang des Textes",
+  "aiTitleModeBeginningInfo": "Die ersten Wörter ohne Satzzeichen, höchstens 7, z. B. für Lieder und Gedichte",
+  "aiTitleModeContent": "Inhalt",
+  "aiTitleModeContentInfo": "Das Sprachmodell benennt das Thema, z. B. für Reden",
+  "transcriptProcessing": "Die Aufnahme wird gerade verarbeitet",
+  "transcriptChangesKept": "Die Aufnahme wurde neu verarbeitet. Ihre ungespeicherten Änderungen am Transkript bleiben erhalten.",
+  "catalog": "Katalog",
+  "covers": "Cover",
+  "trackNumber": "Tracknummer",
+  "invalidTrackNumber": "Bitte eine Zahl von 0 bis 2147483647 eingeben.",
+  "usageRecords": "{count, plural, =1{1 Aufnahme} other{{count} Aufnahmen}}",
+  "@usageRecords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usageShareRules": "{count, plural, =1{1 Freigaberegel} other{{count} Freigaberegeln}}",
+  "@usageShareRules": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usageSyncRules": "{count, plural, =1{1 Synchronisationsregel} other{{count} Synchronisationsregeln}}",
+  "@usageSyncRules": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usageCovers": "{count, plural, =1{1 Standardcover} other{{count} Standardcover}}",
+  "@usageCovers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usageAi": "1 KI-Einstellung",
+  "usageBitrate": "1 Bitrate",
+  "usageValidation": "1 MP3-Tag Validierung",
+  "usageDefault": "Standard für {values}",
+  "@usageDefault": {"placeholders": {"values": {"type": "String"}}},
+  "usageGenres": "{count, plural, =1{1 Genre} other{{count} Genres}}",
+  "@usageGenres": {"placeholders": {"count": {"type": "int"}}},
+  "usageArtists": "{count, plural, =1{1 Interpret} other{{count} Interpreten}}",
+  "@usageArtists": {"placeholders": {"count": {"type": "int"}}},
+  "usageAlbums": "{count, plural, =1{1 Album} other{{count} Alben}}",
+  "@usageAlbums": {"placeholders": {"count": {"type": "int"}}},
+  "stillUsed": "Löschen nicht möglich, noch zugeordnet: {usage}",
+  "@stillUsed": {
+    "placeholders": {
+      "usage": {
+        "type": "String"
+      }
+    }
+  },
+  "usage": "Verwendung",
+  "usageHidden": "Für diese Zuordnungen fehlt Ihnen die Berechtigung. Sie werden daher nicht einzeln angezeigt.",
+  "libraryName": "Bezeichnung",
+  "invalidLibraryName": "Eine Bezeichnung muss angegeben werden.",
+  "createGenre": "Genre erstellen",
+  "createArtist": "Interpret erstellen",
+  "createAlbum": "Album erstellen",
+  "libraryNameExists": "Diese Bezeichnung gibt es bereits.",
+  "editGenre": "Genre bearbeiten",
+  "editArtist": "Interpret bearbeiten",
+  "editAlbum": "Album bearbeiten",
+  "editCover": "Cover bearbeiten",
+  "createCover": "Cover erstellen",
+  "merge": "Zusammenführen",
+  "mergeQuestion": "Mit „{name}“ zusammenführen?",
+  "@mergeQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mergeMessage": "„{target}“ gibt es bereits. Alle Zuordnungen von „{source}“ werden auf „{target}“ umgestellt ({usage}). „{source}“ wird danach gelöscht. Das kann nicht rückgängig gemacht werden.",
+  "@mergeMessage": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "usage": {
+        "type": "String"
+      }
+    }
+  },
+  "mergeRulesHint": "Regeln für „{source}“ gelten danach für alle Aufnahmen von „{target}“. Dadurch können mehr Aufnahmen geteilt oder übertragen werden.",
+  "@mergeRulesHint": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "coverExists": "Dieses Bild ist bereits in der Bibliothek.",
+  "mergeCoverQuestion": "Cover zusammenführen?",
+  "mergeCoverMessage": "Dieses Bild gibt es bereits in der Bibliothek. Alle Zuordnungen dieses Covers werden darauf umgestellt ({usage}), danach wird dieses Cover gelöscht. Andere Änderungen im Formular gehen verloren. Das kann nicht rückgängig gemacht werden.",
+  "@mergeCoverMessage": {
+    "placeholders": {
+      "usage": {
+        "type": "String"
+      }
+    }
+  },
+  "coverFromLibrary": "Aus Bibliothek wählen",
+  "selectCover": "Cover wählen",
+  "uploadImage": "Bild hochladen",
+  "invalidCoverMissing": "Bitte ein Bild wählen.",
+  "coverDefaultInfo": "Wird beim Hochladen zugeordnet, wenn die Aufnahme kein Cover hat. Genre, Interpret und Album müssen passen, eine leere Auswahl passt immer.",
+  "coverWithoutName": "Ohne Bezeichnung",
+  "coverDrop": "Bilder hier ablegen, um sie hochzuladen",
+  "coversUploaded": "{count, plural, =1{1 Cover hochgeladen} other{{count} Cover hochgeladen}}",
+  "@coversUploaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coversSkipped": "{count, plural, =1{1 Bild war schon vorhanden oder ungültig} other{{count} Bilder waren schon vorhanden oder ungültig}}",
+  "@coversSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiImageInfo": "Erstellt Cover aus einer Beschreibung. Ohne Bild-API wird die Funktion nicht angeboten.",
+  "download": "Herunterladen",
+  "coversDownloaded": "{count, plural, =1{1 Cover gespeichert} other{{count} Cover gespeichert}}",
+  "@coversDownloaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coverAi": "Mit KI entwerfen",
+  "coverAiDescription": "Beschreibung",
+  "coverAiInfo": "Die KI erstellt das Cover nach Ihrer Beschreibung. Es wird erst mit „Übernehmen“ verwendet.",
+  "coverAiCreate": "Entwerfen",
+  "coverAiBusy": "Cover wird erstellt",
+  "coverAiApply": "Übernehmen",
+  "invalidFilenameFormat": "Das Format ist kein gültiger regulärer Ausdruck.",
+  "selectedStillUsed": "{count, plural, =1{Löschen nicht möglich: 1 gewählter Eintrag ist noch zugeordnet} other{Löschen nicht möglich: {count} gewählte Einträge sind noch zugeordnet}}",
+  "@selectedStillUsed": {"placeholders": {"count": {"type": "int"}}},
+  "tagUpload": "Rohdateien hochladen",
+  "tagUploadInfo": "Aufnahmen ohne Tags aus einem Ordner nacheinander ausfüllen und hochladen.",
+  "uploadFilesInfo": "Dateien hochladen, die schon Tags haben.",
+  "uploadFolderInfo": "Alle Audiodateien eines Ordners und seiner Unterordner hochladen.",
+  "uploadFormats": "Formate: {formats}",
+  "@uploadFormats": {"placeholders": {"formats": {"type": "String"}}},
+  "uploadBack": "Zurück zu den Uploads",
+  "uploadFileExists": "Datei ist bereits in der Bibliothek vorhanden.",
+  "taggingNew": "Neue Sitzung",
+  "taggingSource": "Quellverzeichnis",
+  "taggingSourceMissing": "Bitte ein Verzeichnis auswählen.",
+  "taggingChooseSource": "Verzeichnis auswählen",
+  "taggingDate": "Datum der Aufnahmen",
+  "taggingDateFile": "Dateidatum",
+  "taggingDateSession": "Datum der Sitzung",
+  "taggingStart": "Starten",
+  "taggingOpen": "Offen",
+  "taggingProgress": "{done} von {total} bearbeitet",
+  "@taggingProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "taggingStateOpen": "Offen",
+  "taggingStateDone": "Bearbeitet",
+  "taggingNoSession": "Wähle ein Verzeichnis mit Rohdateien, um sie zu taggen und hochzuladen.",
+  "taggingFolderFailed": "Das Verzeichnis kann nicht gelesen werden: {folder}",
+  "@taggingFolderFailed": {"placeholders": {"folder": {"type": "String"}}},
+  "taggingFinished": "Alle Dateien sind bearbeitet.",
+  "taggingFileChanged": "Die Datei hat sich geändert oder fehlt. Ist die Aufnahme beendet, bitte erneut speichern.",
+  "taggingKeep": "Für die Sitzung übernehmen",
+  "taggingKept": "Gilt für die Sitzung",
+  "taggingTitleAi": "Ohne Titel wird er nach dem Hochladen automatisch im Hintergrund erzeugt.",
+  "taggingTitleFile": "Ohne Titel wird der Dateiname verwendet.",
+  "taggingCoverAuto": "Aus der Bibliothek",
+  "taggingTrackMissing": "Bitte eine Zahl ab 1 eingeben.",
+  "taggingReopen": "Als offen markieren",
+  "taggingReopenHint": "Datei ist bearbeitet. Zum erneuten Hochladen im Menü „Als offen markieren“ wählen.",
+  "backup": "Backup",
+  "backupFolder": "Backupverzeichnis",
+  "backupStateNotConfigured": "Auf dem Server ist kein Backupverzeichnis eingebunden (BACKUP_PATH).",
+  "backupStateNotConnected": "Verzeichnis gefunden, aber noch nicht verbunden.",
+  "backupStateConnected": "Verbunden",
+  "backupStateUnreachable": "Das Verzeichnis antwortet nicht. Aufnahmen werden nachgeholt, sobald es wieder da ist.",
+  "backupStateOtherFolder": "Das Netzlaufwerk ist auf dem Server nicht eingehängt oder es ist ein anderes Laufwerk. Es wird nichts gesichert.",
+  "backupStateAccessDenied": "Der Server darf im Verzeichnis nicht schreiben. Bitte die Rechte des Verzeichnisses prüfen.",
+  "backupStateDiskFull": "Im Verzeichnis ist kein Platz mehr.",
+  "backupConnect": "Verbinden",
+  "backupCheck": "Prüfen",
+  "backupReplaceTitle": "Anderes Laufwerk verbinden?",
+  "backupReplaceInfo": "Fortfahren, wenn du das Laufwerk absichtlich gewechselt hast. Ist nur die NAS nicht eingehängt, würden die Aufnahmen auf dem Server statt auf der NAS landen.",
+  "backupNames": "Ordner und Dateinamen",
+  "backupNamesInfo": "Regel, nach der neue Dateien abgelegt werden",
+  "backupPreview": "Vorschau",
+  "backupUseTemplate": "Vorlage verwenden",
+  "backupTemplateDay": "Ein Ordner je Tag",
+  "backupTemplateSessions": "Unterordner je Sitzung",
+  "backupTemplateSession": "Ordner je Sitzung",
+  "backupTemplateSpaces": "Vierstelliges Jahr mit Leerzeichen",
+  "backupFolders": "Ordner",
+  "backupFolderLevel": "Ordner {level}",
+  "@backupFolderLevel": {"placeholders": {"level": {"type": "int"}}},
+  "backupAddLevel": "Ebene hinzufügen",
+  "backupRemoveLevel": "Ebene löschen",
+  "backupFileName": "Dateiname",
+  "backupAddPart": "Baustein hinzufügen",
+  "backupPartMissing": "Bitte mindestens einen Baustein hinzufügen.",
+  "backupMovePartBack": "Nach links verschieben",
+  "backupMovePartForward": "Nach rechts verschieben",
+  "backupSimilarNames": "Aufnahmen eines Tages bekommen so leicht denselben Namen. Weitere erhalten eine Nummer, z. B. (2).",
+  "backupNamesLanguage": "Sprache der Monate und Wochentage",
+  "backupPartText": "Text",
+  "backupPartYear": "Jahr",
+  "backupPartMonth": "Monat",
+  "backupPartDay": "Tag",
+  "backupPartWeekday": "Wochentag",
+  "backupSession": "Sitzung",
+  "backupSessionName": "Name der Sitzung",
+  "backupPartFileName": "Ursprünglicher Dateiname",
+  "backupFormat": "Format",
+  "backupLetterCase": "Schreibweise",
+  "backupCaseOriginal": "Wie eingegeben",
+  "backupCaseUpper": "Großbuchstaben",
+  "backupCaseLower": "Kleinbuchstaben",
+  "backupSpaces": "Leerzeichen",
+  "backupSpacesKeep": "Beibehalten",
+  "backupSpacesRemove": "Entfernen",
+  "backupSpacesReplace": "Ersetzen durch {text}",
+  "@backupSpacesReplace": {"placeholders": {"text": {"type": "String"}}},
+  "backupFallback": "Wenn leer",
+  "backupFallbackInfo": "Ohne Eingabe entfällt der Baustein.",
+  "backupInvalidChars": "In Dateinamen nicht erlaubt: / \\ : * ? \" < > |",
+  "backupTextMissing": "Bitte einen Text eingeben, auch ein Leerzeichen ist möglich.",
+  "backupUpload": "Im Backup sichern",
+  "backupUploadInfo": "Als MP3 mit Tags. Die Quelldatei bleibt unverändert.",
+  "backupStateSaved": "Gesichert",
+  "backupStateWaiting": "Wartet",
+  "backupStateProblem": "Problem",
+  "backupStateNone": "Nicht gesichert",
+  "backupSavedAt": "Gesichert am {date}",
+  "@backupSavedAt": {"placeholders": {"date": {"type": "String"}}},
+  "backupWaitingInfo": "Wird in Kürze gesichert.",
+  "backupRetryAt": "{reason} Nächster Versuch: {date}",
+  "@backupRetryAt": {"placeholders": {"reason": {"type": "String"}, "date": {"type": "String"}}},
+  "backupFileChanged": "Die Datei wurde außerhalb von MML geändert und wird nicht mehr aktualisiert.",
+  "backupFileMissing": "Die Datei wurde im Backup gelöscht oder verschoben.",
+  "backupErrorSource": "Die Audiodatei fehlt in der Bibliothek.",
+  "backupErrorUnreachable": "Das Backupverzeichnis ist nicht erreichbar.",
+  "backupErrorFailed": "Die Datei konnte nicht geschrieben werden.",
+  "backupErrorConflict": "Dieser Dateiname wird schon verwendet.",
+  "backupErrorNotFound": "Die Datei gibt es nicht mehr.",
+  "backupErrorPath": "Bitte einen gültigen Pfad mit der Endung .mp3 eingeben, Ordner mit / trennen.",
+  "backupRulePath": "Nach der aktuellen Regel: {path}",
+  "@backupRulePath": {"placeholders": {"path": {"type": "String"}}},
+  "backupRename": "Umbenennen",
+  "backupCreate": "Neu anlegen",
+  "backupPath": "Pfad im Backup",
+  "backupRetry": "Erneut versuchen",
+  "backupOverwrite": "Tags überschreiben",
+  "backupLink": "Vorhandene Datei verknüpfen",
+  "backupUnlinkInfo": "Die Datei bleibt im Backup, wird aber nicht mehr aktualisiert.",
+  "backupChooseFile": "Datei im Backup auswählen",
+  "backupChooseFileInfo": "Gezeigt wird das Backupverzeichnis des Servers.",
+  "backupFileLinked": "Bereits verknüpft",
+  "backupFolderUp": "Übergeordneter Ordner",
+  "backupFolderEmpty": "Keine Ordner oder MP3-Dateien.",
+  "backupSelected": "{count} Aufnahmen werden gesichert.",
+  "@backupSelected": {"placeholders": {"count": {"type": "int"}}},
+  "backupDeleteInfo": "Dateien im Backup bleiben erhalten. Noch nicht gesicherte Aufnahmen werden nicht mehr gesichert.",
+  "backupProblems": "Backup: {count} Aufnahmen brauchen Aufmerksamkeit. Der Filter „Backup“ zeigt sie.",
+  "@backupProblems": {"placeholders": {"count": {"type": "int"}}},
+  "backupDelayed": "Das Backupverzeichnis ist seit über einem Tag nicht erreichbar. {count} Aufnahmen warten.",
+  "@backupDelayed": {"placeholders": {"count": {"type": "int"}}},
+  "backupWaitingCount": "{count} warten auf Backup",
+  "@backupWaitingCount": {"placeholders": {"count": {"type": "int"}}},
+  "backupAddHyphen": "Bindestrich -",
+  "backupAddUnderscore": "Unterstrich _",
+  "backupAddSpace": "Leerzeichen",
+  "backupAddText": "Eigener Text",
+  "backupRecordInfo": "Als MP3 mit Tags, die bei Änderungen aktualisiert werden.",
+  "backupReplacesTags": "Beim Speichern ersetzt MML die Tags dieser Datei. Audio, Name und Ort bleiben gleich.",
+  "backupResetPath": "Pfad zurücksetzen",
+  "backupUse": "Backup verwenden",
+  "backupUseInfo": "Aufnahmen auf NAS oder Netzwerkordner sichern",
+  "backupUseOffInfo": "Es wird nichts gesichert. Vorhandene Dateien bleiben erhalten."
 }

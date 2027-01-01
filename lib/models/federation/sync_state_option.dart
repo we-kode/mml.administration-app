@@ -1,6 +1,6 @@
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/models/common/model_base.dart';
 import 'package:mml_admin/models/federation/record_sync_state.dart';
-import 'package:mml_admin/models/model_base.dart';
 
 /// A synchronization state which can be selected in filters.
 class SyncStateOption extends ModelBase {

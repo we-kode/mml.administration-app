@@ -1,7 +1,14 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/chip_choices.dart';
-import 'package:mml_admin/components/vertical_spacer.dart';
-import 'package:mml_admin/models/group.dart';
+import 'package:mml_admin/components/clients/confirmation_step.dart';
+import 'package:mml_admin/components/forms/save_and_close.dart';
+import 'package:mml_admin/components/lists/async_content.dart';
+import 'package:mml_admin/extensions/common/required_label.dart';
+import 'package:mml_admin/components/forms/form_pane.dart';
+import 'package:mml_admin/components/lists/selection_checklist.dart';
+import 'package:mml_admin/components/common/vertical_spacer.dart';
+import 'package:mml_admin/models/groups/group.dart';
+import 'package:mml_admin/types/clients/client_confirmation.dart';
+import 'package:mml_admin/types/clients/confirmation_result.dart';
 import 'package:mml_admin/view_models/clients/edit.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
@@ -23,112 +30,127 @@ class ClientEditDialog extends StatelessWidget {
         var vm = Provider.of<ClientsEditViewModel>(context, listen: false);
         var locales = AppLocalizations.of(context)!;
 
-        return AlertDialog(
-          title: Text(locales.editClient),
-          content: FutureBuilder(
-            future: vm.init(context, clientId),
-            builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
-              if (!snapshot.hasData) {
-                return const Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [CircularProgressIndicator()],
-                );
-              }
+        return AsyncContent<bool>(
+          load: () => vm.init(context, clientId),
+          frame: (context, state) =>
+              FormPane(title: locales.editClient, child: state),
+          builder: (context, loaded) {
+            if (!loaded) {
+              return FormPane(
+                title: locales.editClient,
+                child: const SizedBox.shrink(),
+              );
+            }
 
-              return snapshot.data!
-                  ? _createEditForm(context, vm)
-                  : Container();
-            },
-          ),
-          actions: _createActions(context, vm),
+            return Consumer<ClientsEditViewModel>(
+              builder: (context, vm, _) =>
+                  vm.canApprove &&
+                      vm.client.confirmation != ClientConfirmation.off
+                  ? _confirmation(context, vm)
+                  : _form(context, vm),
+            );
+          },
         );
       },
     );
   }
 
-  /// Creates the edit form that should be shown in the dialog.
-  Widget _createEditForm(BuildContext context, ClientsEditViewModel vm) {
+  Widget _confirmation(BuildContext context, ClientsEditViewModel vm) =>
+      FormPane(
+        title: vm.locales.approveClientTitle,
+        readOnly: true,
+        onClose: () => Navigator.pop(context, false),
+        child: ConfirmationStep(
+          client: vm.client,
+          isWrong: vm.isCodeWrong,
+          onConfirm: ({code, withoutCode = false}) async {
+            final nav = Navigator.of(context);
+            if (await vm.confirm(code: code, withoutCode: withoutCode) ==
+                ConfirmationResult.rejected) {
+              nav.pop(true);
+            }
+          },
+          onReject: () => _reject(context, vm),
+        ),
+      );
+
+  Future<void> _reject(BuildContext context, ClientsEditViewModel vm) async {
+    final nav = Navigator.of(context);
+    if (await vm.reject()) {
+      nav.pop(true);
+    }
+  }
+
+  Widget _form(BuildContext context, ClientsEditViewModel vm) {
+    final locales = vm.locales;
     return Form(
       key: vm.formKey,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextFormField(
-            onFieldSubmitted: (_) => vm.saveClient(),
-            initialValue: vm.client.displayName,
-            decoration: InputDecoration(
-              labelText: vm.locales.displayName,
-              errorMaxLines: 5,
+      child: FormPane(
+        title: vm.canApprove ? locales.approveClientTitle : locales.editClient,
+        requireChange: !vm.canApprove,
+        saveLabel: vm.canApprove ? locales.approveClient : null,
+        actions: [
+          if (vm.canApprove)
+            TextButton(
+              onPressed: () => _reject(context, vm),
+              child: Text(locales.rejectClient),
             ),
-            onSaved: (String? displayName) {
-              vm.clearBackendErrors(vm.displayNameField);
-              vm.client.displayName = displayName!;
-            },
-            onChanged: (String? displayName) {
-              vm.clearBackendErrors(vm.displayNameField);
-              vm.client.displayName = displayName;
-            },
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            validator: vm.validateDisplayName,
-          ),
-          verticalSpacer,
-          TextFormField(
-            onFieldSubmitted: (_) => vm.saveClient(),
-            initialValue: vm.client.deviceIdentifier,
-            decoration: InputDecoration(
-              labelText: vm.locales.deviceName,
-              errorMaxLines: 5,
+        ],
+        onClose: () => Navigator.pop(context, false),
+        onSave: () => saveAndClose(context, vm.saveClient),
+        tabs: [
+          (Tab(text: locales.general), _createEditForm(context, vm)),
+          (
+            Tab(text: locales.groups),
+            SelectionChecklist(
+              load: vm.getGroups,
+              selected: vm.client.groups,
+              editable: vm.canAssignGroups,
+              onChanged: (items) =>
+                  vm.client.groups = items.map((e) => e as Group).toList(),
             ),
-            onSaved: (String? deviceIdentifier) {
-              vm.clearBackendErrors(vm.deviceNameField);
-              vm.client.deviceIdentifier = deviceIdentifier!;
-            },
-            onChanged: (String? deviceIdentifier) {
-              vm.clearBackendErrors(vm.deviceNameField);
-              vm.client.deviceIdentifier = deviceIdentifier;
-            },
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            validator: vm.validateDeviceIdentifier,
-          ),
-          verticalSpacer,
-          Text(vm.locales.groups, style: Theme.of(context).textTheme.bodySmall),
-          verticalSpacer,
-          ChipChoices(
-            loadData: vm.getGroups,
-            initialSelectedItems: vm.client.groups,
-            onSelectionChanged: (selectableItems) => vm.client.groups =
-                selectableItems.map((e) => e as Group).toList(),
           ),
         ],
       ),
     );
   }
 
-  /// Creates a list of action widgets that should be shown at the bottom of the
-  /// edit dialog.
-  List<Widget> _createActions(BuildContext context, ClientsEditViewModel vm) {
-    var locales = AppLocalizations.of(context)!;
-
-    return [
-      Consumer<ClientsEditViewModel>(
-        builder: (context, value, child) {
-          return TextButton(
-            onPressed: value.clientLoadedSuccessfully
-                ? () => Navigator.pop(context, false)
-                : null,
-            child: Text(locales.cancel),
-          );
-        },
-      ),
-      Consumer<ClientsEditViewModel>(
-        builder: (context, value, child) {
-          return TextButton(
-            onPressed: value.clientLoadedSuccessfully ? vm.saveClient : null,
-            child: Text(locales.save),
-          );
-        },
-      ),
-    ];
+  /// Creates the fields of the client.
+  Widget _createEditForm(BuildContext context, ClientsEditViewModel vm) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextFormField(
+          enabled: vm.canEdit,
+          onFieldSubmitted: (_) => saveAndClose(context, vm.saveClient),
+          initialValue: vm.client.displayName,
+          decoration: InputDecoration(
+            labelText: vm.locales.displayName.required,
+          ),
+          onChanged: (String? displayName) {
+            vm.clearBackendErrors(vm.displayNameField);
+            vm.client.displayName = displayName;
+          },
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: vm.validateDisplayName,
+        ),
+        verticalSpacer,
+        TextFormField(
+          enabled: vm.canEdit,
+          onFieldSubmitted: (_) => saveAndClose(context, vm.saveClient),
+          initialValue: vm.client.deviceIdentifier,
+          decoration: InputDecoration(
+            labelText: vm.locales.deviceName.required,
+          ),
+          onChanged: (String? deviceIdentifier) {
+            vm.clearBackendErrors(vm.deviceNameField);
+            vm.client.deviceIdentifier = deviceIdentifier;
+          },
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: vm.validateDeviceIdentifier,
+        ),
+      ],
+    );
   }
 }

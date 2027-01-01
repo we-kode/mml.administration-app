@@ -1,10 +1,15 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/vertical_spacer.dart';
+import 'package:mml_admin/components/forms/save_and_close.dart';
+import 'package:mml_admin/extensions/common/required_label.dart';
+import 'package:mml_admin/components/lists/async_content.dart';
+import 'package:mml_admin/components/common/wkd_switch_tile.dart';
+import 'package:mml_admin/components/forms/form_pane.dart';
+import 'package:mml_admin/components/common/vertical_spacer.dart';
 import 'package:mml_admin/view_models/groups/edit.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
 
-/// View of the create/edit dialog for groups.
+/// Form to create or edit a group, shown in a side sheet.
 class GroupEditDialog extends StatelessWidget {
   /// Id of the group to edit or null if a new group should be created.
   final String? groupId;
@@ -12,7 +17,7 @@ class GroupEditDialog extends StatelessWidget {
   /// Initializes the view for the group create/edit dialog.
   const GroupEditDialog({super.key, required this.groupId});
 
-  /// Builds the group create/edit dialog.
+  /// Builds the group form.
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<GroupEditDialogViewModel>(
@@ -21,32 +26,29 @@ class GroupEditDialog extends StatelessWidget {
         var vm = Provider.of<GroupEditDialogViewModel>(context, listen: false);
         var locales = AppLocalizations.of(context)!;
 
-        return AlertDialog(
-          title: Text(
-            groupId != null ? locales.editGroup : locales.createGroup,
+        return Consumer<GroupEditDialogViewModel>(
+          builder: (context, value, content) => FormPane(
+            title: groupId != null ? locales.editGroup : locales.createGroup,
+            onClose: value.groupLoadedSuccessfully
+                ? () => Navigator.pop(context, false)
+                : null,
+            onSave: value.groupLoadedSuccessfully
+                ? () => saveAndClose(context, vm.saveGroup)
+                : null,
+            child: content!,
           ),
-          content: FutureBuilder(
-            future: vm.init(context, groupId),
-            builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
-              if (!snapshot.hasData) {
-                return const Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [CircularProgressIndicator()],
-                );
-              }
-
-              return snapshot.data!
-                  ? _createEditForm(context, vm)
-                  : Container();
+          child: AsyncContent<bool>(
+            load: () => vm.init(context, groupId),
+            builder: (context, result) {
+              return result ? _createEditForm(context, vm) : Container();
             },
           ),
-          actions: _createActions(context, vm),
         );
       },
     );
   }
 
-  /// Creates the edit form that should be shown in the dialog.
+  /// Creates the edit form.
   Widget _createEditForm(BuildContext context, GroupEditDialogViewModel vm) {
     return Form(
       key: vm.formKey,
@@ -55,16 +57,11 @@ class GroupEditDialog extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TextFormField(
-            onFieldSubmitted: (_) => vm.saveGroup(),
+            onFieldSubmitted: (_) => saveAndClose(context, vm.saveGroup),
             initialValue: vm.group.name,
             decoration: InputDecoration(
-              labelText: vm.locales.groupName,
-              errorMaxLines: 5,
+              labelText: vm.locales.groupName.required,
             ),
-            onSaved: (String? name) {
-              vm.clearBackendErrors(vm.nameField);
-              vm.group.name = name;
-            },
             onChanged: (String? name) {
               vm.clearBackendErrors(vm.nameField);
               vm.group.name = name;
@@ -75,35 +72,22 @@ class GroupEditDialog extends StatelessWidget {
           verticalSpacer,
           FormField(
             initialValue: vm.group.isDefault,
-            builder: (FormFieldState<bool> state) {
-              return InputDecorator(
-                decoration: InputDecoration(
-                  errorText: state.errorText,
-                  errorMaxLines: 5,
-                ),
-                child: SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    vm.locales.groupIsDefault,
-                    style: state.isValid
-                        ? null
-                        : TextStyle(color: Theme.of(context).colorScheme.error),
-                  ),
-                  subtitle: Text(
-                    vm.locales.groupIsDefaultHint,
-                    style: state.isValid
-                        ? null
-                        : TextStyle(color: Theme.of(context).colorScheme.error),
-                  ),
-                  value: state.value ?? false,
-                  onChanged: (bool? isDefault) {
-                    state.didChange(isDefault);
-                    vm.clearBackendErrors(vm.isDefaultField);
-                    vm.group.isDefault = isDefault ?? false;
-                  },
-                ),
-              );
-            },
+            builder: (FormFieldState<bool> state) => WkdSwitchTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(vm.locales.groupIsDefault),
+              subtitle: Text(
+                state.errorText ?? vm.locales.groupIsDefaultHint,
+                style: state.hasError
+                    ? TextStyle(color: Theme.of(context).colorScheme.error)
+                    : null,
+              ),
+              value: state.value ?? false,
+              onChanged: (isDefault) {
+                state.didChange(isDefault);
+                vm.clearBackendErrors(vm.isDefaultField);
+                vm.group.isDefault = isDefault;
+              },
+            ),
             onSaved: (bool? isDefault) {
               vm.clearBackendErrors(vm.isDefaultField);
               vm.group.isDefault = isDefault ?? false;
@@ -114,35 +98,5 @@ class GroupEditDialog extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  /// Creates a list of action widgets that should be shown at the bottom of the
-  /// edit dialog.
-  List<Widget> _createActions(
-    BuildContext context,
-    GroupEditDialogViewModel vm,
-  ) {
-    var locales = AppLocalizations.of(context)!;
-
-    return [
-      Consumer<GroupEditDialogViewModel>(
-        builder: (context, value, child) {
-          return TextButton(
-            onPressed: value.groupLoadedSuccessfully
-                ? () => Navigator.pop(context, false)
-                : null,
-            child: Text(locales.cancel),
-          );
-        },
-      ),
-      Consumer<GroupEditDialogViewModel>(
-        builder: (context, value, child) {
-          return TextButton(
-            onPressed: value.groupLoadedSuccessfully ? vm.saveGroup : null,
-            child: Text(locales.save),
-          );
-        },
-      ),
-    ];
   }
 }

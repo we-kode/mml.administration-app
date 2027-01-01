@@ -1,23 +1,34 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:mml_admin/components/async_select_list_dialog.dart';
-import 'package:mml_admin/components/horizontal_spacer.dart';
-import 'package:mml_admin/components/list_subfilter_view.dart';
-import 'package:mml_admin/models/client_tag_filter.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mml_admin/components/filter/filter_tag_bar.dart';
+import 'package:mml_admin/components/filter/tag_filter_chip.dart';
+import 'package:mml_admin/components/lists/list_subfilter_view.dart';
 import 'package:mml_admin/l10n/admin_app_localizations.dart';
+import 'package:mml_admin/models/clients/client_tag_filter.dart';
 import 'package:mml_admin/view_models/clients/client_tag_filter.dart';
 import 'package:provider/provider.dart';
 
 /// Tag filters for the clients view.
 class ClientTagFilterView extends ListSubfilterView {
-  final int clients;
+  /// The filter, which the chips change.
   final ClientTagFilter tagFilter;
+
+  /// Whether the server knows the online status of the clients.
+  final bool onlineSupported;
+
+  /// Whether the server knows clients, which wait for the approval.
+  final bool pendingSupported;
+
+  /// Number of the clients, which match the filters.
+  final int clients;
 
   /// Initializes the [ClientTagFilterView].
   const ClientTagFilterView({
     super.key,
-    required this.clients,
     required this.tagFilter,
+    required this.clients,
+    this.onlineSupported = false,
+    this.pendingSupported = false,
   }) : super(filter: tagFilter);
 
   @override
@@ -27,121 +38,66 @@ class ClientTagFilterView extends ListSubfilterView {
       builder: (context, _) {
         var locales = AppLocalizations.of(context)!;
 
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: MediaQuery.of(context).size.width,
-            ),
-            child: Row(
-              children: [
-                _createTagFilter(
-                  '$clients',
+        final colors = Theme.of(context).colorScheme;
+        return Consumer<ClientTagFilterViewModel>(
+          builder: (context, vm, _) => FilterTagBar(
+            leading: [
+              Chip(
+                side: BorderSide.none,
+                backgroundColor: colors.surfaceContainerHighest,
+                avatar: Icon(
                   Symbols.phone_android_rounded,
-                  context,
+                  color: colors.onSurfaceVariant,
                 ),
-                horizontalSpacer,
-                _createActiveTagFilter(
+                label: Text(
+                  MaterialLocalizations.of(context).formatDecimal(clients),
+                ),
+              ),
+            ],
+            onClear: vm.tagFilter.hasFilters ? vm.clearFilters : null,
+            tags: [
+              TagFilterChip(
+                viewModel: vm,
+                identifier: ClientTagFilters.groups,
+                label: locales.groups,
+                icon: Symbols.vibration,
+                load: ({filter, offset, take}) => vm.load(
                   ClientTagFilters.groups,
-                  locales.groups,
-                  Symbols.vibration,
+                  filter: filter,
+                  offset: offset,
+                  take: take,
                 ),
-                horizontalSpacer,
-                _createActiveTagFilter(
-                  ClientTagFilters.onlyNew,
-                  locales.onlyNew,
-                  Symbols.qr_code_2,
+              ),
+              TagFilterChip(
+                viewModel: vm,
+                identifier: ClientTagFilters.onlyNew,
+                label: locales.onlyNew,
+                icon: Symbols.qr_code_2,
+              ),
+              TagFilterChip(
+                viewModel: vm,
+                identifier: ClientTagFilters.inactive,
+                label: locales.inactive,
+                icon: Symbols.mobile_off,
+              ),
+              if (pendingSupported)
+                TagFilterChip(
+                  viewModel: vm,
+                  identifier: ClientTagFilters.pending,
+                  label: locales.clientPending,
+                  icon: Symbols.hourglass_top,
                 ),
-                horizontalSpacer,
-                _createActiveTagFilter(
-                  ClientTagFilters.inactive,
-                  locales.inactive,
-                  Symbols.mobile_off,
+              if (onlineSupported)
+                TagFilterChip(
+                  viewModel: vm,
+                  identifier: ClientTagFilters.online,
+                  label: locales.clientOnline,
+                  icon: Symbols.wifi_tethering,
                 ),
-                horizontalSpacer,
-              ],
-            ),
+            ],
           ),
         );
       },
     );
-  }
-
-  /// Creates a single tag filter for given [identifier].
-  ///
-  /// [icon] can be set.
-  Widget _createTagFilter(String label, IconData icon, BuildContext context) {
-    return Chip(
-      side: BorderSide.none,
-      backgroundColor: Theme.of(context).colorScheme.outlineVariant,
-      label: Text(label),
-      avatar: Icon(icon, color: Theme.of(context).colorScheme.onSurfaceVariant),
-    );
-  }
-
-  // Creates a single tag filter for given [identifier], which can be activated and deactivated.
-  //
-  // [icon] can be set.
-  Widget _createActiveTagFilter(
-    String identifier,
-    String label,
-    IconData icon,
-  ) {
-    return Consumer<ClientTagFilterViewModel>(
-      builder: (context, vm, child) {
-        final isActive = vm.tagFilter.isNotEmpty(identifier);
-        final brightness = Theme.of(context).brightness;
-        final isDarkMode = brightness == Brightness.dark;
-        var activeColor = isDarkMode ? Colors.black54 : Colors.white;
-        return InputChip(
-          label: Text(label),
-          labelStyle: isActive ? TextStyle(color: activeColor) : null,
-          side: BorderSide.none,
-          backgroundColor: isActive
-              ? Theme.of(context).colorScheme.secondary
-              : Theme.of(context).colorScheme.outlineVariant,
-          avatar: Icon(
-            icon,
-            color: isActive
-                ? activeColor
-                : Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          deleteIconColor: isActive ? activeColor : null,
-          onPressed: () => _handleFilter(identifier, context, vm),
-          onDeleted: vm.tagFilter.isNotEmpty(identifier)
-              ? () => {vm.clear(identifier)}
-              : null,
-        );
-      },
-    );
-  }
-
-  /// Creates an [AsyncSelectListDialog] to handle list filters.
-  Future _handleFilter(
-    String identifier,
-    BuildContext context,
-    ClientTagFilterViewModel vm,
-  ) async {
-    if (identifier == ClientTagFilters.groups) {
-      var selectedValues = await showDialog(
-        barrierDismissible: false,
-        context: context,
-        builder: (BuildContext context) {
-          return AsyncSelectListDialog(
-            loadData: ({filter, offset, take}) =>
-                vm.load(identifier, filter: filter, offset: offset, take: take),
-            initialSelected: vm.tagFilter[identifier],
-          );
-        },
-      );
-      if (selectedValues == null) {
-        return;
-      }
-
-      vm.updateFilter(identifier, selectedValues);
-    } else {
-      var value = !vm.tagFilter.onlyNew;
-      vm.updateFilter(identifier, value);
-    }
   }
 }

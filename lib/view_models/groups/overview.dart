@@ -1,15 +1,26 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/models/group.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/services/group.dart';
-import 'package:mml_admin/components/delete_dialog.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
-import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/models/groups/group.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/services/groups/group.dart';
+import 'package:mml_admin/components/dialogs/delete_dialog.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
 
 /// View model for the client groups overview screen.
 class GroupsOverviewViewModel extends ChangeNotifier {
   /// Route for the client groups overview screen.
   static String route = '/groups';
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether groups can be created.
+  bool get canCreate => _permissions.can([Permissions.groupsCreate]);
+
+  /// Whether groups can be changed.
+  bool get canEdit => _permissions.can([Permissions.groupsEdit]);
+
+  /// Whether groups can be deleted.
+  bool get canDelete => _permissions.can([Permissions.groupsDelete]);
 
   /// [GroupService] used to load data for the groups overview screen.
   final GroupService _groupService = GroupService.getInstance();
@@ -30,25 +41,14 @@ class GroupsOverviewViewModel extends ChangeNotifier {
   Future<bool> deleteGroups<ModelBase>(
     BuildContext context,
     List<ModelBase> groups,
-  ) async {
-    var shouldDelete = await showDeleteDialog(context);
-
-    if (shouldDelete) {
-      try {
-        showProgressIndicator();
-        await _groupService.deleteGroups(
-          groups
-              .map<String>((ModelBase e) => (e as Group).getIdentifier())
-              .toList(),
-        );
-        RouterService.getInstance().navigatorKey.currentState!.pop();
-      } catch (e) {
-        RouterService.getInstance().navigatorKey.currentState!.pop();
-        // Do not reload list on error!
-        return false;
-      }
-    }
-
-    return shouldDelete;
+  ) {
+    return deleteConfirmed(
+      context,
+      () => _groupService.deleteGroups(
+        groups
+            .map<String>((ModelBase e) => (e as Group).getIdentifier())
+            .toList(),
+      ),
+    );
   }
 }

@@ -1,22 +1,39 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_admin/components/delete_dialog.dart';
-import 'package:mml_admin/components/progress_indicator.dart';
-import 'package:mml_admin/models/announcement.dart';
-import 'package:mml_admin/models/group.dart';
-import 'package:mml_admin/models/model_base.dart';
-import 'package:mml_admin/models/model_list.dart';
-import 'package:mml_admin/models/subfilter.dart';
-import 'package:mml_admin/services/announcements.dart';
-import 'package:mml_admin/services/group.dart';
-import 'package:mml_admin/services/router.dart';
+import 'package:mml_admin/components/dialogs/delete_dialog.dart';
+import 'package:mml_admin/models/announcements/announcement.dart';
+import 'package:mml_admin/models/groups/group.dart';
+import 'package:mml_admin/models/common/model_base.dart';
+import 'package:mml_admin/models/common/model_list.dart';
+import 'package:mml_admin/models/common/subfilter.dart';
+import 'package:mml_admin/services/announcements/announcements.dart';
+import 'package:mml_admin/services/groups/group.dart';
+import 'package:mml_admin/services/roles/permission.dart';
+import 'package:mml_admin/types/roles/permissions.dart';
+import 'package:mml_admin/extensions/common/dio_exception.dart';
 
 /// View model of the announcements overview screen.
 class AnnouncementsViewModel extends ChangeNotifier {
   /// Route of the announcements overview screen.
   static String route = '/announcements';
+
+  final PermissionService _permissions = PermissionService.getInstance();
+
+  /// Whether announcements can be created.
+  bool get canCreate => _permissions.can([Permissions.announcementsCreate]);
+
+  /// Whether the content or the groups of announcements can be changed.
+  bool get canEdit => _permissions.can([
+    Permissions.announcementsEdit,
+    Permissions.announcementsAssignGroups,
+  ]);
+
+  /// Whether announcements can be deleted.
+  bool get canDelete => _permissions.can([Permissions.announcementsDelete]);
+
+  /// Whether groups can be assigned.
+  bool get canAssignGroups =>
+      _permissions.can([Permissions.announcementsAssignGroups]);
 
   /// [AnnouncementService] used to load the announcements.
   final AnnouncementService _service;
@@ -38,7 +55,7 @@ class AnnouncementsViewModel extends ChangeNotifier {
       await _service.get(null, 0, 1);
       groups = await GroupService.getInstance().getMediaGroups(null, 0, -1);
     } on DioException catch (e) {
-      isSupported = e.response?.statusCode != HttpStatus.notFound;
+      isSupported = !e.isNotFound;
     }
     return true;
   }
@@ -60,23 +77,12 @@ class AnnouncementsViewModel extends ChangeNotifier {
   }
 
   /// Deletes [items] after the user confirmed it.
-  Future<bool> delete<T>(BuildContext context, List<T> items) async {
-    var shouldDelete = await showDeleteDialog(context);
-
-    if (shouldDelete && items.isNotEmpty) {
-      try {
-        showProgressIndicator();
-        await _service.delete(
-          items.map((e) => (e as Announcement).notificationId!).toList(),
-        );
-      } catch (e) {
-        // Do not reload list on error!
-        return false;
-      } finally {
-        RouterService.getInstance().navigatorKey.currentState!.pop();
-      }
-    }
-
-    return shouldDelete;
+  Future<bool> delete<T>(BuildContext context, List<T> items) {
+    return deleteConfirmed(
+      context,
+      () => _service.delete(
+        items.map((e) => (e as Announcement).notificationId!).toList(),
+      ),
+    );
   }
 }
