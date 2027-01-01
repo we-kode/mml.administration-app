@@ -72,6 +72,7 @@ class AdminSettingsService {
   }
 
   /// Sends the current personal settings of this device to the server.
+  /// Shows no message, if the server does not accept them.
   Future<void> save() async {
     _timer?.cancel();
     if (!await _storage.has(StorageKey.accessToken)) {
@@ -90,7 +91,11 @@ class AdminSettingsService {
       await _request(
         '/identity/user/settings',
         data: settings,
-        options: Options(method: 'PUT', contentType: Headers.jsonContentType),
+        options: Options(
+          method: 'PUT',
+          contentType: Headers.jsonContentType,
+          extra: {ApiService.silentKey: true},
+        ),
       );
     } on DioException {
       // Sent again with the next change.
